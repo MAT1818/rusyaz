@@ -22,11 +22,20 @@
 =====================================================================
 -->
 
-<meta name="app-version" content="2.16.1">
+<meta name="app-version" content="2.17.0">
 <meta name="author" content="M.Amin.Tavakkoli.A">
 <script id="app-changelog">
 /* Language order for every text array: [en, fa, fr, ar, vi, zh, pt, es, tr] */
 const APP_CHANGELOG=[
+{
+ "v": "2.17.0",
+ "d": "2026-11-29",
+ "tabs": [],
+ "items": [
+  ["🧪", ["Endings Lab now has 4 tabs on every case page: nouns, plural nouns, adjectives + plural, pronouns & the rest — each with “this case” and “compare all 6 cases”.", "آزمایشگاه پایانه‌ها در هر پادژ حالا ۴ تب دارد: اسم‌ها، جمع اسم‌ها، صفت‌ها و جمعشان، ضمیرها و بقیه — هرکدام با نمای «فقط همین پادژ» و «مقایسه‌ی هر ۶ پادژ».", "Le Labo des terminaisons a maintenant 4 onglets sur chaque cas : noms, noms au pluriel, adjectifs + pluriel, pronoms et le reste — chacun avec « ce cas » et « comparer les 6 cas ».", "صار لمختبر النهايات 4 تبويبات في كل حالة: الأسماء، جمع الأسماء، الصفات وجمعها، الضمائر وغيرها — ولكل منها عرض «هذه الحالة» و«قارن الحالات الست».", "Phòng thí nghiệm đuôi từ giờ có 4 thẻ ở mỗi cách: danh từ, danh từ số nhiều, tính từ + số nhiều, đại từ và phần còn lại — mỗi thẻ có chế độ “cách này” và “so sánh 6 cách”.", "每个格的词尾实验室现在有 4 个标签：名词、名词复数、形容词（含复数）、代词及其他——每个都可切换“当前格”与“对比六个格”。", "O Laboratório de terminações agora tem 4 abas em cada caso: substantivos, substantivos no plural, adjetivos + plural, pronomes e o resto — cada uma com “este caso” e “comparar os 6 casos”.", "El Laboratorio de terminaciones ahora tiene 4 pestañas en cada caso: sustantivos, sustantivos en plural, adjetivos + plural, pronombres y el resto — cada una con «este caso» y «comparar los 6 casos».", "Ek laboratuvarında her hâl sayfasında artık 4 sekme var: isimler, çoğul isimler, sıfatlar + çoğul, zamirler ve diğerleri — her biri “bu hâl” ve “6 hâli karşılaştır” görünümüyle."]],
+  ["🧍", ["New in the 4th tab: personal pronouns, кто · что, один · сам · чей, какой · который, and numerals (два, три, пять…).", "تازه در تب چهارم: ضمیرهای شخصی، кто · что، один · сам · чей، какой · который و عددها (два، три، пять…).", "Nouveau dans le 4e onglet : pronoms personnels, кто · что, один · сам · чей, какой · который et numéraux (два, три, пять…).", "جديد في التبويب الرابع: الضمائر الشخصية، кто · что، один · сам · чей، какой · который والأعداد (два، три، пять…).", "Mới ở thẻ thứ 4: đại từ nhân xưng, кто · что, один · сам · чей, какой · который và số từ (два, три, пять…).", "第4个标签新增：人称代词、кто · что、один · сам · чей、какой · который 以及数词（два、три、пять…）。", "Novo na 4.ª aba: pronomes pessoais, кто · что, один · сам · чей, какой · который e numerais (два, три, пять…).", "Nuevo en la 4.ª pestaña: pronombres personales, кто · что, один · сам · чей, какой · который y numerales (два, три, пять…).", "4. sekmede yeni: kişi zamirleri, кто · что, один · сам · чей, какой · который ve sayılar (два, три, пять…)."]]
+ ]
+},
 {
  "v": "2.16.1",
  "d": "2026-11-29",
@@ -1490,15 +1499,61 @@ ESR.pron=ESA('q',[['мой · твой · свой','',['мо-й;мо-его;м�
 ['наш · ваш','',['наш-;наш-его;наш-ему;наш-~N/наш-его~G;наш-им;наш-ем','наш-е;наш-его;наш-ему;наш-е~N;наш-им;наш-ем','наш-а;наш-ей;наш-ей;наш-у;наш-ей;наш-ей','наш-и;наш-их;наш-им;наш-и~N/наш-их~G;наш-ими;наш-их']],
 ['этот','',['эт-от;эт-ого;эт-ому;эт-от~N/эт-ого~G;эт-им;эт-ом','эт-о;эт-ого;эт-ому;эт-о~N;эт-им;эт-ом','эт-а;эт-ой;эт-ой;эт-у;эт-ой;эт-ой','эт-и;эт-их;эт-им;эт-и~N/эт-их~G;эт-ими;эт-их']],
 ['весь','',['вс-ь;вс-его;вс-ему;вс-ь~N/вс-его~G;вс-ем;вс-ём','вс-ё;вс-его;вс-ему;вс-ё~N;вс-ем;вс-ём','вс-я;вс-ей;вс-ей;вс-ю;вс-ей;вс-ей','вс-е;вс-ех;вс-ем;вс-е~N/вс-ех~G;вс-еми;вс-ех']]]);
+/* ===== v2.17.0: tab 4 = pronouns & the rest (personal pronouns, кто/что, один/сам/чей, какой/который, numerals) ===== */
+Object.assign(ESG,{s1:'#3b82f6',s2:'#10b981',s3:'#ec4899',rf:'#f59e0b',q:'#8b5cf6',nu:'#14b8a6'});
+Object.assign(ESLB,{
+t1:'Nouns|اسم‌ها|Noms|الأسماء|Danh từ|名词|Substantivos|Sustantivos|İsimler',
+t2:'Plural nouns|جمع اسم‌ها|Noms au pluriel|جمع الأسماء|Danh từ số nhiều|名词复数|Substantivos no plural|Sustantivos en plural|Çoğul isimler',
+t3:'Adjectives + plural|صفت‌ها و جمعشان|Adjectifs + pluriel|الصفات وجمعها|Tính từ + số nhiều|形容词（含复数）|Adjetivos + plural|Adjetivos + plural|Sıfatlar + çoğul',
+t4:'Pronouns & more|ضمیرها و بقیه|Pronoms et le reste|الضمائر وغيرها|Đại từ và phần còn lại|代词及其他|Pronomes e o resto|Pronombres y el resto|Zamirler ve diğerleri',
+thnoun:'Singular nouns: masculine, neuter and feminine endings in this case — or all six cases side by side.|اسم‌های مفرد: پایانه‌ی مذکر، خنثی و مؤنث در همین پادژ — یا هر شش پادژ کنار هم.|Noms au singulier : terminaisons du masculin, du neutre et du féminin dans ce cas — ou les six cas côte à côte.|الأسماء المفردة: نهايات المذكر والمحايد والمؤنث في هذه الحالة — أو الحالات الست جنبًا إلى جنب.|Danh từ số ít: đuôi giống đực, trung, cái ở cách này — hoặc cả sáu cách cạnh nhau.|名词单数：本格下阳性、中性、阴性的词尾——或并排查看全部六个格。|Substantivos no singular: terminações do masculino, neutro e feminino neste caso — ou os seis casos lado a lado.|Sustantivos en singular: terminaciones del masculino, neutro y femenino en este caso — o los seis casos lado a lado.|Tekil isimler: bu hâlde eril, nötr ve dişil ekler — ya da altı hâl yan yana.',
+thplur:'Plural nouns: every type, including the irregular plurals (друзья, дети, люди) — in this case or in all six.|اسم‌های جمع: همه‌ی انواع، با جمع‌های بی‌قاعده (друзья، дети، люди) — در همین پادژ یا در هر شش پادژ.|Noms au pluriel : tous les types, y compris les pluriels irréguliers (друзья, дети, люди) — dans ce cas ou dans les six.|الأسماء بصيغة الجمع: كل الأنواع مع الجموع الشاذة (друзья، дети، люди) — في هذه الحالة أو في الست جميعًا.|Danh từ số nhiều: mọi loại, kể cả số nhiều bất quy tắc (друзья, дети, люди) — ở cách này hoặc cả sáu cách.|名词复数：所有类型，含不规则复数（друзья、дети、люди）——当前格或全部六个格。|Substantivos no plural: todos os tipos, incluindo os plurais irregulares (друзья, дети, люди) — neste caso ou nos seis.|Sustantivos en plural: todos los tipos, incluidos los plurales irregulares (друзья, дети, люди) — en este caso o en los seis.|Çoğul isimler: düzensiz çoğullar (друзья, дети, люди) dahil tüm türler — bu hâlde ya da altısında.',
+thadj:'Adjectives with all four forms (masculine, neuter, feminine, plural) — the endings copy the noun.|صفت‌ها با هر چهار شکل (مذکر، خنثی، مؤنث، جمع) — پایانه‌ها از اسم کپی میشن.|Adjectifs aux quatre formes (masculin, neutre, féminin, pluriel) — les terminaisons copient le nom.|الصفات بأشكالها الأربعة (مذكر، محايد، مؤنث، جمع) — النهايات تتبع الاسم.|Tính từ với cả bốn dạng (đực, trung, cái, số nhiều) — đuôi theo danh từ.|形容词的四种形式（阳性、中性、阴性、复数）——词尾与名词一致。|Adjetivos nas quatro formas (masculino, neutro, feminino, plural) — as terminações copiam o substantivo.|Adjetivos en las cuatro formas (masculino, neutro, femenino, plural) — las terminaciones copian al sustantivo.|Sıfatlar dört biçimiyle (eril, nötr, dişil, çoğul) — ekler ismi izler.',
+thpron:'Personal pronouns, кто · что, мой · этот · весь, один · сам · чей, какой · который and numerals — everything else that changes by case.|ضمیرهای شخصی، кто · что، мой · этот · весь، один · сам · чей، какой · который و عددها — هر چیز دیگه‌ای که با پادژ عوض میشه.|Pronoms personnels, кто · что, мой · этот · весь, один · сам · чей, какой · который et numéraux — tout ce qui change selon le cas.|الضمائر الشخصية، кто · что، мой · этот · весь، один · сам · чей، какой · который والأعداد — كل ما يتغير بحسب الحالة.|Đại từ nhân xưng, кто · что, мой · этот · весь, один · сам · чей, какой · который và số từ — mọi thứ còn lại biến đổi theo cách.|人称代词、кто · что、мой · этот · весь、один · сам · чей、какой · который 和数词——其余所有随格变化的词。|Pronomes pessoais, кто · что, мой · этот · весь, один · сам · чей, какой · который e numerais — tudo o que muda conforme o caso.|Pronombres personales, кто · что, мой · этот · весь, один · сам · чей, какой · который y numerales — todo lo demás que cambia según el caso.|Kişi zamirleri, кто · что, мой · этот · весь, один · сам · чей, какой · который ve sayılar — hâle göre değişen her şey.',
+s1:'1st person|اول‌شخص|1re personne|المتكلّم|Ngôi thứ nhất|第一人称|1.ª pessoa|1.ª persona|1. kişi',
+s2:'2nd person|دوم‌شخص|2e personne|المخاطب|Ngôi thứ hai|第二人称|2.ª pessoa|2.ª persona|2. kişi',
+s3:'3rd person|سوم‌شخص|3e personne|الغائب|Ngôi thứ ba|第三人称|3.ª pessoa|3.ª persona|3. kişi',
+rf:'Reflexive|بازتابی|Réfléchi|انعكاسي|Phản thân|反身|Reflexivo|Reflexivo|Dönüşlü',
+q:'Question word|کلمه‌ی پرسشی|Mot interrogatif|أداة استفهام|Từ để hỏi|疑问词|Palavra interrogativa|Palabra interrogativa|Soru sözcüğü',
+nu:'Numeral|عدد|Numéral|عدد|Số từ|数词|Numeral|Numeral|Sayı'});
+const esWh=c=>c.split('/').map(v=>{const q=v.split('~'),f=esForm(q[0]);return f[0]+f[1]+(q[1]?(q[1]=='N'?'①':'②'):'')}).join(' / ');
+{const P=(id,g,mk,c)=>[id,g,mk,'w',c],old=ESR.pron;
+ESR.pron=[
+['','Личные местоимения','я · ты · он · она · мы · вы · они · себя'],
+P('s1a','s1','я','я;мен-я;мн-е;мен-я~G;мн-ой;обо мн-е'),
+P('s1b','s1','мы','мы;нас;нам;нас~G;нами;о -нас'),
+P('s2a','s2','ты','ты;теб-я;теб-е;теб-я~G;тоб-ой;о теб-е'),
+P('s2b','s2','вы','вы;вас;вам;вас~G;вами;о -вас'),
+P('s3a','s3','он · оно','он;ег-о;ем-у;ег-о~G;им;о н-ём'),
+P('s3b','s3','она','она;её;ей;её~G;ей;о н-ей'),
+P('s3c','s3','они','они;их;им;их~G;ими;о н-их'),
+P('rfa','rf','себя','—;себ-я;себ-е;себ-я~G;соб-ой;о себ-е'),
+['','кто · что','вопросительные местоимения'],
+P('qa','q','кто','кто;ког-о;ком-у;ког-о~G;к-ем;о -ком'),
+P('qb','q','что','что;чег-о;чем-у;что~N;ч-ем;о ч-ём'),
+...old,
+...ESA('u',[['один','один · одно · одна · одни',['один-;одн-ого;одн-ому;один-~N/одн-ого~G;одн-им;одн-ом','одн-о;одн-ого;одн-ому;одн-о~N;одн-им;одн-ом','одн-а;одн-ой;одн-ой;одн-у;одн-ой;одн-ой','одн-и;одн-их;одн-им;одн-и~N/одн-их~G;одн-ими;одн-их']],
+['сам','сам · само · сама · сами',['сам-;сам-ого;сам-ому;сам-~N/сам-ого~G;сам-им;сам-ом','сам-о;сам-ого;сам-ому;сам-о~N;сам-им;сам-ом','сам-а;сам-ой;сам-ой;сам-у;сам-ой;сам-ой','сам-и;сам-их;сам-им;сам-и~N/сам-их~G;сам-ими;сам-их']],
+['чей','чей · чьё · чья · чьи',['чей;чь-его;чь-ему;чей~N/чь-его~G;чь-им;чь-ём','чь-ё;чь-его;чь-ему;чь-ё~N;чь-им;чь-ём','чь-я;чь-ей;чь-ей;чь-ю;чь-ей;чь-ей','чь-и;чь-их;чь-им;чь-и~N/чь-их~G;чь-ими;чь-их']],
+['какой · такой · другой','-ой · -ое · -ая · -ие',['как-ой;как-ого;как-ому;как-ой~N/как-ого~G;как-им;как-ом','как-ое;как-ого;как-ому;как-ое~N;как-им;как-ом','как-ая;как-ой;как-ой;как-ую;как-ой;как-ой','как-ие;как-их;как-им;как-ие~N/как-их~G;как-ими;как-их']],
+['который · каждый','-ый · -ое · -ая · -ые',['котор-ый;котор-ого;котор-ому;котор-ый~N/котор-ого~G;котор-ым;котор-ом','котор-ое;котор-ого;котор-ому;котор-ое~N;котор-ым;котор-ом','котор-ая;котор-ой;котор-ой;котор-ую;котор-ой;котор-ой','котор-ые;котор-ых;котор-ым;котор-ые~N/котор-ых~G;котор-ыми;котор-ых']]]),
+['','Числительные','два · три · четыре · пять · сорок · сто'],
+P('n1','nu','два','дв-а;дв-ух;дв-ум;дв-а~N/дв-ух~G;дв-умя;о дв-ух'),
+P('n2','nu','две','дв-е;дв-ух;дв-ум;дв-е~N/дв-ух~G;дв-умя;о дв-ух'),
+P('n3','nu','три','тр-и;тр-ёх;тр-ём;тр-и~N/тр-ёх~G;тр-емя;о тр-ёх'),
+P('n4','nu','четыре','четыр-е;четыр-ёх;четыр-ём;четыр-е~N/четыр-ёх~G;четыр-ьмя;о четыр-ёх'),
+P('n5','nu','пять','пят-ь;пят-и;пят-и;пят-ь~N;пят-ью;о пят-и'),
+P('n6','nu','сорок','сорок-;сорок-а;сорок-а;сорок-~N;сорок-а;о сорок-а'),
+P('n7','nu','сто','ст-о;ст-а;ст-а;ст-о~N;ст-а;о ст-а')];}
 const ESS=[{n:['∅ · -ь · -й','-о · -е','-а · -я','-ы · -и · -а'],a:['-ый · -ой · -ий','-ое · -ее','-ая · -яя','-ые · -ие']},{n:['-а · -я','-а · -я','-ы · -и','-ов · -ев · -ей · ∅'],a:['-ого · -его','-ого · -его','-ой · -ей','-ых · -их']},{n:['-у · -ю','-у · -ю','-е · -и','-ам · -ям'],a:['-ому · -ему','-ому · -ему','-ой · -ей','-ым · -им']},{n:['① / ②','①','-у · -ю','① / ②'],a:['① / -ого','①','-ую · -юю','① / -ых']},{n:['-ом · -ем · -ём','-ом · -ем','-ой · -ей · -ью','-ами · -ями'],a:['-ым · -им','-ым · -им','-ой · -ей','-ыми · -ими']},{n:['-е · -ии','-е · -ии','-е · -и','-ах · -ях'],a:['-ом · -ем','-ом · -ем','-ой · -ей','-ых · -их']}];
 const ESX={tab:'noun',mode:'one',cs:0,sel:{},tm:null};
-function esCell(c,ci){return c.split('/').map(v=>{const q=v.split('~'),t=q[0],i=t.lastIndexOf('-'),en=t.slice(i+1);return `<span class="es-w" dir="ltr"><i>${t.slice(0,i).replace(/\[(.*?)\]/g,'<u class="es-fl">$1</u>')}</i><b class="es-e${en?'':' z'}" style="--e:${COL[ci]}">${en||'∅'}</b>${q[1]?`<em class="es-t">${q[1]=='N'?'①':'②'}</em>`:''}</span>`}).join('<span class="es-sl">/</span>')}
+function esCell(c,ci){return c.split('/').map(v=>{const q=v.split('~'),t=q[0],i=t.lastIndexOf('-'),en=i<0?t:t.slice(i+1),st=i<0?'':t.slice(0,i);return `<span class="es-w" dir="ltr"><i>${st.replace(/\[(.*?)\]/g,'<u class="es-fl">$1</u>')}</i><b class="es-e${en?'':' z'}" style="--e:${COL[ci]}">${en||'∅'}</b>${q[1]?`<em class="es-t">${q[1]=='N'?'①':'②'}</em>`:''}</span>`}).join('<span class="es-sl">/</span>')}
 const esEnd=c=>{const t=c.split('/')[0].split('~')[0];return t.slice(t.lastIndexOf('-')+1)||'∅'};
-const esForm=c=>{const t=c.split('/')[0].split('~')[0],i=t.lastIndexOf('-');return[t.slice(0,i).replace(/[\[\]]/g,''),t.slice(i+1)]};
+const esForm=c=>{const t=c.split('/')[0].split('~')[0],i=t.lastIndexOf('-');return i<0?['',t]:[t.slice(0,i).replace(/[\[\]]/g,''),t.slice(i+1)]};
 function esRows(){return ESR[ESX.tab]}
 function esStageIn(a){const rows=esRows().filter(r=>r[1]&&r[3]!==undefined&&r.length>4||r[4]);const R=rows.find(r=>r[0]==ESX.sel[ESX.tab])||rows[0],cells=(R[4]||R[3]).split(';'),c=ESX.cs,f=esForm(cells[c]);
 const nodes=cells.map((x,i)=>{const q=esForm(x);return `<button class="es-n${i==c?' on':''}" style="--e:${COL[i]}" data-es="cs:${i}"><small>${i+1}</small><span dir="ltr">${q[0]}<b>${q[1]||'∅'}</b></span></button>`}).join('<span class="es-ar">›</span>');
-return `<div class="es-line">${nodes}</div><div class="es-big" style="--e:${COL[c]}"><span class="es-bc">${c+1}. ${N[lang][c]} · ${QW[c]}</span><div dir="ltr" class="es-bw"><span>${f[0]}</span><b class="es-pop">${f[1]||'∅'}</b></div><div class="es-fm" dir="ltr">${f[0]} + <b style="color:${COL[c]}">${f[1]||'∅'}</b> = ${f[0]}${f[1]}</div></div>`}
+return `<div class="es-line">${nodes}</div><div class="es-big" style="--e:${COL[c]}"><span class="es-bc">${c+1}. ${N[lang][c]} · ${QW[c]}</span><div dir="ltr" class="es-bw"><span>${f[0]}</span><b class="es-pop">${f[1]||'∅'}</b></div><div class="es-fm" dir="ltr">${f[0]?`${f[0]} + <b style="color:${COL[c]}">${f[1]||'∅'}</b> = ${f[0]}${f[1]}`:`<b style="color:${COL[c]}">${f[1]}</b>`}</div></div>`}
 function esMat(a){if(ESX.mode=='one')return esCm(a);const tab=ESX.tab,rows=ESR[tab],one=ESX.mode=='one',cols=one?(a==0?[0]:[0,a]):[0,1,2,3,4,5],gt=one&&a>0?`170px 1fr 70px 1fr`:`170px repeat(${cols.length},minmax(${one?160:118}px,1fr))`;
 let h=`<div class="es-mat" style="grid-template-columns:${gt}"><div class="es-hd"></div>`;
 cols.forEach((c,k)=>{if(one&&a>0&&k==1)h+=`<div class="es-hd">Δ</div>`;h+=`<div class="es-hd" style="--e:${COL[c]};background:${COL[c]}">${c+1}. ${RN[c]}<small>${N[lang][c]}</small></div>`});
@@ -1509,12 +1564,12 @@ if((tab=='noun'||tab=='plur')&&lastG!=g){lastG=g;h+=`<div class="es-gh" style="g
 const lab=`<div class="es-lb${r[0]==sel?' on':''}" data-es="row:${r[0]}"><i style="background:${ESG[g]}"></i><span>${ESL(ESLB[g])}${r[2]?` <b dir="ltr">${r[2]}</b>`:''}${r[3]=='a'?` <small>${ESL(ESLB.an)}</small>`:r[3]=='i'?` <small>${ESL(ESLB.i)}</small>`:''}</span></div>`;
 h+=lab;cols.forEach((c,k)=>{if(one&&a>0&&k==1)h+=`<div class="es-dl${r[0]==sel?' on':''}" data-es="row:${r[0]}" dir="ltr"><span>${esEnd(cells[0])}</span>→<b style="color:${COL[a]}">${esEnd(cells[a])}</b></div>`;h+=`<div class="es-c${c==a?' cur':''}${r[0]==sel?' on':''}" data-es="row:${r[0]}" style="--e:${COL[c]}">${esCell(cells[c],c)}</div>`})});
 return h+'</div>'}
-function esInner(a){const L=ESL,S=ESS[a],tabs=[['noun',L(ESLB.noun)],['plur',L(ESLB.plur)],['adj',L(ESLB.adj)],['pron','мой · этот · весь']];
+function esInner(a){const L=ESL,S=ESS[a],tabs=[['noun',L(ESLB.t1)],['plur',L(ESLB.t2)],['adj',L(ESLB.t3)],['pron',L(ESLB.t4)]];
 const rowsOk=esRows().filter(r=>r[4]||(r[3]&&r[3].includes(';')));if(!rowsOk.find(r=>r[0]==ESX.sel[ESX.tab]))ESX.sel[ESX.tab]=rowsOk[0][0];
 const tile=(k,lab,col)=>`<div class="es-tile"><small>${lab}</small><div>${S.n[k].split(' · ').map(x=>`<b style="--e:${col}">${x}</b>`).join('')}</div><div class="es-ta">${S.a[k].split(' · ').map(x=>`<b style="--e:${col}">${x}</b>`).join('')}</div></div>`;
 return `<h2>🧬 ${L(ESLB.title)}</h2><div class="es-banner" style="--e:${COL[a]}"><div class="es-bh">${L(ESLB.core)} · <b>${a+1}. ${N[lang][a]}</b> <span class="pill">${QW[a]}</span></div><div class="es-tiles">${[['m',0],['n',1],['f',2],['p',3]].map(x=>tile(x[1],L(ESLB[x[0]]),ESG[x[0]])).join('')}</div><div class="es-lg2">▸ ${L(ESLB.noun)} / ${L(ESLB.adj)}</div></div>
 <div class="es-bar"><div class="es-seg">${tabs.map(t=>`<button class="${ESX.tab==t[0]?'on':''}" data-es="tab:${t[0]}">${t[1]}</button>`).join('')}</div><div class="es-seg">${[['one',L(ESLB.one)],['all',L(ESLB.all)]].map(t=>`<button class="${ESX.mode==t[0]?'on':''}" data-es="mode:${t[0]}">${t[1]}</button>`).join('')}<button class="es-pl" data-es="play:1">▶</button></div></div>
-<div class="es-hint">${L(ESLB.hint)}</div><div class="es-stage">${esStageIn(a)}</div><div class="wrap es-wrap">${esMat(a)}</div><div class="es-hint">${L(ESLB.leg)}</div>
+<div class="es-hint">${L(ESLB.hint)}</div><div class="es-hint es-th">${L(ESLB['th'+ESX.tab])}</div><div class="es-stage">${esStageIn(a)}</div><div class="wrap es-wrap">${esMat(a)}</div><div class="es-hint">${L(ESLB.leg)}</div>
 <details class="es-rules"><summary>${L(ESLB.rt)} · ${L(ESLB.irr)}</summary><h3>${L(ESLB.rt)}</h3><div class="grid">${['r1','r2','r3','r4','fl'].map((k,i)=>`<div class="box es-rl"><span>${i+1}</span>${L(ESLB[k])}</div>`).join('')}</div><h3>${L(ESLB.irr)}</h3><div class="es-ir" dir="ltr">${'дом→дома·город→города·глаз→глаза·год→года·учитель→учителя·друг→друзья·брат→братья·сын→сыновья·стул→стулья·лист→листья·человек→люди·ребёнок→дети'.split('·').map(x=>{const p=x.split('→');return `<span class="pill">${p[0]} → <b>${p[1]}</b></span>`}).join('')}</div></details>`}
 function esLab(a){clearInterval(ESX.tm);ESX.tm=null;ESX.cs=a;return `<div class="card es-root" data-a="${a}" style="--cc:${COL[a]}">${esInner(a)}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-es]');if(!b)return;const root=b.closest('.es-root');if(!root)return;const a=+root.dataset.a,q=b.dataset.es.split(':'),k=q[0],v=q[1];
@@ -1526,7 +1581,7 @@ clearInterval(ESX.tm);ESX.tm=null;if(k=='tab'){ESX.tab=v;ESX.cs=a}else if(k=='mo
 Object.assign(ESLB,{tt:'Endings tree — everything at a glance|درخت پایانه‌ها — همه‌چیز با یه نگاه|Arbre des terminaisons — tout en un coup d’œil|شجرة النهايات — كل شيء بنظرة واحدة|Cây đuôi từ — nhìn một lần là hiểu|词尾树状图 — 一目了然|Árvore de terminações — tudo num relance|Árbol de terminaciones — todo de un vistazo|Ek ağacı — tek bakışta her şey',
 ex:'Expand all|باز کردن همه|Tout ouvrir|فتح الكل|Mở tất cả|全部展开|Expandir tudo|Expandir todo|Tümünü aç',co:'Collapse all|بستن همه|Tout fermer|طي الكل|Thu gọn|全部收起|Recolher tudo|Contraer todo|Tümünü kapat',
 ih:'What you can conclude from the summary|چی از این خلاصه درمیاد|Ce qu’on retient du résumé|ماذا نستنتج من الملخص|Rút ra gì từ bảng tóm tắt|从总结中得出的结论|O que se conclui do resumo|Qué se concluye del resumen|Özetten çıkan sonuçlar',
-ad:'Adjectives|صفت‌ها|Adjectifs|الصفات|Tính từ|形容词|Adjetivos|Adjetivos|Sıfatlar',pr:'мой · этот · весь · наш'});
+ad:'Adjectives|صفت‌ها|Adjectifs|الصفات|Tính từ|形容词|Adjetivos|Adjetivos|Sıfatlar',pr:'Pronouns & more|ضمیرها و بقیه|Pronoms et le reste|الضمائر وغيرها|Đại từ và phần còn lại|代词及其他|Pronomes e o resto|Pronombres y el resto|Zamirler ve diğerleri'});
 const ESI=[
 ['Gender is read from the Nominative ending: consonant, -й, -ь = masculine · -а, -я = feminine · -о, -е = neuter. A few men’s words end in -а/-я: папа, дядя, мужчина, дедушка.|جنسیت از پایانه‌ی پادژ ۱ فهمیده میشه: صامت، -й، -ь = مذکر · -а، -я = مؤنث · -о، -е = خنثی. چند کلمه‌ی مردانه به -а/-я ختم میشن: папа، дядя، мужчина، дедушка.|Le genre se lit à la terminaison : consonne, -й, -ь = masculin · -а, -я = féminin · -о, -е = neutre. Quelques mots masculins en -а/-я : папа, дядя.|يُعرف الجنس من النهاية: صامت و-й و-ь = مذكر · -а و-я = مؤنث · -о و-е = محايد. وبعض الكلمات المذكرة تنتهي بـ -а/-я: папа، дядя.|Giống đọc từ đuôi: phụ âm, -й, -ь = đực · -а, -я = cái · -о, -е = trung. Vài từ nam kết thúc -а/-я: папа, дядя.',
 '-ь is ambiguous: словарь, учитель = masculine, but дверь, тетрадь, мать = feminine. Learn the gender together with the word.|-ь دوگانه‌ست: словарь، учитель مذکرن، ولی дверь، тетрадь، мать مؤنثن. جنسیت رو با خود کلمه یاد بگیر.|-ь est ambigu : словарь, учитель = masculin ; дверь, тетрадь, мать = féminin. Apprenez le genre avec le mot.|-ь ملتبسة: словарь وучитель مذكر، لكن дверь وтетрадь وмать مؤنث. تعلّم الجنس مع الكلمة.|-ь có thể là đực hoặc cái: словарь, учитель = đực; дверь, тетрадь, мать = cái. Học giống cùng với từ.',
@@ -1556,14 +1611,14 @@ const ESIX=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[16,17,18,19],[20,21,2
 /* ===== Compact endings map + mind-map tree (v2.5) ===== */
 const esEnds=c=>c.split('/').map(v=>{const q=v.split('~'),t=q[0],e=t.slice(t.lastIndexOf('-')+1)||'∅';return e+(q[1]?(q[1]=='N'?'①':'②'):'')}).join(' / ');
 function esCm(a){const tab=ESX.tab,rows=ESR[tab],sel=ESX.sel[tab],L=ESL,blocks=[];
- const item=(ids,cells,left,extra)=>{const on=ids.includes(sel);const ex=[cells].flat().slice(0,1).map(c=>`${esCell(c[0],0)}${a?`<s>→</s>${esCell(c[a],a)}`:''}`).join('<span class="cm-sp">·</span>');
-  return `<div class="cm-r${on?' on':''}" data-es="row:${ids[0]}" style="--e:${COL[a]}">${extra||''}<span class="cm-f" dir="ltr">${a?`<s>${left}</s><i>→</i>`:''}<b>${esEnds(cells[0][a])}</b></span><span class="cm-x" dir="ltr">${ex}</span></div>`};
+ const item=(ids,cells,left,extra,w)=>{const on=ids.includes(sel);const ex=[cells].flat().slice(0,1).map(c=>`${esCell(c[0],0)}${a?`<s>→</s>${esCell(c[a],a)}`:''}`).join('<span class="cm-sp">·</span>');
+  return `<div class="cm-r${on?' on':''}" data-es="row:${ids[0]}" style="--e:${COL[a]}">${extra||''}<span class="cm-f" dir="ltr">${a?`<s>${w?esWh(cells[0][0]):left}</s><i>→</i>`:''}<b>${w?esWh(cells[0][a]):esEnds(cells[0][a])}</b></span>${w?'':`<span class="cm-x" dir="ltr">${ex}</span>`}</div>`};
  if(tab=='noun'||tab=='plur'){const gs=tab=='noun'?['m','n','f']:['p'];
   gs.forEach(g=>{const m=new Map();rows.filter(r=>r[1]==g&&r[4]).forEach(r=>{const cs=r[4].split(';'),k=esEnds(cs[0])+'|'+esEnds(cs[a])+'|'+(r[2]=='!'?'!':'');if(!m.has(k))m.set(k,{ids:[],cells:[],left:esEnds(cs[0]),bad:r[2]=='!'});const o=m.get(k);o.ids.push(r[0]);o.cells.push(cs)});
    const its=[];m.forEach(o=>its.push(item(o.ids,o.cells,o.left,o.bad?'<span class="cm-w">⚠</span>':'')));
    blocks.push(`<div class="cm-blk${g=='p'?' wide':''}" style="--g:${ESG[g]}"><div class="cm-h"><i></i>${L(ESLB[g])}</div><div class="cm-rows">${its.join('')}</div></div>`)})}
  else{let cur=null,its=[];const flush=()=>{if(cur)blocks.push(`<div class="cm-blk" style="--g:#6366f1"><div class="cm-h"><i></i><b dir="ltr">${cur[1]}</b>${cur[2]?`<span class="cm-hs" dir="ltr">${cur[2]}</span>`:''}</div><div class="cm-rows">${its.join('')}</div></div>`);its=[]};
-  rows.forEach(r=>{if(!r[0]){flush();cur=r}else{const cs=r[4].split(';');its.push(item([r[0]],[cs],esEnds(cs[0]),`<span class="cm-g"><i style="background:${ESG[r[1]]}"></i>${L(ESLB[r[1]])}</span>`))}});flush()}
+  rows.forEach(r=>{if(!r[0]){flush();cur=r}else{const cs=r[4].split(';');its.push(item([r[0]],[cs],esEnds(cs[0]),`<span class="cm-g"><i style="background:${ESG[r[1]]}"></i>${L(ESLB[r[1]])}</span>`,r[3]=='w'))}});flush()}
  return `<div class="cm-wrap">${blocks.join('')}</div>`}
 /* ---------- mind-map tree: rules first, examples branch out to the side ---------- */
 function esTree(a){const L=ESL,col=COL[a],dsc=r=>{const c=r[4].split(';')[a];return c.includes('~')?(c.split('~')[1][0]=='N'?'①':'②'):esEnd(c)};
@@ -1572,8 +1627,8 @@ function esTree(a){const L=ESL,col=COL[a],dsc=r=>{const c=r[4].split(';')[a];ret
  const gen=(rows,g)=>{const m=new Map();rows.filter(r=>r[1]==g).forEach(r=>{if(!m.has(r[2]))m.set(r[2],[]);m.get(r[2]).push(r)});let h='';m.forEach((rs,mk)=>{const ds=[...new Set(rs.map(dsc))].join(' / ');h+=node('mm-r',ESG[g],0,`<b class="es-e" style="--e:${col}" dir="ltr">${mk=='!'?'⚠':mk}${a?`<s>→</s>${ds}`:''}</b>`,rs.length,`<div class="mm-kids mm-ex">${rs.map(leaf).join('')}</div>`)});return{h,n:rows.filter(r=>r[1]==g).length}};
  let k='';['f','m','n'].forEach(g=>{const q=gen(ESR.noun,g);k+=node('mm-g',ESG[g],1,`<b>${L(ESLB[g])}</b>`,q.n,`<ul class="mm-kids">${q.h}</ul>`)});
  const pl=gen(ESR.plur,'p');k+=node('mm-g',ESG.p,1,`<b>${L(ESLB.p)}</b>`,pl.n,`<ul class="mm-kids">${pl.h}</ul>`);
- const adj=rows=>{let h='',cur=null,kids='',ends=[],cnt=0;const flush=()=>{if(cur){h+=node('mm-r','#6366f1',0,`<b dir="ltr">${cur[1]}</b><span class="mm-fm" dir="ltr">${cur[2]||''}${a?`<s>→</s>${ends.join(' · ')}`:''}</span>`,4,`<div class="mm-kids mm-ex">${kids}</div>`);cnt++}kids='';ends=[]};
-  rows.forEach(r=>{if(!r[0]){flush();cur=r}else{const cs=r[4].split(';'),f=esForm(cs[0]);ends.push(esEnds(cs[a]));kids+=`<span class="mm-lf" style="--g:${ESG[r[1]]}" dir="ltr"><i class="tx-gd" style="background:${ESG[r[1]]}"></i><small>${L(ESLB[r[1]])}</small>${a?`<i>${f[0]}${f[1]}</i><s>→</s>`:''}${esCell(cs[a],a)}</span>`}});flush();return{h,n:cnt}};
+ const adj=rows=>{let h='',cur=null,kids='',ends=[],cnt=0,kc=0;const flush=()=>{if(cur){h+=node('mm-r','#6366f1',0,`<b dir="ltr">${cur[1]}</b><span class="mm-fm" dir="ltr">${cur[2]||''}${a?`<s>→</s>${ends.join(' · ')}`:''}</span>`,kc,`<div class="mm-kids mm-ex">${kids}</div>`);cnt++}kids='';ends=[];kc=0};
+  rows.forEach(r=>{if(!r[0]){flush();cur=r}else{const cs=r[4].split(';'),f=esForm(cs[0]);ends.push(r[3]=='w'?esWh(cs[a]):esEnds(cs[a]));kc++;kids+=`<span class="mm-lf" style="--g:${ESG[r[1]]}" dir="ltr"><i class="tx-gd" style="background:${ESG[r[1]]}"></i><small>${L(ESLB[r[1]])}</small>${a?`<i>${f[0]}${f[1]}</i><s>→</s>`:''}${esCell(cs[a],a)}</span>`}});flush();return{h,n:cnt}};
  const aj=adj(ESR.adj),pr=adj(ESR.pron);
  k+=node('mm-g','#6366f1',1,`<b>${L(ESLB.ad)}</b>`,aj.n,`<ul class="mm-kids">${aj.h}</ul>`)+node('mm-g','#8b5cf6',1,`<b dir="ltr">${L(ESLB.pr)}</b>`,pr.n,`<ul class="mm-kids">${pr.h}</ul>`);
  const root=`<ul class="mm-top"><li class="mm-n mm-rt open" style="--g:${col}"><div class="mm-root"><b>${a+1}. ${N[lang][a]}</b><span>${RN[a]}</span><span class="pill">${QW[a]}</span></div><ul class="mm-kids">${k}</ul></li></ul>`;
@@ -9860,7 +9915,7 @@ if(mm)new MutationObserver(()=>close()).observe(mm,{childList:true});
 .cm-f b{background:color-mix(in srgb,var(--e) 18%,transparent);color:color-mix(in srgb,var(--e) 78%,var(--tx));border-radius:7px;padding:0 7px}
 .cm-x{font-size:.9rem;white-space:normal;min-width:0}.cm-x s{text-decoration:none;color:var(--mu);margin:0 3px}.cm-sp{color:var(--mu);margin:0 5px}
 .cm-w{color:#d97706}.cm-g{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--mu);min-width:62px}.cm-g i{width:8px;height:8px;border-radius:50%}
-.es-mat .es-c,.es-mat .es-lb,.es-mat .es-dl{padding:3px 8px!important;border-radius:9px!important}.es-mat .es-lb i{height:16px!important}.es-mat .es-gh{margin-top:3px!important}.es-mat .es-w{font-size:.94rem!important}
+.es-mat .es-c,.es-mat .es-lb,.es-mat .es-dl{padding:3px 8px!important;border-radius:9px!important}.es-mat .es-lb i{height:16px!important}.es-mat .es-gh{margin-top:3px!important}.es-th{margin-top:-2px;font-weight:600}.es-mat .es-w{font-size:.94rem!important}
 details.es-rules{margin-top:8px;border:1px solid var(--bd);border-radius:14px;padding:6px 12px}details.es-rules>summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--mu);padding:4px 0}details.es-rules[open]>summary{margin-bottom:6px}
 /* ---- mind-map tree ---- */
 .es-tree{container-type:inline-size;container-name:mm}
