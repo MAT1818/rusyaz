@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready">
+  <title>Grand Mall Explorer</title>
+  <style>
+    @font-face {
+      font-family: 'Spectral';
+      src: url('assets/fonts/Spectral-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Spectral';
+      src: url('assets/fonts/Spectral-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'ChakraPetch';
+      src: url('assets/fonts/ChakraPetch-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #d5dfe9;
+      font-family: 'VarelaRound', 'Spectral', 'DejaVu Sans', sans-serif;
+      color: #1c2430;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* HUD Layer */
+    #hud {
+      position: fixed;
+      inset: 0;
+      padding: 16px 20px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    #hud.visible {
+      opacity: 1;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .location-badge {
+      background: rgba(252, 250, 245, 0.92);
+      border: 2px solid rgba(36, 54, 74, 0.16);
+      border-left: 5px solid #2a7f9e;
+      border-radius: 10px;
+      padding: 9px 15px;
+      box-shadow: 0 6px 18px rgba(18, 28, 42, 0.14);
+      backdrop-filter: blur(6px);
+      min-width: 190px;
+      max-width: 340px;
+    }
+
+    .location-category {
+      font-family: 'DejaVu Sans', 'Spectral', 'ChakraPetch', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #2a7f9e;
+      line-height: 1.2;
+    }
+
+    .location-name {
+      font-family: 'DejaVu Sans', 'Spectral', 'ChakraPetch', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1b2533;
+      line-height: 1.25;
+      margin-top: 2px;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #1c2430;
+      background: rgba(252, 250, 245, 0.92);
+      border: 2px solid rgba(36, 54, 74, 0.18);
+      border-radius: 9px;
+      padding: 8px 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(18, 28, 42, 0.12);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: #ffffff;
+      border-color: #2a7f9e;
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-btn.active {
+      background: #2a7f9e;
+      color: #ffffff;
+      border-color: #1f647d;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 2px;
+    }
+
+    .controls-hint {
+      background: rgba(24, 34, 48, 0.78);
+      color: #f4f7fa;
+      font-size: 12.5px;
+      letter-spacing: 0.3px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(10, 18, 30, 0.22);
+      text-align: center;
+    }
+
+    .controls-hint kbd {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+      color: #ffffff;
+    }
+
+    /* Title Overlay over Live 3D Mall */
+    #title-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 45%, rgba(244, 248, 252, 0.32) 0%, rgba(20, 32, 46, 0.62) 100%);
+      transition: opacity 0.4s ease;
+    }
+
+    #title-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .title-plaque {
+      background: rgba(252, 250, 244, 0.94);
+      border: 2px solid rgba(42, 127, 158, 0.35);
+      border-top: 6px solid #2a7f9e;
+      border-radius: 16px;
+      padding: 28px 36px 26px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(14, 24, 38, 0.32);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-eyebrow {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: #2a7f9e;
+      margin-bottom: 6px;
+    }
+
+    .title-heading {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: clamp(28px, 4.5vw, 40px);
+      font-weight: 700;
+      color: #17212e;
+      letter-spacing: 0.6px;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+
+    .title-subtitle {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #465466;
+      margin-bottom: 22px;
+    }
+
+    #start-btn {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2a7f9e 0%, #1e5f78 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 13px 34px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(30, 95, 120, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    #start-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow: 0 11px 24px rgba(30, 95, 120, 0.42);
+    }
+
+    #start-btn:active {
+      transform: translateY(1px);
+    }
+
+    .title-footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #637184;
+    }
+
+    @media (max-width: 720px) {
+      #hud {
+        padding: 10px 12px;
+      }
+      .location-badge {
+        padding: 7px 11px;
+        min-width: 150px;
+      }
+      .location-name {
+        font-size: 16px;
+      }
+      .hud-btn {
+        font-size: 11.5px;
+        padding: 7px 10px;
+      }
+      .controls-hint {
+        display: none;
+      }
+      .title-plaque {
+        padding: 22px 22px 20px;
+      }
+    }
+
+    /* On-screen walk pad for touch devices (the host app has no gamepad bridge) */
+    #walkpad{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;touch-action:none}
+    #walkpad.on{display:grid}
+    #walkpad button{all:unset;box-sizing:border-box;display:grid;place-items:center;border-radius:16px;background:rgba(20,45,78,.62);color:#fff;font-size:22px;border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;-webkit-tap-highlight-color:transparent}
+    #walkpad button.dn{background:rgba(231,182,91,.9);color:#142D4E}
+    #walkpad .u{grid-column:2;grid-row:1}#walkpad .l{grid-column:1;grid-row:2}#walkpad .d{grid-column:2;grid-row:3}#walkpad .r{grid-column:3;grid-row:2}
+    @media (pointer:fine){#walkpad.on{display:none}}
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div class="location-badge" id="location-badge">
+          <div class="location-category" id="location-category">MALL CORRIDOR</div>
+          <div class="location-name" id="location-name">Main Entrance Foyer</div>
+        </div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="btn-overview" type="button">Overview</button>
+          <button class="hud-btn" id="btn-audio" type="button">Sound On</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="controls-hint">
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Walk
+          &nbsp;•&nbsp; Drag Mouse: Rotate Camera
+          &nbsp;•&nbsp; Scroll: Zoom
+        </div>
+      </div>
+    </div>
+
+    <div id="title-overlay">
+      <div class="title-plaque">
+        <div class="title-eyebrow">MIRA 3D Architectural Gallery</div>
+        <h1 class="title-heading">Grand Mall Explorer</h1>
+        <p class="title-subtitle">
+          Stroll freely through a sunlit European shopping center featuring 20 fully walkable stores, open corridors, and a central plaza.
+        </p>
+        <button id="start-btn" type="button">Enter Mall</button>
+        <div class="title-footer">WASD / Arrows to Walk • Mouse Drag to Rotate • Scroll to Zoom</div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="walkpad" aria-label="Walk controls">
+    <button class="u" data-k="KeyW" aria-label="Forward">▲</button>
+    <button class="l" data-k="KeyA" aria-label="Left">◀</button>
+    <button class="d" data-k="KeyS" aria-label="Back">▼</button>
+    <button class="r" data-k="KeyD" aria-label="Right">▶</button>
+  </div>
+  <script>
+  (function(){
+    var pad=document.getElementById('walkpad');
+    function fire(t,c){window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true,cancelable:true}))}
+    pad.querySelectorAll('button').forEach(function(b){
+      var c=b.dataset.k;
+      function dn(e){e.preventDefault();b.classList.add('dn');fire('keydown',c)}
+      function up(e){e.preventDefault();b.classList.remove('dn');fire('keyup',c)}
+      b.addEventListener('pointerdown',function(e){try{b.setPointerCapture(e.pointerId)}catch(x){}dn(e)});
+      b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+      b.addEventListener('contextmenu',function(e){e.preventDefault()});
+    });
+    var sb=document.getElementById('start-btn');
+    if(sb)sb.addEventListener('click',function(){pad.classList.add('on')});
+  })();
+  </script>
+  <script type="module" src="dist/bundle.js"></script>
+</body>
+</html>
