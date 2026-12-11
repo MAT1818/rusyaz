@@ -47,7 +47,7 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
-      background: #d5dfe9;
+      background: #c8d8e8;
       font-family: 'VarelaRound', 'Spectral', 'DejaVu Sans', sans-serif;
       color: #1c2430;
     }
@@ -76,7 +76,7 @@
     #hud {
       position: fixed;
       inset: 0;
-      padding: 16px 20px;
+      padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       pointer-events: none;
       display: flex;
       flex-direction: column;
@@ -99,29 +99,29 @@
     }
 
     .location-badge {
-      background: rgba(252, 250, 245, 0.92);
+      background: rgba(250, 249, 246, 0.92);
       border: 2px solid rgba(36, 54, 74, 0.16);
-      border-left: 5px solid #2a7f9e;
+      border-left: 5px solid #2b6e8c;
       border-radius: 10px;
-      padding: 9px 15px;
+      padding: 8px 14px;
       box-shadow: 0 6px 18px rgba(18, 28, 42, 0.14);
       backdrop-filter: blur(6px);
-      min-width: 190px;
+      min-width: 185px;
       max-width: 340px;
     }
 
     .location-category {
       font-family: 'DejaVu Sans', 'Spectral', 'ChakraPetch', sans-serif;
       font-size: 11px;
-      letter-spacing: 1.2px;
+      letter-spacing: 1.1px;
       text-transform: uppercase;
-      color: #2a7f9e;
+      color: #2b6e8c;
       line-height: 1.2;
     }
 
     .location-name {
       font-family: 'DejaVu Sans', 'Spectral', 'ChakraPetch', sans-serif;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       color: #1b2533;
       line-height: 1.25;
@@ -133,7 +133,13 @@
     .hud-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
+      pointer-events: none;
+    }
+
+    #hud.visible .hud-actions {
       pointer-events: auto;
     }
 
@@ -144,10 +150,11 @@
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: #1c2430;
-      background: rgba(252, 250, 245, 0.92);
+      background: rgba(250, 249, 246, 0.94);
       border: 2px solid rgba(36, 54, 74, 0.18);
       border-radius: 9px;
-      padding: 8px 13px;
+      padding: 9px 14px;
+      min-height: 40px;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(18, 28, 42, 0.12);
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
@@ -155,7 +162,7 @@
 
     .hud-btn:hover {
       background: #ffffff;
-      border-color: #2a7f9e;
+      border-color: #2b6e8c;
       transform: translateY(-1px);
     }
 
@@ -163,10 +170,20 @@
       transform: translateY(1px);
     }
 
-    .hud-btn.active {
-      background: #2a7f9e;
+    .hud-btn.primary {
+      background: linear-gradient(135deg, #2b6e8c 0%, #1e526b 100%);
       color: #ffffff;
-      border-color: #1f647d;
+      border-color: #194559;
+    }
+
+    .hud-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .hud-btn.active {
+      background: #2b6e8c;
+      color: #ffffff;
+      border-color: #1e526b;
     }
 
     .hud-bottom {
@@ -174,10 +191,11 @@
       justify-content: center;
       align-items: flex-end;
       padding-bottom: 2px;
+      position: relative;
     }
 
     .controls-hint {
-      background: rgba(24, 34, 48, 0.78);
+      background: rgba(22, 32, 46, 0.8);
       color: #f4f7fa;
       font-size: 12.5px;
       letter-spacing: 0.3px;
@@ -198,7 +216,191 @@
       color: #ffffff;
     }
 
-    /* Title Overlay over Live 3D Mall */
+    /* Bottom-Right Responsive Virtual Joystick */
+    #virtual-joystick {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(26px, env(safe-area-inset-bottom));
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 249, 246, 0.34) 0%, rgba(28, 42, 58, 0.42) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.52);
+      box-shadow: 0 8px 24px rgba(14, 24, 38, 0.26), inset 0 0 12px rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 14;
+      transition: opacity 0.25s ease, border-color 0.15s ease;
+    }
+
+    #hud.visible ~ #virtual-joystick {
+      pointer-events: auto;
+      opacity: 0.92;
+    }
+
+    #virtual-joystick.active {
+      opacity: 1;
+      border-color: #7cc4e6;
+    }
+
+    #joystick-knob {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff 0%, #d4e3ee 100%);
+      border: 2px solid #2b6e8c;
+      box-shadow: 0 4px 12px rgba(14, 24, 38, 0.32);
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    .joystick-label {
+      position: absolute;
+      bottom: -17px;
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #f4f7fa;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* Interactive Location Selection Menu Modal */
+    #location-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(16, 26, 38, 0.56);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #location-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .location-panel {
+      background: rgba(250, 248, 243, 0.97);
+      border: 2px solid rgba(43, 110, 140, 0.32);
+      border-top: 6px solid #2b6e8c;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 780px;
+      max-height: min(84dvh, 660px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 22px 54px rgba(12, 22, 34, 0.38);
+      overflow: hidden;
+    }
+
+    .location-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid rgba(36, 54, 74, 0.12);
+      background: rgba(242, 239, 232, 0.8);
+    }
+
+    .location-panel-title {
+      font-family: 'Spectral', 'DejaVu Sans', serif;
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 700;
+      color: #182330;
+    }
+
+    #btn-close-locations {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(36, 54, 74, 0.22);
+      background: #ffffff;
+      color: #1c2430;
+      cursor: pointer;
+    }
+
+    #btn-close-locations:hover {
+      border-color: #2b6e8c;
+      color: #2b6e8c;
+    }
+
+    .location-panel-body {
+      padding: 16px 22px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loc-group-title {
+      font-family: 'ChakraPetch', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #2b6e8c;
+      margin-bottom: 8px;
+    }
+
+    .loc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 9px;
+    }
+
+    .loc-item-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid rgba(36, 54, 74, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 52px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .loc-item-btn:hover {
+      border-color: #2b6e8c;
+      background: #f3f9fc;
+      transform: translateY(-1px);
+    }
+
+    .loc-item-name {
+      font-family: 'ChakraPetch', 'DejaVu Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #182330;
+      line-height: 1.2;
+    }
+
+    .loc-item-sub {
+      font-size: 11.5px;
+      color: #566578;
+      line-height: 1.25;
+    }
+
+    /* Title Overlay over Live 3D World */
     #title-overlay {
       position: fixed;
       inset: 0;
@@ -208,7 +410,7 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: radial-gradient(circle at 50% 45%, rgba(244, 248, 252, 0.32) 0%, rgba(20, 32, 46, 0.62) 100%);
+      background: radial-gradient(circle at 50% 45%, rgba(236, 244, 250, 0.28) 0%, rgba(18, 30, 44, 0.62) 100%);
       transition: opacity 0.4s ease;
     }
 
@@ -219,12 +421,12 @@
     }
 
     .title-plaque {
-      background: rgba(252, 250, 244, 0.94);
-      border: 2px solid rgba(42, 127, 158, 0.35);
-      border-top: 6px solid #2a7f9e;
+      background: rgba(250, 248, 243, 0.95);
+      border: 2px solid rgba(43, 110, 140, 0.34);
+      border-top: 6px solid #2b6e8c;
       border-radius: 16px;
-      padding: 28px 36px 26px;
-      max-width: 480px;
+      padding: 26px 34px 24px;
+      max-width: 520px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 50px rgba(14, 24, 38, 0.32);
@@ -234,27 +436,26 @@
     .title-eyebrow {
       font-family: 'ChakraPetch', sans-serif;
       font-size: 12px;
-      letter-spacing: 2.6px;
+      letter-spacing: 2.4px;
       text-transform: uppercase;
-      color: #2a7f9e;
+      color: #2b6e8c;
       margin-bottom: 6px;
     }
 
     .title-heading {
-      font-family: 'ChakraPetch', sans-serif;
+      font-family: 'Spectral', 'ChakraPetch', serif;
       font-size: clamp(28px, 4.5vw, 40px);
       font-weight: 700;
       color: #17212e;
-      letter-spacing: 0.6px;
       line-height: 1.12;
       margin-bottom: 10px;
     }
 
     .title-subtitle {
-      font-size: 14.5px;
+      font-size: 14px;
       line-height: 1.5;
-      color: #465466;
-      margin-bottom: 22px;
+      color: #455365;
+      margin-bottom: 20px;
     }
 
     #start-btn {
@@ -264,61 +465,58 @@
       letter-spacing: 1.4px;
       text-transform: uppercase;
       color: #ffffff;
-      background: linear-gradient(135deg, #2a7f9e 0%, #1e5f78 100%);
+      background: linear-gradient(135deg, #2b6e8c 0%, #1d5068 100%);
       border: none;
       border-radius: 10px;
       padding: 13px 34px;
+      min-height: 48px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(30, 95, 120, 0.35);
+      box-shadow: 0 8px 20px rgba(29, 80, 104, 0.34);
       transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
     }
 
     #start-btn:hover {
       transform: translateY(-2px);
       filter: brightness(1.07);
-      box-shadow: 0 11px 24px rgba(30, 95, 120, 0.42);
-    }
-
-    #start-btn:active {
-      transform: translateY(1px);
     }
 
     .title-footer {
-      margin-top: 16px;
+      margin-top: 15px;
       font-size: 12px;
-      color: #637184;
+      color: #5e6d80;
     }
 
     @media (max-width: 720px) {
-      #hud {
-        padding: 10px 12px;
-      }
       .location-badge {
-        padding: 7px 11px;
-        min-width: 150px;
+        padding: 6px 10px;
+        min-width: 148px;
+        max-width: 210px;
       }
       .location-name {
-        font-size: 16px;
+        font-size: 14.5px;
       }
       .hud-btn {
         font-size: 11.5px;
         padding: 7px 10px;
+        min-height: 38px;
       }
       .controls-hint {
         display: none;
       }
+      #virtual-joystick {
+        width: 98px;
+        height: 98px;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+      }
+      #joystick-knob {
+        width: 42px;
+        height: 42px;
+      }
       .title-plaque {
-        padding: 22px 22px 20px;
+        padding: 20px 20px 18px;
       }
     }
-
-    /* On-screen walk pad for touch devices (the host app has no gamepad bridge) */
-    #walkpad{position:fixed;inset-inline-start:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;display:none;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;touch-action:none}
-    #walkpad.on{display:grid}
-    #walkpad button{all:unset;box-sizing:border-box;display:grid;place-items:center;border-radius:16px;background:rgba(20,45,78,.62);color:#fff;font-size:22px;border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;-webkit-tap-highlight-color:transparent}
-    #walkpad button.dn{background:rgba(231,182,91,.9);color:#142D4E}
-    #walkpad .u{grid-column:2;grid-row:1}#walkpad .l{grid-column:1;grid-row:2}#walkpad .d{grid-column:2;grid-row:3}#walkpad .r{grid-column:3;grid-row:2}
-    @media (pointer:fine){#walkpad.on{display:none}}
   </style>
   <script type="importmap">
   {
@@ -341,6 +539,7 @@
           <div class="location-name" id="location-name">Main Entrance Foyer</div>
         </div>
         <div class="hud-actions">
+          <button class="hud-btn primary" id="btn-locations" type="button">Where to Go?</button>
           <button class="hud-btn" id="btn-overview" type="button">Overview</button>
           <button class="hud-btn" id="btn-audio" type="button">Sound On</button>
         </div>
@@ -348,49 +547,44 @@
 
       <div class="hud-bottom">
         <div class="controls-hint">
-          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Walk
-          &nbsp;•&nbsp; Drag Mouse: Rotate Camera
+          <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Joystick: Walk
+          &nbsp;•&nbsp; <kbd>Shift</kbd> Sprint
+          &nbsp;•&nbsp; Drag: Independent Camera Orbit
           &nbsp;•&nbsp; Scroll: Zoom
         </div>
       </div>
     </div>
 
+    <!-- Bottom-Right Virtual Joystick for Mobile & Desktop -->
+    <div id="virtual-joystick" aria-label="Movement Joystick">
+      <div id="joystick-knob"></div>
+      <div class="joystick-label">Move</div>
+    </div>
+
+    <!-- Interactive Location Selection & Teleport Menu -->
+    <div id="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
+      <div class="location-panel">
+        <div class="location-panel-header">
+          <h2 class="location-panel-title" id="location-modal-title">Where would you like to go?</h2>
+          <button id="btn-close-locations" type="button">Close</button>
+        </div>
+        <div class="location-panel-body" id="location-list-container"></div>
+      </div>
+    </div>
+
     <div id="title-overlay">
       <div class="title-plaque">
-        <div class="title-eyebrow">MIRA 3D Architectural Gallery</div>
+        <div class="title-eyebrow">3D Winter Architectural City Campus</div>
         <h1 class="title-heading">Grand Mall Explorer</h1>
         <p class="title-subtitle">
-          Stroll freely through a sunlit European shopping center featuring 20 fully walkable stores, open corridors, and a central plaza.
+          Explore the lively Shopping Arcade, City Hospital, Automobile Factory, Government Service Center, State University, Police Station, active Winter Road Construction, and 10 Iconic Landmarks.
         </p>
-        <button id="start-btn" type="button">Enter Mall</button>
-        <div class="title-footer">WASD / Arrows to Walk • Mouse Drag to Rotate • Scroll to Zoom</div>
+        <button id="start-btn" type="button">Enter World</button>
+        <div class="title-footer">WASD / Joystick to Walk • Drag to Orbit Independently • Use "Where to Go?" to Teleport</div>
       </div>
     </div>
   </div>
 
-
-  <div id="walkpad" aria-label="Walk controls">
-    <button class="u" data-k="KeyW" aria-label="Forward">▲</button>
-    <button class="l" data-k="KeyA" aria-label="Left">◀</button>
-    <button class="d" data-k="KeyS" aria-label="Back">▼</button>
-    <button class="r" data-k="KeyD" aria-label="Right">▶</button>
-  </div>
-  <script>
-  (function(){
-    var pad=document.getElementById('walkpad');
-    function fire(t,c){window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true,cancelable:true}))}
-    pad.querySelectorAll('button').forEach(function(b){
-      var c=b.dataset.k;
-      function dn(e){e.preventDefault();b.classList.add('dn');fire('keydown',c)}
-      function up(e){e.preventDefault();b.classList.remove('dn');fire('keyup',c)}
-      b.addEventListener('pointerdown',function(e){try{b.setPointerCapture(e.pointerId)}catch(x){}dn(e)});
-      b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
-      b.addEventListener('contextmenu',function(e){e.preventDefault()});
-    });
-    var sb=document.getElementById('start-btn');
-    if(sb)sb.addEventListener('click',function(){pad.classList.add('on')});
-  })();
-  </script>
   <script type="module" src="dist/bundle.js"></script>
 </body>
 </html>
