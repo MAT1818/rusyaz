@@ -9985,35 +9985,187 @@ function speakerTitle(npcId) {
   return SPEAKER_TITLES[DIALOGUE_ALIASES[npcId] ?? npcId] ?? "";
 }
 
+// src/systems/avatars.ts
+function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h >>> 0;
+}
+function avatarKindFor(id) {
+  if (id === "player") return "player";
+  if (id.startsWith("guide_")) return "guide";
+  if (id.startsWith("pol_")) return "police";
+  if (/^(hosp_|dentist|ophth|lab_|ent_|physio|or_|gp_)/.test(id)) return "medical";
+  if (/^(fact_|const_|shoveler)/.test(id)) return "worker";
+  if (id.startsWith("uni_")) return "prof";
+  if (id.startsWith("gov_") || id === "info_desk") return "clerk";
+  return "shop";
+}
+var SKIN = ["#f2c9a5", "#e6b48c", "#d49b72", "#b97f58", "#f6d6b8"];
+var HAIR = ["#2b1d14", "#4a2f1d", "#17120f", "#6b4a2b", "#8a8f98", "#a5522a"];
+var SHOP_COL = ["#2c4a86", "#1f7a6d", "#a1432f", "#6a3f9a", "#c07a1c", "#2b6f9e"];
+var BG = {
+  shop: ["#cfe0fb", "#8fb0ee"],
+  medical: ["#d7f1ee", "#8fd0c7"],
+  police: ["#d6dcea", "#8c9bbd"],
+  worker: ["#ffe6c4", "#f1b46a"],
+  prof: ["#e6dcf6", "#b7a0e0"],
+  clerk: ["#dfe9d6", "#a6c28e"],
+  guide: ["#ffd9d2", "#ee9f8f"],
+  player: ["#cfeaf2", "#7fc1d6"]
+};
+function avatarSvg(id, kind = avatarKindFor(id)) {
+  const h = hash(id);
+  const skin = SKIN[h % SKIN.length];
+  const hair = kind === "player" ? "#1d1612" : HAIR[(h >> 3) % HAIR.length];
+  const female = kind !== "player" && kind !== "police" && (h >> 7 & 3) === 0;
+  const accent = SHOP_COL[(h >> 5) % SHOP_COL.length];
+  const [bg0, bg1] = BG[kind];
+  const gid = `ag${h.toString(36)}${kind}`;
+  let body = "";
+  let hat = "";
+  let extra = "";
+  switch (kind) {
+    case "medical":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#f7fafc"/><path d="M40 69 L50 86 L60 69Z" fill="#3aa6a0"/>
+        <rect x="64" y="80" width="9" height="3" rx="1.5" fill="#3aa6a0"/><rect x="67" y="77" width="3" height="9" rx="1.5" fill="#3aa6a0"/>`;
+      extra = `<circle cx="30" cy="84" r="3.2" fill="none" stroke="#6b7a89" stroke-width="1.6"/><path d="M30 80 Q34 66 44 70" fill="none" stroke="#6b7a89" stroke-width="1.6"/>`;
+      break;
+    case "police":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#1f2f4f"/><path d="M42 69 L50 80 L58 69Z" fill="#e9eef5"/>
+        <path d="M63 78 l4 -2 l4 2 v5 q0 4 -4 6 q-4 -2 -4 -6z" fill="#e7b65b"/>`;
+      hat = `<path d="M26 34 Q26 16 50 16 Q74 16 74 34Z" fill="#1f2f4f"/><rect x="22" y="31" width="56" height="7" rx="3.5" fill="#15203a"/><circle cx="50" cy="26" r="3.4" fill="#e7b65b"/>`;
+      break;
+    case "worker":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#f08a24"/><rect x="26" y="70" width="6" height="30" fill="#ffe3a6"/><rect x="68" y="70" width="6" height="30" fill="#ffe3a6"/>`;
+      hat = `<path d="M25 36 Q25 12 50 12 Q75 12 75 36Z" fill="#ffd23a"/><rect x="20" y="33" width="60" height="7" rx="3.5" fill="#f2b705"/><rect x="46" y="12" width="8" height="12" rx="2" fill="#f2b705"/>`;
+      break;
+    case "prof":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#4a3c63"/><path d="M40 69 L50 90 L60 69Z" fill="#f2efe8"/><path d="M48 76 L52 76 L53 92 L50 96 L47 92Z" fill="#a1432f"/>`;
+      extra = `<g fill="none" stroke="#2b2438" stroke-width="2"><circle cx="40" cy="46" r="7.5"/><circle cx="60" cy="46" r="7.5"/><path d="M47.5 46 H52.5"/></g>`;
+      break;
+    case "clerk":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#f1f4f8"/><path d="M42 69 L50 76 L58 69Z" fill="#d7dee8"/><path d="M48 76 L52 76 L54 94 L50 98 L46 94Z" fill="${accent}"/>`;
+      break;
+    case "guide":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#d6483a"/><path d="M34 69 Q50 86 66 69 L66 76 Q50 92 34 76Z" fill="#ffd23a"/>`;
+      hat = `<path d="M27 32 Q27 16 50 16 Q73 16 73 32Z" fill="#d6483a"/><rect x="23" y="30" width="54" height="6" rx="3" fill="#ffd23a"/>`;
+      break;
+    case "player":
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#cfd3d9"/><path d="M36 69 Q50 80 64 69 L62 78 Q50 86 38 78Z" fill="#aeb4bd"/>`;
+      break;
+    default:
+      body = `<path d="M8 100 Q8 70 50 68 Q92 70 92 100Z" fill="#f4f1ea"/><path d="M30 76 Q50 70 70 76 L72 100 H28Z" fill="${accent}"/><circle cx="50" cy="88" r="4" fill="#fff" opacity=".85"/>`;
+  }
+  const hairBack = female && !hat ? `<path d="M26 44 Q22 80 32 82 L32 50Z M74 44 Q78 80 68 82 L68 50Z" fill="${hair}"/>` : "";
+  const hairTop = hat ? "" : kind === "player" || !female ? `<path d="M27 44 Q24 18 50 17 Q76 18 73 44 Q70 30 58 28 Q44 34 34 30 Q28 34 27 44Z" fill="${hair}"/>` : `<path d="M26 46 Q22 14 50 14 Q78 14 74 46 Q70 28 50 26 Q30 28 26 46Z" fill="${hair}"/>`;
+  const smile = `<path d="M42 58 Q50 65 58 58" fill="none" stroke="#7a3a2a" stroke-width="2.2" stroke-linecap="round"/>`;
+  const brow = `<path d="M34 39 Q40 36 45 39 M55 39 Q60 36 66 39" fill="none" stroke="${hair}" stroke-width="2.2" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg0}"/><stop offset="1" stop-color="${bg1}"/></linearGradient></defs>
+<rect width="100" height="100" fill="url(#${gid})"/>
+${hairBack}${body}
+<rect x="44" y="58" width="12" height="14" rx="5" fill="${skin}"/>
+<ellipse cx="27.5" cy="48" rx="3.6" ry="5.4" fill="${skin}"/><ellipse cx="72.5" cy="48" rx="3.6" ry="5.4" fill="${skin}"/>
+<ellipse cx="50" cy="46" rx="22" ry="25" fill="${skin}"/>
+${hairTop}${hat}
+<ellipse cx="40" cy="47" rx="3" ry="3.8" fill="#1b2533"/><ellipse cx="60" cy="47" rx="3" ry="3.8" fill="#1b2533"/>
+<circle cx="41" cy="45.6" r="1.1" fill="#fff"/><circle cx="61" cy="45.6" r="1.1" fill="#fff"/>
+${brow}
+<ellipse cx="33.5" cy="56" rx="4" ry="2.6" fill="#ff8f8f" opacity=".35"/><ellipse cx="66.5" cy="56" rx="4" ry="2.6" fill="#ff8f8f" opacity=".35"/>
+${smile}${extra}
+</svg>`;
+}
+function tagIcon(kind) {
+  switch (kind) {
+    case "medical":
+      return "\u271A";
+    case "police":
+      return "\u2605";
+    case "worker":
+      return "\u2699";
+    case "prof":
+      return "\u270E";
+    case "clerk":
+      return "\u2630";
+    case "guide":
+      return "\u2691";
+    case "player":
+      return "\u263A";
+    default:
+      return "\u{1F6CD}";
+  }
+}
+
 // src/systems/choiceRing.ts
+function iconFor(ru, index) {
+  const t = ru.toLowerCase();
+  const rules = [
+    [/привет|здравств|добрый|доброе/, "\u{1F44B}"],
+    [/до свидания|пока|удачи/, "\u{1F44B}"],
+    [/спасибо|благодар/, "\u{1F64F}"],
+    [/сколько|цен|стоит|руб|дорог|дешев|оплат|скидк|карт/, "\u{1F4B0}"],
+    [/куп|возьму|беру|нужн|хочу|покаж|можно/, "\u{1F6D2}"],
+    [/где|как пройти|куда|найти|дорог/, "\u{1F9ED}"],
+    [/болит|боль|температур|кашл|врач|лечи|здоров|таблет|лекарств/, "\u{1F48A}"],
+    [/красив|милый|нрав|отличн|прекрасн|класс|здорово|замечательн|вкусн/, "\u2764\uFE0F"],
+    [/\bчто\b|\bкак\b|почему|зачем|когда|какой|какая|какие|расскаж|интересно|\?/, "\u2753"],
+    [/да,|^да\b|конечно|хорошо|согласен|ладно|понятно/, "\u{1F44D}"],
+    [/нет|не надо|не нужно|не могу/, "\u270B"],
+    [/учу|учусь|студент|урок|язык|русск/, "\u{1F4DA}"],
+    [/документ|паспорт|справк|заявлен|виза/, "\u{1F4C4}"]
+  ];
+  for (const [re, ico] of rules) if (re.test(t)) return ico;
+  return ["\u{1F4AC}", "\u{1F642}", "\u2728", "\u{1F50E}"][index % 4];
+}
 var CSS = `
 .cring{position:fixed;left:0;top:0;z-index:25;pointer-events:none;visibility:hidden;will-change:transform}
 .cring.on{visibility:visible}
-.cring-in{position:relative;width:100%;height:100%;opacity:0;transform:scale(.55);transition:opacity .28s ease,transform .32s cubic-bezier(.2,.9,.3,1.2)}
-.cring.on .cring-in{opacity:1;transform:none}
-.cring svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 8px 18px rgba(14,22,34,.35))}
-.cring path{pointer-events:auto;cursor:pointer;fill:rgba(255,253,248,.97);stroke:rgba(36,54,74,.28);stroke-width:2;transition:fill .15s ease;
+.cring-in{position:relative;width:100%;height:100%}
+.cring.on .cring-in{animation:cringIn .42s cubic-bezier(.2,.9,.3,1.15) both}
+.cring.out .cring-in{animation:cringOut .3s ease-in both}
+@keyframes cringIn{from{opacity:0;transform:scale(.6) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cringOut{to{opacity:0;transform:scale(1.14) translateY(-8px)}}
+.cring-s{position:absolute;inset:0;pointer-events:none;opacity:0;
+  transform:translate(calc(var(--dx)*-.45px),calc(var(--dy)*-.45px)) scale(.7);
+  transition:transform .22s cubic-bezier(.2,.9,.3,1.2),opacity .2s ease,filter .2s ease}
+.cring.on .cring-s{opacity:1;transform:none;transition-delay:calc(var(--i)*70ms + 60ms),calc(var(--i)*70ms + 60ms),0s}
+.cring.on .cring-s:hover,.cring.on .cring-s:focus-within{transform:translate(calc(var(--dx)*.05px),calc(var(--dy)*.05px)) scale(1.04);transition-delay:0s}
+.cring.out .cring-s{opacity:0;transition:opacity .25s ease,transform .25s ease;transition-delay:0s}
+.cring.out .cring-s.pk{opacity:1;transform:translate(calc(var(--dx)*.1px),calc(var(--dy)*.1px)) scale(1.1);filter:drop-shadow(0 0 10px rgba(255,196,64,.95))}
+.cring-s svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 6px 10px rgba(14,22,34,.32))}
+.cring-s path{pointer-events:auto;cursor:pointer;fill:#fdf6ea;stroke:#e9d6b5;stroke-width:2;transition:fill .15s ease,stroke .15s ease;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.cring path:hover,.cring path:focus-visible{fill:#d9eef6;outline:none}
-.cring path:active{fill:#b7dfee}
-.cring-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#1b2533;
+.cring-s:hover path,.cring-s path:focus-visible{fill:#fff3d4;stroke:#f2b73b;stroke-width:3;outline:none}
+.cring-s path:active,.cring-s.pk path{fill:#ffe7a8;stroke:#f2b73b;stroke-width:3}
+.cring-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#16264a;
   font-family:'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif}
-.cring-lab b{display:block;font-weight:700;line-height:1.22}
-.cring-lab i{display:none;font-style:normal;font-weight:400;color:#46607a;margin-top:3px;line-height:1.5;
+.cring-lab b{display:block;font-weight:800;line-height:1.2}
+.cring-lab i{display:none;font-style:normal;font-weight:500;color:#4a5f7c;margin-top:3px;line-height:1.5;
   font-family:Vazirmatn,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI','DejaVu Sans',sans-serif}
 .cring.tr .cring-lab i{display:block}
-.cring-num{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:18px;height:18px;border-radius:50%;
-  background:#2a7f9e;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
-@media (hover:none){.cring-num{display:none}}
-@media (prefers-reduced-motion:reduce){.cring-in{transition:opacity .01s}}
+.cring-num{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;
+  background:#1d3f86;color:#fff;font:800 12px/1 system-ui,sans-serif;display:grid;place-items:center;
+  box-shadow:0 2px 4px rgba(10,20,50,.35),0 0 0 2px #fdf6ea}
+.cring-ico{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.cring-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#2b4f9c,#13264f 70%);box-shadow:0 4px 12px rgba(8,16,40,.5),inset 0 0 0 3px rgba(255,255,255,.12);
+  display:grid;place-items:center;color:#f6e7c1}
+.cring.on .cring-hub{animation:cringHub 2.4s ease-in-out infinite}
+@keyframes cringHub{50%{box-shadow:0 4px 12px rgba(8,16,40,.5),inset 0 0 0 3px rgba(255,255,255,.12),0 0 0 6px rgba(242,183,59,.28)}}
+@media (hover:none){.cring-num{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.cring.on .cring-in,.cring.out .cring-in{animation:none}.cring-s,.cring.on .cring-s{transition:none}.cring.on .cring-hub{animation:none}}
 `;
 var NS = "http://www.w3.org/2000/svg";
+var PICK_MS = 380;
 var ChoiceRing = class {
   root;
   inner;
   size = 280;
   choices = [];
   onPick = null;
+  pickTimer = 0;
   rect = null;
   keyHandler = (e) => {
     if (!this.isOpen) return;
@@ -10039,7 +10191,7 @@ var ChoiceRing = class {
     window.addEventListener("keydown", this.keyHandler);
   }
   get isOpen() {
-    return this.root.classList.contains("on");
+    return this.root.classList.contains("on") && !this.root.classList.contains("out");
   }
   /** Screen rectangle currently covered by the ring (null when hidden). */
   get area() {
@@ -10050,36 +10202,53 @@ var ChoiceRing = class {
   }
   pick(i) {
     const cb = this.onPick;
-    if (!cb) return;
-    this.hide();
-    cb(i);
+    if (!cb || this.root.classList.contains("out")) return;
+    this.onPick = null;
+    this.root.classList.add("out");
+    this.inner.querySelectorAll(".cring-s")[i]?.classList.add("pk");
+    window.clearTimeout(this.pickTimer);
+    this.pickTimer = window.setTimeout(() => {
+      this.finishHide();
+      cb(i);
+    }, PICK_MS);
   }
-  show(choices, onPick) {
+  /** `maxDiameter` lets the caller shrink the ring on short screens. */
+  show(choices, onPick, maxDiameter = 260) {
+    window.clearTimeout(this.pickTimer);
+    this.root.classList.remove("out");
     this.choices = choices;
     this.onPick = onPick;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const R1 = Math.max(94, Math.min(124, Math.min(W, H) * 0.24));
-    const R0 = R1 * 0.34;
-    const rm = (R0 + R1) / 2;
+    const R1 = Math.max(70, Math.min(128, Math.min(W, H) * 0.25, maxDiameter / 2));
+    const R0 = R1 * 0.3;
+    const rm = (R0 + R1) / 2 + R1 * 0.02;
     this.size = R1 * 2;
     this.root.style.width = this.root.style.height = `${this.size}px`;
     this.inner.replaceChildren();
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", `${-R1} ${-R1} ${R1 * 2} ${R1 * 2}`);
-    this.inner.appendChild(svg);
     const n = choices.length;
     const step = Math.PI * 2 / n;
-    const gap = 0.045;
-    const labW = (R1 - R0) * (n <= 3 ? 1.5 : 1.25);
-    const fsRu = R1 >= 110 ? 13.5 : 12.5;
-    const fsTr = R1 >= 110 ? 11.5 : 10.5;
+    const gap = 0.06;
+    const compact = R1 < 100;
+    const labW = (R1 - R0) * (n <= 3 ? 1.35 : 1.15);
+    const fsRu = compact ? 11.5 : R1 >= 118 ? 14.5 : 13;
+    const fsTr = compact ? 10 : R1 >= 118 ? 12 : 11;
+    const badge = compact ? 18 : 22;
+    const icoSize = compact ? 16 : 22;
     const pt = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+    const at = (r, a) => [R1 + r * Math.cos(a), R1 + r * Math.sin(a)];
     choices.forEach((c, i) => {
       const mid = -Math.PI / 2 + i * step;
       const a0 = mid - step / 2 + gap;
       const a1 = mid + step / 2 - gap;
       const large = a1 - a0 > Math.PI ? 1 : 0;
+      const slice = document.createElement("div");
+      slice.className = "cring-s";
+      slice.style.setProperty("--i", String(i));
+      slice.style.setProperty("--dx", (Math.cos(mid) * 10).toFixed(1));
+      slice.style.setProperty("--dy", (Math.sin(mid) * 10).toFixed(1));
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", `${-R1} ${-R1} ${R1 * 2} ${R1 * 2}`);
       const path = document.createElementNS(NS, "path");
       path.setAttribute(
         "d",
@@ -10096,11 +10265,13 @@ var ChoiceRing = class {
         }
       });
       svg.appendChild(path);
+      slice.appendChild(svg);
       const lab = document.createElement("div");
       lab.className = "cring-lab";
       lab.style.width = `${labW}px`;
-      lab.style.left = `${R1 + rm * Math.cos(mid)}px`;
-      lab.style.top = `${R1 + rm * Math.sin(mid)}px`;
+      const [lx, ly] = at(rm, mid);
+      lab.style.left = `${lx}px`;
+      lab.style.top = `${ly}px`;
       const b = document.createElement("b");
       b.textContent = c.ru;
       b.style.fontSize = `${fsRu}px`;
@@ -10109,40 +10280,65 @@ var ChoiceRing = class {
       t.style.fontSize = `${fsTr}px`;
       t.dir = "rtl";
       lab.append(b, t);
-      this.inner.appendChild(lab);
+      slice.appendChild(lab);
       const num = document.createElement("div");
       num.className = "cring-num";
       num.textContent = String(i + 1);
-      num.style.left = `${R1 + (R1 - 12) * Math.cos(mid - step / 2 + 0.2)}px`;
-      num.style.top = `${R1 + (R1 - 12) * Math.sin(mid - step / 2 + 0.2)}px`;
-      this.inner.appendChild(num);
+      num.style.width = num.style.height = `${badge}px`;
+      num.style.fontSize = `${compact ? 11 : 12.5}px`;
+      const [nx, ny] = at(R1 - badge * 0.95, mid - step / 2 + (compact ? 0.3 : 0.26));
+      num.style.left = `${nx}px`;
+      num.style.top = `${ny}px`;
+      slice.appendChild(num);
+      const ico = document.createElement("div");
+      ico.className = "cring-ico";
+      ico.textContent = iconFor(c.ru, i);
+      ico.style.fontSize = `${icoSize}px`;
+      const [ix, iy] = at(R1 - icoSize * 1.05, mid + step / 2 - (compact ? 0.32 : 0.27));
+      ico.style.left = `${ix}px`;
+      ico.style.top = `${iy}px`;
+      slice.appendChild(ico);
+      this.inner.appendChild(slice);
     });
+    const hub = document.createElement("div");
+    hub.className = "cring-hub";
+    hub.textContent = "\u{1F4AC}";
+    hub.style.width = hub.style.height = `${R0 * 1.7}px`;
+    hub.style.fontSize = `${R0 * 0.8}px`;
+    this.inner.appendChild(hub);
     this.root.classList.remove("tr");
+    this.root.classList.remove("on");
+    void this.root.offsetWidth;
     this.root.classList.add("on");
   }
   setTranslation(on) {
     this.root.classList.toggle("tr", on);
   }
-  hide() {
-    this.root.classList.remove("on");
+  finishHide() {
+    this.root.classList.remove("on", "out");
     this.onPick = null;
     this.rect = null;
   }
-  /** Centre the ring above a point (screen px), keeping it inside the screen. */
-  placeAbove(ax, ay) {
+  hide() {
+    window.clearTimeout(this.pickTimer);
+    this.finishHide();
+  }
+  /** Centre the ring above a point (screen px), keeping it between `topSafe` and `bottomLimit`. */
+  placeAbove(ax, ay, topSafe = 76, bottomLimit = window.innerHeight - 6) {
     const W = window.innerWidth;
-    const H = window.innerHeight;
     const s = this.size;
     let cx = ax;
     let cy = ay - s / 2 - 10;
     cx = Math.max(s / 2 + 6, Math.min(W - s / 2 - 6, cx));
-    cy = Math.max(s / 2 + (W < 720 ? 134 : 76), Math.min(H - s / 2 - 6, cy));
+    cy = Math.min(cy, bottomLimit - s / 2);
+    cy = Math.max(cy, topSafe + s / 2);
     const l = cx - s / 2;
     const t = cy - s / 2;
     this.root.style.transform = `translate3d(${Math.round(l)}px,${Math.round(t)}px,0)`;
     this.rect = { l, t, r: l + s, b: t + s };
   }
   dispose() {
+    window.clearTimeout(this.pickTimer);
     window.removeEventListener("keydown", this.keyHandler);
     this.root.remove();
   }
@@ -10240,50 +10436,86 @@ var SWITCH_MARGIN_BUSY = 3.5;
 var HEAD_OFFSET_Y = 0.55;
 var FALLBACK_HEAD_Y = 1.9;
 var TRANSLATION_MS = 7e3;
+var TYPE_MS = 24;
 var CSS2 = `
-.npc-dlg{position:fixed;left:0;top:0;z-index:20;pointer-events:none;width:min(340px,calc(100vw - 24px));
-  will-change:transform;visibility:hidden}
-.npc-dlg.on{visibility:visible}
-.npc-dlg-card{position:relative;background:rgba(255,253,248,.97);color:#1b2533;border:2px solid rgba(36,54,74,.22);
-  border-radius:16px;padding:10px 14px 9px;box-shadow:0 10px 28px rgba(14,22,34,.28);pointer-events:auto;cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  opacity:0;transform:translateY(8px) scale(.96);transform-origin:var(--tail-x,50%) 100%;
-  transition:opacity .32s ease,transform .32s ease}
-.npc-dlg.on .npc-dlg-card{opacity:1;transform:none}
-.npc-dlg:not(.on) .npc-dlg-card{pointer-events:none}
-.npc-dlg-card::after{content:"";position:absolute;left:var(--tail-x,50%);bottom:-11px;width:18px;height:18px;
-  margin-left:-9px;background:rgba(255,253,248,.97);border-right:2px solid rgba(36,54,74,.22);
-  border-bottom:2px solid rgba(36,54,74,.22);transform:rotate(45deg);border-bottom-right-radius:4px}
-.npc-dlg.below .npc-dlg-card{transform-origin:var(--tail-x,50%) 0}
-.npc-dlg.below .npc-dlg-card::after{bottom:auto;top:-11px;border:0;border-left:2px solid rgba(36,54,74,.22);
-  border-top:2px solid rgba(36,54,74,.22);border-bottom-right-radius:0;border-top-left-radius:4px}
-.npc-dlg.detached .npc-dlg-card::after{display:none}
-.npc-dlg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.npc-dlg-name{font:700 11px/1.2 'DejaVu Sans',system-ui,sans-serif;letter-spacing:1.1px;text-transform:uppercase;color:#2a7f9e}
-.npc-dlg-say{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-  background:#e8f3f8;color:#2a7f9e;font-size:15px;cursor:pointer;flex:none}
-.npc-dlg-say:active{background:#cfe6f0}
-.npc-dlg-you{margin:0 0 6px;padding:5px 9px;border-radius:10px;background:#e8f3f8;color:#24566b;
-  font:600 clamp(13.5px,3.6vw,15px)/1.35 'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif}
-.npc-dlg-you i{display:none;font-style:normal;font-weight:400;margin-top:2px;line-height:1.6;
-  font-family:Vazirmatn,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI','DejaVu Sans',sans-serif}
-.npc-dlg.tr-on .npc-dlg-you i{display:block}
-.npc-dlg-ru{font:700 clamp(17px,4.6vw,20px)/1.4 'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif;color:#1b2533}
-.npc-dlg-ru p{margin:0 0 2px}
-.npc-dlg-tr{display:none;margin-top:7px;padding-top:6px;border-top:1px solid rgba(36,54,74,.16);
-  font:400 clamp(13.5px,3.7vw,15px)/1.75 Vazirmatn,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI','DejaVu Sans',system-ui,sans-serif;
-  color:#44566b}
+.npc-dlg{position:fixed;left:50%;bottom:var(--dock-b,18px);z-index:20;pointer-events:none;
+  width:min(780px,calc(100vw - 24px - var(--dock-r,0px)));display:flex;align-items:flex-end;gap:12px;
+  transform:translate(-50%,calc(100% + 40px));opacity:0;visibility:hidden;
+  transition:transform .5s cubic-bezier(.2,.9,.25,1.08),opacity .3s ease,visibility 0s linear .5s}
+.npc-dlg.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
+.npc-dlg-card{position:relative;flex:1;min-width:0;box-sizing:border-box;pointer-events:auto;cursor:pointer;
+  min-height:clamp(86px,13vh,112px);padding:clamp(12px,2.2vh,18px) 46px clamp(10px,1.8vh,16px) clamp(96px,18vw,142px);
+  background:linear-gradient(180deg,#fffaf0,#fbf0dc);color:#16264a;border:3px solid #fff;border-radius:30px;
+  box-shadow:0 0 0 2px rgba(22,38,74,.55),0 14px 30px rgba(8,16,40,.38);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .35s ease,box-shadow .35s ease}
+.npc-dlg.you .npc-dlg-card{background:linear-gradient(180deg,#f2fbff,#dff2fa)}
+.npc-dlg:not(.on) .npc-dlg-card,.npc-dlg:not(.on) .dlg-go{pointer-events:none}
+.dlg-portrait{position:absolute;left:clamp(10px,1.6vw,16px);bottom:clamp(8px,1.6vh,14px);top:calc(-1 * clamp(10px,2vh,18px));
+  width:clamp(68px,13vw,112px);border-radius:24px;overflow:hidden;border:3px solid #fff;
+  box-shadow:0 0 0 2px rgba(22,38,74,.55),0 6px 14px rgba(8,16,40,.3);background:#cfe0fb}
+.dlg-portrait svg{display:block;width:100%;height:100%}
+.dlg-portrait svg{object-fit:cover}
+.dlg-tag{position:absolute;left:clamp(92px,17.5vw,136px);top:calc(-1 * clamp(14px,2.4vh,19px));display:flex;align-items:center;gap:7px;
+  max-width:calc(100% - clamp(104px,19vw,150px));padding:clamp(5px,.9vh,8px) clamp(12px,2vw,18px) clamp(5px,.9vh,8px) clamp(9px,1.5vw,13px);
+  border-radius:16px 16px 4px 16px;background:linear-gradient(180deg,#25427f,#142a58);color:#fff;
+  box-shadow:0 0 0 2px #fff,0 5px 12px rgba(8,16,40,.35)}
+.npc-dlg.you .dlg-tag{background:linear-gradient(180deg,#1f8aa8,#126a86)}
+.dlg-tag-ico{font-size:clamp(14px,2.4vw,18px);line-height:1;color:#ffd678}
+.npc-dlg-name{font:800 clamp(14px,2.5vw,19px)/1.15 'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.npc-dlg-ru{margin-top:clamp(2px,.6vh,6px);font:800 clamp(17px,3.1vw,28px)/1.32 'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif;color:#16264a}
+.npc-dlg-ru p{margin:0 0 3px}
+.npc-dlg-ru .rest{visibility:hidden}
+.npc-dlg-tr{display:none;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(22,38,74,.25);
+  font:500 clamp(14px,2.4vw,19px)/1.75 Vazirmatn,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI','DejaVu Sans',system-ui,sans-serif;color:#3d5272}
 .npc-dlg.tr-on .npc-dlg-tr{display:block}
 .npc-dlg-tr[dir=rtl]{text-align:right}
 .npc-dlg-tr p{margin:0}
-.npc-dlg-hint{margin-top:6px;font:400 11px/1.4 Tahoma,'Segoe UI','DejaVu Sans',system-ui,sans-serif;color:#8493a3;text-align:center}
-.npc-dlg.tr-on .npc-dlg-hint{display:none}
-.npc-dlg-bar{display:none;height:3px;margin-top:6px;border-radius:2px;background:#cfe1ea;overflow:hidden}
+.npc-dlg-hint{position:absolute;left:clamp(96px,18vw,142px);bottom:3px;font:400 11px/1.3 Tahoma,'Segoe UI','DejaVu Sans',system-ui,sans-serif;color:#8d98aa;opacity:.9}
+.npc-dlg.tr-on .npc-dlg-hint,.npc-dlg.you .npc-dlg-hint{display:none}
+.npc-dlg-bar{display:none;position:absolute;left:clamp(96px,18vw,142px);right:46px;bottom:7px;height:4px;border-radius:2px;background:rgba(22,38,74,.15);overflow:hidden}
 .npc-dlg.tr-on .npc-dlg-bar{display:block}
-.npc-dlg-bar::after{content:"";display:block;height:100%;background:#2a7f9e;transform-origin:left;
+.npc-dlg-bar::after{content:"";display:block;height:100%;background:#f2b73b;transform-origin:left;
   animation:npcBar ${TRANSLATION_MS}ms linear forwards}
 @keyframes npcBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.npc-dlg-card{transition:opacity .01s}}
+.npc-dlg-say{all:unset;box-sizing:border-box;position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(22,38,74,.08);color:#25427f;font-size:15px;cursor:pointer}
+.npc-dlg-say:active{background:rgba(22,38,74,.2)}
+.dlg-next{position:absolute;right:16px;bottom:12px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:13px solid #16264a;opacity:0;transform:translateY(0)}
+.npc-dlg.typed .dlg-next{opacity:.9;animation:dlgBob 1s ease-in-out infinite}
+@keyframes dlgBob{50%{transform:translateY(5px)}}
+.dlg-go{all:unset;box-sizing:border-box;flex:none;pointer-events:auto;cursor:pointer;width:clamp(56px,9vw,76px);height:clamp(56px,9vw,76px);border-radius:50%;
+  display:grid;place-items:center;color:#fff;font:900 clamp(30px,5vw,42px)/1 system-ui,sans-serif;padding-bottom:4px;
+  background:radial-gradient(circle at 35% 28%,#ffcf5a,#f19a1a 72%);box-shadow:0 0 0 3px #fff,0 0 0 5px rgba(22,38,74,.5),0 8px 16px rgba(8,16,40,.4);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,opacity .25s ease}
+.dlg-go:active{transform:scale(.9)}
+.npc-dlg.choosing .dlg-go{opacity:.5;filter:saturate(.7)}
+.npc-dlg-card.swap .dlg-portrait{animation:dlgPop .45s cubic-bezier(.2,.9,.3,1.25) both}
+.npc-dlg-card.swap .dlg-tag{animation:dlgTag .4s cubic-bezier(.2,.9,.3,1.1) both}
+.npc-dlg-card.swap .npc-dlg-ru{animation:dlgTxt .35s ease both}
+@keyframes dlgPop{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dlgTag{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes dlgTxt{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.dlg-mark{position:fixed;left:0;top:0;z-index:19;pointer-events:none;visibility:hidden;will-change:transform}
+.dlg-mark.on{visibility:visible}
+.dlg-mark>div{transform:translate(-50%,-100%);min-width:34px;height:30px;padding:0 9px;border-radius:15px;background:#fffaf0;color:#16264a;
+  display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(22,38,74,.5),0 5px 10px rgba(8,16,40,.3);
+  animation:dlgMark 1.6s ease-in-out infinite}
+.dlg-mark.you>div{background:#dff2fa}
+.dlg-mark>div::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);
+  border-radius:0 0 4px 0;box-shadow:2px 2px 0 1px rgba(255,255,255,.9)}
+.dlg-mark i{display:none;width:6px;height:6px;border-radius:50%;background:#25427f;animation:dlgDot .9s ease-in-out infinite}
+.dlg-mark i:nth-child(2){animation-delay:.15s}.dlg-mark i:nth-child(3){animation-delay:.3s}
+.dlg-mark.talk i{display:block}.dlg-mark.talk span{display:none}
+@keyframes dlgMark{50%{transform:translate(-50%,calc(-100% - 4px))}}
+@keyframes dlgDot{50%{transform:translateY(-4px);opacity:.5}}
+@media (pointer:coarse) and (orientation:portrait){.npc-dlg{--dock-b:136px}}
+@media (pointer:coarse) and (orientation:landscape){.npc-dlg{--dock-b:10px;--dock-r:128px;left:12px;transform:translate(0,calc(100% + 40px))}
+  .npc-dlg.on{transform:none}}
+@media (max-width:520px){.npc-dlg{gap:8px}.npc-dlg-card{border-radius:24px}.dlg-portrait{border-radius:18px}}
+@media (max-height:420px){.npc-dlg-ru{font-size:clamp(15px,2.6vw,20px)}.npc-dlg-card{min-height:74px;padding-top:10px;padding-bottom:8px}}
+@media (prefers-reduced-motion:reduce){.npc-dlg,.dlg-mark>div,.npc-dlg-card *{animation:none!important;transition:opacity .01s!important}.npc-dlg.typed .dlg-next{animation:none}}
 `;
 var DialoguePanel = class {
   constructor(parent, camera, npcs, stores, opts) {
@@ -10302,12 +10534,29 @@ var DialoguePanel = class {
     this.root.id = "npc-dialogue";
     this.root.setAttribute("role", "status");
     this.root.setAttribute("aria-live", "polite");
-    const card = document.createElement("div");
-    card.className = "npc-dlg-card";
-    const head = document.createElement("div");
-    head.className = "npc-dlg-head";
-    this.nameEl = document.createElement("div");
+    this.card = document.createElement("div");
+    this.card.className = "npc-dlg-card";
+    this.portraitEl = document.createElement("div");
+    this.portraitEl.className = "dlg-portrait";
+    const tag = document.createElement("div");
+    tag.className = "dlg-tag";
+    this.tagIcoEl = document.createElement("span");
+    this.tagIcoEl.className = "dlg-tag-ico";
+    this.nameEl = document.createElement("span");
     this.nameEl.className = "npc-dlg-name";
+    tag.append(this.tagIcoEl, this.nameEl);
+    this.ruEl = document.createElement("div");
+    this.ruEl.className = "npc-dlg-ru";
+    this.ruEl.lang = "ru";
+    this.trEl = document.createElement("div");
+    this.trEl.className = "npc-dlg-tr";
+    const hint = document.createElement("div");
+    hint.className = "npc-dlg-hint";
+    hint.textContent = "\u{1F446} \u0628\u0631\u0627\u06CC \u062F\u06CC\u062F\u0646 \u062A\u0631\u062C\u0645\u0647 \u0628\u0632\u0646";
+    const bar = document.createElement("div");
+    bar.className = "npc-dlg-bar";
+    const next = document.createElement("div");
+    next.className = "dlg-next";
     this.sayBtn = document.createElement("button");
     this.sayBtn.type = "button";
     this.sayBtn.className = "npc-dlg-say";
@@ -10317,53 +10566,69 @@ var DialoguePanel = class {
       e.stopPropagation();
       this.replay();
     });
-    head.append(this.nameEl, this.sayBtn);
-    this.youEl = document.createElement("div");
-    this.youEl.className = "npc-dlg-you";
-    this.youRu = document.createElement("span");
-    this.youTr = document.createElement("i");
-    this.youTr.dir = "rtl";
-    this.youEl.append(this.youRu, this.youTr);
-    this.ruEl = document.createElement("div");
-    this.ruEl.className = "npc-dlg-ru";
-    this.ruEl.lang = "ru";
-    this.trEl = document.createElement("div");
-    this.trEl.className = "npc-dlg-tr";
-    const hint = document.createElement("div");
-    hint.className = "npc-dlg-hint";
-    hint.textContent = "\u{1F446} \u0628\u0631\u0627\u06CC \u062F\u06CC\u062F\u0646 \u062A\u0631\u062C\u0645\u0647 \u0628\u0632\u0646";
-    this.barEl = document.createElement("div");
-    this.barEl.className = "npc-dlg-bar";
-    card.append(head, this.youEl, this.ruEl, this.trEl, hint, this.barEl);
-    this.root.appendChild(card);
+    this.card.append(this.portraitEl, tag, this.ruEl, this.trEl, hint, bar, this.sayBtn, next);
+    this.goBtn = document.createElement("button");
+    this.goBtn.type = "button";
+    this.goBtn.className = "dlg-go";
+    this.goBtn.textContent = "\u203A";
+    this.goBtn.setAttribute("aria-label", "\u0414\u0430\u043B\u0435\u0435");
+    this.goBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.go();
+    });
+    this.root.append(this.card, this.goBtn);
     parent.appendChild(this.root);
-    card.addEventListener("click", () => this.revealTranslation());
+    this.markNpc = this.makeMark("");
+    this.markYou = this.makeMark("you");
+    parent.append(this.markNpc, this.markYou);
+    this.card.addEventListener("click", () => this.revealTranslation());
     this.ring = new ChoiceRing(parent);
     window.addEventListener("resize", this.measure);
     for (const s of stores) this.storeById.set(s.def.id, s);
+    this.measure();
   }
   root;
+  card;
+  portraitEl;
+  tagIcoEl;
   nameEl;
-  sayBtn;
-  youEl;
-  youRu;
-  youTr;
   ruEl;
   trEl;
-  barEl;
+  sayBtn;
+  goBtn;
+  markNpc;
+  markYou;
   ring;
   activeId = null;
+  dismissedId = null;
   dialogue = null;
   phase = "closed";
+  mode = "npc";
+  npcTitle = "";
   currentLines = [];
   currentVoice = voiceFor("x");
-  width = 320;
-  height = 120;
+  dockH = 110;
+  dockB = 18;
   trTimer = 0;
+  typeTimer = 0;
+  flowId = 0;
+  // bumps whenever the conversation is cut short, so stale callbacks do nothing
+  speaker = null;
   speaking = false;
   storeById = /* @__PURE__ */ new Map();
   tmp = new THREE19.Vector3();
   tmp2 = new THREE19.Vector3();
+  reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  makeMark(extra) {
+    const m = document.createElement("div");
+    m.className = `dlg-mark ${extra}`.trim();
+    const b = document.createElement("div");
+    const sp = document.createElement("span");
+    sp.textContent = extra === "you" ? "\u{1F642}" : "\u{1F4AC}";
+    b.append(sp, document.createElement("i"), document.createElement("i"), document.createElement("i"));
+    m.appendChild(b);
+    return m;
+  }
   get currentId() {
     return this.activeId;
   }
@@ -10374,11 +10639,16 @@ var DialoguePanel = class {
     return this.phase;
   }
   measure = () => {
-    this.width = this.root.offsetWidth || 320;
-    this.height = this.root.offsetHeight || 120;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+    this.dockB = touch ? H > W ? 136 : 10 : 18;
+    this.root.style.setProperty("--dock-b", `${this.dockB}px`);
+    this.dockH = this.card.offsetHeight || 110;
   };
   // ---------------------------------------------------------------- translation (7 s)
   revealTranslation() {
+    this.finishTyping();
     window.clearTimeout(this.trTimer);
     this.root.classList.remove("tr-on");
     void this.root.offsetWidth;
@@ -10393,14 +10663,51 @@ var DialoguePanel = class {
     this.ring.setTranslation(false);
     this.measure();
   }
-  // ---------------------------------------------------------------- text + voice
+  // ---------------------------------------------------------------- text (typewriter) + voice
+  typedSpans = [];
+  finishTyping() {
+    window.clearInterval(this.typeTimer);
+    this.typeTimer = 0;
+    for (const t of this.typedSpans) {
+      t.shown.textContent = t.full;
+      t.rest.textContent = "";
+    }
+    this.typedSpans = [];
+    this.root.classList.add("typed");
+  }
+  startTyping() {
+    window.clearInterval(this.typeTimer);
+    this.root.classList.remove("typed");
+    if (this.reduceMotion) {
+      this.finishTyping();
+      return;
+    }
+    const total = this.typedSpans.reduce((n, t) => n + t.full.length, 0);
+    const t0 = performance.now();
+    this.typeTimer = window.setInterval(() => {
+      let left = Math.min(total, Math.floor((performance.now() - t0) / TYPE_MS));
+      for (const t of this.typedSpans) {
+        const k = Math.max(0, Math.min(t.full.length, left));
+        left -= t.full.length;
+        t.shown.textContent = t.full.slice(0, k);
+        t.rest.textContent = t.full.slice(k);
+      }
+      if (performance.now() - t0 >= total * TYPE_MS) this.finishTyping();
+    }, 30);
+  }
   showLines(lines) {
     this.currentLines = lines;
     const lang = getTranslationLang();
+    this.typedSpans = [];
     this.ruEl.replaceChildren(
       ...lines.map((l) => {
         const p = document.createElement("p");
-        p.textContent = l.ru;
+        const shown = document.createElement("span");
+        const rest = document.createElement("span");
+        rest.className = "rest";
+        rest.textContent = l.ru;
+        p.append(shown, rest);
+        this.typedSpans.push({ shown, rest, full: l.ru });
         return p;
       })
     );
@@ -10413,7 +10720,23 @@ var DialoguePanel = class {
         return p;
       })
     );
+    this.startTyping();
     this.measure();
+  }
+  /** Who is on the portrait / name tag: the person or the player. */
+  setMode(mode, animate = true) {
+    this.mode = mode;
+    const id = mode === "you" ? "player" : this.activeId ?? "x";
+    const kind = avatarKindFor(id);
+    this.portraitEl.innerHTML = avatarSvg(id, kind);
+    this.tagIcoEl.textContent = tagIcon(kind);
+    this.nameEl.textContent = mode === "you" ? "\u0412\u044B" : this.npcTitle;
+    this.root.classList.toggle("you", mode === "you");
+    if (animate) {
+      this.card.classList.remove("swap");
+      void this.card.offsetWidth;
+      this.card.classList.add("swap");
+    }
   }
   setSpeaking(on) {
     if (this.speaking === on) return;
@@ -10422,46 +10745,95 @@ var DialoguePanel = class {
   }
   say(text, who, then) {
     this.setSpeaking(true);
+    this.speaker = who === "npc" ? "npc" : "you";
     this.opts.voice.speak(text, who === "npc" ? this.currentVoice : PLAYER_VOICE, () => {
       this.setSpeaking(false);
+      this.speaker = null;
       then();
     });
   }
+  stopVoice() {
+    this.opts.voice.cancel();
+    this.setSpeaking(false);
+    this.speaker = null;
+  }
   replay() {
-    if (!this.activeId) return;
+    if (!this.activeId || this.phase === "closed") return;
     this.ring.hide();
+    this.root.classList.remove("choosing");
+    const id = ++this.flowId;
     const wasPhase = this.phase;
-    this.say(this.currentLines.map((l) => l.ru).join(" "), "npc", () => {
+    this.say(this.currentLines.map((l) => l.ru).join(" "), this.mode === "you" ? "player" : "npc", () => {
+      if (id !== this.flowId) return;
       if (wasPhase === "greeting" || wasPhase === "choose") this.showChoices();
     });
   }
+  /** Orange round button: skip what is being said / go on / finish. */
+  go() {
+    if (!this.activeId) return;
+    this.finishTyping();
+    if (this.phase === "greeting") {
+      this.flowId++;
+      this.stopVoice();
+      this.showChoices();
+    } else if (this.phase === "reply") {
+      const id = this.activeId;
+      if (this.mode === "you" && this.pending) {
+        const next = this.pending;
+        this.stopVoice();
+        next();
+      } else {
+        this.flowId++;
+        this.stopVoice();
+        if (this.activeId === id) this.phase = "done";
+        this.dismiss();
+      }
+    } else if (this.phase === "done") {
+      this.dismiss();
+    }
+  }
+  dismiss() {
+    this.dismissedId = this.activeId;
+    this.close();
+  }
   // ---------------------------------------------------------------- conversation flow
+  pending = null;
   open(npc) {
     const dlg2 = dialogueFor(npc.id);
     if (!dlg2) return;
     const wasOpen = this.root.classList.contains("on");
+    const flow = ++this.flowId;
     this.activeId = npc.id;
     this.dialogue = dlg2;
     this.currentVoice = voiceFor(npc.id);
     this.phase = "greeting";
+    this.pending = null;
     this.hideTranslation();
     this.ring.hide();
-    this.youEl.style.display = "none";
+    this.root.classList.remove("choosing");
     const store = this.storeById.get(npc.id);
-    this.nameEl.textContent = store ? store.def.name : this.opts.labelFor?.(npc.id) ?? "";
-    this.nameEl.style.display = this.nameEl.textContent ? "" : "none";
+    this.npcTitle = (store ? store.def.name : this.opts.labelFor?.(npc.id)) || "\u0421\u043E\u0431\u0435\u0441\u0435\u0434\u043D\u0438\u043A";
+    this.setMode("npc", true);
     this.showLines(dlg2.greeting);
+    this.measure();
     if (!wasOpen) this.root.classList.add("on");
     this.say(dlg2.greeting.map((l) => l.ru).join(" "), "npc", () => {
-      if (this.activeId === npc.id && this.phase === "greeting") this.showChoices();
+      if (flow === this.flowId && this.activeId === npc.id && this.phase === "greeting") this.showChoices();
     });
   }
   showChoices() {
     if (!this.dialogue) return;
     this.phase = "choose";
+    this.finishTyping();
+    this.measure();
+    const H = window.innerHeight;
+    const topSafe = window.innerWidth < 720 ? 134 : 84;
+    const avail = H - this.dockB - this.dockH - 14 - topSafe;
+    this.root.classList.add("choosing");
     this.ring.show(
       this.dialogue.choices.map((c) => ({ ru: c.ru, tr: translationOf(c) })),
-      (i) => this.pick(i)
+      (i) => this.pick(i),
+      Math.max(150, Math.min(260, avail))
     );
     if (this.root.classList.contains("tr-on")) this.ring.setTranslation(true);
   }
@@ -10470,27 +10842,40 @@ var DialoguePanel = class {
     const id = this.activeId;
     if (!dlg2 || !id) return;
     const choice = dlg2.choices[i];
+    const flow = ++this.flowId;
     this.phase = "reply";
-    this.youRu.textContent = `\u2014 ${choice.ru}`;
-    this.youTr.textContent = translationOf(choice);
-    this.youEl.style.display = "";
-    this.showLines(choice.reply);
-    this.say(choice.ru, "player", () => {
-      if (this.activeId !== id) return;
+    this.root.classList.remove("choosing");
+    this.hideTranslation();
+    this.setMode("you", true);
+    this.showLines([choice]);
+    const npcTurn = () => {
+      if (flow !== this.flowId || this.activeId !== id || this.pending !== npcTurn) return;
+      this.pending = null;
+      this.setMode("npc", true);
+      this.showLines(choice.reply);
       this.say(choice.reply.map((l) => l.ru).join(" "), "npc", () => {
-        if (this.activeId === id) this.phase = "done";
+        if (flow === this.flowId && this.activeId === id) this.phase = "done";
       });
+    };
+    this.pending = npcTurn;
+    this.say(choice.ru, "player", () => {
+      if (flow !== this.flowId || this.activeId !== id) return;
+      window.setTimeout(npcTurn, 220);
     });
   }
   close() {
-    this.opts.voice.cancel();
-    this.setSpeaking(false);
+    this.flowId++;
+    this.stopVoice();
     this.ring.hide();
     this.hideTranslation();
+    window.clearInterval(this.typeTimer);
     this.activeId = null;
     this.dialogue = null;
+    this.pending = null;
     this.phase = "closed";
-    this.root.classList.remove("on");
+    this.root.classList.remove("on", "choosing", "you");
+    this.markNpc.classList.remove("on", "talk");
+    this.markYou.classList.remove("on", "talk");
   }
   // ---------------------------------------------------------------- who is close enough?
   scoreFor(npc, px, pz, wasActive) {
@@ -10531,6 +10916,14 @@ var DialoguePanel = class {
         bestNpc = npc;
       }
     }
+    if (this.dismissedId) {
+      const dn = this.npcs.find((n) => n.id === this.dismissedId);
+      if (!dn || this.scoreFor(dn, playerX, playerZ, false) === Infinity) this.dismissedId = null;
+      else if (bestNpc && bestNpc.id === this.dismissedId) {
+        bestNpc = null;
+        bestScore = Infinity;
+      }
+    }
     let chosen;
     if (curNpc && curScore < Infinity) {
       chosen = curNpc;
@@ -10548,15 +10941,15 @@ var DialoguePanel = class {
   }
   place(npc) {
     this.camera.updateMatrixWorld();
-    let ringArea = null;
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const topSafe = W < 720 ? 134 : 84;
+    this.opts.getPlayerAnchor(this.tmp2);
+    this.tmp2.project(this.camera);
+    const px = (this.tmp2.x * 0.5 + 0.5) * W;
+    const py = (-this.tmp2.y * 0.5 + 0.5) * H;
     if (this.ring.isOpen) {
-      this.opts.getPlayerAnchor(this.tmp2);
-      this.tmp2.project(this.camera);
-      this.ring.placeAbove(
-        (this.tmp2.x * 0.5 + 0.5) * window.innerWidth,
-        (-this.tmp2.y * 0.5 + 0.5) * window.innerHeight
-      );
-      ringArea = this.ring.area;
+      this.ring.placeAbove(px, py, topSafe, H - this.dockB - this.dockH - 12);
     }
     if (npc.head) {
       npc.head.getWorldPosition(this.tmp);
@@ -10565,55 +10958,24 @@ var DialoguePanel = class {
       this.tmp.set(npc.x, FALLBACK_HEAD_Y, npc.z);
     }
     this.tmp.project(this.camera);
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    if (this.tmp.z > 1) return;
-    const ax = (this.tmp.x * 0.5 + 0.5) * W;
-    const ay = (-this.tmp.y * 0.5 + 0.5) * H;
-    const w = this.width;
-    const h = this.height;
-    const margin = 12;
-    const tail = 14;
-    const topSafe = W < 720 ? 134 : 84;
-    const botSafe = 20;
-    let left = Math.max(margin, Math.min(W - margin - w, ax - w / 2));
-    let top = ay - h - tail;
-    let below = false;
-    let detached = false;
-    if (top < topSafe) {
-      this.tmp.set(npc.x, 0, npc.z).project(this.camera);
-      top = (-this.tmp.y * 0.5 + 0.5) * H + tail;
-      below = true;
-    }
-    top = Math.max(topSafe, Math.min(H - botSafe - h, top));
-    if (ringArea) {
-      const hit = (l, t) => l < ringArea.r && l + w > ringArea.l && t < ringArea.b && t + h > ringArea.t;
-      if (hit(left, top)) {
-        const toLeft = ringArea.l - 10 - w;
-        const toRight = ringArea.r + 10;
-        if (toLeft >= margin) left = toLeft;
-        else if (toRight + w <= W - margin) left = toRight;
-        else {
-          const above = ringArea.t - 10 - h;
-          if (above >= topSafe) {
-            top = above;
-            below = false;
-          } else {
-            top = Math.min(H - botSafe - h, ringArea.b + 10);
-            detached = true;
-          }
-        }
-      }
-    }
-    this.root.classList.toggle("detached", detached);
-    this.root.classList.toggle("below", below);
-    const tailX = Math.max(22, Math.min(w - 22, ax - left));
-    this.root.style.setProperty("--tail-x", `${tailX}px`);
-    this.root.style.transform = `translate3d(${Math.round(left)}px,${Math.round(top)}px,0)`;
+    const nx = (this.tmp.x * 0.5 + 0.5) * W;
+    const ny = (-this.tmp.y * 0.5 + 0.5) * H;
+    const npcVisible = this.tmp.z < 1 && ny > topSafe && nx > 10 && nx < W - 10;
+    const npcTalking = this.speaker === "npc";
+    this.markNpc.classList.toggle("on", npcVisible && this.phase !== "closed");
+    this.markNpc.classList.toggle("talk", npcTalking);
+    this.markNpc.style.transform = `translate3d(${Math.round(nx)}px,${Math.round(ny)}px,0)`;
+    const youTalking = this.speaker === "you";
+    this.markYou.classList.toggle("on", youTalking && this.tmp2.z < 1);
+    this.markYou.classList.toggle("talk", youTalking);
+    this.markYou.style.transform = `translate3d(${Math.round(px)}px,${Math.round(py)}px,0)`;
   }
   dispose() {
     window.removeEventListener("resize", this.measure);
+    window.clearInterval(this.typeTimer);
     this.ring.dispose();
+    this.markNpc.remove();
+    this.markYou.remove();
     this.root.remove();
   }
 };
