@@ -18463,14 +18463,15 @@ const R=(a,b)=>a+Math.random()*(b-a);
 /* three depth layers: far (thin, slow) to near (long, fast) */
 const LY=[{n:.55,len:[9,16],v:[520,680],w:.7,a:.28},{n:.32,len:[18,28],v:[800,1000],w:1.1,a:.42},{n:.13,len:[32,50],v:[1150,1450],w:1.8,a:.55}];
 function drop(l,top){return{l,x:R(-.1,1.25)*W,y:top?R(-.25,0)*H:R(0,H),len:R(...LY[l].len),v:R(...LY[l].v),end:R(.7,1.05)*H}}
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!=W||h!=H){W=w;H=h;const k=Math.min(2,devicePixelRatio||1);cv.width=w*k;cv.height=h*k;x.setTransform(k,0,0,k,0,0);
- const N=Math.min(650,Math.round(w*h/1100));D=[];LY.forEach((l,i)=>{for(let j=0;j<N*l.n;j++)D.push(drop(i))});P=[]}return true}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!=W||h!=H){W=w;H=h;const k=1;cv.width=w*k;cv.height=h*k;x.setTransform(k,0,0,k,0,0);
+ const N=Math.min(300,Math.round(w*h/1800));D=[];LY.forEach((l,i)=>{for(let j=0;j<N*l.n;j++)D.push(drop(i))});P=[]}return true}
 function frame(t){
  const box=document.querySelector('#m .hx-rain');
- if(!box||document.documentElement.dataset.mode=='dark'||document.hidden||!box.offsetParent){last=0;return setTimeout(()=>requestAnimationFrame(frame),500)}
+ if(!box||document.documentElement.dataset.mode=='dark'||document.hidden||!box.offsetParent||document.documentElement.classList.contains('mall-open')){last=0;return setTimeout(()=>requestAnimationFrame(frame),500)}
  if(!cv||cv.parentNode!==box){cv=document.createElement('canvas');box.appendChild(cv);x=cv.getContext('2d');W=H=0}
+ if(last&&t-last<32)return requestAnimationFrame(frame);
  if(!size())return requestAnimationFrame(frame);
- const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;
+ const dt=Math.min(.07,last?(t-last)/1000:.033);last=t;
  const wind=.2+.07*Math.sin(t/3100)+.04*Math.sin(t/1300);
  x.clearRect(0,0,W,H);x.lineCap='round';
  LY.forEach((l,i)=>{x.beginPath();x.lineWidth=l.w;x.strokeStyle='rgba(222,236,255,'+l.a+')';
@@ -18596,7 +18597,9 @@ const st=document.createElement('style');st.id='mall-css';st.textContent=`
 #mall-ov .mo-ld{position:absolute;inset:0;display:grid;place-items:center;color:#142D4E;font:800 1rem system-ui,sans-serif;text-align:center;padding:24px}
 #mall-ov .mo-x{all:unset;box-sizing:border-box;position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top,0px));inset-inline-end:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;cursor:pointer;color:#fff;background:rgba(14,24,52,.78);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #mall-ov .mo-x:focus-visible{outline:2px solid #E7B65B;outline-offset:2px}
-html.mall-open,html.mall-open body{overflow:hidden!important}`;
+html.mall-open,html.mall-open body{overflow:hidden!important}
+html.mall-open body>*:not(#mall-ov){visibility:hidden!important}
+html.mall-open *{animation-play-state:paused!important}`;
 document.head.appendChild(st);
 let ov=null,pushed=false;
 function openMall(){if(ov)return;
