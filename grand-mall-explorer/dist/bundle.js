@@ -2237,7 +2237,7 @@ var require_howler = __commonJS({
 });
 
 // src/main.ts
-import * as THREE20 from "three";
+import * as THREE22 from "three";
 import { GLTFLoader as GLTFLoader2 } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
@@ -2803,6 +2803,10 @@ var IsometricCameraRig = class {
       this.maxPitch
     );
   }
+  /** How far (metres on the ground) the player can see around the character right now. */
+  getViewRadius() {
+    return this.overviewMode ? 260 : Math.max(85, this.distance * 1.7 + 40);
+  }
   setAngles(yaw, pitch = 0.72, distance = 26) {
     this.targetYaw = yaw;
     this.yaw = yaw;
@@ -2904,6 +2908,8 @@ var PlayerController = class {
   // Facing North (-Z) into the mall plaza
   isMoving = false;
   radius = 0.38;
+  /** Multiplier for phones/tablets (1 = normal). Raise it to make touch movement faster. */
+  speedScale = 1;
   walkSpeed = 7.6;
   // meters/sec brisk comfortable exploration pace
   sprintSpeed = 12.6;
@@ -3054,7 +3060,7 @@ var PlayerController = class {
       const cosY = Math.cos(refYaw);
       const moveX = input.right * cosY - input.forward * sinY;
       const moveZ = -input.right * sinY - input.forward * cosY;
-      const speed = input.sprint ? this.sprintSpeed : this.walkSpeed;
+      const speed = (input.sprint ? this.sprintSpeed : this.walkSpeed) * this.speedScale;
       const stepX = moveX * speed * dt;
       const stepZ = moveZ * speed * dt;
       const resolved = collision.resolveCircle(this.x + stepX, this.z + stepZ, this.radius);
@@ -8807,6 +8813,26 @@ var MallNPCManager = class {
       });
     });
   }
+  /**
+   * Speed-up: every person normally casts ~27 tiny shadows (one per body part).
+   * Replace them by ONE invisible capsule per person that casts the same kind of shadow.
+   */
+  useSimpleShadows() {
+    const geo = new THREE18.CapsuleGeometry(0.27, 1.05, 2, 8);
+    geo.translate(0, 0.9, 0);
+    const mat = new THREE18.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    const roots = [...this.shopkeepers.map((s) => s.rig.root), ...this.shoppers.map((s) => s.rig.root)];
+    for (const root of roots) {
+      root.traverse((o) => {
+        if (o.isMesh) o.castShadow = false;
+      });
+      const proxy = new THREE18.Mesh(geo, mat);
+      proxy.castShadow = true;
+      proxy.receiveShadow = false;
+      proxy.matrixAutoUpdate = true;
+      root.add(proxy);
+    }
+  }
   /** Everyone who stands at a post (shopkeepers + staff). Used by the dialogue panel. */
   getSpeakerAnchors() {
     return this.shopkeepers.map((s) => ({ id: s.storeId, x: s.x, z: s.z, head: s.rig.head }));
@@ -9119,7 +9145,11 @@ var MallNPCManager = class {
       });
     }
   }
-  update(dt, playerX, playerZ) {
+  /**
+   * @param cullRadius people farther than this from the player are hidden and not animated
+   */
+  update(dt, playerX, playerZ, cullRadius = Infinity) {
+    const cull2 = cullRadius * cullRadius;
     for (let i = 0; i < this.shopkeepers.length; i++) {
       const sk = this.shopkeepers[i];
       sk.phase += dt;
@@ -9129,7 +9159,11 @@ var MallNPCManager = class {
       }
       const dx = playerX - sk.x;
       const dz = playerZ - sk.z;
-      const dist = Math.hypot(dx, dz);
+      const d2 = dx * dx + dz * dz;
+      const near = d2 <= cull2;
+      if (sk.rig.root.visible !== near) sk.rig.root.visible = near;
+      if (!near) continue;
+      const dist = Math.sqrt(d2);
       let desiredHeadYaw = Math.sin(sk.phase * 0.65 + sk.lookSeed) * 0.34;
       let waveAmount = 0;
       if (dist < 5) {
@@ -9181,10 +9215,14 @@ var MallNPCManager = class {
     const lerpRate = Math.min(1, dt * 10);
     for (let i = 0; i < this.shoppers.length; i++) {
       const npc = this.shoppers[i];
+      const sdx0 = npc.x - playerX;
+      const sdz0 = npc.z - playerZ;
+      const animate = sdx0 * sdx0 + sdz0 * sdz0 <= cull2;
+      if (npc.rig.root.visible !== animate) npc.rig.root.visible = animate;
       if (npc.pauseTimer > 0) {
         npc.pauseTimer -= dt;
         npc.idleTime += dt;
-        this.animateShopperIdle(npc, lerpRate);
+        if (animate) this.animateShopperIdle(npc, lerpRate);
         continue;
       }
       if (npc.path.length === 0) {
@@ -9240,15 +9278,17 @@ var MallNPCManager = class {
         while (diff < -Math.PI) diff += Math.PI * 2;
         npc.yaw += diff * Math.min(1, dt * 8);
         npc.walkPhase += dt * npc.speed * 4.4;
-        const swing = Math.sin(npc.walkPhase);
-        const bob = Math.abs(Math.cos(npc.walkPhase)) * 0.038;
-        if (npc.rig.leftLeg) npc.rig.leftLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftLeg.rotation.x, swing * 0.52, lerpRate);
-        if (npc.rig.rightLeg) npc.rig.rightLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.rightLeg.rotation.x, -swing * 0.52, lerpRate);
-        if (npc.rig.leftArm) npc.rig.leftArm.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftArm.rotation.x, -swing * 0.4, lerpRate);
-        if (npc.rig.rightArm) npc.rig.rightArm.rotation.x = THREE18.MathUtils.lerp(npc.rig.rightArm.rotation.x, swing * 0.25, lerpRate);
-        if (npc.rig.pelvis) npc.rig.pelvis.position.y = THREE18.MathUtils.lerp(npc.rig.pelvis.position.y, npc.rig.basePelvisY + bob, lerpRate);
-        if (npc.rig.torso) npc.rig.torso.rotation.y = THREE18.MathUtils.lerp(npc.rig.torso.rotation.y, swing * 0.06, lerpRate);
-        if (npc.rig.head) npc.rig.head.rotation.y = THREE18.MathUtils.lerp(npc.rig.head.rotation.y, 0, lerpRate);
+        if (animate) {
+          const swing = Math.sin(npc.walkPhase);
+          const bob = Math.abs(Math.cos(npc.walkPhase)) * 0.038;
+          if (npc.rig.leftLeg) npc.rig.leftLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftLeg.rotation.x, swing * 0.52, lerpRate);
+          if (npc.rig.rightLeg) npc.rig.rightLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.rightLeg.rotation.x, -swing * 0.52, lerpRate);
+          if (npc.rig.leftArm) npc.rig.leftArm.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftArm.rotation.x, -swing * 0.4, lerpRate);
+          if (npc.rig.rightArm) npc.rig.rightArm.rotation.x = THREE18.MathUtils.lerp(npc.rig.rightArm.rotation.x, swing * 0.25, lerpRate);
+          if (npc.rig.pelvis) npc.rig.pelvis.position.y = THREE18.MathUtils.lerp(npc.rig.pelvis.position.y, npc.rig.basePelvisY + bob, lerpRate);
+          if (npc.rig.torso) npc.rig.torso.rotation.y = THREE18.MathUtils.lerp(npc.rig.torso.rotation.y, swing * 0.06, lerpRate);
+          if (npc.rig.head) npc.rig.head.rotation.y = THREE18.MathUtils.lerp(npc.rig.head.rotation.y, 0, lerpRate);
+        }
         const moved = Math.hypot(npc.x - npc.lastX, npc.z - npc.lastZ);
         if (moved < 0.01 * dt * 60) {
           npc.stuckTimer += dt;
@@ -10300,6 +10340,7 @@ var DialoguePanel = class {
     card.addEventListener("click", () => this.revealTranslation());
     this.ring = new ChoiceRing(parent);
     window.addEventListener("resize", this.measure);
+    for (const s of stores) this.storeById.set(s.def.id, s);
   }
   root;
   nameEl;
@@ -10320,6 +10361,7 @@ var DialoguePanel = class {
   height = 120;
   trTimer = 0;
   speaking = false;
+  storeById = /* @__PURE__ */ new Map();
   tmp = new THREE19.Vector3();
   tmp2 = new THREE19.Vector3();
   get currentId() {
@@ -10405,7 +10447,7 @@ var DialoguePanel = class {
     this.hideTranslation();
     this.ring.hide();
     this.youEl.style.display = "none";
-    const store = this.stores.find((s) => s.def.id === npc.id);
+    const store = this.storeById.get(npc.id);
     this.nameEl.textContent = store ? store.def.name : this.opts.labelFor?.(npc.id) ?? "";
     this.nameEl.style.display = this.nameEl.textContent ? "" : "none";
     this.showLines(dlg2.greeting);
@@ -10454,7 +10496,7 @@ var DialoguePanel = class {
   scoreFor(npc, px, pz, wasActive) {
     if (!dialogueFor(npc.id)) return Infinity;
     const d = Math.hypot(px - npc.x, pz - npc.z);
-    const store = this.stores.find((s) => s.def.id === npc.id);
+    const store = this.storeById.get(npc.id);
     const open = store ? OPEN_RADIUS : STAFF_OPEN;
     const close = store ? CLOSE_RADIUS : STAFF_CLOSE;
     let best = d <= (wasActive ? close : open) ? d : Infinity;
@@ -10576,6 +10618,161 @@ var DialoguePanel = class {
   }
 };
 
+// src/systems/zoneCuller.ts
+import * as THREE20 from "three";
+var ZoneCuller = class {
+  items = [];
+  frame = 0;
+  constructor(groups, margin = 10, maxSize = 220) {
+    const box = new THREE20.Box3();
+    for (const g of groups) {
+      g.updateMatrixWorld(true);
+      for (const child of g.children) {
+        box.setFromObject(child);
+        if (box.isEmpty()) continue;
+        const size = box.getSize(new THREE20.Vector3());
+        if (size.x > maxSize || size.z > maxSize) continue;
+        this.items.push({ obj: child, box: box.clone().expandByScalar(margin), shown: child.visible });
+      }
+    }
+  }
+  get count() {
+    return this.items.length;
+  }
+  /** Call every frame; the work is spread over a few frames. */
+  update(px, pz, radius) {
+    if ((this.frame++ & 3) !== 0) return;
+    for (const it of this.items) {
+      const b = it.box;
+      const dx = Math.max(b.min.x - px, 0, px - b.max.x);
+      const dz = Math.max(b.min.z - pz, 0, pz - b.max.z);
+      const show = dx * dx + dz * dz <= radius * radius;
+      if (show === it.shown) continue;
+      it.shown = show;
+      it.obj.visible = show;
+      it.obj.matrixWorldAutoUpdate = show;
+      if (show) it.obj.updateMatrixWorld(true);
+    }
+  }
+};
+
+// src/systems/staticMerger.ts
+import * as THREE21 from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+function signature(mat) {
+  const m = mat;
+  if (!m.isMeshStandardMaterial && !m.isMeshBasicMaterial) {
+    return null;
+  }
+  const tex = (x) => x ? x.uuid : "-";
+  const parts = [
+    m.type,
+    m.color?.getHex(),
+    m.roughness,
+    m.metalness,
+    m.emissive?.getHex(),
+    m.emissiveIntensity,
+    m.opacity,
+    m.side,
+    m.flatShading,
+    m.vertexColors,
+    m.envMapIntensity,
+    tex(m.map),
+    tex(m.normalMap),
+    tex(m.roughnessMap),
+    tex(m.metalnessMap),
+    tex(m.aoMap),
+    tex(m.emissiveMap),
+    m.normalScale ? `${m.normalScale.x},${m.normalScale.y}` : "-",
+    m.alphaTest,
+    m.fog
+  ];
+  return parts.join("|");
+}
+function mergeStaticMeshes(groups, cellSize = 36) {
+  let before = 0;
+  let after = 0;
+  const tmp = new THREE21.Matrix4();
+  const inv = new THREE21.Matrix4();
+  const sphere = new THREE21.Sphere();
+  for (const root of groups) {
+    root.updateMatrixWorld(true);
+    inv.copy(root.matrixWorld).invert();
+    const buckets = /* @__PURE__ */ new Map();
+    root.traverse((o) => {
+      const m = o;
+      if (!m.isMesh) return;
+      if (m.isSkinnedMesh || m.isInstancedMesh) return;
+      if (Array.isArray(m.material)) return;
+      const mat = m.material;
+      if (mat.transparent || mat.visible === false) return;
+      if (m.geometry.morphAttributes && Object.keys(m.geometry.morphAttributes).length) return;
+      for (let p = m; p && p !== root.parent; p = p.parent) {
+        if (!p.visible) return;
+      }
+      if (m.renderOrder !== 0 || m.userData?.keep) return;
+      if (!m.geometry.attributes.position || !m.geometry.attributes.normal) return;
+      before++;
+      m.getWorldPosition(sphere.center);
+      const cx = Math.floor(sphere.center.x / cellSize);
+      const cz = Math.floor(sphere.center.z / cellSize);
+      const sig = signature(mat);
+      if (sig === null) return;
+      const key = `${sig}|${m.castShadow ? 1 : 0}${m.receiveShadow ? 1 : 0}|${cx}|${cz}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { material: mat, cast: m.castShadow, receive: m.receiveShadow, geos: [], meshes: [] };
+        buckets.set(key, b);
+      }
+      b.meshes.push(m);
+    });
+    for (const b of buckets.values()) {
+      if (b.meshes.length < 2) {
+        after += b.meshes.length;
+        continue;
+      }
+      const common = ["position", "normal", "uv"].filter((n) => b.meshes.every((m) => m.geometry.attributes[n]));
+      const hasColor = b.meshes.every((m) => m.geometry.attributes.color);
+      if (hasColor) common.push("color");
+      const geos = [];
+      for (const m of b.meshes) {
+        const g = m.geometry.clone();
+        for (const name of Object.keys(g.attributes)) if (!common.includes(name)) g.deleteAttribute(name);
+        g.morphAttributes = {};
+        g.clearGroups();
+        if (!g.index) {
+          const n = g.attributes.position.count;
+          const idx = new Uint32Array(n);
+          for (let i = 0; i < n; i++) idx[i] = i;
+          g.setIndex(new THREE21.BufferAttribute(idx, 1));
+        }
+        tmp.multiplyMatrices(inv, m.matrixWorld);
+        g.applyMatrix4(tmp);
+        geos.push(g);
+      }
+      const merged = mergeGeometries(geos, false);
+      geos.forEach((g) => g.dispose());
+      if (!merged) {
+        after += b.meshes.length;
+        continue;
+      }
+      merged.computeBoundingSphere();
+      merged.computeBoundingBox();
+      const mesh = new THREE21.Mesh(merged, b.material);
+      mesh.castShadow = b.cast;
+      mesh.receiveShadow = b.receive;
+      mesh.name = "MergedStatic";
+      root.add(mesh);
+      for (const m of b.meshes) {
+        m.parent?.remove(m);
+        m.geometry.dispose();
+      }
+      after++;
+    }
+  }
+  return { before, after };
+}
+
 // src/main.ts
 async function loadOptionalGLB(path) {
   try {
@@ -10583,7 +10780,7 @@ async function loadOptionalGLB(path) {
     const gltf = await loader.loadAsync(path);
     const model = gltf.scene;
     model.updateMatrixWorld(true);
-    const box = new THREE20.Box3().setFromObject(model);
+    const box = new THREE22.Box3().setFromObject(model);
     if (isFinite(box.min.y)) {
       model.position.y -= box.min.y;
     }
@@ -10644,35 +10841,43 @@ async function initGame() {
   const locationListContainer = document.getElementById("location-list-container");
   const joystickBase = document.getElementById("virtual-joystick");
   const joystickKnob = document.getElementById("joystick-knob");
-  const renderer = new THREE20.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const isTouch = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const maxRatio = isTouch ? Math.min(window.devicePixelRatio, 1.5) : Math.min(window.devicePixelRatio, 2);
+  const minRatio = isTouch ? 0.75 : 1;
+  const renderer = new THREE22.WebGLRenderer({
+    canvas,
+    antialias: !isTouch || window.devicePixelRatio < 2,
+    powerPreference: "high-performance"
+  });
+  let pixelRatio = maxRatio;
+  renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.outputColorSpace = THREE20.SRGBColorSpace;
-  renderer.toneMapping = THREE20.ACESFilmicToneMapping;
+  renderer.outputColorSpace = THREE22.SRGBColorSpace;
+  renderer.toneMapping = THREE22.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE20.PCFShadowMap;
+  renderer.shadowMap.type = THREE22.PCFShadowMap;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
   });
-  const scene = new THREE20.Scene();
-  scene.background = new THREE20.Color(13228520);
-  scene.fog = new THREE20.Fog(13228520, 220, 560);
-  const pmrem = new THREE20.PMREMGenerator(renderer);
+  const scene = new THREE22.Scene();
+  scene.background = new THREE22.Color(13228520);
+  scene.fog = new THREE22.Fog(13228520, 220, 560);
+  const pmrem = new THREE22.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
   scene.environmentIntensity = 0.52;
   pmrem.dispose();
-  const hemiLight = new THREE20.HemisphereLight(15660540, 10135221, 1.12);
+  const hemiLight = new THREE22.HemisphereLight(15660540, 10135221, 1.12);
   hemiLight.position.set(0, 60, 0);
   scene.add(hemiLight);
-  const sunLight = new THREE20.DirectionalLight(16773594, 2.2);
+  const sunLight = new THREE22.DirectionalLight(16773594, 2.2);
   sunLight.position.set(28, 48, 24);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
   sunLight.shadow.camera.near = 10;
   sunLight.shadow.camera.far = 165;
-  const shadowExtent = 48;
+  const shadowExtent = isTouch ? 32 : 40;
   sunLight.shadow.camera.left = -shadowExtent;
   sunLight.shadow.camera.right = shadowExtent;
   sunLight.shadow.camera.top = shadowExtent;
@@ -10681,7 +10886,7 @@ async function initGame() {
   sunLight.shadow.normalBias = 0.028;
   scene.add(sunLight);
   scene.add(sunLight.target);
-  const fillLight = new THREE20.DirectionalLight(12375792, 0.52);
+  const fillLight = new THREE22.DirectionalLight(12375792, 0.52);
   fillLight.position.set(-34, 28, -26);
   scene.add(fillLight);
   const collision = new CollisionWorld();
@@ -10692,6 +10897,7 @@ async function initGame() {
   const player = new PlayerController(() => {
     audio.playFootstep(currentFloorSurface);
   });
+  player.speedScale = isTouch ? 1.45 : 1;
   const [
     textures,
     pottedTreeTemplate,
@@ -10742,6 +10948,34 @@ async function initGame() {
   scene.add(winterConstruction.group);
   const landmarks = buildTenLandmarks(collision, textures);
   scene.add(landmarks.group);
+  {
+    scene.updateMatrixWorld(true);
+    scene.traverse((o) => {
+      const m = o;
+      if (!m.isMesh || !m.castShadow) return;
+      for (let p = o; p; p = p.parent) {
+        if (p === player.group || p.name === "MallNPCs") return;
+      }
+      const g = m.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const e = m.matrixWorld.elements;
+      const s = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
+      if ((g.boundingSphere?.radius ?? 1) * s < 0.22) m.castShadow = false;
+    });
+  }
+  const allStores = scene.getObjectByName("AllStores");
+  const mergeInfo = mergeStaticMeshes(
+    [mallShell.group, institutions.group, hospital.group, landmarks.group, ...allStores ? [allStores] : []]
+  );
+  console.info(`[perf] merged ${mergeInfo.before} static meshes into ${mergeInfo.after}`);
+  const zoneCuller = new ZoneCuller([
+    mallShell.group,
+    hospital.group,
+    factory.group,
+    institutions.group,
+    winterConstruction.group,
+    landmarks.group
+  ]);
   let npcManager = null;
   if (npcTemplate) {
     const allExtraStaff = [
@@ -10759,6 +10993,7 @@ async function initGame() {
       }))
     ];
     npcManager = new MallNPCManager(npcTemplate, stores, collision, allExtraStaff);
+    npcManager.useSimpleShadows();
     scene.add(npcManager.group);
   }
   const voice = new Voice(() => audio.isMuted());
@@ -11035,11 +11270,15 @@ async function initGame() {
   function stepSimulation(dt) {
     if (paused) return;
     const allowMove = state.screen === "playing" && !state.menuOpen;
-    player.update(dt, cameraRig.getYaw(), collision, allowMove, virtualJoystick.state);
+    const subSteps = Math.max(1, Math.ceil(dt / 0.034));
+    for (let k = 0; k < subSteps; k++) {
+      player.update(dt / subSteps, cameraRig.getYaw(), collision, allowMove, virtualJoystick.state);
+    }
     detectCurrentZone(player.x, player.z);
     if (npcManager) {
-      npcManager.update(dt, player.x, player.z);
+      npcManager.update(dt, player.x, player.z, Math.max(58, cameraRig.getViewRadius() * 0.72));
     }
+    zoneCuller.update(player.x, player.z, cameraRig.getViewRadius());
     factory.update(dt);
     winterConstruction.update(dt, player.x, player.z);
     skylightTime += dt * 0.035;
@@ -11120,11 +11359,38 @@ async function initGame() {
       btnOverview.textContent = enabled ? "Follow View" : "Overview";
     }
   };
-  const timer = new THREE20.Timer();
+  let frames = 0;
+  let accMs = 0;
+  let cooldown = 0;
+  function adaptResolution(rawDt) {
+    if (rawDt > 0.25) return;
+    frames++;
+    accMs += rawDt * 1e3;
+    if (frames < 40) return;
+    const avg = accMs / frames;
+    frames = 0;
+    accMs = 0;
+    if (cooldown > 0) {
+      cooldown--;
+      return;
+    }
+    let next = pixelRatio;
+    if (avg > 24 && pixelRatio > minRatio) next = Math.max(minRatio, pixelRatio * 0.85);
+    else if (avg < 13.5 && pixelRatio < maxRatio) next = Math.min(maxRatio, pixelRatio * 1.12);
+    if (Math.abs(next - pixelRatio) > 0.01) {
+      pixelRatio = next;
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      cooldown = 2;
+    }
+  }
+  const timer = new THREE22.Timer();
   function animate(time) {
     requestAnimationFrame(animate);
     timer.update(time);
-    const dt = Math.min(timer.getDelta(), 0.05);
+    const rawDt = timer.getDelta();
+    const dt = Math.min(rawDt, 0.1);
+    adaptResolution(rawDt);
     stepSimulation(dt);
     renderer.render(scene, cameraRig.camera);
   }
