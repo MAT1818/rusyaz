@@ -2223,44 +2223,46 @@ var require_howler = __commonJS({
     })();
   }
 });
-var h = require_howler();
-var Howl = h.Howl;
-var Howler = h.Howler;
+var __hw = require_howler();
+var __Howl = __hw.Howl;
+var __Howler = __hw.Howler;
 
 // src/systems/audio.ts
 var MallAudio = class {
-  music = null;
-  crowdAmbience = null;
-  stepMarble = null;
-  stepWood = null;
-  stepSnow = null;
-  unlocked = false;
-  muted = false;
+  constructor() {
+    this.music = null;
+    this.crowdAmbience = null;
+    this.stepMarble = null;
+    this.stepWood = null;
+    this.stepSnow = null;
+    this.unlocked = false;
+    this.muted = false;
+  }
   unlock() {
     if (this.unlocked) return;
     this.unlocked = true;
     try {
-      this.music = new Howl({
+      this.music = new __Howl({
         src: ["assets/audio/russian_theme.mp3"],
         loop: true,
         volume: 0.24,
         html5: false
       });
-      this.crowdAmbience = new Howl({
+      this.crowdAmbience = new __Howl({
         src: ["assets/audio/crowd_ambience.mp3"],
         loop: true,
         volume: 0.19,
         html5: false
       });
-      this.stepMarble = new Howl({
+      this.stepMarble = new __Howl({
         src: ["assets/audio/step_marble.wav"],
         volume: 0.19
       });
-      this.stepWood = new Howl({
+      this.stepWood = new __Howl({
         src: ["assets/audio/step_wood.wav"],
         volume: 0.21
       });
-      this.stepSnow = new Howl({
+      this.stepSnow = new __Howl({
         src: ["assets/audio/step_snow.wav"],
         volume: 0.22
       });
@@ -2284,13 +2286,13 @@ var MallAudio = class {
   /** Lower all game sounds a little while someone is speaking. */
   duck(on) {
     try {
-      Howler.volume(on ? 0.3 : 1);
+      __Howler.volume(on ? 0.3 : 1);
     } catch {
     }
   }
   toggleMute() {
     this.muted = !this.muted;
-    Howler.mute(this.muted);
+    __Howler.mute(this.muted);
     if (!this.muted && this.unlocked) {
       if (this.music && !this.music.playing()) this.music.play();
       if (this.crowdAmbience && !this.crowdAmbience.playing()) this.crowdAmbience.play();
@@ -2588,8 +2590,10 @@ function createTVScreenTexture(variant) {
 
 // src/systems/collision.ts
 var CollisionWorld = class {
-  colliders = [];
-  bounds = { minX: -145, maxX: 315, minZ: -205, maxZ: 205 };
+  constructor() {
+    this.colliders = [];
+    this.bounds = { minX: -145, maxX: 315, minZ: -205, maxZ: 205 };
+  }
   addBox(centerX, centerZ, width, depth, tag) {
     const hw = Math.abs(width) * 0.5;
     const hd = Math.abs(depth) * 0.5;
@@ -2666,30 +2670,90 @@ var CollisionWorld = class {
 // src/systems/camera.ts
 import * as THREE2 from "three";
 var IsometricCameraRig = class {
-  camera;
-  target = new THREE2.Vector3(0, 0.9, 24);
-  desiredTarget = new THREE2.Vector3(0, 0.9, 24);
-  /** Horizontal orbit yaw around the player (radians). Default 0 = looking North (-Z) */
-  yaw = 0;
-  targetYaw = 0;
-  /** High-angle isometric pitch above horizontal (radians). ~54 deg gives clear interior visibility */
-  pitch = 0.92;
-  targetPitch = 0.92;
-  /** Distance from target */
-  distance = 22;
-  targetDistance = 22;
-  minDistance = 10;
-  maxDistance = 96;
-  minPitch = 0.28;
-  maxPitch = 1.28;
-  overviewMode = false;
-  activePointerId = null;
-  lastPointerX = 0;
-  lastPointerY = 0;
-  touchPointers = /* @__PURE__ */ new Map();
-  lastPinchDist = null;
-  canvas;
   constructor(canvas, aspect) {
+    this.target = new THREE2.Vector3(0, 0.9, 24);
+    this.desiredTarget = new THREE2.Vector3(0, 0.9, 24);
+    /** Horizontal orbit yaw around the player (radians). Default 0 = looking North (-Z) */
+    this.yaw = 0;
+    this.targetYaw = 0;
+    /** High-angle isometric pitch above horizontal (radians). ~54 deg gives clear interior visibility */
+    this.pitch = 0.92;
+    this.targetPitch = 0.92;
+    /** Distance from target */
+    this.distance = 22;
+    this.targetDistance = 22;
+    this.minDistance = 10;
+    this.maxDistance = 96;
+    this.minPitch = 0.28;
+    this.maxPitch = 1.28;
+    this.overviewMode = false;
+    this.activePointerId = null;
+    this.lastPointerX = 0;
+    this.lastPointerY = 0;
+    this.touchPointers = /* @__PURE__ */ new Map();
+    this.lastPinchDist = null;
+    this.onPointerDown = (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+      if (e.pointerType === "touch") {
+        this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.touchPointers.size === 2) {
+          const pts = Array.from(this.touchPointers.values());
+          this.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          return;
+        }
+      }
+      if (this.activePointerId === null) {
+        this.activePointerId = e.pointerId;
+        this.lastPointerX = e.clientX;
+        this.lastPointerY = e.clientY;
+      }
+    };
+    this.onPointerMove = (e) => {
+      if (e.pointerType === "touch" && this.touchPointers.has(e.pointerId)) {
+        this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.touchPointers.size === 2) {
+          const pts = Array.from(this.touchPointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (this.lastPinchDist !== null) {
+            const delta = (this.lastPinchDist - dist) * 0.08;
+            this.targetDistance = THREE2.MathUtils.clamp(
+              this.targetDistance + delta,
+              this.minDistance,
+              this.maxDistance
+            );
+          }
+          this.lastPinchDist = dist;
+          return;
+        }
+      }
+      if (this.activePointerId !== e.pointerId) return;
+      const dx = e.clientX - this.lastPointerX;
+      const dy = e.clientY - this.lastPointerY;
+      this.lastPointerX = e.clientX;
+      this.lastPointerY = e.clientY;
+      this.rotateBy(dx, dy);
+    };
+    this.onPointerUp = (e) => {
+      this.touchPointers.delete(e.pointerId);
+      if (this.touchPointers.size < 2) {
+        this.lastPinchDist = null;
+      }
+      if (this.activePointerId === e.pointerId) {
+        this.activePointerId = null;
+      }
+    };
+    this.onWheel = (e) => {
+      e.preventDefault();
+      if (this.overviewMode) {
+        this.overviewMode = false;
+      }
+      const delta = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * 0.03;
+      this.targetDistance = THREE2.MathUtils.clamp(
+        this.targetDistance + delta,
+        this.minDistance,
+        this.maxDistance
+      );
+    };
     this.canvas = canvas;
     this.camera = new THREE2.PerspectiveCamera(44, aspect, 0.5, 760);
     this.updateCameraTransform();
@@ -2710,68 +2774,6 @@ var IsometricCameraRig = class {
     window.removeEventListener("pointercancel", this.onPointerUp);
     this.canvas.removeEventListener("wheel", this.onWheel);
   }
-  onPointerDown = (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
-    if (e.pointerType === "touch") {
-      this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (this.touchPointers.size === 2) {
-        const pts = Array.from(this.touchPointers.values());
-        this.lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        return;
-      }
-    }
-    if (this.activePointerId === null) {
-      this.activePointerId = e.pointerId;
-      this.lastPointerX = e.clientX;
-      this.lastPointerY = e.clientY;
-    }
-  };
-  onPointerMove = (e) => {
-    if (e.pointerType === "touch" && this.touchPointers.has(e.pointerId)) {
-      this.touchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (this.touchPointers.size === 2) {
-        const pts = Array.from(this.touchPointers.values());
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        if (this.lastPinchDist !== null) {
-          const delta = (this.lastPinchDist - dist) * 0.08;
-          this.targetDistance = THREE2.MathUtils.clamp(
-            this.targetDistance + delta,
-            this.minDistance,
-            this.maxDistance
-          );
-        }
-        this.lastPinchDist = dist;
-        return;
-      }
-    }
-    if (this.activePointerId !== e.pointerId) return;
-    const dx = e.clientX - this.lastPointerX;
-    const dy = e.clientY - this.lastPointerY;
-    this.lastPointerX = e.clientX;
-    this.lastPointerY = e.clientY;
-    this.rotateBy(dx, dy);
-  };
-  onPointerUp = (e) => {
-    this.touchPointers.delete(e.pointerId);
-    if (this.touchPointers.size < 2) {
-      this.lastPinchDist = null;
-    }
-    if (this.activePointerId === e.pointerId) {
-      this.activePointerId = null;
-    }
-  };
-  onWheel = (e) => {
-    e.preventDefault();
-    if (this.overviewMode) {
-      this.overviewMode = false;
-    }
-    const delta = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * 0.03;
-    this.targetDistance = THREE2.MathUtils.clamp(
-      this.targetDistance + delta,
-      this.minDistance,
-      this.maxDistance
-    );
-  };
   isUserDragging() {
     return this.activePointerId !== null;
   }
@@ -2881,37 +2883,51 @@ var IsometricCameraRig = class {
 import * as THREE3 from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 var PlayerController = class {
-  group = new THREE3.Group();
-  x = 0;
-  z = 25.5;
-  yaw = Math.PI;
-  // Facing North (-Z) into the mall plaza
-  isMoving = false;
-  radius = 0.38;
-  /** Multiplier for phones/tablets (1 = normal). Raise it to make touch movement faster. */
-  speedScale = 1;
-  walkSpeed = 7.6;
-  // meters/sec brisk comfortable exploration pace
-  sprintSpeed = 12.6;
-  keys = /* @__PURE__ */ new Set();
-  walkPhase = 0;
-  lastStepSign = 1;
-  idleTime = 0;
-  /**
-   * Latched movement reference yaw so that dragging/rotating the camera while
-   * walking NEVER twists or interrupts the character's intended travel direction.
-   */
-  lockedMoveYaw = null;
-  // Articulated rig references from player.glb
-  pelvis = null;
-  torso = null;
-  leftArm = null;
-  rightArm = null;
-  leftLeg = null;
-  rightLeg = null;
-  basePelvisY = 0.88;
-  onStep = null;
   constructor(onStep) {
+    this.group = new THREE3.Group();
+    this.x = 0;
+    this.z = 25.5;
+    this.yaw = Math.PI;
+    // Facing North (-Z) into the mall plaza
+    this.isMoving = false;
+    this.radius = 0.38;
+    /** Multiplier for phones/tablets (1 = normal). Raise it to make touch movement faster. */
+    this.speedScale = 1;
+    this.walkSpeed = 7.6;
+    // meters/sec brisk comfortable exploration pace
+    this.sprintSpeed = 12.6;
+    this.keys = /* @__PURE__ */ new Set();
+    this.walkPhase = 0;
+    this.lastStepSign = 1;
+    this.idleTime = 0;
+    /**
+     * Latched movement reference yaw so that dragging/rotating the camera while
+     * walking NEVER twists or interrupts the character's intended travel direction.
+     */
+    this.lockedMoveYaw = null;
+    // Articulated rig references from player.glb
+    this.pelvis = null;
+    this.torso = null;
+    this.leftArm = null;
+    this.rightArm = null;
+    this.leftLeg = null;
+    this.rightLeg = null;
+    this.basePelvisY = 0.88;
+    this.onStep = null;
+    this.onKeyDown = (e) => {
+      const code = e.code;
+      if (code === "KeyW" || code === "KeyA" || code === "KeyS" || code === "KeyD" || code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight" || code === "ShiftLeft" || code === "ShiftRight") {
+        if (code !== "ShiftLeft" && code !== "ShiftRight") e.preventDefault();
+        this.keys.add(code);
+      }
+    };
+    this.onKeyUp = (e) => {
+      this.keys.delete(e.code);
+    };
+    this.onBlur = () => {
+      this.keys.clear();
+      this.lockedMoveYaw = null;
+    };
     this.onStep = onStep ?? null;
     this.group.name = "PlayerCharacter";
     this.group.position.set(this.x, 0, this.z);
@@ -2966,20 +2982,6 @@ var PlayerController = class {
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("blur", this.onBlur);
   }
-  onKeyDown = (e) => {
-    const code = e.code;
-    if (code === "KeyW" || code === "KeyA" || code === "KeyS" || code === "KeyD" || code === "ArrowUp" || code === "ArrowDown" || code === "ArrowLeft" || code === "ArrowRight" || code === "ShiftLeft" || code === "ShiftRight") {
-      if (code !== "ShiftLeft" && code !== "ShiftRight") e.preventDefault();
-      this.keys.add(code);
-    }
-  };
-  onKeyUp = (e) => {
-    this.keys.delete(e.code);
-  };
-  onBlur = () => {
-    this.keys.clear();
-    this.lockedMoveYaw = null;
-  };
   teleport(x, z, yaw) {
     this.x = x;
     this.z = z;
@@ -3097,17 +3099,40 @@ var PlayerController = class {
 
 // src/systems/joystick.ts
 var VirtualJoystick = class {
-  baseEl;
-  knobEl;
-  activePointerId = null;
-  maxRadius = 42;
-  state = {
-    right: 0,
-    forward: 0,
-    sprint: false,
-    active: false
-  };
   constructor(baseEl, knobEl) {
+    this.activePointerId = null;
+    this.maxRadius = 42;
+    this.state = {
+      right: 0,
+      forward: 0,
+      sprint: false,
+      active: false
+    };
+    this.onPointerDown = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (this.activePointerId !== null) return;
+      this.activePointerId = e.pointerId;
+      try {
+        this.baseEl.setPointerCapture(e.pointerId);
+      } catch {
+      }
+      this.state.active = true;
+      this.baseEl.classList.add("active");
+      this.updateFromPointer(e.clientX, e.clientY);
+    };
+    this.onPointerMove = (e) => {
+      if (e.pointerId !== this.activePointerId) return;
+      e.stopPropagation();
+      e.preventDefault();
+      this.updateFromPointer(e.clientX, e.clientY);
+    };
+    this.onPointerUp = (e) => {
+      if (e.pointerId !== this.activePointerId) return;
+      e.stopPropagation();
+      this.activePointerId = null;
+      this.reset();
+    };
     this.baseEl = baseEl;
     this.knobEl = knobEl;
     this.bindEvents();
@@ -3124,31 +3149,6 @@ var VirtualJoystick = class {
     this.baseEl.removeEventListener("pointerup", this.onPointerUp);
     this.baseEl.removeEventListener("pointercancel", this.onPointerUp);
   }
-  onPointerDown = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (this.activePointerId !== null) return;
-    this.activePointerId = e.pointerId;
-    try {
-      this.baseEl.setPointerCapture(e.pointerId);
-    } catch {
-    }
-    this.state.active = true;
-    this.baseEl.classList.add("active");
-    this.updateFromPointer(e.clientX, e.clientY);
-  };
-  onPointerMove = (e) => {
-    if (e.pointerId !== this.activePointerId) return;
-    e.stopPropagation();
-    e.preventDefault();
-    this.updateFromPointer(e.clientX, e.clientY);
-  };
-  onPointerUp = (e) => {
-    if (e.pointerId !== this.activePointerId) return;
-    e.stopPropagation();
-    this.activePointerId = null;
-    this.reset();
-  };
   updateFromPointer(clientX, clientY) {
     const rect = this.baseEl.getBoundingClientRect();
     const cx = rect.left + rect.width * 0.5;
@@ -3210,17 +3210,17 @@ var unitCyl = new THREE4.CylinderGeometry(0.5, 0.5, 1, 10);
 var unitSphere = new THREE4.SphereGeometry(0.5, 10, 8);
 var unitCone = new THREE4.ConeGeometry(0.5, 1, 10);
 var unitTorus = new THREE4.TorusGeometry(0.5, 0.14, 8, 16);
-function mBox(parent, w, h2, d, x, y, z, color, roughness = 0.55, metalness = 0.05) {
+function mBox(parent, w, h, d, x, y, z, color, roughness = 0.55, metalness = 0.05) {
   const mesh = new THREE4.Mesh(unitBox, getStdMat(color, roughness, metalness));
-  mesh.scale.set(w, h2, d);
+  mesh.scale.set(w, h, d);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
 }
-function mCyl(parent, r, h2, x, y, z, color, roughness = 0.5, metalness = 0.08) {
+function mCyl(parent, r, h, x, y, z, color, roughness = 0.5, metalness = 0.08) {
   const mesh = new THREE4.Mesh(unitCyl, getStdMat(color, roughness, metalness));
-  mesh.scale.set(r * 2, h2, r * 2);
+  mesh.scale.set(r * 2, h, r * 2);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -3234,9 +3234,9 @@ function mSphere(parent, rx, ry, rz, x, y, z, color, roughness = 0.55, metalness
   parent.add(mesh);
   return mesh;
 }
-function mCone(parent, r, h2, x, y, z, color, roughness = 0.5, metalness = 0.05) {
+function mCone(parent, r, h, x, y, z, color, roughness = 0.5, metalness = 0.05) {
   const mesh = new THREE4.Mesh(unitCone, getStdMat(color, roughness, metalness));
-  mesh.scale.set(r * 2, h2, r * 2);
+  mesh.scale.set(r * 2, h, r * 2);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -3547,8 +3547,8 @@ function addShoePair(parent, x, y, z, color, scale = 1) {
 function addHangingGarment(parent, x, barY, z, color, isDress = false) {
   mCyl(parent, 8e-3, 0.08, x, barY - 0.04, z, 12107976, 0.25, 0.8);
   mBox(parent, 0.11, 0.05, 0.42, x, barY - 0.1, z, color, 0.78);
-  const h2 = isDress ? 0.92 : 0.66;
-  mBox(parent, 0.1, h2, 0.34, x, barY - 0.12 - h2 / 2, z, color, 0.8);
+  const h = isDress ? 0.92 : 0.66;
+  mBox(parent, 0.1, h, 0.34, x, barY - 0.12 - h / 2, z, color, 0.8);
   mBox(parent, 0.09, 0.46, 0.08, x, barY - 0.34, z - 0.2, color, 0.8);
   mBox(parent, 0.09, 0.46, 0.08, x, barY - 0.34, z + 0.2, color, 0.8);
 }
@@ -3736,9 +3736,9 @@ function addLocalCollider(ctx, lx, lz, lw, ld, tag) {
     tag ?? def.id
   );
 }
-function addBox(parent, w, h2, d, x, y, z, color, roughness = 0.65, metalness = 0.05, castShadow = true) {
+function addBox(parent, w, h, d, x, y, z, color, roughness = 0.65, metalness = 0.05, castShadow = true) {
   const mesh = new THREE5.Mesh(
-    new THREE5.BoxGeometry(w, h2, d),
+    new THREE5.BoxGeometry(w, h, d),
     new THREE5.MeshStandardMaterial({ color, roughness, metalness })
   );
   mesh.position.set(x, y, z);
@@ -3747,9 +3747,9 @@ function addBox(parent, w, h2, d, x, y, z, color, roughness = 0.65, metalness = 
   parent.add(mesh);
   return mesh;
 }
-function addCylinder(parent, rTop, rBot, h2, x, y, z, color, roughness = 0.55, metalness = 0.1, radialSegments = 14) {
+function addCylinder(parent, rTop, rBot, h, x, y, z, color, roughness = 0.55, metalness = 0.1, radialSegments = 14) {
   const mesh = new THREE5.Mesh(
-    new THREE5.CylinderGeometry(rTop, rBot, h2, radialSegments),
+    new THREE5.CylinderGeometry(rTop, rBot, h, radialSegments),
     new THREE5.MeshStandardMaterial({ color, roughness, metalness })
   );
   mesh.position.set(x, y, z);
@@ -3772,7 +3772,7 @@ function addSphere(parent, r, x, y, z, color, roughness = 0.55) {
 function buildStoreShell(ctx) {
   const { def, group, textures } = ctx;
   const { width: w, depth: d, doorWidth } = def;
-  const h2 = STORE_WALL_HEIGHT;
+  const h = STORE_WALL_HEIGHT;
   const t = STORE_WALL_THICKNESS;
   group.name = `Store_${def.number}_${def.id}`;
   group.position.set(def.x, 0, def.z);
@@ -3812,20 +3812,20 @@ function buildStoreShell(ctx) {
     roughness: 0.55,
     metalness: 0.2
   });
-  const backWall = new THREE5.Mesh(new THREE5.BoxGeometry(w, h2, t), wallMat);
-  backWall.position.set(0, h2 / 2, -d / 2 + t / 2);
+  const backWall = new THREE5.Mesh(new THREE5.BoxGeometry(w, h, t), wallMat);
+  backWall.position.set(0, h / 2, -d / 2 + t / 2);
   backWall.castShadow = true;
   backWall.receiveShadow = true;
   group.add(backWall);
   addLocalCollider(ctx, 0, -d / 2 + t / 2, w, t, `${def.id}_wall_back`);
   const backTrim = new THREE5.Mesh(new THREE5.BoxGeometry(w, 0.22, t + 0.05), trimMat);
-  backTrim.position.set(0, h2 - 0.11, -d / 2 + t / 2);
+  backTrim.position.set(0, h - 0.11, -d / 2 + t / 2);
   group.add(backTrim);
   const backBase = new THREE5.Mesh(new THREE5.BoxGeometry(w - 0.2, 0.12, 0.04), baseboardMat);
   backBase.position.set(0, 0.075, -d / 2 + t + 0.01);
   group.add(backBase);
-  const leftWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h2, d), wallMat);
-  leftWall.position.set(-w / 2 + t / 2, h2 / 2, 0);
+  const leftWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h, d), wallMat);
+  leftWall.position.set(-w / 2 + t / 2, h / 2, 0);
   leftWall.castShadow = true;
   leftWall.receiveShadow = true;
   group.add(leftWall);
@@ -3833,8 +3833,8 @@ function buildStoreShell(ctx) {
   const leftBase = new THREE5.Mesh(new THREE5.BoxGeometry(0.04, 0.12, d - 0.3), baseboardMat);
   leftBase.position.set(-w / 2 + t + 0.01, 0.075, 0);
   group.add(leftBase);
-  const rightWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h2, d), wallMat);
-  rightWall.position.set(w / 2 - t / 2, h2 / 2, 0);
+  const rightWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h, d), wallMat);
+  rightWall.position.set(w / 2 - t / 2, h / 2, 0);
   rightWall.castShadow = true;
   rightWall.receiveShadow = true;
   group.add(rightWall);
@@ -3870,22 +3870,22 @@ function buildStoreShell(ctx) {
     const sill = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan, 0.05, t + 0.04), frameMat);
     sill.position.set(cx, 0.45, frontZ);
     group.add(sill);
-    const glass = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.14, h2 - 1.14, 0.05), glassMat);
-    glass.position.set(cx, 0.46 + (h2 - 1.14) / 2, frontZ);
+    const glass = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.14, h - 1.14, 0.05), glassMat);
+    glass.position.set(cx, 0.46 + (h - 1.14) / 2, frontZ);
     group.add(glass);
     const transom = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.08, 0.07, 0.12), frameMat);
     transom.position.set(cx, 2.48, frontZ);
     group.add(transom);
     if (sideSpan > 2.8) {
-      const midPost = new THREE5.Mesh(new THREE5.BoxGeometry(0.07, h2 - 1.14, 0.12), frameMat);
-      midPost.position.set(cx, 0.46 + (h2 - 1.14) / 2, frontZ);
+      const midPost = new THREE5.Mesh(new THREE5.BoxGeometry(0.07, h - 1.14, 0.12), frameMat);
+      midPost.position.set(cx, 0.46 + (h - 1.14) / 2, frontZ);
       group.add(midPost);
     }
-    const postOuter = new THREE5.Mesh(new THREE5.BoxGeometry(0.13, h2, t + 0.03), frameMat);
-    postOuter.position.set(sign * (w / 2 - 0.08), h2 / 2, frontZ);
+    const postOuter = new THREE5.Mesh(new THREE5.BoxGeometry(0.13, h, t + 0.03), frameMat);
+    postOuter.position.set(sign * (w / 2 - 0.08), h / 2, frontZ);
     group.add(postOuter);
-    const postDoor = new THREE5.Mesh(new THREE5.BoxGeometry(0.15, h2, t + 0.04), frameMat);
-    postDoor.position.set(sign * (doorWidth / 2 + 0.07), h2 / 2, frontZ);
+    const postDoor = new THREE5.Mesh(new THREE5.BoxGeometry(0.15, h, t + 0.04), frameMat);
+    postDoor.position.set(sign * (doorWidth / 2 + 0.07), h / 2, frontZ);
     postDoor.castShadow = true;
     group.add(postDoor);
     const slidingPanel = new THREE5.Mesh(new THREE5.BoxGeometry(1.05, 2.55, 0.05), glassMat);
@@ -3898,7 +3898,7 @@ function buildStoreShell(ctx) {
   }
   const fasciaH = 0.72;
   const fascia = new THREE5.Mesh(new THREE5.BoxGeometry(w, fasciaH, t + 0.16), trimMat);
-  fascia.position.set(0, h2 - fasciaH / 2 + 0.08, frontZ + 0.04);
+  fascia.position.set(0, h - fasciaH / 2 + 0.08, frontZ + 0.04);
   fascia.castShadow = true;
   group.add(fascia);
   const signW = Math.min(w - 0.6, 8.2);
@@ -3919,7 +3919,7 @@ function buildStoreShell(ctx) {
     signMat,
     signMat
   ]);
-  signBoard.position.set(0, h2 + 0.34, frontZ + 0.12);
+  signBoard.position.set(0, h + 0.34, frontZ + 0.12);
   signBoard.castShadow = true;
   group.add(signBoard);
   const threshold = new THREE5.Mesh(
@@ -3989,7 +3989,7 @@ function addShelfUnit(ctx, lx, lz, lw, ld, frameColor, productColors, height = 1
 function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = false, goodsStyle = "dairy") {
   const g = new THREE5.Group();
   g.position.set(lx, 0, lz);
-  const h2 = tall ? 2.08 : 1.2;
+  const h = tall ? 2.08 : 1.2;
   const alongZ = ld > lw * 1.35;
   const span = alongZ ? ld : lw;
   const thick = alongZ ? lw : ld;
@@ -3998,12 +3998,12 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
   }
   addBox(g, span, tall ? 0.36 : 0.64, thick, 0, tall ? 0.18 : 0.32, 0, 15922680, 0.32, 0.15);
   addBox(g, span + 0.03, 0.12, thick + 0.03, 0, 0.14, 0, accentColor, 0.38, 0.1);
-  addBox(g, span - 0.08, h2 - 0.3, 0.08, 0, h2 / 2 + 0.12, -thick / 2 + 0.06, 14216439, 0.25);
+  addBox(g, span - 0.08, h - 0.3, 0.08, 0, h / 2 + 0.12, -thick / 2 + 0.06, 14216439, 0.25);
   if (tall) {
-    addBox(g, span, 0.09, thick, 0, h2 - 0.045, 0, 15265781, 0.3, 0.2);
+    addBox(g, span, 0.09, thick, 0, h - 0.045, 0, 15265781, 0.3, 0.2);
   } else {
-    addBox(g, span, 0.04, 0.04, 0, h2 - 0.02, thick / 2 - 0.02, accentColor, 0.35, 0.3);
-    addBox(g, span, 0.04, 0.04, 0, h2 - 0.02, -thick / 2 + 0.02, accentColor, 0.35, 0.3);
+    addBox(g, span, 0.04, 0.04, 0, h - 0.02, thick / 2 - 0.02, accentColor, 0.35, 0.3);
+    addBox(g, span, 0.04, 0.04, 0, h - 0.02, -thick / 2 + 0.02, accentColor, 0.35, 0.3);
   }
   const rows = tall ? 4 : 1;
   for (let r = 0; r < rows; r++) {
@@ -4027,7 +4027,7 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
     }
   }
   const glass = new THREE5.Mesh(
-    new THREE5.BoxGeometry(span - 0.04, tall ? h2 - 0.44 : 0.48, thick - 0.04),
+    new THREE5.BoxGeometry(span - 0.04, tall ? h - 0.44 : 0.48, thick - 0.04),
     new THREE5.MeshPhysicalMaterial({
       color: 14480639,
       transparent: true,
@@ -4038,7 +4038,7 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
       depthWrite: false
     })
   );
-  glass.position.set(0, tall ? 0.38 + (h2 - 0.44) / 2 : 0.91, 0.02);
+  glass.position.set(0, tall ? 0.38 + (h - 0.44) / 2 : 0.91, 0.02);
   g.add(glass);
   ctx.group.add(g);
   addLocalCollider(ctx, lx, lz, lw, ld, `${ctx.def.id}_fridge`);
@@ -6211,14 +6211,14 @@ function buildHospital(collision, textures, vehicles, pottedTreeTemplate) {
     roughness: 0.78
   });
   const capMat = new THREE13.MeshStandardMaterial({ color: 1865884, roughness: 0.38, metalness: 0.2 });
-  const addWall2 = (cx, cz, w, d, h2 = wallH, tag = "hosp_wall") => {
-    const m = new THREE13.Mesh(new THREE13.BoxGeometry(w, h2, d), extWallMat);
-    m.position.set(cx, h2 / 2, cz);
+  const addWall2 = (cx, cz, w, d, h = wallH, tag = "hosp_wall") => {
+    const m = new THREE13.Mesh(new THREE13.BoxGeometry(w, h, d), extWallMat);
+    m.position.set(cx, h / 2, cz);
     m.castShadow = true;
     m.receiveShadow = true;
     group.add(m);
     const cap = new THREE13.Mesh(new THREE13.BoxGeometry(w + 0.08, 0.18, d + 0.08), capMat);
-    cap.position.set(cx, h2 + 0.09, cz);
+    cap.position.set(cx, h + 0.09, cz);
     group.add(cap);
     collision.addBox(cx, cz, w, d, tag);
   };
@@ -6955,8 +6955,8 @@ function buildAutoFactory(collision, textures, vehicles) {
   }
   for (let t = 0; t < 4; t++) {
     const tx = 188 + t * 1.1;
-    for (let h2 = 0; h2 < 4; h2++) {
-      addCylinder(group, 0.34, 0.34, 0.22, tx, 0.11 + h2 * 0.23, 31.8, 1711652, 0.85, 0.05);
+    for (let h = 0; h < 4; h++) {
+      addCylinder(group, 0.34, 0.34, 0.22, tx, 0.11 + h * 0.23, 31.8, 1711652, 0.85, 0.05);
     }
   }
   collision.addBox(189.6, 31.8, 4.4, 1, "fact_tire_stacks");
@@ -7052,9 +7052,9 @@ function buildAutoFactory(collision, textures, vehicles) {
 
 // src/systems/institutionsBuilder.ts
 import * as THREE15 from "three";
-function addWall(parent, collision, x, z, w, d, h2, mat, tag) {
-  const mesh = new THREE15.Mesh(new THREE15.BoxGeometry(w, h2, d), mat);
-  mesh.position.set(x, h2 * 0.5, z);
+function addWall(parent, collision, x, z, w, d, h, mat, tag) {
+  const mesh = new THREE15.Mesh(new THREE15.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, h * 0.5, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -8623,12 +8623,11 @@ function cloneCharacterRig(template, appearance) {
   };
 }
 var MallNPCManager = class {
-  group = new THREE18.Group();
-  shopkeepers = [];
-  shoppers = [];
-  nodes = [];
-  collision;
   constructor(characterTemplate, stores, collision, extraStaff = []) {
+    this.group = new THREE18.Group();
+    this.shopkeepers = [];
+    this.shoppers = [];
+    this.nodes = [];
     this.group.name = "MallNPCs";
     this.collision = collision;
     this.buildShopkeepers(characterTemplate, stores);
@@ -10375,9 +10374,9 @@ for (const [id, s] of Object.entries(STORIES)) {
 
 // src/systems/avatars.ts
 function hash(s) {
-  let h2 = 2166136261;
-  for (let i = 0; i < s.length; i++) h2 = Math.imul(h2 ^ s.charCodeAt(i), 16777619) >>> 0;
-  return h2 >>> 0;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h >>> 0;
 }
 function avatarKindFor(id) {
   if (id === "player") return "player";
@@ -10403,13 +10402,13 @@ var BG = {
   player: ["#cfeaf2", "#7fc1d6"]
 };
 function avatarSvg(id, kind = avatarKindFor(id)) {
-  const h2 = hash(id);
-  const skin = SKIN[h2 % SKIN.length];
-  const hair = kind === "player" ? "#1d1612" : HAIR[(h2 >> 3) % HAIR.length];
-  const female = kind !== "player" && kind !== "police" && (h2 >> 7 & 3) === 0;
-  const accent = SHOP_COL[(h2 >> 5) % SHOP_COL.length];
+  const h = hash(id);
+  const skin = SKIN[h % SKIN.length];
+  const hair = kind === "player" ? "#1d1612" : HAIR[(h >> 3) % HAIR.length];
+  const female = kind !== "player" && kind !== "police" && (h >> 7 & 3) === 0;
+  const accent = SHOP_COL[(h >> 5) % SHOP_COL.length];
   const [bg0, bg1] = BG[kind];
-  const gid = `ag${h2.toString(36)}${kind}`;
+  const gid = `ag${h.toString(36)}${kind}`;
   let body = "";
   let hat = "";
   let extra = "";
@@ -10556,22 +10555,20 @@ var CSS3 = `
 var NS = "http://www.w3.org/2000/svg";
 var PICK_MS = 380;
 var ChoiceRing = class {
-  root;
-  inner;
-  size = 280;
-  choices = [];
-  onPick = null;
-  pickTimer = 0;
-  rect = null;
-  keyHandler = (e) => {
-    if (!this.isOpen) return;
-    const n = Number(e.key);
-    if (n >= 1 && n <= this.choices.length) {
-      e.preventDefault();
-      this.pick(n - 1);
-    }
-  };
   constructor(parent) {
+    this.size = 280;
+    this.choices = [];
+    this.onPick = null;
+    this.pickTimer = 0;
+    this.rect = null;
+    this.keyHandler = (e) => {
+      if (!this.isOpen) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= this.choices.length) {
+        e.preventDefault();
+        this.pick(n - 1);
+      }
+    };
     if (!document.getElementById("cring-style")) {
       const s = document.createElement("style");
       s.id = "cring-style";
@@ -10758,17 +10755,16 @@ var ChoiceRing = class {
 var Voice = class {
   constructor(isMuted) {
     this.isMuted = isMuted;
+    this.synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
+    this.ruVoice = null;
+    this.token = 0;
+    this.timer = 0;
+    this.unlocked = false;
     if (this.synth) {
       this.pickVoice();
       this.synth.addEventListener?.("voiceschanged", () => this.pickVoice());
     }
   }
-  isMuted;
-  synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
-  ruVoice = null;
-  token = 0;
-  timer = 0;
-  unlocked = false;
   pickVoice() {
     const voices = this.synth?.getVoices() ?? [];
     const ru = voices.filter((v) => v.lang.toLowerCase().startsWith("ru"));
@@ -10828,9 +10824,9 @@ var Voice = class {
   }
 };
 function voiceFor(id) {
-  let h2 = 0;
-  for (let i = 0; i < id.length; i++) h2 = h2 * 31 + id.charCodeAt(i) >>> 0;
-  return { pitch: 0.82 + h2 % 40 / 100, rate: 0.84 + (h2 >> 6) % 8 / 100 };
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) >>> 0;
+  return { pitch: 0.82 + h % 40 / 100, rate: 0.84 + (h >> 6) % 8 / 100 };
 }
 var PLAYER_VOICE = { pitch: 1.12, rate: 0.9 };
 
@@ -10946,6 +10942,43 @@ var DialoguePanel = class {
     this.npcs = npcs;
     this.stores = stores;
     this.opts = opts;
+    this.activeId = null;
+    this.dismissedId = null;
+    this.dialogue = null;
+    this.phase = "closed";
+    this.mode = "npc";
+    this.npcTitle = "";
+    this.choices = [];
+    this.storyBtn = document.createElement("button");
+    this.storyEl = null;
+    this.wordsEl = document.createElement("div");
+    this.currentLines = [];
+    this.currentVoice = voiceFor("x");
+    this.dockH = 110;
+    this.dockB = 18;
+    this.trTimer = 0;
+    this.typeTimer = 0;
+    this.flowId = 0;
+    // bumps whenever the conversation is cut short, so stale callbacks do nothing
+    this.speaker = null;
+    this.speaking = false;
+    this.storeById = /* @__PURE__ */ new Map();
+    this.tmp = new THREE19.Vector3();
+    this.tmp2 = new THREE19.Vector3();
+    this.reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.measure = () => {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+      this.dockB = touch ? H > W ? 136 : 10 : 18;
+      this.root.style.setProperty("--dock-b", `${this.dockB}px`);
+      this.dockH = this.card.offsetHeight || 110;
+    };
+    // ---------------------------------------------------------------- text (typewriter) + voice
+    this.typedSpans = [];
+    // ---------------------------------------------------------------- conversation flow
+    this.picked = null;
+    this.pending = null;
     if (!document.getElementById("npc-dlg-style")) {
       const style = document.createElement("style");
       style.id = "npc-dlg-style";
@@ -11020,46 +11053,6 @@ var DialoguePanel = class {
     for (const s of stores) this.storeById.set(s.def.id, s);
     this.measure();
   }
-  camera;
-  npcs;
-  stores;
-  opts;
-  root;
-  card;
-  portraitEl;
-  tagIcoEl;
-  nameEl;
-  ruEl;
-  trEl;
-  sayBtn;
-  goBtn;
-  markNpc;
-  markYou;
-  ring;
-  activeId = null;
-  dismissedId = null;
-  dialogue = null;
-  phase = "closed";
-  mode = "npc";
-  npcTitle = "";
-  choices = [];
-  storyBtn = document.createElement("button");
-  storyEl = null;
-  wordsEl = document.createElement("div");
-  currentLines = [];
-  currentVoice = voiceFor("x");
-  dockH = 110;
-  dockB = 18;
-  trTimer = 0;
-  typeTimer = 0;
-  flowId = 0;
-  // bumps whenever the conversation is cut short, so stale callbacks do nothing
-  speaker = null;
-  speaking = false;
-  storeById = /* @__PURE__ */ new Map();
-  tmp = new THREE19.Vector3();
-  tmp2 = new THREE19.Vector3();
-  reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   makeMark(extra) {
     const m = document.createElement("div");
     m.className = `dlg-mark ${extra}`.trim();
@@ -11079,14 +11072,6 @@ var DialoguePanel = class {
   get currentPhase() {
     return this.phase;
   }
-  measure = () => {
-    const W = window.innerWidth;
-    const H = window.innerHeight;
-    const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-    this.dockB = touch ? H > W ? 136 : 10 : 18;
-    this.root.style.setProperty("--dock-b", `${this.dockB}px`);
-    this.dockH = this.card.offsetHeight || 110;
-  };
   // ---------------------------------------------------------------- translation (7 s)
   revealTranslation() {
     this.finishTyping();
@@ -11104,8 +11089,6 @@ var DialoguePanel = class {
     this.ring.setTranslation(false);
     this.measure();
   }
-  // ---------------------------------------------------------------- text (typewriter) + voice
-  typedSpans = [];
   finishTyping() {
     window.clearInterval(this.typeTimer);
     this.typeTimer = 0;
@@ -11238,9 +11221,6 @@ var DialoguePanel = class {
     this.dismissedId = this.activeId;
     this.close();
   }
-  // ---------------------------------------------------------------- conversation flow
-  picked = null;
-  pending = null;
   open(npc) {
     const dlg2 = dialogueFor(npc.id);
     if (!dlg2) return;
@@ -11464,9 +11444,9 @@ var DialoguePanel = class {
 // src/systems/zoneCuller.ts
 import * as THREE20 from "three";
 var ZoneCuller = class {
-  items = [];
-  frame = 0;
   constructor(groups, margin = 10, maxSize = 220) {
+    this.items = [];
+    this.frame = 0;
     const box = new THREE20.Box3();
     for (const g of groups) {
       g.updateMatrixWorld(true);
@@ -12105,9 +12085,9 @@ async function initGame() {
   });
   const onResize = () => {
     const w = window.innerWidth;
-    const h2 = window.innerHeight;
-    renderer.setSize(w, h2, false);
-    cameraRig.resize(w, h2);
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    cameraRig.resize(w, h);
   };
   window.addEventListener("resize", onResize);
   function stepSimulation(dt) {
