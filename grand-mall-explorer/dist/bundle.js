@@ -1,30 +1,18 @@
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+// src/main.ts
+import * as THREE22 from "three";
+import { GLTFLoader as GLTFLoader2 } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+// src/platform.ts
+function setTouchControls(_enabled, _onLook) {
+  window.pillowfort?.gamepad?.setControls(null);
+}
+
+// ../../../tmp/h-mod/howler.js
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-
-// node_modules/howler/dist/howler.js
 var require_howler = __commonJS({
   "node_modules/howler/dist/howler.js"(exports) {
     (function() {
@@ -2235,19 +2223,11 @@ var require_howler = __commonJS({
     })();
   }
 });
-
-// src/main.ts
-import * as THREE22 from "three";
-import { GLTFLoader as GLTFLoader2 } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-
-// src/platform.ts
-function setTouchControls(_enabled, _onLook) {
-  window.pillowfort?.gamepad?.setControls(null);
-}
+var h = require_howler();
+var Howl = h.Howl;
+var Howler = h.Howler;
 
 // src/systems/audio.ts
-var import_howler = __toESM(require_howler(), 1);
 var MallAudio = class {
   music = null;
   crowdAmbience = null;
@@ -2260,27 +2240,27 @@ var MallAudio = class {
     if (this.unlocked) return;
     this.unlocked = true;
     try {
-      this.music = new import_howler.Howl({
+      this.music = new Howl({
         src: ["assets/audio/russian_theme.mp3"],
         loop: true,
         volume: 0.24,
         html5: false
       });
-      this.crowdAmbience = new import_howler.Howl({
+      this.crowdAmbience = new Howl({
         src: ["assets/audio/crowd_ambience.mp3"],
         loop: true,
         volume: 0.19,
         html5: false
       });
-      this.stepMarble = new import_howler.Howl({
+      this.stepMarble = new Howl({
         src: ["assets/audio/step_marble.wav"],
         volume: 0.19
       });
-      this.stepWood = new import_howler.Howl({
+      this.stepWood = new Howl({
         src: ["assets/audio/step_wood.wav"],
         volume: 0.21
       });
-      this.stepSnow = new import_howler.Howl({
+      this.stepSnow = new Howl({
         src: ["assets/audio/step_snow.wav"],
         volume: 0.22
       });
@@ -2304,13 +2284,13 @@ var MallAudio = class {
   /** Lower all game sounds a little while someone is speaking. */
   duck(on) {
     try {
-      import_howler.Howler.volume(on ? 0.3 : 1);
+      Howler.volume(on ? 0.3 : 1);
     } catch {
     }
   }
   toggleMute() {
     this.muted = !this.muted;
-    import_howler.Howler.mute(this.muted);
+    Howler.mute(this.muted);
     if (!this.muted && this.unlocked) {
       if (this.music && !this.music.playing()) this.music.play();
       if (this.crowdAmbience && !this.crowdAmbience.playing()) this.crowdAmbience.play();
@@ -3230,17 +3210,17 @@ var unitCyl = new THREE4.CylinderGeometry(0.5, 0.5, 1, 10);
 var unitSphere = new THREE4.SphereGeometry(0.5, 10, 8);
 var unitCone = new THREE4.ConeGeometry(0.5, 1, 10);
 var unitTorus = new THREE4.TorusGeometry(0.5, 0.14, 8, 16);
-function mBox(parent, w, h, d, x, y, z, color, roughness = 0.55, metalness = 0.05) {
+function mBox(parent, w, h2, d, x, y, z, color, roughness = 0.55, metalness = 0.05) {
   const mesh = new THREE4.Mesh(unitBox, getStdMat(color, roughness, metalness));
-  mesh.scale.set(w, h, d);
+  mesh.scale.set(w, h2, d);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
 }
-function mCyl(parent, r, h, x, y, z, color, roughness = 0.5, metalness = 0.08) {
+function mCyl(parent, r, h2, x, y, z, color, roughness = 0.5, metalness = 0.08) {
   const mesh = new THREE4.Mesh(unitCyl, getStdMat(color, roughness, metalness));
-  mesh.scale.set(r * 2, h, r * 2);
+  mesh.scale.set(r * 2, h2, r * 2);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -3254,9 +3234,9 @@ function mSphere(parent, rx, ry, rz, x, y, z, color, roughness = 0.55, metalness
   parent.add(mesh);
   return mesh;
 }
-function mCone(parent, r, h, x, y, z, color, roughness = 0.5, metalness = 0.05) {
+function mCone(parent, r, h2, x, y, z, color, roughness = 0.5, metalness = 0.05) {
   const mesh = new THREE4.Mesh(unitCone, getStdMat(color, roughness, metalness));
-  mesh.scale.set(r * 2, h, r * 2);
+  mesh.scale.set(r * 2, h2, r * 2);
   mesh.position.set(x, y, z);
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -3348,8 +3328,8 @@ function placeShelfGoods(parent, x, y, z, cellW, cellD, style, colors, seed) {
       const sw = Math.min(0.28, cellW * 0.84);
       const sd = Math.min(0.24, cellD * 0.72);
       for (let k = 0; k < 3; k++) {
-        const c = k === 1 ? col2 : col;
-        mBox(parent, sw - k * 0.012, 0.055, sd, x, y + 0.028 + k * 0.058, z, c, 0.82);
+        const c2 = k === 1 ? col2 : col;
+        mBox(parent, sw - k * 0.012, 0.055, sd, x, y + 0.028 + k * 0.058, z, c2, 0.82);
       }
       break;
     }
@@ -3533,8 +3513,8 @@ function addProduceCrate(parent, x, y, z, fruitColor, kind) {
         const b = mSphere(g, 0.045, 0.04, 0.12, fx, 0.24, fz, 16242747, 0.5);
         b.rotation.y = (row + col) * 0.4;
       } else if (kind === "carrots") {
-        const c = mCone(g, 0.04, 0.2, fx, 0.24, fz, 15891236, 0.55);
-        c.rotation.x = Math.PI / 2;
+        const c2 = mCone(g, 0.04, 0.2, fx, 0.24, fz, 15891236, 0.55);
+        c2.rotation.x = Math.PI / 2;
         mSphere(g, 0.035, 0.025, 0.04, fx, 0.24, fz - 0.11, 4559926, 0.7);
       } else if (kind === "eggplants") {
         const e = mSphere(g, 0.065, 0.06, 0.11, fx, 0.24, fz, 6170741, 0.35);
@@ -3567,8 +3547,8 @@ function addShoePair(parent, x, y, z, color, scale = 1) {
 function addHangingGarment(parent, x, barY, z, color, isDress = false) {
   mCyl(parent, 8e-3, 0.08, x, barY - 0.04, z, 12107976, 0.25, 0.8);
   mBox(parent, 0.11, 0.05, 0.42, x, barY - 0.1, z, color, 0.78);
-  const h = isDress ? 0.92 : 0.66;
-  mBox(parent, 0.1, h, 0.34, x, barY - 0.12 - h / 2, z, color, 0.8);
+  const h2 = isDress ? 0.92 : 0.66;
+  mBox(parent, 0.1, h2, 0.34, x, barY - 0.12 - h2 / 2, z, color, 0.8);
   mBox(parent, 0.09, 0.46, 0.08, x, barY - 0.34, z - 0.2, color, 0.8);
   mBox(parent, 0.09, 0.46, 0.08, x, barY - 0.34, z + 0.2, color, 0.8);
 }
@@ -3687,8 +3667,8 @@ function addFlowerBouquet(parent, x, y, z, primaryColor, accentColor) {
     [0.09, 0.35, -0.08, primaryColor],
     [0, 0.33, 0.12, primaryColor]
   ];
-  for (const [ox, oy, oz, c] of offsets) {
-    mSphere(g, 0.065, 0.058, 0.065, ox, oy, oz, c, 0.6);
+  for (const [ox, oy, oz, c2] of offsets) {
+    mSphere(g, 0.065, 0.058, 0.065, ox, oy, oz, c2, 0.6);
   }
   parent.add(g);
 }
@@ -3737,11 +3717,11 @@ function facingToRotationY(facing) {
 }
 function localToWorld(def, lx, lz) {
   const rot = facingToRotationY(def.facing);
-  const c = Math.cos(rot);
+  const c2 = Math.cos(rot);
   const s = Math.sin(rot);
   return {
-    x: def.x + lx * c + lz * s,
-    z: def.z - lx * s + lz * c
+    x: def.x + lx * c2 + lz * s,
+    z: def.z - lx * s + lz * c2
   };
 }
 function addLocalCollider(ctx, lx, lz, lw, ld, tag) {
@@ -3756,9 +3736,9 @@ function addLocalCollider(ctx, lx, lz, lw, ld, tag) {
     tag ?? def.id
   );
 }
-function addBox(parent, w, h, d, x, y, z, color, roughness = 0.65, metalness = 0.05, castShadow = true) {
+function addBox(parent, w, h2, d, x, y, z, color, roughness = 0.65, metalness = 0.05, castShadow = true) {
   const mesh = new THREE5.Mesh(
-    new THREE5.BoxGeometry(w, h, d),
+    new THREE5.BoxGeometry(w, h2, d),
     new THREE5.MeshStandardMaterial({ color, roughness, metalness })
   );
   mesh.position.set(x, y, z);
@@ -3767,9 +3747,9 @@ function addBox(parent, w, h, d, x, y, z, color, roughness = 0.65, metalness = 0
   parent.add(mesh);
   return mesh;
 }
-function addCylinder(parent, rTop, rBot, h, x, y, z, color, roughness = 0.55, metalness = 0.1, radialSegments = 14) {
+function addCylinder(parent, rTop, rBot, h2, x, y, z, color, roughness = 0.55, metalness = 0.1, radialSegments = 14) {
   const mesh = new THREE5.Mesh(
-    new THREE5.CylinderGeometry(rTop, rBot, h, radialSegments),
+    new THREE5.CylinderGeometry(rTop, rBot, h2, radialSegments),
     new THREE5.MeshStandardMaterial({ color, roughness, metalness })
   );
   mesh.position.set(x, y, z);
@@ -3792,7 +3772,7 @@ function addSphere(parent, r, x, y, z, color, roughness = 0.55) {
 function buildStoreShell(ctx) {
   const { def, group, textures } = ctx;
   const { width: w, depth: d, doorWidth } = def;
-  const h = STORE_WALL_HEIGHT;
+  const h2 = STORE_WALL_HEIGHT;
   const t = STORE_WALL_THICKNESS;
   group.name = `Store_${def.number}_${def.id}`;
   group.position.set(def.x, 0, def.z);
@@ -3832,20 +3812,20 @@ function buildStoreShell(ctx) {
     roughness: 0.55,
     metalness: 0.2
   });
-  const backWall = new THREE5.Mesh(new THREE5.BoxGeometry(w, h, t), wallMat);
-  backWall.position.set(0, h / 2, -d / 2 + t / 2);
+  const backWall = new THREE5.Mesh(new THREE5.BoxGeometry(w, h2, t), wallMat);
+  backWall.position.set(0, h2 / 2, -d / 2 + t / 2);
   backWall.castShadow = true;
   backWall.receiveShadow = true;
   group.add(backWall);
   addLocalCollider(ctx, 0, -d / 2 + t / 2, w, t, `${def.id}_wall_back`);
   const backTrim = new THREE5.Mesh(new THREE5.BoxGeometry(w, 0.22, t + 0.05), trimMat);
-  backTrim.position.set(0, h - 0.11, -d / 2 + t / 2);
+  backTrim.position.set(0, h2 - 0.11, -d / 2 + t / 2);
   group.add(backTrim);
   const backBase = new THREE5.Mesh(new THREE5.BoxGeometry(w - 0.2, 0.12, 0.04), baseboardMat);
   backBase.position.set(0, 0.075, -d / 2 + t + 0.01);
   group.add(backBase);
-  const leftWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h, d), wallMat);
-  leftWall.position.set(-w / 2 + t / 2, h / 2, 0);
+  const leftWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h2, d), wallMat);
+  leftWall.position.set(-w / 2 + t / 2, h2 / 2, 0);
   leftWall.castShadow = true;
   leftWall.receiveShadow = true;
   group.add(leftWall);
@@ -3853,8 +3833,8 @@ function buildStoreShell(ctx) {
   const leftBase = new THREE5.Mesh(new THREE5.BoxGeometry(0.04, 0.12, d - 0.3), baseboardMat);
   leftBase.position.set(-w / 2 + t + 0.01, 0.075, 0);
   group.add(leftBase);
-  const rightWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h, d), wallMat);
-  rightWall.position.set(w / 2 - t / 2, h / 2, 0);
+  const rightWall = new THREE5.Mesh(new THREE5.BoxGeometry(t, h2, d), wallMat);
+  rightWall.position.set(w / 2 - t / 2, h2 / 2, 0);
   rightWall.castShadow = true;
   rightWall.receiveShadow = true;
   group.add(rightWall);
@@ -3890,22 +3870,22 @@ function buildStoreShell(ctx) {
     const sill = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan, 0.05, t + 0.04), frameMat);
     sill.position.set(cx, 0.45, frontZ);
     group.add(sill);
-    const glass = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.14, h - 1.14, 0.05), glassMat);
-    glass.position.set(cx, 0.46 + (h - 1.14) / 2, frontZ);
+    const glass = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.14, h2 - 1.14, 0.05), glassMat);
+    glass.position.set(cx, 0.46 + (h2 - 1.14) / 2, frontZ);
     group.add(glass);
     const transom = new THREE5.Mesh(new THREE5.BoxGeometry(sideSpan - 0.08, 0.07, 0.12), frameMat);
     transom.position.set(cx, 2.48, frontZ);
     group.add(transom);
     if (sideSpan > 2.8) {
-      const midPost = new THREE5.Mesh(new THREE5.BoxGeometry(0.07, h - 1.14, 0.12), frameMat);
-      midPost.position.set(cx, 0.46 + (h - 1.14) / 2, frontZ);
+      const midPost = new THREE5.Mesh(new THREE5.BoxGeometry(0.07, h2 - 1.14, 0.12), frameMat);
+      midPost.position.set(cx, 0.46 + (h2 - 1.14) / 2, frontZ);
       group.add(midPost);
     }
-    const postOuter = new THREE5.Mesh(new THREE5.BoxGeometry(0.13, h, t + 0.03), frameMat);
-    postOuter.position.set(sign * (w / 2 - 0.08), h / 2, frontZ);
+    const postOuter = new THREE5.Mesh(new THREE5.BoxGeometry(0.13, h2, t + 0.03), frameMat);
+    postOuter.position.set(sign * (w / 2 - 0.08), h2 / 2, frontZ);
     group.add(postOuter);
-    const postDoor = new THREE5.Mesh(new THREE5.BoxGeometry(0.15, h, t + 0.04), frameMat);
-    postDoor.position.set(sign * (doorWidth / 2 + 0.07), h / 2, frontZ);
+    const postDoor = new THREE5.Mesh(new THREE5.BoxGeometry(0.15, h2, t + 0.04), frameMat);
+    postDoor.position.set(sign * (doorWidth / 2 + 0.07), h2 / 2, frontZ);
     postDoor.castShadow = true;
     group.add(postDoor);
     const slidingPanel = new THREE5.Mesh(new THREE5.BoxGeometry(1.05, 2.55, 0.05), glassMat);
@@ -3918,7 +3898,7 @@ function buildStoreShell(ctx) {
   }
   const fasciaH = 0.72;
   const fascia = new THREE5.Mesh(new THREE5.BoxGeometry(w, fasciaH, t + 0.16), trimMat);
-  fascia.position.set(0, h - fasciaH / 2 + 0.08, frontZ + 0.04);
+  fascia.position.set(0, h2 - fasciaH / 2 + 0.08, frontZ + 0.04);
   fascia.castShadow = true;
   group.add(fascia);
   const signW = Math.min(w - 0.6, 8.2);
@@ -3939,7 +3919,7 @@ function buildStoreShell(ctx) {
     signMat,
     signMat
   ]);
-  signBoard.position.set(0, h + 0.34, frontZ + 0.12);
+  signBoard.position.set(0, h2 + 0.34, frontZ + 0.12);
   signBoard.castShadow = true;
   group.add(signBoard);
   const threshold = new THREE5.Mesh(
@@ -4009,7 +3989,7 @@ function addShelfUnit(ctx, lx, lz, lw, ld, frameColor, productColors, height = 1
 function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = false, goodsStyle = "dairy") {
   const g = new THREE5.Group();
   g.position.set(lx, 0, lz);
-  const h = tall ? 2.08 : 1.2;
+  const h2 = tall ? 2.08 : 1.2;
   const alongZ = ld > lw * 1.35;
   const span = alongZ ? ld : lw;
   const thick = alongZ ? lw : ld;
@@ -4018,12 +3998,12 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
   }
   addBox(g, span, tall ? 0.36 : 0.64, thick, 0, tall ? 0.18 : 0.32, 0, 15922680, 0.32, 0.15);
   addBox(g, span + 0.03, 0.12, thick + 0.03, 0, 0.14, 0, accentColor, 0.38, 0.1);
-  addBox(g, span - 0.08, h - 0.3, 0.08, 0, h / 2 + 0.12, -thick / 2 + 0.06, 14216439, 0.25);
+  addBox(g, span - 0.08, h2 - 0.3, 0.08, 0, h2 / 2 + 0.12, -thick / 2 + 0.06, 14216439, 0.25);
   if (tall) {
-    addBox(g, span, 0.09, thick, 0, h - 0.045, 0, 15265781, 0.3, 0.2);
+    addBox(g, span, 0.09, thick, 0, h2 - 0.045, 0, 15265781, 0.3, 0.2);
   } else {
-    addBox(g, span, 0.04, 0.04, 0, h - 0.02, thick / 2 - 0.02, accentColor, 0.35, 0.3);
-    addBox(g, span, 0.04, 0.04, 0, h - 0.02, -thick / 2 + 0.02, accentColor, 0.35, 0.3);
+    addBox(g, span, 0.04, 0.04, 0, h2 - 0.02, thick / 2 - 0.02, accentColor, 0.35, 0.3);
+    addBox(g, span, 0.04, 0.04, 0, h2 - 0.02, -thick / 2 + 0.02, accentColor, 0.35, 0.3);
   }
   const rows = tall ? 4 : 1;
   for (let r = 0; r < rows; r++) {
@@ -4047,7 +4027,7 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
     }
   }
   const glass = new THREE5.Mesh(
-    new THREE5.BoxGeometry(span - 0.04, tall ? h - 0.44 : 0.48, thick - 0.04),
+    new THREE5.BoxGeometry(span - 0.04, tall ? h2 - 0.44 : 0.48, thick - 0.04),
     new THREE5.MeshPhysicalMaterial({
       color: 14480639,
       transparent: true,
@@ -4058,7 +4038,7 @@ function addFridgeCase(ctx, lx, lz, lw, ld, accentColor, itemColors, tall = fals
       depthWrite: false
     })
   );
-  glass.position.set(0, tall ? 0.38 + (h - 0.44) / 2 : 0.91, 0.02);
+  glass.position.set(0, tall ? 0.38 + (h2 - 0.44) / 2 : 0.91, 0.02);
   g.add(glass);
   ctx.group.add(g);
   addLocalCollider(ctx, lx, lz, lw, ld, `${ctx.def.id}_fridge`);
@@ -4461,9 +4441,9 @@ function buildPlazaLandscaping(group, collision, pottedTreeTemplate) {
       addSphere(island, 0.32, bx, 0.65, bz, bi % 2 === 0 ? 3570242 : 4689743, 0.75);
       addSphere(island, 0.11, bx + 0.1, 0.86, bz + 0.08, bloomColors[(idx + bi) % bloomColors.length], 0.6);
     });
-    const tree = cloneTree(pottedTreeTemplate, 0, 0, 1.18);
-    tree.position.y = 0.42;
-    island.add(tree);
+    const tree2 = cloneTree(pottedTreeTemplate, 0, 0, 1.18);
+    tree2.position.y = 0.42;
+    island.add(tree2);
     group.add(island);
     collision.addBox(cx, cz, 3.1, 3.1, "plaza_planter");
   });
@@ -5718,8 +5698,8 @@ function buildCafeRestaurant(ctx) {
   addBox(group, 1.6, 0.12, 0.72, -3.2, 0.98, -5.9, 1975339, 0.45, 0.5);
   addBox(group, 1.15, 0.65, 0.62, 2.4, 1.25, -5.9, 3489352, 0.25, 0.78);
   addBox(group, 0.95, 0.18, 0.16, 2.4, 1.48, -5.56, 13161179, 0.2, 0.85);
-  for (let c = 0; c < 3; c++) {
-    addCylinder(group, 0.055, 0.05, 0.08, 2.1 + c * 0.22, 1.62, -5.85, 16777215, 0.25);
+  for (let c2 = 0; c2 < 3; c2++) {
+    addCylinder(group, 0.055, 0.05, 0.08, 2.1 + c2 * 0.22, 1.62, -5.85, 16777215, 0.25);
   }
   addLocalCollider(ctx, 0, -5.9, 11.5, 1.1, "cafe_kitchen");
   const menuTex = createMenuBoardTexture(
@@ -5782,9 +5762,9 @@ function cloneStyledVehicle(template, paintColor) {
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         const clonedMats = mats.map((m) => {
           if (m && m.name === "CarPaint") {
-            const c = m.clone();
-            c.color.setHex(paintColor);
-            return c;
+            const c2 = m.clone();
+            c2.color.setHex(paintColor);
+            return c2;
           }
           return m;
         });
@@ -6067,10 +6047,10 @@ function buildAllStores(parent, collision, textures, shoppingCartTemplate, potte
 // src/systems/hospitalBuilder.ts
 import * as THREE13 from "three";
 function createEyeChartTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 512;
-  const ctx = c.getContext("2d");
+  const c2 = document.createElement("canvas");
+  c2.width = 256;
+  c2.height = 512;
+  const ctx = c2.getContext("2d");
   ctx.fillStyle = "#fbfdff";
   ctx.fillRect(0, 0, 256, 512);
   ctx.strokeStyle = "#33485c";
@@ -6094,15 +6074,15 @@ function createEyeChartTexture() {
   }
   ctx.fillStyle = "#d93838";
   ctx.fillRect(28, 376, 200, 3);
-  const tex = new THREE13.CanvasTexture(c);
+  const tex = new THREE13.CanvasTexture(c2);
   tex.colorSpace = THREE13.SRGBColorSpace;
   return tex;
 }
 function createVitalMonitorTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 192;
-  const ctx = c.getContext("2d");
+  const c2 = document.createElement("canvas");
+  c2.width = 256;
+  c2.height = 192;
+  const ctx = c2.getContext("2d");
   ctx.fillStyle = "#0c1620";
   ctx.fillRect(0, 0, 256, 192);
   ctx.strokeStyle = "rgba(70,140,180,0.18)";
@@ -6149,15 +6129,15 @@ function createVitalMonitorTexture() {
   ctx.fillStyle = "#f5c242";
   ctx.font = '700 20px "DejaVu Sans", sans-serif';
   ctx.fillText("120/80", 176, 168);
-  const tex = new THREE13.CanvasTexture(c);
+  const tex = new THREE13.CanvasTexture(c2);
   tex.colorSpace = THREE13.SRGBColorSpace;
   return tex;
 }
 function createXrayTexture() {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 160;
-  const ctx = c.getContext("2d");
+  const c2 = document.createElement("canvas");
+  c2.width = 256;
+  c2.height = 160;
+  const ctx = c2.getContext("2d");
   ctx.fillStyle = "#152536";
   ctx.fillRect(0, 0, 256, 160);
   ctx.fillStyle = "#9ec8e6";
@@ -6168,7 +6148,7 @@ function createXrayTexture() {
   ctx.strokeStyle = "#d4edff";
   ctx.lineWidth = 4;
   ctx.strokeRect(8, 8, 240, 144);
-  const tex = new THREE13.CanvasTexture(c);
+  const tex = new THREE13.CanvasTexture(c2);
   tex.colorSpace = THREE13.SRGBColorSpace;
   return tex;
 }
@@ -6231,14 +6211,14 @@ function buildHospital(collision, textures, vehicles, pottedTreeTemplate) {
     roughness: 0.78
   });
   const capMat = new THREE13.MeshStandardMaterial({ color: 1865884, roughness: 0.38, metalness: 0.2 });
-  const addWall2 = (cx, cz, w, d, h = wallH, tag = "hosp_wall") => {
-    const m = new THREE13.Mesh(new THREE13.BoxGeometry(w, h, d), extWallMat);
-    m.position.set(cx, h / 2, cz);
+  const addWall2 = (cx, cz, w, d, h2 = wallH, tag = "hosp_wall") => {
+    const m = new THREE13.Mesh(new THREE13.BoxGeometry(w, h2, d), extWallMat);
+    m.position.set(cx, h2 / 2, cz);
     m.castShadow = true;
     m.receiveShadow = true;
     group.add(m);
     const cap = new THREE13.Mesh(new THREE13.BoxGeometry(w + 0.08, 0.18, d + 0.08), capMat);
-    cap.position.set(cx, h + 0.09, cz);
+    cap.position.set(cx, h2 + 0.09, cz);
     group.add(cap);
     collision.addBox(cx, cz, w, d, tag);
   };
@@ -6663,21 +6643,21 @@ function cloneAssemblySedan(template, stage, paintHex) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const clonedMats = mats.map((m) => {
         if (m && m.name === "CarPaint") {
-          const c = m.clone();
+          const c2 = m.clone();
           if (stage === "frame" || stage === "body_bare") {
-            c.color.setHex(9345444);
-            c.metalness = 0.72;
-            c.roughness = 0.36;
+            c2.color.setHex(9345444);
+            c2.metalness = 0.72;
+            c2.roughness = 0.36;
           } else if (stage === "primer") {
-            c.color.setHex(12107976);
-            c.metalness = 0.12;
-            c.roughness = 0.72;
+            c2.color.setHex(12107976);
+            c2.metalness = 0.12;
+            c2.roughness = 0.72;
           } else {
-            c.color.setHex(paintHex);
-            c.metalness = 0.28;
-            c.roughness = 0.2;
+            c2.color.setHex(paintHex);
+            c2.metalness = 0.28;
+            c2.roughness = 0.2;
           }
-          return c;
+          return c2;
         }
         return m;
       });
@@ -6967,16 +6947,16 @@ function buildAutoFactory(collision, textures, vehicles) {
     { x: 220, stage: "complete", color: 14261030 }
     // Complete ochre-gold classic sedan
   ];
-  for (const c of assemblyLineCars) {
-    const car = cloneAssemblySedan(vehicles.sedan, c.stage, c.color);
-    car.position.set(c.x, 0.42, 26);
+  for (const c2 of assemblyLineCars) {
+    const car = cloneAssemblySedan(vehicles.sedan, c2.stage, c2.color);
+    car.position.set(c2.x, 0.42, 26);
     car.rotation.y = Math.PI / 2;
     group.add(car);
   }
   for (let t = 0; t < 4; t++) {
     const tx = 188 + t * 1.1;
-    for (let h = 0; h < 4; h++) {
-      addCylinder(group, 0.34, 0.34, 0.22, tx, 0.11 + h * 0.23, 31.8, 1711652, 0.85, 0.05);
+    for (let h2 = 0; h2 < 4; h2++) {
+      addCylinder(group, 0.34, 0.34, 0.22, tx, 0.11 + h2 * 0.23, 31.8, 1711652, 0.85, 0.05);
     }
   }
   collision.addBox(189.6, 31.8, 4.4, 1, "fact_tire_stacks");
@@ -7072,9 +7052,9 @@ function buildAutoFactory(collision, textures, vehicles) {
 
 // src/systems/institutionsBuilder.ts
 import * as THREE15 from "three";
-function addWall(parent, collision, x, z, w, d, h, mat, tag) {
-  const mesh = new THREE15.Mesh(new THREE15.BoxGeometry(w, h, d), mat);
-  mesh.position.set(x, h * 0.5, z);
+function addWall(parent, collision, x, z, w, d, h2, mat, tag) {
+  const mesh = new THREE15.Mesh(new THREE15.BoxGeometry(w, h2, d), mat);
+  mesh.position.set(x, h2 * 0.5, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   parent.add(mesh);
@@ -7144,17 +7124,17 @@ function addBookshelf(parent, x, z, rotY = 0, w = 2) {
   for (let row = 0; row < 4; row++) {
     const sy = 0.38 + row * 0.48;
     for (let bx = -w * 0.42; bx <= w * 0.42; bx += 0.22) {
-      const c = bookColors[(Math.abs(Math.round(bx * 10)) + row) % bookColors.length];
-      addBox(g, 0.16, 0.32, 0.26, bx, sy, 0.08, c, 0.75);
+      const c2 = bookColors[(Math.abs(Math.round(bx * 10)) + row) % bookColors.length];
+      addBox(g, 0.16, 0.32, 0.26, bx, sy, 0.08, c2, 0.75);
     }
   }
   parent.add(g);
 }
 function createChalkboardTexture(title, lines, bg = "#234232") {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
-  const ctx = c.getContext("2d");
+  const c2 = document.createElement("canvas");
+  c2.width = 512;
+  c2.height = 256;
+  const ctx = c2.getContext("2d");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, 512, 256);
   ctx.strokeStyle = "#9c7850";
@@ -7169,7 +7149,7 @@ function createChalkboardTexture(title, lines, bg = "#234232") {
   lines.forEach((l, i) => {
     ctx.fillText(l, 32, 95 + i * 36);
   });
-  const tex = new THREE15.CanvasTexture(c);
+  const tex = new THREE15.CanvasTexture(c2);
   tex.colorSpace = THREE15.SRGBColorSpace;
   return tex;
 }
@@ -7526,13 +7506,13 @@ function buildStateUniversity(root, collision, textures, staff, pottedTreeTempla
   staff.push({ x: 4, z: -69.6, yaw: 0, role: "student", id: "uni_stu_eng_1" });
   addSignboard(g, 43, 3.6, -76.8, 7.8, 0.65, "\u0424\u0410\u041A\u0423\u041B\u042C\u0422\u0415\u0422 \u0418\u041D\u0424\u041E\u0420\u041C\u0410\u0422\u0418\u041A\u0418", "\u041A\u041E\u041C\u041F\u042C\u042E\u0422\u0415\u0420\u041D\u042B\u0419 \u041A\u041B\u0410\u0421\u0421", "#264d73");
   for (let r = 0; r < 3; r++) {
-    for (let c = 0; c < 4; c++) {
-      const dx = 34.5 + c * 5.6;
+    for (let c2 = 0; c2 < 4; c2++) {
+      const dx = 34.5 + c2 * 5.6;
       const dz = -59.5 - r * 5.2;
       addDeskWithPC(g, dx, dz, Math.PI, 13946823, 2523832);
       collision.addBox(dx, dz, 1.6, 1, "uni_pc_desk");
-      if ((r + c) % 2 === 0) {
-        staff.push({ x: dx, z: dz - 0.8, yaw: 0, role: "student", id: `uni_stu_cs_${r}_${c}` });
+      if ((r + c2) % 2 === 0) {
+        staff.push({ x: dx, z: dz - 0.8, yaw: 0, role: "student", id: `uni_stu_cs_${r}_${c2}` });
       }
     }
   }
@@ -9324,8 +9304,373 @@ var MallNPCManager = class {
   }
 };
 
+// src/systems/uiTheme.ts
+var FONT = "'Nunito','Vazirmatn','Segoe UI',Tahoma,sans-serif";
+var CSS = `
+body [class^="dlg-"],body [class^="dlg-"] *,body .cring,body .cring *,body .sc,body .sc *{font-family:${FONT}!important;-webkit-font-smoothing:antialiased}
+body .cring-lab{font-weight:800;line-height:1.25;letter-spacing:.1px;text-wrap:balance}
+body .dlg-tag{font-weight:800;letter-spacing:.3px}
+body .dlg-words{justify-content:flex-start;gap:6px;margin:4px 0 6px}
+body .dlg-words span{background:linear-gradient(180deg,#fff3c4,#ffe39a);box-shadow:0 1px 3px #7a520033;border-radius:20px;padding:1px 10px}
+body .dlg-story-btn{background:linear-gradient(135deg,#2b56b5,#152c66);box-shadow:0 4px 10px #152c6655;margin-block:6px;padding:6px 16px;font-weight:800}
+body .sc-hero h3{font-size:23px;font-weight:800;text-shadow:0 2px 8px #0005}
+body .sc-body{padding:12px 20px 20px}
+body .sc-p{font-size:15.5px;line-height:2.1;padding-bottom:16px;text-align:start}
+body .sc-fact{line-height:2;font-weight:700;text-align:center;border-style:solid;box-shadow:0 4px 14px #e0a10033}
+body .sc-ru{border:1px solid #efe2c4;box-shadow:0 3px 10px #7a52001a;font-weight:800}
+body .sc-ru:active{transform:scale(.98)}
+body .sc-ru small{font-weight:500;text-align:right}
+body .sc-ru>span{flex:1}
+`;
+function injectTheme() {
+  if (document.getElementById("ui-theme")) return;
+  const font = document.createElement("link");
+  font.rel = "stylesheet";
+  font.href = "https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Vazirmatn:wght@400;700;800&display=swap";
+  const style = document.createElement("style");
+  style.id = "ui-theme";
+  style.textContent = CSS;
+  document.head.append(font, style);
+}
+
+// src/systems/storyCard.ts
+var META = {
+  guide_grand_plaza: ["\u{1F6A9}", "#8e1b24", "#e0574a", "\u041A\u0440\u0430\u0441\u043D\u0430\u044F \u043F\u043B\u043E\u0449\u0430\u0434\u044C", "\u0642\u0631\u0646 \u06F1\u06F7"],
+  guide_multi_domed_cathedral: ["\u26EA", "#7b2a6b", "#f08a4b", "\u0421\u043E\u0431\u043E\u0440 \u0412\u0430\u0441\u0438\u043B\u0438\u044F \u0411\u043B\u0430\u0436\u0435\u043D\u043D\u043E\u0433\u043E", "\u06F1\u06F5\u06F6\u06F1"],
+  guide_fortified_citadel: ["\u{1F3F0}", "#6d1f1a", "#d9763a", "\u041C\u043E\u0441\u043A\u043E\u0432\u0441\u043A\u0438\u0439 \u041A\u0440\u0435\u043C\u043B\u044C", "\u06F1\u06F4\u06F9\u06F5"],
+  guide_grand_opera_house: ["\u{1F3AD}", "#4a1030", "#c2415c", "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u0442\u0435\u0430\u0442\u0440", "\u06F1\u06F7\u06F7\u06F6"],
+  guide_canalside_mosaic_church: ["\u{1F3A8}", "#14466b", "#2fa7a0", "\u0421\u043F\u0430\u0441 \u043D\u0430 \u041A\u0440\u043E\u0432\u0438", "\u06F1\u06F9\u06F0\u06F7"],
+  guide_imperial_fountain_palace: ["\u26F2", "#0f5c6e", "#e3b23c", "\u041F\u0435\u0442\u0435\u0440\u0433\u043E\u0444", "\u06F1\u06F7\u06F2\u06F3"],
+  guide_grand_art_museum: ["\u{1F5BC}\uFE0F", "#1d5c4a", "#6cb89a", "\u042D\u0440\u043C\u0438\u0442\u0430\u0436", "\u06F1\u06F7\u06F6\u06F4"],
+  guide_skyline_academy_tower: ["\u{1F393}", "#1c2a5e", "#5a78c8", "\u041C\u0413\u0423 \u0438\u043C\u0435\u043D\u0438 \u041B\u043E\u043C\u043E\u043D\u043E\u0441\u043E\u0432\u0430", "\u06F1\u06F7\u06F5\u06F5"],
+  guide_white_gold_cathedral: ["\u2728", "#8a6410", "#e8c566", "\u0425\u0440\u0430\u043C \u0425\u0440\u0438\u0441\u0442\u0430 \u0421\u043F\u0430\u0441\u0438\u0442\u0435\u043B\u044F", "\u06F1\u06F8\u06F8\u06F3"],
+  guide_monument_of_valor: ["\u{1F5FD}", "#2b3548", "#8793a8", "\u0420\u043E\u0434\u0438\u043D\u0430-\u043C\u0430\u0442\u044C \u0437\u043E\u0432\u0451\u0442!", "\u06F1\u06F9\u06F6\u06F7"]
+};
+var DOMES = `<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff8ec" d="M0 60V46H30V34Q18 26 34 16L38 6L42 16Q58 26 46 34V46H92V26H86L104 8L122 26H116V46H160V30Q140 18 168 8L174 0L180 8Q208 18 188 30V46H240V22H250V14H260V22H270V46H322V34Q310 26 326 16L330 6L334 16Q350 26 338 34V46H400V60Z"/></svg>`;
+var CSS2 = `
+.sc{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:14px;background:rgba(8,14,35,.7);pointer-events:auto;animation:sc-f .25s}
+.sc-box{direction:rtl;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:24px;background:#fff8ec;color:#1d2747;font:15px/2 Tahoma,'Segoe UI',sans-serif;box-shadow:0 20px 60px #0008;animation:sc-u .35s cubic-bezier(.2,1.3,.4,1)}
+.sc-hero{position:relative;text-align:center;color:#fff;padding:18px 16px 44px;background:linear-gradient(160deg,var(--a),var(--b))}
+.sc-hero svg{position:absolute;left:0;bottom:-1px;width:100%;height:42px}
+.sc-ico{font-size:54px;line-height:1.3;filter:drop-shadow(0 6px 8px #0006)}
+.sc-hero h3{margin:2px 0;font-size:20px}
+.sc-year{display:inline-block;background:#ffffff33;border-radius:20px;padding:0 12px;font-size:13px}
+.sc-body{padding:6px 16px 16px}
+.sc-p{position:relative;margin:0;padding:0 18px 12px 0;border-right:3px solid var(--b)}
+.sc-p::before{content:'';position:absolute;right:-8px;top:10px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--a)}
+.sc-fact{margin:14px 0;padding:10px 14px;border-radius:16px;background:#ffefbd;border:2px dashed #e0a100;font-weight:700}
+.sc-ru{display:flex;direction:ltr;gap:10px;align-items:center;width:100%;margin:8px 0;padding:8px 12px;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 8px #0001;color:inherit;font:700 15px/1.5 'Segoe UI',sans-serif;text-align:left;cursor:pointer}
+.sc-ru small{display:block;direction:rtl;font-weight:400;color:#6b7390}
+.sc-close{display:block;margin:12px auto 0;border:0;border-radius:20px;padding:6px 34px;background:var(--a);color:#fff;font:700 15px Tahoma,sans-serif;cursor:pointer}
+@keyframes sc-f{from{opacity:0}}
+@keyframes sc-u{from{transform:translateY(40px) scale(.94);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sc,.sc-box{animation:none}}
+`;
+var el = (tag, cls, text = "") => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+};
+function createStoryCard(id, story, lines, speak, close) {
+  if (!document.getElementById("sc-css")) {
+    const style = el("style", "", CSS2);
+    style.id = "sc-css";
+    document.head.append(style);
+  }
+  const [icon, a, b, ruName, year] = META[id] ?? ["\u{1F4D6}", "#1d3f86", "#5a78c8", "", ""];
+  const wrap = el("div", "sc");
+  const box = el("div", "sc-box");
+  box.style.setProperty("--a", a);
+  box.style.setProperty("--b", b);
+  const hero = el("div", "sc-hero");
+  hero.innerHTML = DOMES;
+  const name = el("div", "", ruName);
+  name.dir = "ltr";
+  hero.prepend(el("div", "sc-ico", icon), el("h3", "", story.title), name, el("span", "sc-year", `\u{1F5D3} ${year}`));
+  const body = el("div", "sc-body");
+  for (const t of story.text) body.append(el("p", t.startsWith("\u{1F4A1}") ? "sc-fact" : "sc-p", t));
+  for (const line of lines) {
+    const [ru = "", fa = ""] = line.split("|");
+    const btn = el("button", "sc-ru");
+    btn.type = "button";
+    const words = el("span", "", ru);
+    words.append(el("small", "", fa));
+    btn.append("\u{1F50A}", words);
+    btn.addEventListener("click", () => speak(ru));
+    body.append(btn);
+  }
+  const ok = el("button", "sc-close", "\u0628\u0633\u062A\u0646");
+  ok.type = "button";
+  ok.addEventListener("click", close);
+  body.append(ok);
+  box.append(hero, body);
+  wrap.append(box);
+  return wrap;
+}
+
+// src/stores/landmarkStories.ts
+var STORIES = {
+  guide_grand_plaza: {
+    title: "\u0645\u06CC\u062F\u0627\u0646 \u0633\u0631\u062E (\u0645\u0633\u06A9\u0648)",
+    text: [
+      "\u0627\u06CC\u0646\u200C\u062C\u0627 \u0632\u0645\u0627\u0646\u06CC \u0628\u0627\u0632\u0627\u0631 \u0628\u0632\u0631\u06AF \u0634\u0647\u0631 \u0628\u0648\u062F \u0648 \u0686\u0648\u0646 \u0628\u0627\u0631\u0647\u0627 \u0622\u062A\u0634 \u06AF\u0631\u0641\u062A\u060C \u0645\u062F\u062A\u06CC \xAB\u067E\u0648\u0698\u0627\u0631\xBB (\u0622\u062A\u0634\u200C\u0633\u0648\u0632\u06CC) \u0646\u0627\u0645 \u062F\u0627\u0634\u062A. \u0627\u0632 \u0642\u0631\u0646 \u06F1\u06F7 \u0628\u0647 \u0622\u0646 \xAB\u06A9\u0631\u0627\u0633\u0646\u0627\u06CC\u0627\xBB \u06AF\u0641\u062A\u0646\u062F.",
+      "\u0641\u0631\u0645\u0627\u0646\u200C\u0647\u0627\u06CC \u062A\u0632\u0627\u0631 \u062F\u0631 \u0633\u06A9\u0648\u06CC \xAB\u0644\u0648\u0628\u0646\u0648\u06CC\u0647 \u0645\u0650\u0633\u062A\u0627\xBB \u062E\u0648\u0627\u0646\u062F\u0647 \u0645\u06CC\u200C\u0634\u062F. \u062F\u0631 \u06F1\u06F9\u06F4\u06F1 \u0633\u0631\u0628\u0627\u0632\u0627\u0646 \u0627\u0632 \u0631\u0698\u0647\u200C\u06CC \u0647\u0645\u06CC\u0646 \u0645\u06CC\u062F\u0627\u0646 \u0645\u0633\u062A\u0642\u06CC\u0645 \u0628\u0647 \u062C\u0628\u0647\u0647 \u0631\u0641\u062A\u0646\u062F \u0648 \u062F\u0631 \u06F1\u06F9\u06F4\u06F5 \u0631\u0698\u0647\u200C\u06CC \u067E\u06CC\u0631\u0648\u0632\u06CC \u0628\u0631\u06AF\u0632\u0627\u0631 \u0634\u062F.",
+      "\u{1F4A1} \xAB\u043A\u0440\u0430\u0441\u043D\u044B\u0439\xBB \u062F\u0631 \u0631\u0648\u0633\u06CC \u0642\u062F\u06CC\u0645 \u0645\u0639\u0646\u06CC \xAB\u0632\u06CC\u0628\u0627\xBB \u0647\u0645 \u062F\u0627\u0634\u062A\u061B \u067E\u0633 \xAB\u0645\u06CC\u062F\u0627\u0646 \u0633\u0631\u062E\xBB \u06CC\u0639\u0646\u06CC \xAB\u0645\u06CC\u062F\u0627\u0646 \u0632\u06CC\u0628\u0627\xBB."
+    ],
+    ru: ["\u0420\u0430\u043D\u044C\u0448\u0435 \u0437\u0434\u0435\u0441\u044C \u0431\u044B\u043B \u0440\u044B\u043D\u043E\u043A.|\u0642\u0628\u0644\u0627\u064B \u0627\u06CC\u0646\u200C\u062C\u0627 \u0628\u0627\u0632\u0627\u0631 \u0628\u0648\u062F.", "\u0417\u0434\u0435\u0441\u044C \u043F\u0440\u043E\u0445\u043E\u0434\u044F\u0442 \u043F\u0430\u0440\u0430\u0434\u044B.|\u0627\u06CC\u0646\u200C\u062C\u0627 \u0631\u0698\u0647 \u0628\u0631\u06AF\u0632\u0627\u0631 \u0645\u06CC\u200C\u0634\u0648\u062F.", "\xAB\u041A\u0440\u0430\u0441\u043D\u0430\u044F\xBB \u0437\u043D\u0430\u0447\u0438\u0442 \xAB\u043A\u0440\u0430\u0441\u0438\u0432\u0430\u044F\xBB.|\xAB\u0633\u0631\u062E\xBB \u06CC\u0639\u0646\u06CC \xAB\u0632\u06CC\u0628\u0627\xBB."]
+  },
+  guide_multi_domed_cathedral: {
+    title: "\u06A9\u0644\u06CC\u0633\u0627\u06CC \u0648\u0627\u0633\u06CC\u0644\u06CC \u0645\u0642\u062F\u0633 (\u0645\u0633\u06A9\u0648)",
+    text: [
+      "\u0627\u06CC\u0648\u0627\u0646 \u0645\u062E\u0648\u0641 \u067E\u0633 \u0627\u0632 \u0641\u062A\u062D \u06A9\u0627\u0632\u0627\u0646 (\u06F1\u06F5\u06F5\u06F2) \u062F\u0633\u062A\u0648\u0631 \u0633\u0627\u062E\u062A\u0634 \u0631\u0627 \u062F\u0627\u062F. \u0633\u0627\u062E\u062A \u0622\u0646 \u0627\u0632 \u06F1\u06F5\u06F5\u06F5 \u062A\u0627 \u06F1\u06F5\u06F6\u06F1 \u0637\u0648\u0644 \u06A9\u0634\u06CC\u062F.",
+      "\u062F\u0631 \u0648\u0627\u0642\u0639 \u0646\u064F\u0647 \u06A9\u0644\u06CC\u0633\u0627\u06CC \u06A9\u0648\u0686\u06A9 \u0631\u0648\u06CC \u06CC\u06A9 \u067E\u0627\u06CC\u0647 \u0627\u0633\u062A. \u0631\u0646\u06AF\u200C\u0647\u0627\u06CC \u0634\u0627\u062F\u0634 \u0628\u06CC\u0634\u062A\u0631 \u062F\u0631 \u0642\u0631\u0646 \u06F1\u06F7 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F.",
+      "\u{1F4A1} \u0627\u0641\u0633\u0627\u0646\u0647 \u0645\u06CC\u200C\u06AF\u0648\u06CC\u062F \u062A\u0632\u0627\u0631 \u0645\u0639\u0645\u0627\u0631\u0627\u0646 \u0631\u0627 \u06A9\u0648\u0631 \u06A9\u0631\u062F \u062A\u0627 \u0645\u0627\u0646\u0646\u062F\u0634 \u0631\u0627 \u0646\u0633\u0627\u0632\u0646\u062F\u061B \u0627\u0645\u0627 \u0627\u06CC\u0646 \u0641\u0642\u0637 \u0627\u0641\u0633\u0627\u0646\u0647 \u0627\u0633\u062A."
+    ],
+    ru: ["\u0415\u0433\u043E \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u043B \u0418\u0432\u0430\u043D \u0413\u0440\u043E\u0437\u043D\u044B\u0439.|\u0627\u06CC\u0648\u0627\u0646 \u0645\u062E\u0648\u0641 \u0622\u0646 \u0631\u0627 \u0633\u0627\u062E\u062A.", "\u042D\u0442\u043E \u0434\u0435\u0432\u044F\u0442\u044C \u0446\u0435\u0440\u043A\u0432\u0435\u0439 \u0432\u043C\u0435\u0441\u0442\u0435.|\u0646\u064F\u0647 \u06A9\u0644\u06CC\u0633\u0627 \u06A9\u0646\u0627\u0631 \u0647\u0645 \u0627\u0633\u062A.", "\u041A\u0443\u043F\u043E\u043B\u0430 \u043E\u0447\u0435\u043D\u044C \u0440\u0430\u0437\u043D\u044B\u0435.|\u06AF\u0646\u0628\u062F\u0647\u0627 \u062E\u06CC\u0644\u06CC \u0628\u0627 \u0647\u0645 \u0641\u0631\u0642 \u062F\u0627\u0631\u0646\u062F."]
+  },
+  guide_fortified_citadel: {
+    title: "\u06A9\u0631\u0645\u0644\u06CC\u0646 (\u0645\u0633\u06A9\u0648)",
+    text: [
+      "\u0646\u0627\u0645 \u0645\u0633\u06A9\u0648 \u0627\u0648\u0644\u06CC\u0646 \u0628\u0627\u0631 \u062F\u0631 \u06F1\u06F1\u06F4\u06F7 \u062B\u0628\u062A \u0634\u062F \u0648 \u0627\u06CC\u0646\u200C\u062C\u0627 \u062F\u0698\u06CC \u0686\u0648\u0628\u06CC \u0628\u0648\u062F. \u062F\u06CC\u0648\u0627\u0631\u0647\u0627\u06CC \u0622\u062C\u0631\u06CC \u0633\u0631\u062E \u0627\u0645\u0631\u0648\u0632 \u0628\u06CC\u0646 \u06F1\u06F4\u06F8\u06F5 \u0648 \u06F1\u06F4\u06F9\u06F5 \u0628\u0627 \u06A9\u0645\u06A9 \u0645\u0639\u0645\u0627\u0631\u0627\u0646 \u0627\u06CC\u062A\u0627\u0644\u06CC\u0627\u06CC\u06CC \u0633\u0627\u062E\u062A\u0647 \u0634\u062F.",
+      "\u06A9\u0631\u0645\u0644\u06CC\u0646 \u06F2\u06F0 \u0628\u0631\u062C \u062F\u0627\u0631\u062F \u0648 \u0633\u0627\u0639\u062A \u0628\u0631\u062C \u0627\u0633\u067E\u0627\u0633\u06A9\u0627\u06CC\u0627 \u0645\u0639\u0631\u0648\u0641\u200C\u062A\u0631\u06CC\u0646 \u0633\u0627\u0639\u062A \u0631\u0648\u0633\u06CC\u0647 \u0627\u0633\u062A.",
+      "\u{1F4A1} \xAB\u0646\u0627\u0642\u0648\u0633 \u062A\u0632\u0627\u0631\xBB \u062D\u062F\u0648\u062F \u06F2\u06F0\u06F0 \u062A\u0646 \u0627\u0633\u062A \u0648 \u0647\u0631\u06AF\u0632 \u0628\u0647 \u0635\u062F\u0627 \u062F\u0631\u0646\u06CC\u0627\u0645\u062F\u061B \u062F\u0631 \u0622\u062A\u0634\u200C\u0633\u0648\u0632\u06CC \u06F1\u06F7\u06F3\u06F7 \u062A\u06A9\u0647\u200C\u0627\u06CC \u0627\u0632 \u0622\u0646 \u0634\u06A9\u0633\u062A."
+    ],
+    ru: ["\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043A\u0440\u0435\u043F\u043E\u0441\u0442\u044C \u0431\u044B\u043B\u0430 \u0434\u0435\u0440\u0435\u0432\u044F\u043D\u043D\u043E\u0439.|\u0627\u0648\u0644 \u062F\u0698 \u0686\u0648\u0628\u06CC \u0628\u0648\u062F.", "\u0422\u0435\u043F\u0435\u0440\u044C \u0441\u0442\u0435\u043D\u044B \u043A\u0440\u0430\u0441\u043D\u044B\u0435, \u0438\u0437 \u043A\u0438\u0440\u043F\u0438\u0447\u0430.|\u062D\u0627\u0644\u0627 \u062F\u06CC\u0648\u0627\u0631\u0647\u0627 \u0622\u062C\u0631\u06CC \u0648 \u0633\u0631\u062E\u200C\u0627\u0646\u062F.", "\u0426\u0430\u0440\u044C-\u043A\u043E\u043B\u043E\u043A\u043E\u043B \u043D\u0438\u043A\u043E\u0433\u0434\u0430 \u043D\u0435 \u0437\u0432\u043E\u043D\u0438\u043B.|\u0646\u0627\u0642\u0648\u0633 \u062A\u0632\u0627\u0631 \u0647\u0631\u06AF\u0632 \u0628\u0647 \u0635\u062F\u0627 \u062F\u0631\u0646\u06CC\u0627\u0645\u062F."]
+  },
+  guide_grand_opera_house: {
+    title: "\u062A\u0626\u0627\u062A\u0631 \u0628\u0627\u0644\u0634\u0648\u06CC (\u0645\u0633\u06A9\u0648)",
+    text: [
+      "\u06AF\u0631\u0648\u0647 \u062A\u0626\u0627\u062A\u0631 \u062F\u0631 \u06F1\u06F7\u06F7\u06F6 \u0634\u06A9\u0644 \u06AF\u0631\u0641\u062A. \u0633\u0627\u062E\u062A\u0645\u0627\u0646 \u0628\u0632\u0631\u06AF \u062F\u0631 \u06F1\u06F8\u06F2\u06F5 \u0628\u0627\u0632 \u0634\u062F\u060C \u062F\u0631 \u06F1\u06F8\u06F5\u06F3 \u0633\u0648\u062E\u062A \u0648 \u062F\u0631 \u06F1\u06F8\u06F5\u06F6 \u062F\u0648\u0628\u0627\u0631\u0647 \u0633\u0627\u062E\u062A\u0647 \u0634\u062F.",
+      "\u0628\u0627\u0644\u0647\u200C\u06CC \xAB\u062F\u0631\u06CC\u0627\u0686\u0647\u200C\u06CC \u0642\u0648\xBB\u06CC \u0686\u0627\u06CC\u06A9\u0648\u0641\u0633\u06A9\u06CC \u0627\u0648\u0644\u06CC\u0646 \u0628\u0627\u0631 \u062F\u0631 \u06F1\u06F8\u06F7\u06F7 \u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0627\u062C\u0631\u0627 \u0634\u062F.",
+      "\u{1F4A1} \u062A\u0635\u0648\u06CC\u0631 \u0627\u06CC\u0646 \u062A\u0626\u0627\u062A\u0631 \u0631\u0648\u06CC \u0627\u0633\u06A9\u0646\u0627\u0633 \u06F1\u06F0\u06F0 \u0631\u0648\u0628\u0644\u06CC (\u0637\u0631\u062D \u0642\u062F\u06CC\u0645\u06CC) \u062F\u06CC\u062F\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F."
+    ],
+    ru: ["\u0422\u0435\u0430\u0442\u0440\u0443 \u043F\u043E\u0447\u0442\u0438 \u0434\u0432\u0435\u0441\u0442\u0438 \u043F\u044F\u0442\u044C\u0434\u0435\u0441\u044F\u0442 \u043B\u0435\u0442.|\u062A\u0626\u0627\u062A\u0631 \u062A\u0642\u0631\u06CC\u0628\u0627\u064B \u06F2\u06F5\u06F0 \u0633\u0627\u0644 \u062F\u0627\u0631\u062F.", "\u0417\u0434\u0435\u0441\u044C \u0442\u0430\u043D\u0446\u0443\u044E\u0442 \u0431\u0430\u043B\u0435\u0442.|\u0627\u06CC\u0646\u200C\u062C\u0627 \u0628\u0627\u0644\u0647 \u0627\u062C\u0631\u0627 \u0645\u06CC\u200C\u0634\u0648\u062F.", "\xAB\u041B\u0435\u0431\u0435\u0434\u0438\u043D\u043E\u0435 \u043E\u0437\u0435\u0440\u043E\xBB \u043D\u0430\u0447\u0430\u043B\u043E\u0441\u044C \u0437\u0434\u0435\u0441\u044C.|\xAB\u062F\u0631\u06CC\u0627\u0686\u0647\u200C\u06CC \u0642\u0648\xBB \u0627\u0632 \u0627\u06CC\u0646\u200C\u062C\u0627 \u0634\u0631\u0648\u0639 \u0634\u062F."]
+  },
+  guide_canalside_mosaic_church: {
+    title: "\u06A9\u0644\u06CC\u0633\u0627\u06CC \u0645\u0646\u062C\u06CC \u0628\u0631 \u062E\u0648\u0646 (\u0633\u0646\u200C\u067E\u062A\u0631\u0632\u0628\u0648\u0631\u06AF)",
+    text: [
+      "\u062F\u0631 \u06F1\u06F8\u06F8\u06F1 \u062A\u0632\u0627\u0631 \u0627\u0644\u06A9\u0633\u0627\u0646\u062F\u0631 \u062F\u0648\u0645 \u062F\u0631 \u0647\u0645\u06CC\u0646 \u0646\u0642\u0637\u0647 \u062F\u0631 \u06CC\u06A9 \u0633\u0648\u0621\u0642\u0635\u062F \u0632\u062E\u0645\u06CC \u0645\u0631\u06AF\u0628\u0627\u0631 \u0634\u062F. \u067E\u0633\u0631\u0634 \u0628\u0647 \u06CC\u0627\u062F\u0628\u0648\u062F \u0627\u0648 \u0627\u06CC\u0646 \u06A9\u0644\u06CC\u0633\u0627 \u0631\u0627 \u0633\u0627\u062E\u062A (\u06F1\u06F8\u06F8\u06F3 \u062A\u0627 \u06F1\u06F9\u06F0\u06F7).",
+      "\u062F\u0627\u062E\u0644\u0634 \u062D\u062F\u0648\u062F \u06F7\u06F5\u06F0\u06F0 \u0645\u062A\u0631 \u0645\u0631\u0628\u0639 \u0645\u0648\u0632\u0627\u06CC\u06CC\u06A9 \u062F\u0627\u0631\u062F.",
+      "\u{1F4A1} \u062F\u0631 \u062F\u0648\u0631\u0647\u200C\u06CC \u0634\u0648\u0631\u0648\u06CC \u0645\u062F\u062A\u06CC \u0627\u0646\u0628\u0627\u0631 \u0633\u0628\u0632\u06CC\u062C\u0627\u062A \u0628\u0648\u062F \u0648 \u0645\u0631\u062F\u0645 \u0628\u0647 \u0634\u0648\u062E\u06CC \xAB\u0645\u0646\u062C\u06CC\u0650 \u0631\u0648\u06CC \u0633\u06CC\u0628\u200C\u0632\u0645\u06CC\u0646\u06CC\xBB \u0635\u062F\u0627\u06CC\u0634 \u0645\u06CC\u200C\u06A9\u0631\u062F\u0646\u062F."
+    ],
+    ru: ["\u042D\u0442\u043E \u043F\u0430\u043C\u044F\u0442\u044C \u043E \u0446\u0430\u0440\u0435.|\u0627\u06CC\u0646 \u06CC\u0627\u062F\u0628\u0648\u062F \u062A\u0632\u0627\u0631 \u0627\u0633\u062A.", "\u0412\u043D\u0443\u0442\u0440\u0438 \u043C\u043D\u043E\u0433\u043E \u043C\u043E\u0437\u0430\u0438\u043A\u0438.|\u062F\u0627\u062E\u0644\u0634 \u0645\u0648\u0632\u0627\u06CC\u06CC\u06A9 \u0632\u06CC\u0627\u062F\u06CC \u0647\u0633\u062A.", "\u0420\u0430\u043D\u044C\u0448\u0435 \u0442\u0443\u0442 \u0445\u0440\u0430\u043D\u0438\u043B\u0438 \u043E\u0432\u043E\u0449\u0438.|\u0642\u0628\u0644\u0627\u064B \u0627\u06CC\u0646\u200C\u062C\u0627 \u0633\u0628\u0632\u06CC\u062C\u0627\u062A \u0646\u06AF\u0647 \u0645\u06CC\u200C\u062F\u0627\u0634\u062A\u0646\u062F."]
+  },
+  guide_imperial_fountain_palace: {
+    title: "\u067E\u062A\u0631\u0647\u0648\u0641 (\u06A9\u0646\u0627\u0631 \u0633\u0646\u200C\u067E\u062A\u0631\u0632\u0628\u0648\u0631\u06AF)",
+    text: [
+      "\u067E\u062A\u0631 \u06A9\u0628\u06CC\u0631 \u0645\u06CC\u200C\u062E\u0648\u0627\u0633\u062A \u06A9\u0627\u062E\u06CC \u0647\u0645\u200C\u062A\u0631\u0627\u0632 \u0648\u0631\u0633\u0627\u06CC \u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F \u0648 \u067E\u062A\u0631\u0647\u0648\u0641 \u062F\u0631 \u06F1\u06F7\u06F2\u06F3 \u0627\u0641\u062A\u062A\u0627\u062D \u0634\u062F.",
+      "\u0645\u062C\u0633\u0645\u0647\u200C\u06CC \u0633\u0627\u0645\u0633\u0648\u0646 \u06A9\u0647 \u062F\u0647\u0627\u0646 \u0634\u06CC\u0631 \u0631\u0627 \u0628\u0627\u0632 \u0645\u06CC\u200C\u06A9\u0646\u062F\u060C \u0646\u0645\u0627\u062F \u067E\u06CC\u0631\u0648\u0632\u06CC \u0628\u0631 \u0633\u0648\u0626\u062F \u062F\u0631 \u067E\u0648\u0644\u062A\u0627\u0648\u0627 (\u06F1\u06F7\u06F0\u06F9) \u0627\u0633\u062A. \u06A9\u0627\u062E \u062F\u0631 \u062C\u0646\u06AF \u062C\u0647\u0627\u0646\u06CC \u062F\u0648\u0645 \u0648\u06CC\u0631\u0627\u0646 \u0648 \u0628\u0639\u062F \u0628\u0627\u0632\u0633\u0627\u0632\u06CC \u0634\u062F.",
+      "\u{1F4A1} \u0641\u0648\u0627\u0631\u0647\u200C\u0647\u0627 \u067E\u0645\u067E \u0646\u062F\u0627\u0631\u0646\u062F \u0648 \u0628\u0627 \u0641\u0634\u0627\u0631 \u0637\u0628\u06CC\u0639\u06CC \u0622\u0628 \u0627\u0632 \u0628\u0644\u0646\u062F\u06CC \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F. \u0628\u0639\u0636\u06CC \xAB\u0641\u0648\u0627\u0631\u0647\u200C\u06CC \u0634\u0648\u062E\u06CC\xBB \u0647\u0645 \u0647\u0633\u062A\u0646\u062F \u0648 \u0631\u0647\u06AF\u0630\u0631 \u0631\u0627 \u062E\u06CC\u0633 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F!"
+    ],
+    ru: ["\u042D\u0442\u043E \u0434\u0432\u043E\u0440\u0435\u0446 \u041F\u0435\u0442\u0440\u0430 \u041F\u0435\u0440\u0432\u043E\u0433\u043E.|\u0627\u06CC\u0646 \u06A9\u0627\u062E \u067E\u062A\u0631 \u0627\u0648\u0644 \u0627\u0633\u062A.", "\u0424\u043E\u043D\u0442\u0430\u043D\u044B \u0440\u0430\u0431\u043E\u0442\u0430\u044E\u0442 \u0431\u0435\u0437 \u043D\u0430\u0441\u043E\u0441\u043E\u0432.|\u0641\u0648\u0627\u0631\u0647\u200C\u0647\u0627 \u0628\u062F\u0648\u0646 \u067E\u0645\u067E \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F.", "\u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E, \u043C\u043E\u0436\u043D\u043E \u043D\u0430\u043C\u043E\u043A\u043D\u0443\u0442\u044C!|\u0645\u0648\u0627\u0638\u0628 \u0628\u0627\u0634\u060C \u0645\u0645\u06A9\u0646 \u0627\u0633\u062A \u062E\u06CC\u0633 \u0634\u0648\u06CC!"]
+  },
+  guide_grand_art_museum: {
+    title: "\u0627\u0631\u0645\u06CC\u062A\u0627\u0698 (\u0633\u0646\u200C\u067E\u062A\u0631\u0632\u0628\u0648\u0631\u06AF)",
+    text: [
+      "\u0645\u0644\u06A9\u0647 \u06A9\u0627\u062A\u0631\u06CC\u0646 \u062F\u0648\u0645 \u062F\u0631 \u06F1\u06F7\u06F6\u06F4 \u0645\u062C\u0645\u0648\u0639\u0647\u200C\u0627\u06CC \u0627\u0632 \u062A\u0627\u0628\u0644\u0648\u0647\u0627 \u062E\u0631\u06CC\u062F \u0648 \u0645\u0648\u0632\u0647 \u0627\u0632 \u0647\u0645\u0627\u0646\u200C\u062C\u0627 \u0622\u063A\u0627\u0632 \u0634\u062F. \u0627\u0632 \u06F1\u06F8\u06F5\u06F2 \u062F\u0631\u0647\u0627\u06CC\u0634 \u0628\u0647 \u0631\u0648\u06CC \u0639\u0645\u0648\u0645 \u0628\u0627\u0632 \u0634\u062F.",
+      "\u0627\u0645\u0631\u0648\u0632 \u0628\u06CC\u0634 \u0627\u0632 \u0633\u0647 \u0645\u06CC\u0644\u06CC\u0648\u0646 \u0627\u062B\u0631 \u062F\u0627\u0631\u062F \u0648 \u0628\u062E\u0634\u06CC \u0627\u0632 \u0622\u0646 \u062F\u0631 \xAB\u06A9\u0627\u062E \u0632\u0645\u0633\u062A\u0627\u0646\u06CC\xBB \u062A\u0632\u0627\u0631\u0647\u0627\u0633\u062A.",
+      "\u{1F4A1} \u06AF\u0631\u0628\u0647\u200C\u0647\u0627\u06CC \u0627\u0631\u0645\u06CC\u062A\u0627\u0698 \u0627\u0632 \u0642\u0631\u0646 \u06F1\u06F8 \u0646\u06AF\u0647\u0628\u0627\u0646 \u0645\u0648\u0632\u0647 \u062F\u0631 \u0628\u0631\u0627\u0628\u0631 \u0645\u0648\u0634\u200C\u0647\u0627 \u0647\u0633\u062A\u0646\u062F."
+    ],
+    ru: ["\u041C\u0443\u0437\u0435\u0439 \u043D\u0430\u0447\u0430\u043B\u0430 \u0415\u043A\u0430\u0442\u0435\u0440\u0438\u043D\u0430 \u0412\u0442\u043E\u0440\u0430\u044F.|\u06A9\u0627\u062A\u0631\u06CC\u0646 \u062F\u0648\u0645 \u0645\u0648\u0632\u0647 \u0631\u0627 \u0622\u063A\u0627\u0632 \u06A9\u0631\u062F.", "\u0417\u0434\u0435\u0441\u044C \u0442\u0440\u0438 \u043C\u0438\u043B\u043B\u0438\u043E\u043D\u0430 \u0432\u0435\u0449\u0435\u0439.|\u0627\u06CC\u0646\u200C\u062C\u0627 \u0633\u0647 \u0645\u06CC\u0644\u06CC\u0648\u0646 \u0627\u062B\u0631 \u0647\u0633\u062A.", "\u0412 \u043C\u0443\u0437\u0435\u0435 \u0436\u0438\u0432\u0443\u0442 \u043A\u043E\u0442\u044B.|\u062F\u0631 \u0645\u0648\u0632\u0647 \u06AF\u0631\u0628\u0647\u200C\u0647\u0627 \u0632\u0646\u062F\u06AF\u06CC \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F."]
+  },
+  guide_skyline_academy_tower: {
+    title: "\u062F\u0627\u0646\u0634\u06AF\u0627\u0647 \u062F\u0648\u0644\u062A\u06CC \u0645\u0633\u06A9\u0648",
+    text: [
+      "\u062F\u0627\u0646\u0634\u06AF\u0627\u0647 \u0631\u0627 \u062F\u0631 \u06F1\u06F7\u06F5\u06F5 \u0628\u0627 \u062A\u0644\u0627\u0634 \u0644\u0648\u0645\u0648\u0646\u0648\u0633\u0648\u0641 \u0628\u0646\u06CC\u0627\u0646 \u06AF\u0630\u0627\u0634\u062A\u0646\u062F. \u0628\u0631\u062C \u0627\u0635\u0644\u06CC \u0627\u0645\u0631\u0648\u0632 \u0628\u06CC\u0646 \u06F1\u06F9\u06F4\u06F9 \u0648 \u06F1\u06F9\u06F5\u06F3 \u0633\u0627\u062E\u062A\u0647 \u0634\u062F \u0648 \u0632\u0646\u062F\u0627\u0646\u06CC\u0627\u0646 \u0627\u0631\u062F\u0648\u06AF\u0627\u0647\u200C\u0647\u0627 \u0647\u0645 \u062F\u0631 \u0633\u0627\u062E\u062A \u0622\u0646 \u06A9\u0627\u0631 \u06A9\u0631\u062F\u0646\u062F.",
+      "\u06CC\u06A9\u06CC \u0627\u0632 \xAB\u0647\u0641\u062A \u062E\u0648\u0627\u0647\u0631\xBB\u060C \u0622\u0633\u0645\u0627\u0646\u200C\u062E\u0631\u0627\u0634\u200C\u0647\u0627\u06CC \u062F\u0648\u0631\u0647\u200C\u06CC \u0627\u0633\u062A\u0627\u0644\u06CC\u0646\u060C \u0627\u0633\u062A.",
+      "\u{1F4A1} \u0628\u0627 \u062D\u062F\u0648\u062F \u06F2\u06F4\u06F0 \u0645\u062A\u0631\u060C \u062A\u0627 \u06F1\u06F9\u06F9\u06F0 \u0628\u0644\u0646\u062F\u062A\u0631\u06CC\u0646 \u0633\u0627\u062E\u062A\u0645\u0627\u0646 \u0627\u0631\u0648\u067E\u0627 \u0628\u0648\u062F."
+    ],
+    ru: ["\u0423\u043D\u0438\u0432\u0435\u0440\u0441\u0438\u0442\u0435\u0442 \u043E\u0441\u043D\u043E\u0432\u0430\u043B\u0438 \u0434\u0430\u0432\u043D\u043E.|\u062F\u0627\u0646\u0634\u06AF\u0627\u0647 \u0633\u0627\u0644\u200C\u0647\u0627 \u067E\u06CC\u0634 \u0628\u0646\u06CC\u0627\u0646 \u0634\u062F.", "\u041B\u043E\u043C\u043E\u043D\u043E\u0441\u043E\u0432 \u0431\u044B\u043B \u0432\u0435\u043B\u0438\u043A\u0438\u0439 \u0443\u0447\u0451\u043D\u044B\u0439.|\u0644\u0648\u0645\u0648\u0646\u0648\u0633\u0648\u0641 \u062F\u0627\u0646\u0634\u0645\u0646\u062F \u0628\u0632\u0631\u06AF\u06CC \u0628\u0648\u062F.", "\u0411\u0430\u0448\u043D\u044F \u043E\u0447\u0435\u043D\u044C \u0432\u044B\u0441\u043E\u043A\u0430\u044F.|\u0628\u0631\u062C \u062E\u06CC\u0644\u06CC \u0628\u0644\u0646\u062F \u0627\u0633\u062A."]
+  },
+  guide_white_gold_cathedral: {
+    title: "\u06A9\u0644\u06CC\u0633\u0627\u06CC \u0645\u0633\u06CC\u062D \u0645\u0646\u062C\u06CC (\u0645\u0633\u06A9\u0648)",
+    text: [
+      "\u0627\u0644\u06A9\u0633\u0627\u0646\u062F\u0631 \u0627\u0648\u0644 \u0628\u0631\u0627\u06CC \u0634\u06A9\u0631\u06AF\u0632\u0627\u0631\u06CC \u0627\u0632 \u067E\u06CC\u0631\u0648\u0632\u06CC \u0628\u0631 \u0646\u0627\u067E\u0644\u0626\u0648\u0646 \u062F\u0633\u062A\u0648\u0631 \u0633\u0627\u062E\u062A\u0634 \u0631\u0627 \u062F\u0627\u062F. \u0633\u0627\u062E\u062A \u0622\u0646 \u0627\u0632 \u06F1\u06F8\u06F3\u06F9 \u062A\u0627 \u06F1\u06F8\u06F8\u06F3 \u0637\u0648\u0644 \u06A9\u0634\u06CC\u062F.",
+      "\u062F\u0631 \u06F1\u06F9\u06F3\u06F1 \u0622\u0646 \u0631\u0627 \u0645\u0646\u0641\u062C\u0631 \u06A9\u0631\u062F\u0646\u062F \u062A\u0627 \xAB\u06A9\u0627\u062E \u0634\u0648\u0631\u0627\u0647\u0627\xBB \u0628\u0633\u0627\u0632\u0646\u062F\u061B \u06A9\u0627\u062E\u06CC \u06A9\u0647 \u0647\u0631\u06AF\u0632 \u0633\u0627\u062E\u062A\u0647 \u0646\u0634\u062F. \u0628\u06CC\u0646 \u06F1\u06F9\u06F9\u06F4 \u0648 \u06F2\u06F0\u06F0\u06F0 \u06A9\u0644\u06CC\u0633\u0627 \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u0646\u0627 \u0634\u062F.",
+      "\u{1F4A1} \u062F\u0631 \u062C\u0627\u06CC \u0622\u0646 \u0633\u0627\u0644\u200C\u0647\u0627 \u06CC\u06A9 \u0627\u0633\u062A\u062E\u0631 \u0631\u0648\u0628\u0627\u0632 \u0628\u0632\u0631\u06AF \u0628\u0647 \u0646\u0627\u0645 \xAB\u0645\u0633\u06A9\u0648\u0627\xBB \u0628\u0648\u062F!"
+    ],
+    ru: ["\u0425\u0440\u0430\u043C \u043F\u043E\u043C\u043D\u0438\u0442 \u043F\u043E\u0431\u0435\u0434\u0443.|\u0627\u06CC\u0646 \u0645\u0639\u0628\u062F \u06CC\u0627\u062F\u0622\u0648\u0631 \u067E\u06CC\u0631\u0648\u0632\u06CC \u0627\u0633\u062A.", "\u0415\u0433\u043E \u0440\u0430\u0437\u0440\u0443\u0448\u0438\u043B\u0438 \u0438 \u043F\u043E\u0441\u0442\u0440\u043E\u0438\u043B\u0438 \u0441\u043D\u043E\u0432\u0430.|\u0648\u06CC\u0631\u0627\u0646\u0634 \u06A9\u0631\u062F\u0646\u062F \u0648 \u062F\u0648\u0628\u0627\u0631\u0647 \u0633\u0627\u062E\u062A\u0646\u062F.", "\u0417\u0434\u0435\u0441\u044C \u0431\u044B\u043B \u0431\u043E\u043B\u044C\u0448\u043E\u0439 \u0431\u0430\u0441\u0441\u0435\u0439\u043D.|\u0627\u06CC\u0646\u200C\u062C\u0627 \u0627\u0633\u062A\u062E\u0631 \u0628\u0632\u0631\u06AF\u06CC \u0628\u0648\u062F."]
+  },
+  guide_monument_of_valor: {
+    title: "\xAB\u0645\u0627\u0645 \u0645\u06CC\u0647\u0646 \u0641\u0631\u0627\u0645\u06CC\u200C\u062E\u0648\u0627\u0646\u062F\xBB (\u0648\u0644\u06AF\u0648\u06AF\u0631\u0627\u062F)",
+    text: [
+      "\u0631\u0648\u06CC \u062A\u067E\u0647\u200C\u06CC \xAB\u0645\u0627\u0645\u0627\u06CC\u0641 \u06A9\u0648\u0631\u06AF\u0627\u0646\xBB \u0628\u0647 \u06CC\u0627\u062F \u0646\u0628\u0631\u062F \u0627\u0633\u062A\u0627\u0644\u06CC\u0646\u06AF\u0631\u0627\u062F (\u06F1\u06F9\u06F4\u06F2\u2013\u06F1\u06F9\u06F4\u06F3)\u060C \u06CC\u06A9\u06CC \u0627\u0632 \u062E\u0648\u0646\u06CC\u0646\u200C\u062A\u0631\u06CC\u0646 \u0646\u0628\u0631\u062F\u0647\u0627\u06CC \u062A\u0627\u0631\u06CC\u062E\u060C \u0633\u0627\u062E\u062A\u0647 \u0648 \u062F\u0631 \u06F1\u06F9\u06F6\u06F7 \u0631\u0648\u0646\u0645\u0627\u06CC\u06CC \u0634\u062F.",
+      "\u0627\u0631\u062A\u0641\u0627\u0639 \u0645\u062C\u0633\u0645\u0647 \u0628\u0627 \u0634\u0645\u0634\u06CC\u0631 \u06F8\u06F5 \u0645\u062A\u0631 \u0627\u0633\u062A. \u06F2\u06F0\u06F0 \u067E\u0644\u0647\u200C\u06CC \u0645\u0633\u06CC\u0631 \u0646\u0645\u0627\u062F \u06F2\u06F0\u06F0 \u0631\u0648\u0632 \u0646\u0628\u0631\u062F \u0627\u0633\u062A.",
+      "\u{1F4A1} \u0645\u062C\u0633\u0645\u0647 \u0628\u0647 \u067E\u0627\u06CC\u0647\u200C\u0627\u0634 \u067E\u06CC\u0686 \u0646\u0634\u062F\u0647 \u0648 \u0639\u0645\u062F\u062A\u0627\u064B \u0628\u0627 \u0648\u0632\u0646 \u062E\u0648\u062F\u0634 \u0627\u06CC\u0633\u062A\u0627\u062F\u0647 \u0627\u0633\u062A."
+    ],
+    ru: ["\u042D\u0442\u043E \u043F\u0430\u043C\u044F\u0442\u044C \u043E \u0432\u043E\u0439\u043D\u0435.|\u0627\u06CC\u0646 \u06CC\u0627\u062F\u0628\u0648\u062F \u062C\u0646\u06AF \u0627\u0633\u062A.", "\u0421\u0442\u0430\u0442\u0443\u044F \u043E\u0447\u0435\u043D\u044C \u0431\u043E\u043B\u044C\u0448\u0430\u044F.|\u0645\u062C\u0633\u0645\u0647 \u062E\u06CC\u0644\u06CC \u0628\u0632\u0631\u06AF \u0627\u0633\u062A.", "\u0417\u0434\u0435\u0441\u044C \u0434\u0432\u0435\u0441\u0442\u0438 \u0441\u0442\u0443\u043F\u0435\u043D\u0435\u0439.|\u0627\u06CC\u0646\u200C\u062C\u0627 \u062F\u0648\u06CC\u0633\u062A \u067E\u0644\u0647 \u0647\u0633\u062A."]
+  }
+};
+
 // src/systems/dialoguePanel.ts
 import * as THREE19 from "three";
+
+// src/stores/dialogueTrees.ts
+var c = (ru, fa, rr, rf, next) => ({ ru, fa, reply: [{ ru: rr, fa: rf }], next });
+var tree = (ru, fa, words, choices) => ({ greeting: [{ ru, fa }], words, choices });
+var TREES = {
+  hosp_rec_1: tree(
+    "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u0427\u0435\u043C \u043F\u043E\u043C\u043E\u0447\u044C?",
+    "\u0633\u0644\u0627\u0645! \u0686\u0647 \u06A9\u0645\u06A9\u06CC \u06A9\u0646\u0645\u061F",
+    [["\u0432\u0440\u0430\u0447", "\u062F\u06A9\u062A\u0631"], ["\u0437\u0430\u043F\u0438\u0441\u044C", "\u0646\u0648\u0628\u062A"], ["\u043F\u0430\u0441\u043F\u043E\u0440\u0442", "\u06AF\u0630\u0631\u0646\u0627\u0645\u0647"]],
+    [
+      c("\u042F \u0445\u043E\u0447\u0443 \u0437\u0430\u043F\u0438\u0441\u0430\u0442\u044C\u0441\u044F \u043A \u0432\u0440\u0430\u0447\u0443.", "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645 \u0646\u0648\u0628\u062A \u062F\u06A9\u062A\u0631 \u0628\u06AF\u06CC\u0631\u0645.", "\u041A \u043A\u0430\u043A\u043E\u043C\u0443 \u0432\u0440\u0430\u0447\u0443?", "\u06A9\u062F\u0627\u0645 \u062F\u06A9\u062A\u0631\u061F", [
+        c("\u041A \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442\u0443.", "\u062F\u06A9\u062A\u0631 \u0639\u0645\u0648\u0645\u06CC.", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F \u0438\u043B\u0438 \u0437\u0430\u0432\u0442\u0440\u0430?", "\u0627\u0645\u0631\u0648\u0632 \u06CC\u0627 \u0641\u0631\u062F\u0627\u061F", [
+          c("\u0421\u0435\u0433\u043E\u0434\u043D\u044F, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", "\u0627\u0645\u0631\u0648\u0632\u060C \u0644\u0637\u0641\u0627\u064B.", "\u0412 \u0442\u0440\u0438 \u0447\u0430\u0441\u0430. \u0412\u0430\u0448 \u043F\u0430\u0441\u043F\u043E\u0440\u0442?", "\u0633\u0627\u0639\u062A \u0633\u0647. \u06AF\u0630\u0631\u0646\u0627\u0645\u0647\u200C\u062A\u0627\u0646\u061F", [
+            c("\u0412\u043E\u0442 \u043C\u043E\u0439 \u043F\u0430\u0441\u043F\u043E\u0440\u0442.", "\u0627\u06CC\u0646 \u06AF\u0630\u0631\u0646\u0627\u0645\u0647\u200C\u0627\u0645.", "\u0421\u043F\u0430\u0441\u0438\u0431\u043E. \u041A\u0430\u0431\u0438\u043D\u0435\u0442 \u043F\u044F\u0442\u044C.", "\u0645\u0645\u0646\u0648\u0646. \u0627\u062A\u0627\u0642 \u067E\u0646\u062C.", [c("\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u044D\u0442\u043E \u0441\u0442\u043E\u0438\u0442?", "\u0647\u0632\u06CC\u0646\u0647\u200C\u0627\u0634 \u0686\u0642\u062F\u0631 \u0627\u0633\u062A\u061F", "\u0423 \u0432\u0430\u0441 \u0435\u0441\u0442\u044C \u0441\u0442\u0440\u0430\u0445\u043E\u0432\u043A\u0430?", "\u0628\u06CC\u0645\u0647 \u062F\u0627\u0631\u06CC\u062F\u061F", [c("\u0414\u0430, \u0432\u043E\u0442 \u043F\u043E\u043B\u0438\u0441.", "\u0628\u0644\u0647\u060C \u0627\u06CC\u0646 \u0628\u06CC\u0645\u0647\u200C\u0646\u0627\u0645\u0647.", "\u0422\u043E\u0433\u0434\u0430 \u0431\u0435\u0441\u043F\u043B\u0430\u0442\u043D\u043E.", "\u067E\u0633 \u0631\u0627\u06CC\u06AF\u0627\u0646 \u0627\u0633\u062A.", [c("\u0413\u0434\u0435 \u0436\u0434\u0430\u0442\u044C?", "\u06A9\u062C\u0627 \u0645\u0646\u062A\u0638\u0631 \u0628\u0645\u0627\u0646\u0645\u061F", "\u0423 \u043A\u0430\u0431\u0438\u043D\u0435\u0442\u0430, \u043D\u0430 \u0441\u0442\u0443\u043B\u0435.", "\u06A9\u0646\u0627\u0631 \u0627\u062A\u0627\u0642\u060C \u0631\u0648\u06CC \u0635\u0646\u062F\u0644\u06CC.", [c("\u0421\u043F\u0430\u0441\u0438\u0431\u043E \u0431\u043E\u043B\u044C\u0448\u043E\u0435!", "\u062E\u06CC\u0644\u06CC \u0645\u0645\u0646\u0648\u0646!", "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430. \u041D\u0435 \u0431\u043E\u043B\u0435\u0439\u0442\u0435!", "\u062E\u0648\u0627\u0647\u0634 \u0645\u06CC\u200C\u06A9\u0646\u0645. \u0633\u0644\u0627\u0645\u062A \u0628\u0627\u0634\u06CC\u062F!")])]), c("\u041D\u0435\u0442 \u0441\u0442\u0440\u0430\u0445\u043E\u0432\u043A\u0438.", "\u0628\u06CC\u0645\u0647 \u0646\u062F\u0627\u0631\u0645.", "\u0422\u043E\u0433\u0434\u0430 \u0442\u044B\u0441\u044F\u0447\u0430 \u0440\u0443\u0431\u043B\u0435\u0439.", "\u067E\u0633 \u0647\u0632\u0627\u0631 \u0631\u0648\u0628\u0644.", [c("\u041C\u043E\u0436\u043D\u043E \u043A\u0430\u0440\u0442\u043E\u0439?", "\u0628\u0627 \u06A9\u0627\u0631\u062A \u0645\u06CC\u200C\u0634\u0648\u062F\u061F", "\u0414\u0430, \u043A\u043E\u043D\u0435\u0447\u043D\u043E.", "\u0628\u0644\u0647\u060C \u062D\u062A\u0645\u0627\u064B.")])])]),
+            c("\u0423 \u043C\u0435\u043D\u044F \u043D\u0435\u0442 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u0430.", "\u06AF\u0630\u0631\u0646\u0627\u0645\u0647 \u0646\u062F\u0627\u0631\u0645.", "\u041D\u0443\u0436\u0435\u043D \u043F\u0430\u0441\u043F\u043E\u0440\u0442 \u0438\u043B\u0438 \u043A\u0430\u0440\u0442\u0430.", "\u06AF\u0630\u0631\u0646\u0627\u0645\u0647 \u06CC\u0627 \u06A9\u0627\u0631\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.")
+          ]),
+          c("\u0417\u0430\u0432\u0442\u0440\u0430 \u0443\u0442\u0440\u043E\u043C.", "\u0641\u0631\u062F\u0627 \u0635\u0628\u062D.", "\u0425\u043E\u0440\u043E\u0448\u043E, \u0432 \u0434\u0435\u0432\u044F\u0442\u044C \u0447\u0430\u0441\u043E\u0432.", "\u0628\u0627\u0634\u062F\u060C \u0633\u0627\u0639\u062A \u0646\u0647.")
+        ]),
+        c("\u041A \u0441\u0442\u043E\u043C\u0430\u0442\u043E\u043B\u043E\u0433\u0443.", "\u062F\u0646\u062F\u0627\u0646\u200C\u067E\u0632\u0634\u06A9.", "\u0415\u0441\u0442\u044C \u0432\u0440\u0435\u043C\u044F \u0432 \u043F\u044F\u0442\u043D\u0438\u0446\u0443.", "\u062C\u0645\u0639\u0647 \u0648\u0642\u062A \u062F\u0627\u0631\u06CC\u0645.")
+      ]),
+      c("\u0413\u0434\u0435 \u043A\u0430\u0431\u0438\u043D\u0435\u0442 \u0432\u0440\u0430\u0447\u0430?", "\u0627\u062A\u0627\u0642 \u062F\u06A9\u062A\u0631 \u06A9\u062C\u0627\u0633\u062A\u061F", "\u041F\u0440\u044F\u043C\u043E \u0438 \u043D\u0430\u043F\u0440\u0430\u0432\u043E.", "\u0645\u0633\u062A\u0642\u06CC\u0645 \u0648 \u0633\u0645\u062A \u0631\u0627\u0633\u062A.", [
+        c("\u042D\u0442\u043E \u0434\u0430\u043B\u0435\u043A\u043E?", "\u062F\u0648\u0631 \u0627\u0633\u062A\u061F", "\u041D\u0435\u0442, \u043E\u0434\u043D\u0430 \u043C\u0438\u043D\u0443\u0442\u0430.", "\u0646\u0647\u060C \u06CC\u06A9 \u062F\u0642\u06CC\u0642\u0647."),
+        c("\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", "\u0644\u0637\u0641\u0627\u064B \u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646\u06CC\u062F.", "\u041F\u0440\u044F\u043C\u043E, \u043F\u043E\u0442\u043E\u043C \u043D\u0430\u043F\u0440\u0430\u0432\u043E.", "\u0645\u0633\u062A\u0642\u06CC\u0645\u060C \u0628\u0639\u062F \u0631\u0627\u0633\u062A.")
+      ])
+    ]
+  ),
+  gp_doc_1: tree(
+    "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u0427\u0442\u043E \u0443 \u0432\u0430\u0441 \u0431\u043E\u043B\u0438\u0442?",
+    "\u0633\u0644\u0627\u0645! \u06A9\u062C\u0627\u06CC\u062A\u0627\u0646 \u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F\u061F",
+    [["\u0431\u043E\u043B\u0438\u0442", "\u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F"], ["\u0433\u043E\u0440\u043B\u043E", "\u06AF\u0644\u0648"], ["\u043B\u0435\u043A\u0430\u0440\u0441\u0442\u0432\u043E", "\u062F\u0627\u0631\u0648"]],
+    [
+      c("\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0433\u043E\u0440\u043B\u043E.", "\u06AF\u0644\u0648\u06CC\u0645 \u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F.", "\u0410 \u0442\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u0430 \u0435\u0441\u0442\u044C?", "\u062A\u0628 \u0647\u0645 \u062F\u0627\u0631\u06CC\u062F\u061F", [
+        c("\u0414\u0430, \u0442\u0440\u0438\u0434\u0446\u0430\u0442\u044C \u0432\u043E\u0441\u0435\u043C\u044C.", "\u0628\u0644\u0647\u060C \u0633\u06CC \u0648 \u0647\u0634\u062A.", "\u0415\u0441\u0442\u044C \u043A\u0430\u0448\u0435\u043B\u044C?", "\u0633\u0631\u0641\u0647 \u062F\u0627\u0631\u06CC\u062F\u061F", [
+          c("\u0414\u0430, \u0441\u0438\u043B\u044C\u043D\u044B\u0439 \u043A\u0430\u0448\u0435\u043B\u044C.", "\u0628\u0644\u0647\u060C \u0633\u0631\u0641\u0647\u200C\u06CC \u0634\u062F\u06CC\u062F.", "\u0412\u043E\u0442 \u0440\u0435\u0446\u0435\u043F\u0442. \u041F\u0435\u0439\u0442\u0435 \u0447\u0430\u0439.", "\u0627\u06CC\u0646 \u0646\u0633\u062E\u0647. \u0686\u0627\u06CC \u0628\u0646\u0648\u0634\u06CC\u062F.", [
+            c("\u041A\u0430\u043A \u043F\u0438\u0442\u044C \u043B\u0435\u043A\u0430\u0440\u0441\u0442\u0432\u043E?", "\u062F\u0627\u0631\u0648 \u0631\u0627 \u0686\u0637\u0648\u0631 \u0628\u062E\u0648\u0631\u0645\u061F", "\u0414\u0432\u0430 \u0440\u0430\u0437\u0430 \u0432 \u0434\u0435\u043D\u044C.", "\u0631\u0648\u0632\u06CC \u062F\u0648 \u0628\u0627\u0631.", [c("\u0414\u043E \u0435\u0434\u044B \u0438\u043B\u0438 \u043F\u043E\u0441\u043B\u0435?", "\u0642\u0628\u0644 \u063A\u0630\u0627 \u06CC\u0627 \u0628\u0639\u062F\u0634\u061F", "\u041F\u043E\u0441\u043B\u0435 \u0435\u0434\u044B.", "\u0628\u0639\u062F \u0627\u0632 \u063A\u0630\u0627.", [c("\u0413\u0434\u0435 \u043A\u0443\u043F\u0438\u0442\u044C \u043B\u0435\u043A\u0430\u0440\u0441\u0442\u0432\u043E?", "\u062F\u0627\u0631\u0648 \u0631\u0627 \u0627\u0632 \u06A9\u062C\u0627 \u0628\u062E\u0631\u0645\u061F", "\u0412 \u0430\u043F\u0442\u0435\u043A\u0435 \u0432\u043D\u0438\u0437\u0443.", "\u0627\u0632 \u062F\u0627\u0631\u0648\u062E\u0627\u0646\u0647\u200C\u06CC \u067E\u0627\u06CC\u06CC\u0646.", [c("\u041A\u043E\u0433\u0434\u0430 \u043F\u0440\u0438\u0439\u0442\u0438 \u0441\u043D\u043E\u0432\u0430?", "\u06A9\u06CC \u062F\u0648\u0628\u0627\u0631\u0647 \u0628\u06CC\u0627\u06CC\u0645\u061F", "\u0427\u0435\u0440\u0435\u0437 \u0442\u0440\u0438 \u0434\u043D\u044F.", "\u0633\u0647 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631.", [c("\u041C\u043E\u0436\u043D\u043E \u043D\u0430 \u0443\u0447\u0451\u0431\u0443?", "\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u0645 \u0633\u0631 \u06A9\u0644\u0627\u0633 \u0628\u0631\u0648\u0645\u061F", "\u041D\u0435\u0442, \u043E\u0442\u0434\u044B\u0445\u0430\u0439\u0442\u0435 \u0434\u043E\u043C\u0430.", "\u0646\u0647\u060C \u062E\u0627\u0646\u0647 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u06A9\u0646\u06CC\u062F.")])])])]),
+            c("\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u0430 \u0441\u043F\u0440\u0430\u0432\u043A\u0430.", "\u06AF\u0648\u0627\u0647\u06CC \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0645.", "\u0425\u043E\u0440\u043E\u0448\u043E, \u0432\u043E\u0442 \u0441\u043F\u0440\u0430\u0432\u043A\u0430.", "\u0628\u0627\u0634\u062F\u060C \u0627\u06CC\u0646 \u06AF\u0648\u0627\u0647\u06CC.")
+          ]),
+          c("\u041D\u0435\u0442 \u043A\u0430\u0448\u043B\u044F.", "\u0633\u0631\u0641\u0647 \u0646\u062F\u0627\u0631\u0645.", "\u0425\u043E\u0440\u043E\u0448\u043E. \u041E\u0442\u0434\u044B\u0445\u0430\u0439\u0442\u0435 \u0434\u043E\u043C\u0430.", "\u062E\u0648\u0628 \u0627\u0633\u062A. \u062F\u0631 \u062E\u0627\u0646\u0647 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u06A9\u0646\u06CC\u062F.")
+        ]),
+        c("\u041D\u0435\u0442 \u0442\u0435\u043C\u043F\u0435\u0440\u0430\u0442\u0443\u0440\u044B.", "\u062A\u0628 \u0646\u062F\u0627\u0631\u0645.", "\u041F\u0435\u0439\u0442\u0435 \u0442\u0451\u043F\u043B\u0443\u044E \u0432\u043E\u0434\u0443.", "\u0622\u0628 \u06AF\u0631\u0645 \u0628\u0646\u0648\u0634\u06CC\u062F.")
+      ]),
+      c("\u0423 \u043C\u0435\u043D\u044F \u0431\u043E\u043B\u0438\u0442 \u0433\u043E\u043B\u043E\u0432\u0430.", "\u0633\u0631\u0645 \u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F.", "\u0414\u0430\u0432\u043D\u043E \u0431\u043E\u043B\u0438\u0442?", "\u062E\u06CC\u0644\u06CC \u0648\u0642\u062A \u0627\u0633\u062A\u061F", [
+        c("\u0421\u043E \u0432\u0447\u0435\u0440\u0430.", "\u0627\u0632 \u062F\u06CC\u0631\u0648\u0632.", "\u0412\u043E\u0442 \u0442\u0430\u0431\u043B\u0435\u0442\u043A\u0438.", "\u0627\u06CC\u0646 \u0642\u0631\u0635\u200C\u0647\u0627."),
+        c("\u0423\u0436\u0435 \u043D\u0435\u0434\u0435\u043B\u044E.", "\u06CC\u06A9 \u0647\u0641\u062A\u0647 \u0627\u0633\u062A.", "\u041D\u0443\u0436\u0435\u043D \u0430\u043D\u0430\u043B\u0438\u0437 \u043A\u0440\u043E\u0432\u0438.", "\u0622\u0632\u0645\u0627\u06CC\u0634 \u062E\u0648\u0646 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.")
+      ])
+    ]
+  ),
+  auto_showroom: tree(
+    "\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u0412\u0430\u043C \u043D\u0443\u0436\u043D\u0430 \u043C\u0430\u0448\u0438\u043D\u0430?",
+    "\u0633\u0644\u0627\u0645! \u0645\u0627\u0634\u06CC\u0646 \u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u06CC\u062F\u061F",
+    [["\u043C\u0430\u0448\u0438\u043D\u0430", "\u0645\u0627\u0634\u06CC\u0646"], ["\u0446\u0435\u043D\u0430", "\u0642\u06CC\u0645\u062A"], ["\u0441\u043A\u0438\u0434\u043A\u0430", "\u062A\u062E\u0641\u06CC\u0641"]],
+    [
+      c("\u0414\u0430, \u043F\u043E\u043A\u0430\u0436\u0438\u0442\u0435 \u0441\u0435\u0434\u0430\u043D.", "\u0628\u0644\u0647\u060C \u0633\u062F\u0627\u0646 \u0631\u0627 \u0646\u0634\u0627\u0646 \u062F\u0647\u06CC\u062F.", "\u0412\u043E\u0442 \u043D\u043E\u0432\u0430\u044F \u043C\u043E\u0434\u0435\u043B\u044C.", "\u0627\u06CC\u0646 \u0645\u062F\u0644 \u062C\u062F\u06CC\u062F \u0627\u0633\u062A.", [
+        c("\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043E\u043D\u0430 \u0441\u0442\u043E\u0438\u0442?", "\u0642\u06CC\u0645\u062A\u0634 \u0686\u0642\u062F\u0631 \u0627\u0633\u062A\u061F", "\u0414\u0432\u0430 \u043C\u0438\u043B\u043B\u0438\u043E\u043D\u0430 \u0440\u0443\u0431\u043B\u0435\u0439.", "\u062F\u0648 \u0645\u06CC\u0644\u06CC\u0648\u0646 \u0631\u0648\u0628\u0644.", [
+          c("\u0415\u0441\u0442\u044C \u0441\u043A\u0438\u0434\u043A\u0430?", "\u062A\u062E\u0641\u06CC\u0641 \u062F\u0627\u0631\u062F\u061F", "\u0414\u043B\u044F \u0441\u0442\u0443\u0434\u0435\u043D\u0442\u043E\u0432 \u043F\u044F\u0442\u044C \u043F\u0440\u043E\u0446\u0435\u043D\u0442\u043E\u0432.", "\u0628\u0631\u0627\u06CC \u062F\u0627\u0646\u0634\u062C\u0648 \u067E\u0646\u062C \u062F\u0631\u0635\u062F.", [
+            c("\u041C\u043E\u0436\u043D\u043E \u0432 \u043A\u0440\u0435\u0434\u0438\u0442?", "\u0642\u0633\u0637\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F\u061F", "\u0414\u0430, \u043D\u0443\u0436\u0435\u043D \u043F\u0430\u0441\u043F\u043E\u0440\u0442.", "\u0628\u0644\u0647\u060C \u06AF\u0630\u0631\u0646\u0627\u0645\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.", [c("\u0412\u043E\u0442 \u043C\u043E\u0439 \u043F\u0430\u0441\u043F\u043E\u0440\u0442.", "\u0627\u06CC\u0646 \u06AF\u0630\u0631\u0646\u0627\u0645\u0647\u200C\u0627\u0645.", "\u0412\u044B \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442\u0435?", "\u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F\u061F", [c("\u041D\u0435\u0442, \u044F \u0441\u0442\u0443\u0434\u0435\u043D\u0442.", "\u0646\u0647\u060C \u062F\u0627\u0646\u0634\u062C\u0648 \u0647\u0633\u062A\u0645.", "\u041D\u0443\u0436\u0435\u043D \u043F\u0435\u0440\u0432\u044B\u0439 \u0432\u0437\u043D\u043E\u0441.", "\u067E\u06CC\u0634\u200C\u067E\u0631\u062F\u0627\u062E\u062A \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.", [c("\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u043F\u043B\u0430\u0442\u0438\u0442\u044C?", "\u0686\u0642\u062F\u0631 \u0628\u0627\u06CC\u062F \u0628\u062F\u0647\u0645\u061F", "\u0414\u0432\u0435\u0441\u0442\u0438 \u0442\u044B\u0441\u044F\u0447 \u0440\u0443\u0431\u043B\u0435\u0439.", "\u062F\u0648\u06CC\u0633\u062A \u0647\u0632\u0627\u0631 \u0631\u0648\u0628\u0644.", [c("\u041C\u043D\u0435 \u043D\u0430\u0434\u043E \u043F\u043E\u0434\u0443\u043C\u0430\u0442\u044C.", "\u0628\u0627\u06CC\u062F \u0641\u06A9\u0631 \u06A9\u0646\u0645.", "\u0425\u043E\u0440\u043E\u0448\u043E. \u0412\u043E\u0442 \u043C\u043E\u0439 \u043D\u043E\u043C\u0435\u0440.", "\u0628\u0627\u0634\u062F. \u0627\u06CC\u0646 \u0634\u0645\u0627\u0631\u0647\u200C\u06CC \u0645\u0646.")])]), c("\u0414\u0430, \u044F \u0440\u0430\u0431\u043E\u0442\u0430\u044E.", "\u0628\u0644\u0647\u060C \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u0645.", "\u041E\u0442\u043B\u0438\u0447\u043D\u043E. \u041A\u0430\u043A\u043E\u0439 \u0446\u0432\u0435\u0442?", "\u0639\u0627\u0644\u06CC. \u0686\u0647 \u0631\u0646\u06AF\u06CC\u061F", [c("\u0411\u0435\u043B\u044B\u0439, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", "\u0633\u0641\u06CC\u062F\u060C \u0644\u0637\u0641\u0627\u064B.", "\u041C\u0430\u0448\u0438\u043D\u0430 \u0431\u0443\u0434\u0435\u0442 \u0432 \u0441\u0440\u0435\u0434\u0443.", "\u0645\u0627\u0634\u06CC\u0646 \u0686\u0647\u0627\u0631\u0634\u0646\u0628\u0647 \u0645\u06CC\u200C\u0631\u0633\u062F.")])])]),
+            c("\u042F \u043F\u043E\u0434\u0443\u043C\u0430\u044E.", "\u0641\u06A9\u0631 \u0645\u06CC\u200C\u06A9\u0646\u0645.", "\u041A\u043E\u043D\u0435\u0447\u043D\u043E. \u0412\u043E\u0442 \u0432\u0438\u0437\u0438\u0442\u043A\u0430.", "\u062D\u062A\u0645\u0627\u064B. \u0627\u06CC\u0646 \u06A9\u0627\u0631\u062A \u0645\u0646.")
+          ]),
+          c("\u042D\u0442\u043E \u0434\u043E\u0440\u043E\u0433\u043E.", "\u06AF\u0631\u0627\u0646 \u0627\u0633\u062A.", "\u0415\u0441\u0442\u044C \u043C\u0430\u0448\u0438\u043D\u044B \u0434\u0435\u0448\u0435\u0432\u043B\u0435.", "\u0645\u0627\u0634\u06CC\u0646 \u0627\u0631\u0632\u0627\u0646\u200C\u062A\u0631 \u0647\u0645 \u062F\u0627\u0631\u06CC\u0645.")
+        ]),
+        c("\u041C\u043E\u0436\u043D\u043E \u0442\u0435\u0441\u0442-\u0434\u0440\u0430\u0439\u0432?", "\u062A\u0633\u062A \u0631\u0627\u0646\u0646\u062F\u06AF\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F\u061F", "\u0414\u0430. \u0423 \u0432\u0430\u0441 \u0435\u0441\u0442\u044C \u043F\u0440\u0430\u0432\u0430?", "\u0628\u0644\u0647. \u06AF\u0648\u0627\u0647\u06CC\u0646\u0627\u0645\u0647 \u062F\u0627\u0631\u06CC\u062F\u061F")
+      ]),
+      c("\u042F \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043C\u043E\u0442\u0440\u044E.", "\u0641\u0642\u0637 \u0646\u06AF\u0627\u0647 \u0645\u06CC\u200C\u06A9\u0646\u0645.", "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430, \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435.", "\u0628\u0641\u0631\u0645\u0627\u06CC\u06CC\u062F\u060C \u0628\u0628\u06CC\u0646\u06CC\u062F.")
+    ]
+  ),
+  hardware_store: tree(
+    "\u0414\u043E\u0431\u0440\u044B\u0439 \u0434\u0435\u043D\u044C! \u0427\u0442\u043E \u0432\u0430\u043C \u043D\u0443\u0436\u043D\u043E?",
+    "\u0631\u0648\u0632 \u0628\u062E\u06CC\u0631! \u0686\u0647 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u06CC\u062F\u061F",
+    [["\u043C\u043E\u043B\u043E\u0442\u043E\u043A", "\u0686\u06A9\u0634"], ["\u043A\u0430\u0440\u0442\u043E\u0439", "\u0628\u0627 \u06A9\u0627\u0631\u062A"], ["\u0441\u043A\u0438\u0434\u043A\u0430", "\u062A\u062E\u0641\u06CC\u0641"]],
+    [
+      c("\u041C\u043D\u0435 \u043D\u0443\u0436\u0435\u043D \u043C\u043E\u043B\u043E\u0442\u043E\u043A.", "\u0686\u06A9\u0634 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0645.", "\u0411\u043E\u043B\u044C\u0448\u043E\u0439 \u0438\u043B\u0438 \u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439?", "\u0628\u0632\u0631\u06AF \u06CC\u0627 \u06A9\u0648\u0686\u06A9\u061F", [
+        c("\u041C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", "\u06A9\u0648\u0686\u06A9\u060C \u0644\u0637\u0641\u0627\u064B.", "\u0422\u0440\u0438\u0441\u0442\u0430 \u0440\u0443\u0431\u043B\u0435\u0439.", "\u0633\u06CC\u0635\u062F \u0631\u0648\u0628\u0644.", [
+          c("\u0415\u0441\u0442\u044C \u0441\u043A\u0438\u0434\u043A\u0430?", "\u062A\u062E\u0641\u06CC\u0641 \u062F\u0627\u0631\u062F\u061F", "\u0421\u0435\u0433\u043E\u0434\u043D\u044F \u0434\u0432\u0435\u0441\u0442\u0438 \u0441\u0435\u043C\u044C\u0434\u0435\u0441\u044F\u0442.", "\u0627\u0645\u0631\u0648\u0632 \u062F\u0648\u06CC\u0633\u062A \u0648 \u0647\u0641\u062A\u0627\u062F.", [
+            c("\u041C\u043E\u0436\u043D\u043E \u043A\u0430\u0440\u0442\u043E\u0439?", "\u0628\u0627 \u06A9\u0627\u0631\u062A \u0645\u06CC\u200C\u0634\u0648\u062F\u061F", "\u0414\u0430. \u041F\u0440\u0438\u043B\u043E\u0436\u0438\u0442\u0435 \u043A\u0430\u0440\u0442\u0443.", "\u0628\u0644\u0647. \u06A9\u0627\u0631\u062A \u0631\u0627 \u0628\u0632\u0646\u06CC\u062F."),
+            c("\u0412\u043E\u0442 \u043D\u0430\u043B\u0438\u0447\u043D\u044B\u0435.", "\u067E\u0648\u0644 \u0646\u0642\u062F\u060C \u0628\u0641\u0631\u0645\u0627\u06CC\u06CC\u062F.", "\u0421\u043F\u0430\u0441\u0438\u0431\u043E! \u0412\u043E\u0442 \u0441\u0434\u0430\u0447\u0430.", "\u0645\u0645\u0646\u0648\u0646! \u0627\u06CC\u0646 \u0647\u0645 \u0628\u0642\u06CC\u0647\u200C\u06CC \u067E\u0648\u0644.", [c("\u0414\u0430\u0439\u0442\u0435 \u0447\u0435\u043A, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", "\u0644\u0637\u0641\u0627\u064B \u0631\u0633\u06CC\u062F \u0628\u062F\u0647\u06CC\u062F.", "\u0412\u043E\u0442 \u0432\u0430\u0448 \u0447\u0435\u043A.", "\u0627\u06CC\u0646 \u0631\u0633\u06CC\u062F \u0634\u0645\u0627.", [c("\u041C\u043E\u0436\u043D\u043E \u0432\u0435\u0440\u043D\u0443\u0442\u044C?", "\u0645\u06CC\u200C\u0634\u0648\u062F \u067E\u0633 \u062F\u0627\u062F\u061F", "\u0414\u0430, \u0434\u0432\u0435 \u043D\u0435\u0434\u0435\u043B\u0438.", "\u0628\u0644\u0647\u060C \u062A\u0627 \u062F\u0648 \u0647\u0641\u062A\u0647.", [c("\u041D\u0443\u0436\u043D\u044B \u0435\u0449\u0451 \u0433\u0432\u043E\u0437\u0434\u0438.", "\u0645\u06CC\u062E \u0647\u0645 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0645.", "\u041E\u043D\u0438 \u0432 \u0442\u0440\u0435\u0442\u044C\u0435\u043C \u0440\u044F\u0434\u0443.", "\u062F\u0631 \u0631\u062F\u06CC\u0641 \u0633\u0648\u0645 \u0647\u0633\u062A\u0646\u062F.", [c("\u041A\u0430\u043A \u043F\u0440\u043E\u0439\u0442\u0438 \u0442\u0443\u0434\u0430?", "\u0686\u0637\u0648\u0631 \u0628\u0631\u0648\u0645 \u0622\u0646\u062C\u0627\u061F", "\u041F\u0440\u044F\u043C\u043E, \u043F\u043E\u0442\u043E\u043C \u043D\u0430\u043B\u0435\u0432\u043E.", "\u0645\u0633\u062A\u0642\u06CC\u0645\u060C \u0628\u0639\u062F \u0686\u067E.")])])])])
+          ]),
+          c("\u042F \u0431\u0435\u0440\u0443.", "\u0628\u0631\u0645\u06CC\u200C\u062F\u0627\u0631\u0645.", "\u041A\u0430\u0441\u0441\u0430 \u0441\u043B\u0435\u0432\u0430.", "\u0635\u0646\u062F\u0648\u0642 \u0633\u0645\u062A \u0686\u067E \u0627\u0633\u062A.")
+        ]),
+        c("\u0411\u043E\u043B\u044C\u0448\u043E\u0439.", "\u0628\u0632\u0631\u06AF.", "\u041F\u044F\u0442\u044C\u0441\u043E\u0442 \u0440\u0443\u0431\u043B\u0435\u0439.", "\u067E\u0627\u0646\u0635\u062F \u0631\u0648\u0628\u0644.")
+      ]),
+      c("\u0413\u0434\u0435 \u043A\u0440\u0430\u0441\u043A\u0430?", "\u0631\u0646\u06AF \u06A9\u062C\u0627\u0633\u062A\u061F", "\u0422\u0430\u043C, \u0441\u043F\u0440\u0430\u0432\u0430.", "\u0622\u0646\u062C\u0627\u060C \u0633\u0645\u062A \u0631\u0627\u0633\u062A.")
+    ]
+  ),
+  fact_w1: tree(
+    "\u041F\u0440\u0438\u0432\u0435\u0442! \u0422\u044B \u043D\u043E\u0432\u044B\u0439 \u0440\u0430\u0431\u043E\u0447\u0438\u0439?",
+    "\u0633\u0644\u0627\u0645! \u062A\u0648 \u06A9\u0627\u0631\u06AF\u0631 \u062C\u062F\u06CC\u062F\u06CC\u061F",
+    [["\u0437\u0430\u0432\u043E\u0434", "\u06A9\u0627\u0631\u062E\u0627\u0646\u0647"], ["\u043A\u0430\u0441\u043A\u0430", "\u06A9\u0644\u0627\u0647 \u0627\u06CC\u0645\u0646\u06CC"], ["\u0441\u043C\u0435\u043D\u0430", "\u0634\u06CC\u0641\u062A"]],
+    [
+      c("\u0414\u0430, \u043F\u0435\u0440\u0432\u044B\u0439 \u0434\u0435\u043D\u044C.", "\u0628\u0644\u0647\u060C \u0631\u0648\u0632 \u0627\u0648\u0644 \u0627\u0633\u062A.", "\u0412\u043E\u0442 \u0442\u0432\u043E\u044F \u043A\u0430\u0441\u043A\u0430.", "\u0627\u06CC\u0646 \u06A9\u0644\u0627\u0647 \u0627\u06CC\u0645\u0646\u06CC \u062A\u0648.", [
+        c("\u0427\u0442\u043E \u043C\u043D\u0435 \u0434\u0435\u043B\u0430\u0442\u044C?", "\u0686\u0647 \u06A9\u0627\u0631 \u06A9\u0646\u0645\u061F", "\u041D\u043E\u0441\u0438 \u044D\u0442\u0438 \u043A\u043E\u0440\u043E\u0431\u043A\u0438.", "\u0627\u06CC\u0646 \u062C\u0639\u0628\u0647\u200C\u0647\u0627 \u0631\u0627 \u0628\u0628\u0631.", [
+          c("\u041A\u0443\u0434\u0430 \u0438\u0445 \u043D\u0435\u0441\u0442\u0438?", "\u06A9\u062C\u0627 \u0628\u0628\u0631\u0645\u061F", "\u041D\u0430 \u0441\u043A\u043B\u0430\u0434, \u043D\u0430\u043B\u0435\u0432\u043E.", "\u0628\u0647 \u0627\u0646\u0628\u0627\u0631\u060C \u0633\u0645\u062A \u0686\u067E.", [c("\u0413\u0434\u0435 \u0441\u043A\u043B\u0430\u0434?", "\u0627\u0646\u0628\u0627\u0631 \u06A9\u062C\u0627\u0633\u062A\u061F", "\u0417\u0430 \u0437\u0435\u043B\u0451\u043D\u043E\u0439 \u0434\u0432\u0435\u0440\u044C\u044E.", "\u067E\u0634\u062A \u062F\u0631 \u0633\u0628\u0632.", [c("\u042F \u0432\u0441\u0451 \u043F\u0440\u0438\u043D\u0451\u0441.", "\u0647\u0645\u0647 \u0631\u0627 \u0622\u0648\u0631\u062F\u0645.", "\u041C\u043E\u043B\u043E\u0434\u0435\u0446! \u0423\u0441\u0442\u0430\u043B?", "\u0622\u0641\u0631\u06CC\u0646! \u062E\u0633\u062A\u0647 \u0634\u062F\u06CC\u061F", [c("\u0414\u0430, \u043D\u0435\u043C\u043D\u043E\u0433\u043E.", "\u0628\u0644\u0647\u060C \u06A9\u0645\u06CC.", "\u0421\u0435\u0439\u0447\u0430\u0441 \u043F\u0435\u0440\u0435\u0440\u044B\u0432. \u0427\u0430\u0439?", "\u0627\u0644\u0627\u0646 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u0627\u0633\u062A. \u0686\u0627\u06CC\u061F", [c("\u0414\u0430, \u0441 \u0443\u0434\u043E\u0432\u043E\u043B\u044C\u0441\u0442\u0432\u0438\u0435\u043C.", "\u0628\u0644\u0647\u060C \u0628\u0627 \u06A9\u0645\u0627\u0644 \u0645\u06CC\u0644.", "\u0418\u0434\u0451\u043C \u0432 \u0441\u0442\u043E\u043B\u043E\u0432\u0443\u044E.", "\u0628\u0631\u0648\u06CC\u0645 \u063A\u0630\u0627\u062E\u0648\u0631\u06CC.")]), c("\u041D\u0435\u0442, \u0432\u0441\u0451 \u0445\u043E\u0440\u043E\u0448\u043E.", "\u0646\u0647\u060C \u062E\u0648\u0628\u0645.", "\u0422\u043E\u0433\u0434\u0430 \u043F\u043E\u043C\u043E\u0433\u0438 \u0418\u0432\u0430\u043D\u0443.", "\u067E\u0633 \u0628\u0647 \u0627\u06CC\u0648\u0627\u0646 \u06A9\u0645\u06A9 \u06A9\u0646.")])])]),
+          c("\u041E\u043D\u0438 \u0442\u044F\u0436\u0451\u043B\u044B\u0435?", "\u0633\u0646\u06AF\u06CC\u0646\u200C\u0627\u0646\u062F\u061F", "\u041D\u0435\u043C\u043D\u043E\u0433\u043E. \u041E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E!", "\u06A9\u0645\u06CC. \u0645\u0648\u0627\u0638\u0628 \u0628\u0627\u0634!")
+        ]),
+        c("\u041A\u043E\u0433\u0434\u0430 \u043E\u0431\u0435\u0434?", "\u0646\u0627\u0647\u0627\u0631 \u06A9\u06CC \u0627\u0633\u062A\u061F", "\u0412 \u0447\u0430\u0441 \u0434\u043D\u044F.", "\u0633\u0627\u0639\u062A \u06CC\u06A9.")
+      ]),
+      c("\u041D\u0435\u0442, \u044F \u0441\u0442\u0443\u0434\u0435\u043D\u0442.", "\u0646\u0647\u060C \u062F\u0627\u0646\u0634\u062C\u0648 \u0647\u0633\u062A\u0645.", "\u042D\u0442\u043E \u044D\u043A\u0441\u043A\u0443\u0440\u0441\u0438\u044F?", "\u0628\u0627\u0632\u062F\u06CC\u062F \u0627\u0633\u062A\u061F", [
+        c("\u0414\u0430. \u0427\u0442\u043E \u0442\u0443\u0442 \u0434\u0435\u043B\u0430\u044E\u0442?", "\u0628\u0644\u0647. \u0627\u06CC\u0646\u062C\u0627 \u0686\u0647 \u0645\u06CC\u200C\u0633\u0627\u0632\u0646\u062F\u061F", "\u041C\u044B \u0434\u0435\u043B\u0430\u0435\u043C \u043C\u0435\u0431\u0435\u043B\u044C.", "\u0645\u0627 \u0645\u0628\u0644 \u0648 \u0645\u06CC\u0632 \u0645\u06CC\u200C\u0633\u0627\u0632\u06CC\u0645."),
+        c("\u0413\u0434\u0435 \u0432\u044B\u0445\u043E\u0434?", "\u062E\u0631\u0648\u062C \u06A9\u062C\u0627\u0633\u062A\u061F", "\u041F\u0440\u044F\u043C\u043E, \u0443 \u0434\u0432\u0435\u0440\u0438.", "\u0645\u0633\u062A\u0642\u06CC\u0645\u060C \u06A9\u0646\u0627\u0631 \u062F\u0631.")
+      ])
+    ]
+  )
+};
+var FOLLOW = {
+  hosp_hall_nurse_1: ["\u0413\u0434\u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0442\u0443\u0440\u0430?|\u067E\u0630\u06CC\u0631\u0634 \u06A9\u062C\u0627\u0633\u062A\u061F|\u041D\u0430 \u043F\u0435\u0440\u0432\u043E\u043C \u044D\u0442\u0430\u0436\u0435.|\u0637\u0628\u0642\u0647\u200C\u06CC \u0627\u0648\u0644.", "\u041C\u043D\u0435 \u043F\u043B\u043E\u0445\u043E.|\u062D\u0627\u0644\u0645 \u0628\u062F \u0627\u0633\u062A.|\u0421\u0430\u0434\u0438\u0442\u0435\u0441\u044C. \u042F \u043F\u043E\u0437\u043E\u0432\u0443 \u0432\u0440\u0430\u0447\u0430.|\u0628\u0646\u0634\u06CC\u0646\u06CC\u062F. \u062F\u06A9\u062A\u0631 \u0631\u0627 \u0635\u062F\u0627 \u0645\u06CC\u200C\u0632\u0646\u0645.", "\u0413\u0434\u0435 \u043B\u0438\u0444\u0442?|\u0622\u0633\u0627\u0646\u0633\u0648\u0631 \u06A9\u062C\u0627\u0633\u062A\u061F|\u041D\u0430\u043F\u0440\u0430\u0432\u043E, \u0437\u0430 \u0434\u0432\u0435\u0440\u044C\u044E.|\u0633\u0645\u062A \u0631\u0627\u0633\u062A\u060C \u067E\u0634\u062A \u062F\u0631."],
+  dentist_1: ["\u0412\u043E\u0442 \u044D\u0442\u043E\u0442, \u0441\u043B\u0435\u0432\u0430.|\u0647\u0645\u06CC\u0646\u060C \u0633\u0645\u062A \u0686\u067E.|\u041D\u0443\u0436\u043D\u0430 \u043F\u043B\u043E\u043C\u0431\u0430.|\u0628\u0627\u06CC\u062F \u067E\u0631 \u0634\u0648\u062F.", "\u041C\u043D\u0435 \u0441\u0442\u0440\u0430\u0448\u043D\u043E.|\u0645\u06CC\u200C\u062A\u0631\u0633\u0645.|\u041D\u0435 \u0431\u043E\u0439\u0442\u0435\u0441\u044C. \u0411\u0443\u0434\u0435\u0442 \u0443\u043A\u043E\u043B.|\u0646\u062A\u0631\u0633\u06CC\u062F. \u0622\u0645\u067E\u0648\u0644 \u0645\u06CC\u200C\u0632\u0646\u0645.", "\u042D\u0442\u043E \u0431\u043E\u043B\u044C\u043D\u043E?|\u062F\u0631\u062F \u062F\u0627\u0631\u062F\u061F|\u041D\u0435\u0442, \u0441\u043E\u0432\u0441\u0435\u043C \u043D\u0435\u043C\u043D\u043E\u0433\u043E.|\u0646\u0647\u060C \u062E\u06CC\u0644\u06CC \u06A9\u0645."],
+  ophth_doc_1: ["\u0425\u043E\u0440\u043E\u0448\u043E, \u0434\u0430\u0432\u0430\u0439\u0442\u0435.|\u0628\u0627\u0634\u062F.|\u041A\u0430\u043A\u0430\u044F \u044D\u0442\u043E \u0431\u0443\u043A\u0432\u0430?|\u0627\u06CC\u0646 \u0686\u0647 \u062D\u0631\u0641\u06CC \u0627\u0633\u062A\u061F", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u044B \u043E\u0447\u043A\u0438?|\u0639\u06CC\u0646\u06A9 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0645\u061F|\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u0438\u043C.|\u0627\u0648\u0644 \u0645\u0639\u0627\u06CC\u0646\u0647 \u06A9\u0646\u06CC\u0645.", "\u042D\u0442\u043E \u0431\u0443\u043A\u0432\u0430 \xAB\u041C\xBB.|\u0627\u06CC\u0646 \u062D\u0631\u0641 \xAB\u041C\xBB \u0627\u0633\u062A.|\u041F\u0440\u0430\u0432\u0438\u043B\u044C\u043D\u043E! \u0412\u043E\u0442 \u0440\u0435\u0446\u0435\u043F\u0442 \u043D\u0430 \u043E\u0447\u043A\u0438.|\u062F\u0631\u0633\u062A \u0627\u0633\u062A! \u0627\u06CC\u0646 \u0646\u0633\u062E\u0647\u200C\u06CC \u0639\u06CC\u0646\u06A9."],
+  lab_tech_1: ["\u0412\u043E\u0442, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.|\u0628\u0641\u0631\u0645\u0627\u06CC\u06CC\u062F.|\u0412\u0441\u0451, \u0433\u043E\u0442\u043E\u0432\u043E.|\u062A\u0645\u0627\u0645 \u0634\u062F.", "\u042F \u0431\u043E\u044E\u0441\u044C \u043A\u0440\u043E\u0432\u0438.|\u0627\u0632 \u062E\u0648\u0646 \u0645\u06CC\u200C\u062A\u0631\u0633\u0645.|\u041D\u0435 \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u0441\u044E\u0434\u0430.|\u0627\u06CC\u0646 \u0637\u0631\u0641 \u0631\u0627 \u0646\u06AF\u0627\u0647 \u0646\u06A9\u0646\u06CC\u062F.", "\u041A\u043E\u0433\u0434\u0430 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442?|\u062C\u0648\u0627\u0628 \u06A9\u06CC \u0622\u0645\u0627\u062F\u0647 \u0627\u0633\u062A\u061F|\u0417\u0430\u0432\u0442\u0440\u0430 \u043F\u043E\u0441\u043B\u0435 \u043E\u0431\u0435\u0434\u0430.|\u0641\u0631\u062F\u0627 \u0628\u0639\u062F\u0627\u0632\u0638\u0647\u0631."],
+  hosp_pharm_1: ["\u0412\u043E\u0442 \u043C\u043E\u0439 \u0440\u0435\u0446\u0435\u043F\u0442.|\u0627\u06CC\u0646 \u0646\u0633\u062E\u0647\u200C\u0627\u0645.|\u0415\u0441\u0442\u044C. \u041F\u044F\u0442\u044C\u0441\u043E\u0442 \u0440\u0443\u0431\u043B\u0435\u0439.|\u062F\u0627\u0631\u06CC\u0645. \u067E\u0627\u0646\u0635\u062F \u0631\u0648\u0628\u0644.", "\u0410 \u0431\u0435\u0437 \u0440\u0435\u0446\u0435\u043F\u0442\u0430 \u043C\u043E\u0436\u043D\u043E?|\u0628\u062F\u0648\u0646 \u0646\u0633\u062E\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u042D\u0442\u043E \u043B\u0435\u043A\u0430\u0440\u0441\u0442\u0432\u043E \u043D\u0435\u043B\u044C\u0437\u044F.|\u0627\u06CC\u0646 \u062F\u0627\u0631\u0648 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F.", "\u041A\u0430\u043A \u0435\u0433\u043E \u043F\u0438\u0442\u044C?|\u0686\u0637\u0648\u0631 \u0628\u062E\u0648\u0631\u0645\u061F|\u0423\u0442\u0440\u043E\u043C \u0438 \u0432\u0435\u0447\u0435\u0440\u043E\u043C.|\u0635\u0628\u062D \u0648 \u0634\u0628."],
+  ent_doc_1: ["\u0410-\u0430-\u0430.|\u0622\u0622\u0622.|\u0413\u043E\u0440\u043B\u043E \u043A\u0440\u0430\u0441\u043D\u043E\u0435.|\u06AF\u0644\u0648 \u0642\u0631\u0645\u0632 \u0627\u0633\u062A.", "\u0418 \u0443\u0445\u043E \u0431\u043E\u043B\u0438\u0442.|\u06AF\u0648\u0634\u0645 \u0647\u0645 \u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F.|\u0421\u0435\u0439\u0447\u0430\u0441 \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u044E.|\u0627\u0644\u0627\u0646 \u0645\u06CC\u200C\u0628\u06CC\u0646\u0645.", "\u0427\u0442\u043E \u043C\u043D\u0435 \u0434\u0435\u043B\u0430\u0442\u044C?|\u0686\u0647 \u06A9\u0627\u0631 \u06A9\u0646\u0645\u061F|\u041F\u043E\u043B\u043E\u0449\u0438\u0442\u0435 \u0433\u043E\u0440\u043B\u043E \u0442\u0440\u0438 \u0440\u0430\u0437\u0430.|\u0633\u0647 \u0628\u0627\u0631 \u063A\u0631\u063A\u0631\u0647 \u06A9\u0646\u06CC\u062F."],
+  physio_doc_1: ["\u0412\u043E\u0442 \u0442\u0430\u043A?|\u0627\u06CC\u0646\u200C\u0637\u0648\u0631\u06CC\u061F|\u0414\u0430. \u0413\u0434\u0435 \u0431\u043E\u043B\u0438\u0442?|\u0628\u0644\u0647. \u06A9\u062C\u0627 \u062F\u0631\u062F \u0645\u06CC\u200C\u06A9\u0646\u062F\u061F", "\u041C\u043D\u0435 \u043D\u0435\u0443\u0434\u043E\u0431\u043D\u043E.|\u0631\u0627\u062D\u062A \u0646\u06CC\u0633\u062A\u0645.|\u0422\u043E\u0433\u0434\u0430 \u0441\u044F\u0434\u044C\u0442\u0435.|\u067E\u0633 \u0628\u0646\u0634\u06CC\u0646\u06CC\u062F.", "\u0412\u043E\u0442 \u0437\u0434\u0435\u0441\u044C, \u0432\u043D\u0438\u0437\u0443.|\u0627\u06CC\u0646\u062C\u0627\u060C \u067E\u0627\u06CC\u06CC\u0646.|\u041D\u0443\u0436\u043D\u0430 \u0433\u0438\u043C\u043D\u0430\u0441\u0442\u0438\u043A\u0430.|\u0648\u0631\u0632\u0634 \u062F\u0631\u0645\u0627\u0646\u06CC \u0644\u0627\u0632\u0645 \u0627\u0633\u062A."],
+  or_surgeon_1: ["\u0410 \u0433\u0434\u0435 \u0442\u0435\u0440\u0430\u043F\u0435\u0432\u0442?|\u062F\u06A9\u062A\u0631 \u0639\u0645\u0648\u0645\u06CC \u06A9\u062C\u0627\u0633\u062A\u061F|\u0412\u0442\u043E\u0440\u043E\u0439 \u044D\u0442\u0430\u0436.|\u0637\u0628\u0642\u0647\u200C\u06CC \u062F\u0648\u0645.", "\u0413\u0434\u0435 \u0432\u044B\u0445\u043E\u0434?|\u062E\u0631\u0648\u062C \u06A9\u062C\u0627\u0633\u062A\u061F|\u041F\u0440\u044F\u043C\u043E \u043F\u043E \u043A\u043E\u0440\u0438\u0434\u043E\u0440\u0443.|\u0645\u0633\u062A\u0642\u06CC\u0645 \u062F\u0631 \u0631\u0627\u0647\u0631\u0648.", "\u0421\u043F\u0430\u0441\u0438\u0431\u043E, \u0434\u043E\u043A\u0442\u043E\u0440.|\u0645\u0645\u0646\u0648\u0646 \u062F\u06A9\u062A\u0631.|\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430. \u0412\u0441\u0435\u0433\u043E \u0434\u043E\u0431\u0440\u043E\u0433\u043E.|\u062E\u0648\u0627\u0647\u0634 \u0645\u06CC\u200C\u06A9\u0646\u0645. \u0631\u0648\u0632 \u062E\u0648\u0634."],
+  gov_clerk_1: ["\u0412\u043E\u0442 \u043C\u043E\u0439 \u0442\u0430\u043B\u043E\u043D.|\u0627\u06CC\u0646 \u0646\u0648\u0628\u062A\u0645.|\u041A\u0430\u043A\u0430\u044F \u0441\u043F\u0440\u0430\u0432\u043A\u0430 \u043D\u0443\u0436\u043D\u0430?|\u0686\u0647 \u06AF\u0648\u0627\u0647\u06CC \u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u06CC\u062F\u061F", "\u0414\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u0442\u044C?|\u062E\u06CC\u0644\u06CC \u0628\u0627\u06CC\u062F \u0645\u0646\u062A\u0638\u0631 \u0628\u0645\u0627\u0646\u0645\u061F|\u041C\u0438\u043D\u0443\u0442 \u0434\u0432\u0430\u0434\u0446\u0430\u0442\u044C.|\u062D\u062F\u0648\u062F \u0628\u06CC\u0633\u062A \u062F\u0642\u06CC\u0642\u0647.", "\u0421\u043F\u0440\u0430\u0432\u043A\u0430 \u043E\u0431 \u0443\u0447\u0451\u0431\u0435.|\u06AF\u0648\u0627\u0647\u06CC \u062A\u062D\u0635\u06CC\u0644.|\u0411\u0443\u0434\u0435\u0442 \u0433\u043E\u0442\u043E\u0432\u0430 \u0432 \u043F\u044F\u0442\u043D\u0438\u0446\u0443.|\u062C\u0645\u0639\u0647 \u0622\u0645\u0627\u062F\u0647 \u0627\u0633\u062A."],
+  gov_office_0: ["\u0412\u043E\u0442 \u043C\u043E\u0439 \u043F\u0430\u0441\u043F\u043E\u0440\u0442.|\u0627\u06CC\u0646 \u06AF\u0630\u0631\u0646\u0627\u0645\u0647\u200C\u0627\u0645.|\u0410 \u0433\u0434\u0435 \u0432\u0430\u0448 \u0430\u0434\u0440\u0435\u0441?|\u0622\u062F\u0631\u0633\u062A\u0627\u0646 \u06A9\u062C\u0627\u0633\u062A\u061F", "\u041F\u0430\u0441\u043F\u043E\u0440\u0442 \u0434\u043E\u043C\u0430.|\u06AF\u0630\u0631\u0646\u0627\u0645\u0647 \u062F\u0631 \u062E\u0627\u0646\u0647 \u0627\u0633\u062A.|\u041F\u0440\u0438\u0445\u043E\u0434\u0438\u0442\u0435 \u0441 \u043F\u0430\u0441\u043F\u043E\u0440\u0442\u043E\u043C.|\u0628\u0627 \u06AF\u0630\u0631\u0646\u0627\u0645\u0647 \u0628\u06CC\u0627\u06CC\u06CC\u062F.", "\u042F \u0436\u0438\u0432\u0443 \u0432 \u043E\u0431\u0449\u0435\u0436\u0438\u0442\u0438\u0438.|\u062F\u0631 \u062E\u0648\u0627\u0628\u06AF\u0627\u0647 \u0632\u0646\u062F\u06AF\u06CC \u0645\u06CC\u200C\u06A9\u0646\u0645.|\u041D\u0443\u0436\u043D\u0430 \u0441\u043F\u0440\u0430\u0432\u043A\u0430 \u0438\u0437 \u043E\u0431\u0449\u0435\u0436\u0438\u0442\u0438\u044F.|\u0646\u0627\u0645\u0647\u200C\u06CC \u062E\u0648\u0627\u0628\u06AF\u0627\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A."],
+  gov_office_1: ["\u041E \u0440\u043E\u0436\u0434\u0435\u043D\u0438\u0438.|\u06AF\u0648\u0627\u0647\u06CC \u062A\u0648\u0644\u062F.|\u041D\u0443\u0436\u0435\u043D \u043F\u0435\u0440\u0435\u0432\u043E\u0434.|\u062A\u0631\u062C\u0645\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.", "\u041E \u0431\u0440\u0430\u043A\u0435.|\u06AF\u0648\u0627\u0647\u06CC \u0627\u0632\u062F\u0648\u0627\u062C.|\u042D\u0442\u043E \u043E\u043A\u043D\u043E \u043D\u043E\u043C\u0435\u0440 \u0442\u0440\u0438.|\u0628\u0627\u062C\u0647\u200C\u06CC \u0634\u0645\u0627\u0631\u0647\u200C\u06CC \u0633\u0647.", "\u0413\u0434\u0435 \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u043F\u0435\u0440\u0435\u0432\u043E\u0434?|\u06A9\u062C\u0627 \u062A\u0631\u062C\u0645\u0647 \u06A9\u0646\u0645\u061F|\u041D\u0430\u043F\u0440\u043E\u0442\u0438\u0432, \u0432 \u0431\u044E\u0440\u043E.|\u0631\u0648\u0628\u0647\u200C\u0631\u0648\u060C \u062F\u0641\u062A\u0631 \u062A\u0631\u062C\u0645\u0647."],
+  gov_office_2: ["\u0413\u0434\u0435 \u043F\u0438\u0441\u0430\u0442\u044C \u0438\u043C\u044F?|\u0627\u0633\u0645 \u0631\u0627 \u06A9\u062C\u0627 \u0628\u0646\u0648\u06CC\u0633\u0645\u061F|\u0417\u0434\u0435\u0441\u044C, \u0441\u0432\u0435\u0440\u0445\u0443.|\u0627\u06CC\u0646\u062C\u0627\u060C \u0628\u0627\u0644\u0627.", "\u0423 \u0432\u0430\u0441 \u0435\u0441\u0442\u044C \u0440\u0443\u0447\u043A\u0430?|\u062E\u0648\u062F\u06A9\u0627\u0631 \u062F\u0627\u0631\u06CC\u062F\u061F|\u0414\u0430, \u0432\u043E\u0442 \u0440\u0443\u0447\u043A\u0430.|\u0628\u0644\u0647\u060C \u0627\u06CC\u0646 \u062E\u0648\u062F\u06A9\u0627\u0631.", "\u0413\u0434\u0435 \u043F\u043E\u0434\u043F\u0438\u0441\u044C?|\u06A9\u062C\u0627 \u0627\u0645\u0636\u0627 \u06A9\u0646\u0645\u061F|\u0412\u043D\u0438\u0437\u0443, \u0441\u043F\u0440\u0430\u0432\u0430.|\u067E\u0627\u06CC\u06CC\u0646\u060C \u0633\u0645\u062A \u0631\u0627\u0633\u062A."],
+  gov_office_3: ["\u0412\u043E\u0442 \u043C\u043E\u0439 \u0431\u0438\u043B\u0435\u0442.|\u0627\u06CC\u0646 \u06A9\u0627\u0631\u062A \u062F\u0627\u0646\u0634\u062C\u0648\u06CC\u06CC\u200C\u0627\u0645.|\u0425\u043E\u0440\u043E\u0448\u043E. \u0427\u0442\u043E \u0432\u0430\u043C \u043D\u0443\u0436\u043D\u043E?|\u062E\u0648\u0628. \u0686\u0647 \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u06CC\u062F\u061F", "\u042F \u0435\u0433\u043E \u043F\u043E\u0442\u0435\u0440\u044F\u043B.|\u06AF\u0645\u0634 \u06A9\u0631\u062F\u0645.|\u0412\u043E\u0437\u044C\u043C\u0438\u0442\u0435 \u043D\u043E\u0432\u044B\u0439 \u0432 \u0434\u0435\u043A\u0430\u043D\u0430\u0442\u0435.|\u0627\u0632 \u062F\u0641\u062A\u0631 \u062F\u0627\u0646\u0634\u06A9\u062F\u0647 \u0646\u0648 \u0628\u06AF\u06CC\u0631\u06CC\u062F.", "\u041F\u0440\u043E\u0435\u0437\u0434\u043D\u043E\u0439 \u0431\u0438\u043B\u0435\u0442.|\u06A9\u0627\u0631\u062A \u0645\u062A\u0631\u0648.|\u0417\u0430\u043F\u043E\u043B\u043D\u0438\u0442\u0435 \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438\u0435.|\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0631\u0627 \u067E\u0631 \u06A9\u0646\u06CC\u062F."],
+  uni_prof_phys: ["\u041F\u0440\u0438\u0432\u0435\u0434\u0438\u0442\u0435 \u043F\u0440\u0438\u043C\u0435\u0440.|\u0645\u062B\u0627\u0644 \u0628\u0632\u0646\u06CC\u062F.|\u0421\u043E\u043B\u043D\u0446\u0435 \u0434\u0430\u0451\u0442 \u044D\u043D\u0435\u0440\u0433\u0438\u044E.|\u062E\u0648\u0631\u0634\u06CC\u062F \u0627\u0646\u0631\u0698\u06CC \u0645\u06CC\u200C\u062F\u0647\u062F.", "\u042F \u043D\u0435 \u043F\u043E\u043D\u0438\u043C\u0430\u044E.|\u0646\u0645\u06CC\u200C\u0641\u0647\u0645\u0645.|\u041E\u0431\u044A\u044F\u0441\u043D\u044E \u0435\u0449\u0451 \u0440\u0430\u0437.|\u062F\u0648\u0628\u0627\u0631\u0647 \u062A\u0648\u0636\u06CC\u062D \u0645\u06CC\u200C\u062F\u0647\u0645.", "\u042D\u0442\u043E \u0431\u0443\u0434\u0435\u0442 \u043D\u0430 \u044D\u043A\u0437\u0430\u043C\u0435\u043D\u0435?|\u062F\u0631 \u0627\u0645\u062A\u062D\u0627\u0646 \u0645\u06CC\u200C\u0622\u06CC\u062F\u061F|\u0414\u0430, \u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E.|\u0628\u0644\u0647\u060C \u062D\u062A\u0645\u0627\u064B."],
+  uni_prof_eng: ["\u041A\u0442\u043E \u0438\u043C \u0443\u043F\u0440\u0430\u0432\u043B\u044F\u0435\u0442?|\u0686\u0647 \u06A9\u0633\u06CC \u06A9\u0646\u062A\u0631\u0644\u0634 \u0645\u06CC\u200C\u06A9\u0646\u062F\u061F|\u041A\u043E\u043C\u043F\u044C\u044E\u0442\u0435\u0440.|\u06A9\u0627\u0645\u067E\u06CC\u0648\u062A\u0631.", "\u041C\u043E\u0436\u043D\u043E \u043F\u043E\u043F\u0440\u043E\u0431\u043E\u0432\u0430\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0627\u0645\u062A\u062D\u0627\u0646 \u06A9\u0646\u0645\u061F|\u0414\u0430, \u043E\u0441\u0442\u043E\u0440\u043E\u0436\u043D\u043E.|\u0628\u0644\u0647\u060C \u0628\u0627 \u0627\u062D\u062A\u06CC\u0627\u0637.", "\u042D\u0442\u043E \u0442\u0440\u0443\u0434\u043D\u043E \u0438\u0437\u0443\u0447\u0430\u0442\u044C?|\u06CC\u0627\u062F\u06AF\u06CC\u0631\u06CC\u200C\u0627\u0634 \u0633\u062E\u062A \u0627\u0633\u062A\u061F|\u041D\u0435\u0442, \u044D\u0442\u043E \u0438\u043D\u0442\u0435\u0440\u0435\u0441\u043D\u043E.|\u0646\u0647\u060C \u062C\u0627\u0644\u0628 \u0627\u0633\u062A."],
+  uni_stu_cs_0_0: ["\u042D\u0442\u043E \u0438\u0433\u0440\u0430?|\u0628\u0627\u0632\u06CC \u0627\u0633\u062A\u061F|\u0414\u0430, \u043C\u043E\u044F \u043F\u0435\u0440\u0432\u0430\u044F \u0438\u0433\u0440\u0430.|\u0628\u0644\u0647\u060C \u0627\u0648\u0644\u06CC\u0646 \u0628\u0627\u0632\u06CC\u200C\u0627\u0645.", "\u041F\u043E\u043C\u043E\u0433\u0438 \u043C\u043D\u0435, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.|\u0644\u0637\u0641\u0627\u064B \u06A9\u0645\u06A9\u0645 \u06A9\u0646.|\u041A\u043E\u043D\u0435\u0447\u043D\u043E. \u041F\u043E\u0441\u043B\u0435 \u0443\u0440\u043E\u043A\u0430.|\u062D\u062A\u0645\u0627\u064B. \u0628\u0639\u062F \u0627\u0632 \u06A9\u0644\u0627\u0633.", "\u041C\u043E\u0436\u043D\u043E \u043F\u043E\u0438\u0433\u0440\u0430\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0628\u0627\u0632\u06CC \u06A9\u0646\u0645\u061F|\u0414\u0430, \u0441\u0430\u0434\u0438\u0441\u044C.|\u0628\u0644\u0647\u060C \u0628\u0646\u0634\u06CC\u0646."],
+  uni_prof_arch: ["\u041A\u0430\u043A\u043E\u0439 \u044D\u0442\u043E \u0434\u043E\u043C?|\u0686\u0647 \u062E\u0627\u0646\u0647\u200C\u0627\u06CC \u0627\u0633\u062A\u061F|\u0411\u043E\u043B\u044C\u0448\u043E\u0439, \u043F\u044F\u0442\u044C \u044D\u0442\u0430\u0436\u0435\u0439.|\u0628\u0632\u0631\u06AF\u060C \u067E\u0646\u062C \u0637\u0628\u0642\u0647.", "\u041E\u0447\u0435\u043D\u044C \u043A\u0440\u0430\u0441\u0438\u0432\u043E!|\u062E\u06CC\u0644\u06CC \u0632\u06CC\u0628\u0627\u0633\u062A!|\u0421\u043F\u0430\u0441\u0438\u0431\u043E!|\u0645\u0645\u0646\u0648\u0646!", "\u0413\u0434\u0435 \u0435\u0433\u043E \u043F\u043E\u0441\u0442\u0440\u043E\u044F\u0442?|\u06A9\u062C\u0627 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0412 \u0446\u0435\u043D\u0442\u0440\u0435 \u0433\u043E\u0440\u043E\u0434\u0430.|\u0645\u0631\u06A9\u0632 \u0634\u0647\u0631."],
+  uni_chem_prof: ["\u0427\u0442\u043E \u0431\u0443\u0434\u0435\u0442 \u0434\u0430\u043B\u044C\u0448\u0435?|\u0628\u0639\u062F\u0634 \u0686\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0412\u043E\u0434\u0430 \u0437\u0430\u043A\u0438\u043F\u0438\u0442.|\u0622\u0628 \u0645\u06CC\u200C\u062C\u0648\u0634\u062F.", "\u042D\u0442\u043E \u043E\u043F\u0430\u0441\u043D\u043E?|\u062E\u0637\u0631\u0646\u0627\u06A9 \u0627\u0633\u062A\u061F|\u041D\u0435\u0442, \u043D\u043E \u043D\u0443\u0436\u043D\u044B \u043E\u0447\u043A\u0438.|\u0646\u0647\u060C \u0648\u0644\u06CC \u0639\u06CC\u0646\u06A9 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.", "\u0410 \u0433\u0434\u0435 \u0441\u043E\u043B\u044C \u043F\u043E\u0442\u043E\u043C?|\u0628\u0639\u062F \u0646\u0645\u06A9 \u06A9\u062C\u0627\u0633\u062A\u061F|\u041E\u043D\u0430 \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0437\u0434\u0435\u0441\u044C.|\u0647\u0645\u06CC\u0646\u200C\u062C\u0627 \u0645\u06CC\u200C\u0645\u0627\u0646\u062F."],
+  uni_bio_prof: ["\u041C\u043E\u0436\u043D\u043E \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0628\u0628\u06CC\u0646\u0645\u061F|\u0414\u0430, \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435 \u0441\u044E\u0434\u0430.|\u0628\u0644\u0647\u060C \u0627\u06CC\u0646\u062C\u0627 \u0631\u0627 \u0628\u0628\u06CC\u0646\u06CC\u062F.", "\u0427\u0442\u043E \u0442\u0430\u043A\u043E\u0435 \u043A\u043B\u0435\u0442\u043A\u0430?|\u0633\u0644\u0648\u0644 \u0686\u06CC\u0633\u062A\u061F|\u042D\u0442\u043E \u0447\u0430\u0441\u0442\u044C \u0436\u0438\u0432\u043E\u0433\u043E.|\u062C\u0632\u0626\u06CC \u0627\u0632 \u0645\u0648\u062C\u0648\u062F \u0632\u0646\u062F\u0647.", "\u042F \u0432\u0438\u0436\u0443 \u043A\u0440\u0443\u0433.|\u06CC\u06A9 \u062F\u0627\u06CC\u0631\u0647 \u0645\u06CC\u200C\u0628\u06CC\u0646\u0645.|\u042D\u0442\u043E \u044F\u0434\u0440\u043E \u043A\u043B\u0435\u0442\u043A\u0438.|\u0627\u06CC\u0646 \u0647\u0633\u062A\u0647\u200C\u06CC \u0633\u0644\u0648\u0644 \u0627\u0633\u062A."],
+  uni_rector: ["\u0421\u043F\u0430\u0441\u0438\u0431\u043E! \u042F \u0438\u0437 \u0418\u0440\u0430\u043D\u0430.|\u0645\u0645\u0646\u0648\u0646! \u0627\u0632 \u0627\u06CC\u0631\u0627\u0646 \u0647\u0633\u062A\u0645.|\u041A\u0430\u043A \u0432\u0430\u043C \u0443\u0447\u0451\u0431\u0430?|\u062F\u0631\u0633\u200C\u0647\u0627 \u0686\u0637\u0648\u0631\u0646\u062F\u061F", "\u0413\u0434\u0435 \u0434\u0435\u043A\u0430\u043D\u0430\u0442?|\u062F\u0641\u062A\u0631 \u062F\u0627\u0646\u0634\u06A9\u062F\u0647 \u06A9\u062C\u0627\u0633\u062A\u061F|\u041D\u0430 \u0432\u0442\u043E\u0440\u043E\u043C \u044D\u0442\u0430\u0436\u0435.|\u0637\u0628\u0642\u0647\u200C\u06CC \u062F\u0648\u0645.", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439 \u044F\u0437\u044B\u043A \u0442\u0440\u0443\u0434\u043D\u044B\u0439.|\u0632\u0628\u0627\u0646 \u0631\u0648\u0633\u06CC \u0633\u062E\u062A \u0627\u0633\u062A.|\u0413\u043E\u0432\u043E\u0440\u0438\u0442\u0435 \u043A\u0430\u0436\u0434\u044B\u0439 \u0434\u0435\u043D\u044C!|\u0647\u0631 \u0631\u0648\u0632 \u0635\u062D\u0628\u062A \u06A9\u0646\u06CC\u062F!"],
+  uni_dean_1: ["\u041A\u043E\u0433\u0434\u0430 \u043F\u0435\u0440\u0432\u044B\u0439 \u0443\u0440\u043E\u043A?|\u06A9\u0644\u0627\u0633 \u0627\u0648\u0644 \u06A9\u06CC \u0627\u0633\u062A\u061F|\u0412 \u0434\u0435\u0432\u044F\u0442\u044C \u0443\u0442\u0440\u0430.|\u0646\u0647 \u0635\u0628\u062D.", "\u041C\u043D\u0435 \u043D\u0443\u0436\u043D\u0430 \u0441\u043F\u0440\u0430\u0432\u043A\u0430.|\u06AF\u0648\u0627\u0647\u06CC \u0644\u0627\u0632\u0645 \u062F\u0627\u0631\u0645.|\u041D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u0437\u0430\u044F\u0432\u043B\u0435\u043D\u0438\u0435.|\u062F\u0631\u062E\u0648\u0627\u0633\u062A \u0628\u0646\u0648\u06CC\u0633\u06CC\u062F.", "\u0412 \u043A\u0430\u043A\u043E\u0439 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438?|\u06A9\u062F\u0627\u0645 \u06A9\u0644\u0627\u0633\u061F|\u0412 \u0442\u0440\u0438\u0441\u0442\u0430 \u043F\u0435\u0440\u0432\u043E\u0439.|\u06A9\u0644\u0627\u0633 \u0633\u06CC\u0635\u062F \u0648 \u06CC\u06A9."],
+  uni_lib_stu_0: ["\u041C\u043E\u0436\u043D\u043E \u0432\u0437\u044F\u0442\u044C \u0434\u043E\u043C\u043E\u0439?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0628\u0647 \u062E\u0627\u0646\u0647 \u0628\u0628\u0631\u0645\u061F|\u0414\u0430, \u043D\u0430 \u0434\u0432\u0435 \u043D\u0435\u0434\u0435\u043B\u0438.|\u0628\u0644\u0647\u060C \u062F\u0648 \u0647\u0641\u062A\u0647.", "\u042F \u043D\u0435 \u0432\u0438\u0436\u0443 \u0435\u0433\u043E.|\u0646\u0645\u06CC\u200C\u0628\u06CC\u0646\u0645\u0634.|\u0412\u0442\u043E\u0440\u0430\u044F \u043F\u043E\u043B\u043A\u0430 \u0441\u043D\u0438\u0437\u0443.|\u0642\u0641\u0633\u0647\u200C\u06CC \u062F\u0648\u0645 \u0627\u0632 \u067E\u0627\u06CC\u06CC\u0646.", "\u0427\u0442\u043E \u043D\u0443\u0436\u043D\u043E \u0434\u043B\u044F \u044D\u0442\u043E\u0433\u043E?|\u0686\u0647 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A\u061F|\u0422\u043E\u043B\u044C\u043A\u043E \u0441\u0442\u0443\u0434\u0435\u043D\u0447\u0435\u0441\u043A\u0438\u0439 \u0431\u0438\u043B\u0435\u0442.|\u0641\u0642\u0637 \u06A9\u0627\u0631\u062A \u062F\u0627\u0646\u0634\u062C\u0648\u06CC\u06CC."],
+  fact_w3: ["\u041A\u0430\u043A\u0438\u0435 \u0434\u0435\u0442\u0430\u043B\u0438?|\u0686\u0647 \u0642\u0637\u0639\u0647\u200C\u0647\u0627\u06CC\u06CC\u061F|\u0414\u0432\u0435\u0440\u0438 \u0434\u043B\u044F \u043C\u0430\u0448\u0438\u043D.|\u062F\u0631 \u0645\u0627\u0634\u06CC\u0646.", "\u042D\u0442\u043E \u043E\u043F\u0430\u0441\u043D\u043E?|\u062E\u0637\u0631\u0646\u0627\u06A9 \u0627\u0633\u062A\u061F|\u0414\u0430, \u043D\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u0438\u0442\u0435 \u0431\u043B\u0438\u0437\u043A\u043E.|\u0628\u0644\u0647\u060C \u0646\u0632\u062F\u06CC\u06A9 \u0646\u0634\u0648\u06CC\u062F.", "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0432 \u0434\u0435\u043D\u044C?|\u0631\u0648\u0632\u06CC \u0686\u0646\u062F \u062A\u0627\u061F|\u041F\u0440\u0438\u043C\u0435\u0440\u043D\u043E \u0442\u044B\u0441\u044F\u0447\u0430.|\u062D\u062F\u0648\u062F \u0647\u0632\u0627\u0631 \u062A\u0627."],
+  fact_w5: ["\u041E\u043D\u0438 \u043D\u0435 \u043E\u0448\u0438\u0431\u0430\u044E\u0442\u0441\u044F?|\u0627\u0634\u062A\u0628\u0627\u0647 \u0646\u0645\u06CC\u200C\u06A9\u0646\u0646\u062F\u061F|\u0420\u0435\u0434\u043A\u043E. \u042F \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u044E.|\u0628\u0647\u200C\u0646\u062F\u0631\u062A. \u0645\u0646 \u0686\u06A9 \u0645\u06CC\u200C\u06A9\u0646\u0645.", "\u0412\u0430\u043C \u043D\u0440\u0430\u0432\u0438\u0442\u0441\u044F \u0440\u0430\u0431\u043E\u0442\u0430?|\u06A9\u0627\u0631\u062A\u0627\u0646 \u0631\u0627 \u062F\u0648\u0633\u062A \u062F\u0627\u0631\u06CC\u062F\u061F|\u0414\u0430, \u043E\u0447\u0435\u043D\u044C.|\u0628\u0644\u0647\u060C \u062E\u06CC\u0644\u06CC.", "\u0410 \u0435\u0441\u043B\u0438 \u0440\u043E\u0431\u043E\u0442 \u0441\u0442\u043E\u0438\u0442?|\u0627\u06AF\u0631 \u0631\u0628\u0627\u062A \u0628\u0627\u06CC\u0633\u062A\u062F\u061F|\u0417\u043E\u0432\u0443 \u0438\u043D\u0436\u0435\u043D\u0435\u0440\u0430.|\u0645\u0647\u0646\u062F\u0633 \u0631\u0627 \u0635\u062F\u0627 \u0645\u06CC\u200C\u0632\u0646\u0645."],
+  fact_w7: ["\u041A\u0443\u0434\u0430 \u0435\u0451 \u0441\u0442\u0430\u0432\u044F\u0442?|\u06A9\u062C\u0627 \u0646\u0635\u0628\u0634 \u0645\u06CC\u200C\u06A9\u0646\u0646\u062F\u061F|\u041D\u0430 \u044D\u0442\u0443 \u043C\u0430\u0448\u0438\u043D\u0443.|\u0631\u0648\u06CC \u0627\u06CC\u0646 \u0645\u0627\u0634\u06CC\u0646.", "\u041E\u043D\u0430 \u0442\u044F\u0436\u0451\u043B\u0430\u044F?|\u0633\u0646\u06AF\u06CC\u0646 \u0627\u0633\u062A\u061F|\u0414\u0430, \u043F\u043E\u043C\u043E\u0433\u0430\u0435\u0442 \u043A\u0440\u0430\u043D.|\u0628\u0644\u0647\u060C \u062C\u0631\u062B\u0642\u06CC\u0644 \u06A9\u0645\u06A9 \u0645\u06CC\u200C\u06A9\u0646\u062F.", "\u041C\u043E\u0436\u043D\u043E \u043F\u043E\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0628\u0628\u06CC\u0646\u0645\u061F|\u0414\u0430, \u0441\u0442\u043E\u0439\u0442\u0435 \u0437\u0434\u0435\u0441\u044C.|\u0628\u0644\u0647\u060C \u0627\u06CC\u0646\u062C\u0627 \u0628\u0627\u06CC\u0633\u062A\u06CC\u062F."],
+  fact_w9: ["\u0410 \u0437\u0430\u0432\u0442\u0440\u0430?|\u0641\u0631\u062F\u0627 \u0686\u0647 \u0631\u0646\u06AF\u06CC\u061F|\u0417\u0430\u0432\u0442\u0440\u0430 \u043A\u0440\u0430\u0441\u043D\u044B\u0439.|\u0641\u0631\u062F\u0627 \u0642\u0631\u0645\u0632.", "\u041A\u0440\u0430\u0441\u043A\u0430 \u043F\u0430\u0445\u043D\u0435\u0442?|\u0631\u0646\u06AF \u0628\u0648 \u062F\u0627\u0631\u062F\u061F|\u0414\u0430, \u043D\u0443\u0436\u043D\u0430 \u043C\u0430\u0441\u043A\u0430.|\u0628\u0644\u0647\u060C \u0645\u0627\u0633\u06A9 \u0644\u0627\u0632\u0645 \u0627\u0633\u062A.", "\u0414\u043E\u043B\u0433\u043E \u0441\u043E\u0445\u043D\u0435\u0442?|\u062F\u06CC\u0631 \u062E\u0634\u06A9 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u041E\u0434\u0438\u043D \u0447\u0430\u0441.|\u06CC\u06A9 \u0633\u0627\u0639\u062A."],
+  fact_w10: ["\u041E\u043D \u043C\u043E\u0449\u043D\u044B\u0439?|\u0642\u0648\u06CC \u0627\u0633\u062A\u061F|\u0414\u0430, \u043E\u0447\u0435\u043D\u044C.|\u0628\u0644\u0647\u060C \u062E\u06CC\u0644\u06CC.", "\u0413\u0434\u0435 \u0435\u0433\u043E \u0434\u0435\u043B\u0430\u044E\u0442?|\u06A9\u062C\u0627 \u0633\u0627\u062E\u062A\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0412 \u0441\u043E\u0441\u0435\u0434\u043D\u0435\u043C \u0446\u0435\u0445\u0435.|\u062F\u0631 \u06A9\u0627\u0631\u06AF\u0627\u0647 \u06A9\u0646\u0627\u0631\u06CC.", "\u042D\u0442\u043E \u0431\u0435\u043D\u0437\u0438\u043D?|\u0628\u0646\u0632\u06CC\u0646\u06CC \u0627\u0633\u062A\u061F|\u0414\u0430, \u0431\u0435\u043D\u0437\u0438\u043D\u043E\u0432\u044B\u0439.|\u0628\u0644\u0647\u060C \u0628\u0646\u0632\u06CC\u0646\u06CC."],
+  fact_w12: ["\u0412\u0430\u043C \u043F\u043E\u043C\u043E\u0447\u044C?|\u06A9\u0645\u06A9 \u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u06CC\u062F\u061F|\u0414\u0430, \u0434\u0430\u0439 \u043A\u043B\u044E\u0447.|\u0628\u0644\u0647\u060C \u0622\u0686\u0627\u0631 \u0628\u062F\u0647.", "\u042D\u0442\u043E \u0442\u0440\u0443\u0434\u043D\u043E?|\u0633\u062E\u062A \u0627\u0633\u062A\u061F|\u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u0442\u0440\u0443\u0434\u043D\u043E.|\u0627\u0648\u0644\u0634 \u0633\u062E\u062A \u0627\u0633\u062A.", "\u0412\u043E\u0442 \u043A\u043B\u044E\u0447.|\u0627\u06CC\u0646 \u0622\u0686\u0627\u0631.|\u0421\u043F\u0430\u0441\u0438\u0431\u043E, \u0434\u0440\u0443\u0433!|\u0645\u0645\u0646\u0648\u0646 \u0631\u0641\u06CC\u0642!"],
+  fact_w15: ["\u041A\u0443\u0434\u0430 \u043E\u043D\u0430 \u0435\u0434\u0435\u0442?|\u06A9\u062C\u0627 \u0645\u06CC\u200C\u0631\u0648\u062F\u061F|\u041D\u0430 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0443.|\u0628\u0631\u0627\u06CC \u0628\u0627\u0632\u0631\u0633\u06CC.", "\u041C\u043E\u0436\u043D\u043E \u0441\u0435\u0441\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0633\u0648\u0627\u0631 \u0634\u0648\u0645\u061F|\u041D\u0435\u0442, \u043F\u043E\u043A\u0430 \u043D\u0435\u043B\u044C\u0437\u044F.|\u0646\u0647\u060C \u0647\u0646\u0648\u0632 \u0646\u0647.", "\u041A\u0442\u043E \u043F\u0440\u043E\u0432\u0435\u0440\u044F\u0435\u0442?|\u0686\u0647 \u06A9\u0633\u06CC \u0628\u0627\u0632\u0631\u0633\u06CC \u0645\u06CC\u200C\u06A9\u0646\u062F\u061F|\u041A\u043E\u043D\u0442\u0440\u043E\u043B\u0451\u0440, \u0432\u043E\u043D \u0442\u0430\u043C.|\u0628\u0627\u0632\u0631\u0633\u060C \u0622\u0646\u062C\u0627."],
+  fact_qc_1: ["\u0412\u0441\u0451 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?|\u0647\u0645\u0647\u200C\u0686\u06CC\u0632 \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u062F\u061F|\u041E\u0434\u043D\u0430 \u0444\u0430\u0440\u0430 \u043D\u0435 \u0433\u043E\u0440\u0438\u0442.|\u06CC\u06A9 \u0686\u0631\u0627\u063A \u0631\u0648\u0634\u0646 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F.", "\u041C\u043E\u0436\u043D\u043E \u0441 \u0432\u0430\u043C\u0438?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0647\u0645\u0631\u0627\u0647\u062A\u0627\u0646 \u0628\u0627\u0634\u0645\u061F|\u0414\u0430, \u043D\u0430\u0434\u0435\u043D\u044C \u0436\u0438\u043B\u0435\u0442.|\u0628\u0644\u0647\u060C \u062C\u0644\u06CC\u0642\u0647 \u0628\u067E\u0648\u0634.", "\u0427\u0442\u043E \u0442\u0435\u043F\u0435\u0440\u044C?|\u062D\u0627\u0644\u0627 \u0686\u0647\u061F|\u041C\u0435\u043D\u044F\u0435\u043C \u043B\u0430\u043C\u043F\u0443.|\u0644\u0627\u0645\u067E \u0631\u0627 \u0639\u0648\u0636 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u0645."]
+};
+var MORE = {
+  hosp_hall_nurse_1: ["\u0413\u0434\u0435 \u043E\u043D \u0441\u0438\u0434\u0438\u0442?|\u06A9\u062C\u0627 \u0645\u06CC\u200C\u0646\u0634\u06CC\u0646\u062F\u061F|\u041A\u0430\u0431\u0438\u043D\u0435\u0442 \u043D\u043E\u043C\u0435\u0440 \u0441\u0435\u043C\u044C.|\u0627\u062A\u0627\u0642 \u0634\u0645\u0627\u0631\u0647\u200C\u06CC \u0647\u0641\u062A.", "\u0418 \u0432\u0430\u043C \u0442\u043E\u0436\u0435!|\u0634\u0645\u0627 \u0647\u0645 \u0647\u0645\u06CC\u0646\u200C\u0637\u0648\u0631!|\u0421\u043F\u0430\u0441\u0438\u0431\u043E, \u044D\u0442\u043E \u043F\u0440\u0438\u044F\u0442\u043D\u043E.|\u0645\u0645\u0646\u0648\u0646\u060C \u0644\u0637\u0641 \u062F\u0627\u0631\u06CC\u062F."],
+  dentist_1: ["\u0425\u043E\u0440\u043E\u0448\u043E, \u044F \u0433\u043E\u0442\u043E\u0432.|\u0628\u0627\u0634\u062F\u060C \u0622\u0645\u0627\u062F\u0647\u200C\u0627\u0645.|\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u0440\u043E\u0442.|\u062F\u0647\u0627\u0646 \u0631\u0627 \u0628\u0627\u0632 \u06A9\u0646\u06CC\u062F.", "\u041A\u0430\u043A\u0443\u044E \u043F\u0430\u0441\u0442\u0443 \u043A\u0443\u043F\u0438\u0442\u044C?|\u0686\u0647 \u062E\u0645\u06CC\u0631\u062F\u0646\u062F\u0627\u0646\u06CC \u0628\u062E\u0631\u0645\u061F|\u0421 \u0444\u0442\u043E\u0440\u043E\u043C.|\u0641\u0644\u0648\u0631\u0627\u06CC\u062F\u200C\u062F\u0627\u0631."],
+  ophth_doc_1: ["\u041A\u043E\u0433\u0434\u0430 \u0438\u0445 \u043D\u043E\u0441\u0438\u0442\u044C?|\u06A9\u06CC \u0639\u06CC\u0646\u06A9 \u0628\u0632\u0646\u0645\u061F|\u041A\u043E\u0433\u0434\u0430 \u0447\u0438\u0442\u0430\u0435\u0442\u0435.|\u0648\u0642\u062A\u06CC \u0645\u0637\u0627\u0644\u0639\u0647 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F.", "\u0410 \u0442\u0435\u043B\u0435\u0444\u043E\u043D \u0432\u0440\u0435\u0434\u0435\u043D?|\u06AF\u0648\u0634\u06CC \u0636\u0631\u0631 \u062F\u0627\u0631\u062F\u061F|\u0414\u0430, \u043E\u0442\u0434\u044B\u0445\u0430\u0439\u0442\u0435 \u0447\u0430\u0449\u0435.|\u0628\u0644\u0647\u060C \u0628\u06CC\u0634\u062A\u0631 \u0627\u0633\u062A\u0631\u0627\u062D\u062A \u062F\u0647\u06CC\u062F."],
+  lab_tech_1: ["\u041C\u043E\u0436\u043D\u043E \u043F\u043E \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0443?|\u062A\u0644\u0641\u0646\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u041D\u0435\u0442, \u043D\u0430 \u043F\u043E\u0447\u0442\u0443.|\u0646\u0647\u060C \u0628\u0627 \u0627\u06CC\u0645\u06CC\u0644.", "\u041C\u043E\u0436\u043D\u043E \u0443\u0436\u0435 \u0435\u0441\u0442\u044C?|\u062D\u0627\u0644\u0627 \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u0645 \u063A\u0630\u0627 \u0628\u062E\u0648\u0631\u0645\u061F|\u0414\u0430, \u043C\u043E\u0436\u043D\u043E.|\u0628\u0644\u0647."],
+  hosp_pharm_1: ["\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0434\u043D\u0435\u0439?|\u0686\u0646\u062F \u0631\u0648\u0632\u061F|\u041F\u044F\u0442\u044C \u0434\u043D\u0435\u0439.|\u067E\u0646\u062C \u0631\u0648\u0632.", "\u0415\u0441\u0442\u044C \u0434\u0435\u0448\u0435\u0432\u043B\u0435?|\u0627\u0631\u0632\u0627\u0646\u200C\u062A\u0631 \u062F\u0627\u0631\u06CC\u062F\u061F|\u0414\u0430, \u0437\u0430 \u0441\u0442\u043E \u0440\u0443\u0431\u043B\u0435\u0439.|\u0628\u0644\u0647\u060C \u0635\u062F \u0631\u0648\u0628\u0644\u06CC."],
+  ent_doc_1: ["\u0414\u0432\u0430 \u0434\u043D\u044F.|\u062F\u0648 \u0631\u0648\u0632 \u0627\u0633\u062A.|\u0412\u043E\u0442 \u043A\u0430\u043F\u043B\u0438.|\u0627\u06CC\u0646 \u0642\u0637\u0631\u0647.", "\u0413\u0434\u0435 \u0430\u043F\u0442\u0435\u043A\u0430?|\u062F\u0627\u0631\u0648\u062E\u0627\u0646\u0647 \u06A9\u062C\u0627\u0633\u062A\u061F|\u041D\u0430 \u043F\u0435\u0440\u0432\u043E\u043C \u044D\u0442\u0430\u0436\u0435.|\u0637\u0628\u0642\u0647\u200C\u06CC \u0627\u0648\u0644."],
+  physio_doc_1: ["\u041C\u043E\u0436\u043D\u043E \u0434\u0435\u043B\u0430\u0442\u044C \u0434\u043E\u043C\u0430?|\u062F\u0631 \u062E\u0627\u0646\u0647 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0414\u0430, \u043A\u0430\u0436\u0434\u043E\u0435 \u0443\u0442\u0440\u043E.|\u0628\u0644\u0647\u060C \u0647\u0631 \u0635\u0628\u062D.", "\u041C\u043E\u0436\u043D\u043E \u043F\u043E \u0432\u0435\u0447\u0435\u0440\u0430\u043C?|\u0639\u0635\u0631\u0647\u0627 \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0414\u0430, \u043F\u043E\u0441\u043B\u0435 \u0448\u0435\u0441\u0442\u0438.|\u0628\u0644\u0647\u060C \u0628\u0639\u062F \u0627\u0632 \u0634\u0634."],
+  or_surgeon_1: ["\u041A\u043E\u0433\u0434\u0430 \u043C\u043E\u0436\u043D\u043E \u0434\u043E\u043C\u043E\u0439?|\u06A9\u06CC \u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u0645 \u0628\u0631\u0648\u0645 \u062E\u0627\u0646\u0647\u061F|\u0427\u0435\u0440\u0435\u0437 \u0434\u0432\u0430 \u0434\u043D\u044F.|\u062F\u0648 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631.", ""],
+  gov_clerk_1: ["\u042D\u0442\u043E \u043E\u043A\u043D\u043E \u043F\u044F\u0442\u044C?|\u0627\u06CC\u0646\u062C\u0627 \u0628\u0627\u062C\u0647\u200C\u06CC \u067E\u0646\u062C \u0627\u0633\u062A\u061F|\u041D\u0435\u0442, \u043F\u044F\u0442\u044C \u0440\u044F\u0434\u043E\u043C.|\u0646\u0647\u060C \u067E\u0646\u062C \u06A9\u0646\u0627\u0631\u06CC \u0627\u0633\u062A.", "\u0414\u043E \u043A\u0430\u043A\u043E\u0433\u043E \u0447\u0430\u0441\u0430 \u0432\u044B \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442\u0435?|\u062A\u0627 \u0633\u0627\u0639\u062A \u0686\u0646\u062F \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F\u061F|\u0414\u043E \u0448\u0435\u0441\u0442\u0438.|\u062A\u0627 \u0634\u0634."],
+  gov_office_0: ["\u0413\u0434\u0435 \u0441\u0434\u0435\u043B\u0430\u0442\u044C \u0444\u043E\u0442\u043E?|\u06A9\u062C\u0627 \u0639\u06A9\u0633 \u0628\u06AF\u06CC\u0631\u0645\u061F|\u0412 \u043A\u0430\u0431\u0438\u043D\u0435 \u0443 \u0432\u0445\u043E\u0434\u0430.|\u0627\u062A\u0627\u0642\u06A9 \u06A9\u0646\u0627\u0631 \u0648\u0631\u0648\u062F\u06CC.", "\u041C\u043E\u0436\u043D\u043E \u0431\u044B\u0441\u0442\u0440\u0435\u0435?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0633\u0631\u06CC\u0639\u200C\u062A\u0631\u061F|\u0414\u0430, \u043D\u043E \u044D\u0442\u043E \u043F\u043B\u0430\u0442\u043D\u043E.|\u0628\u0644\u0647\u060C \u0648\u0644\u06CC \u067E\u0648\u0644\u06CC \u0627\u0633\u062A."],
+  gov_office_1: ["\u041A\u043E\u0433\u0434\u0430 \u043C\u043E\u0436\u043D\u043E?|\u06A9\u06CC \u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0427\u0435\u0440\u0435\u0437 \u043C\u0435\u0441\u044F\u0446.|\u06CC\u06A9 \u0645\u0627\u0647 \u062F\u06CC\u06AF\u0631.", "\u0414\u043E \u0441\u0432\u0438\u0434\u0430\u043D\u0438\u044F \u0438 \u0443\u0434\u0430\u0447\u0438!|\u062E\u062F\u0627\u062D\u0627\u0641\u0638 \u0648 \u0645\u0648\u0641\u0642 \u0628\u0627\u0634\u06CC\u062F!|\u0418 \u0432\u0430\u043C \u0443\u0434\u0430\u0447\u0438!|\u0634\u0645\u0627 \u0647\u0645 \u0645\u0648\u0641\u0642 \u0628\u0627\u0634\u06CC\u062F!"],
+  gov_office_2: ["\u041A\u0430\u043A\u043E\u0435 \u0441\u0435\u0433\u043E\u0434\u043D\u044F \u0447\u0438\u0441\u043B\u043E?|\u0627\u0645\u0631\u0648\u0632 \u0686\u0646\u062F\u0645 \u0627\u0633\u062A\u061F|\u0422\u0440\u0438\u043D\u0430\u0434\u0446\u0430\u0442\u043E\u0435.|\u0633\u06CC\u0632\u062F\u0647\u0645.", "\u041A\u043E\u0433\u0434\u0430 \u0437\u0430\u0431\u0440\u0430\u0442\u044C?|\u06A9\u06CC \u062A\u062D\u0648\u06CC\u0644 \u0628\u06AF\u06CC\u0631\u0645\u061F|\u0427\u0435\u0440\u0435\u0437 \u043D\u0435\u0434\u0435\u043B\u044E.|\u06CC\u06A9 \u0647\u0641\u062A\u0647 \u062F\u06CC\u06AF\u0631."],
+  gov_office_3: ["\u042F \u043F\u043E\u0442\u0435\u0440\u044F\u043B \u043F\u0430\u0441\u043F\u043E\u0440\u0442.|\u06AF\u0630\u0631\u0646\u0627\u0645\u0647\u200C\u0627\u0645 \u06AF\u0645 \u0634\u062F\u0647.|\u0418\u0434\u0438\u0442\u0435 \u0432 \u043F\u043E\u043B\u0438\u0446\u0438\u044E.|\u0628\u0647 \u067E\u0644\u06CC\u0633 \u0645\u0631\u0627\u062C\u0639\u0647 \u06A9\u0646\u06CC\u062F.", "\u0412\u044B \u043E\u0447\u0435\u043D\u044C \u0434\u043E\u0431\u0440\u044B.|\u062E\u06CC\u0644\u06CC \u0645\u0647\u0631\u0628\u0627\u0646\u06CC\u062F.|\u042D\u0442\u043E \u043C\u043E\u044F \u0440\u0430\u0431\u043E\u0442\u0430.|\u0648\u0638\u06CC\u0641\u0647\u200C\u0627\u0645 \u0627\u0633\u062A."],
+  uni_prof_phys: ["\u0427\u0442\u043E \u0442\u0430\u043A\u043E\u0435 \u0441\u0438\u043B\u0430?|\u0646\u06CC\u0631\u0648 \u0686\u06CC\u0633\u062A\u061F|\u041E\u043D\u0430 \u043C\u0435\u043D\u044F\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u0435.|\u062D\u0631\u06A9\u062A \u0631\u0627 \u062A\u063A\u06CC\u06CC\u0631 \u0645\u06CC\u200C\u062F\u0647\u062F.", "\u041A\u0430\u043A \u0433\u043E\u0442\u043E\u0432\u0438\u0442\u044C\u0441\u044F?|\u0686\u0637\u0648\u0631 \u0622\u0645\u0627\u062F\u0647 \u0634\u0648\u0645\u061F|\u0427\u0438\u0442\u0430\u0439\u0442\u0435 \u043B\u0435\u043A\u0446\u0438\u0438.|\u062C\u0632\u0648\u0647\u200C\u0647\u0627 \u0631\u0627 \u0628\u062E\u0648\u0627\u0646\u06CC\u062F."],
+  uni_prof_eng: ["\u042F \u0437\u043D\u0430\u044E \u043C\u0430\u0442\u0435\u043C\u0430\u0442\u0438\u043A\u0443.|\u0631\u06CC\u0627\u0636\u06CC \u0628\u0644\u062F\u0645.|\u0422\u043E\u0433\u0434\u0430 \u043F\u0440\u0438\u0445\u043E\u0434\u0438\u0442\u0435!|\u067E\u0633 \u0628\u06CC\u0627\u06CC\u06CC\u062F!", "\u0414\u043E \u043A\u0430\u043A\u043E\u0433\u043E \u0443\u0440\u043E\u043A\u0430 \u0432\u044B \u0437\u0434\u0435\u0441\u044C?|\u062A\u0627 \u06A9\u062F\u0627\u0645 \u06A9\u0644\u0627\u0633 \u0627\u06CC\u0646\u062C\u0627\u06CC\u06CC\u062F\u061F|\u0414\u043E \u0442\u0440\u0435\u0442\u044C\u0435\u0433\u043E.|\u062A\u0627 \u06A9\u0644\u0627\u0633 \u0633\u0648\u0645."],
+  uni_stu_cs_0_0: ["\u0422\u044B \u0434\u0430\u0432\u043D\u043E \u0443\u0447\u0438\u0448\u044C\u0441\u044F?|\u062E\u06CC\u0644\u06CC \u0648\u0642\u062A \u0627\u0633\u062A \u0645\u06CC\u200C\u062E\u0648\u0627\u0646\u06CC\u061F|\u0414\u0432\u0430 \u0433\u043E\u0434\u0430.|\u062F\u0648 \u0633\u0627\u0644.", "\u0410 \u044F \u0410\u043B\u0438.|\u0645\u0646 \u0647\u0645 \u0639\u0644\u06CC \u0647\u0633\u062A\u0645.|\u041E\u0447\u0435\u043D\u044C \u043F\u0440\u0438\u044F\u0442\u043D\u043E!|\u062E\u0648\u0634\u0628\u062E\u062A\u0645!"],
+  uni_prof_arch: ["\u0412\u044B \u0434\u0430\u0432\u043D\u043E \u0440\u0438\u0441\u0443\u0435\u0442\u0435?|\u062E\u06CC\u0644\u06CC \u0648\u0642\u062A \u0627\u0633\u062A \u0637\u0631\u0627\u062D\u06CC \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F\u061F|\u0414\u0432\u0430\u0434\u0446\u0430\u0442\u044C \u043B\u0435\u0442.|\u0628\u06CC\u0633\u062A \u0633\u0627\u0644.", "\u0413\u0434\u0435 \u043E\u043A\u043D\u0430?|\u067E\u0646\u062C\u0631\u0647\u200C\u0647\u0627 \u06A9\u062C\u0627 \u0647\u0633\u062A\u0646\u062F\u061F|\u0412\u043E\u0442 \u0437\u0434\u0435\u0441\u044C, \u0441\u043B\u0435\u0432\u0430.|\u0627\u06CC\u0646\u062C\u0627\u060C \u0633\u0645\u062A \u0686\u067E."],
+  uni_chem_prof: ["\u0413\u0434\u0435 \u0432\u0437\u044F\u0442\u044C \u043E\u0447\u043A\u0438?|\u0639\u06CC\u0646\u06A9 \u0627\u0632 \u06A9\u062C\u0627 \u0628\u0631\u062F\u0627\u0631\u0645\u061F|\u0412 \u0448\u043A\u0430\u0444\u0443.|\u062F\u0631 \u06A9\u0645\u062F.", "\u041F\u043E\u0447\u0435\u043C\u0443 \u043D\u0435\u043B\u044C\u0437\u044F?|\u0686\u0631\u0627 \u0646\u0645\u06CC\u200C\u0634\u0648\u062F\u061F|\u0421\u0442\u0435\u043A\u043B\u043E \u0433\u043E\u0440\u044F\u0447\u0435\u0435.|\u0634\u06CC\u0634\u0647 \u062F\u0627\u063A \u0627\u0633\u062A."],
+  uni_bio_prof: ["\u041A\u0430\u043A \u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C?|\u0686\u0637\u0648\u0631 \u0628\u0628\u06CC\u0646\u0645\u061F|\u041E\u0434\u043D\u0438\u043C \u0433\u043B\u0430\u0437\u043E\u043C, \u0441\u044E\u0434\u0430.|\u0628\u0627 \u06CC\u06A9 \u0686\u0634\u0645\u060C \u0627\u06CC\u0646\u062C\u0627.", "\u0413\u0434\u0435 \u0432\u0430\u0448\u0438 \u043B\u0435\u043A\u0446\u0438\u0438?|\u06A9\u0644\u0627\u0633\u062A\u0627\u0646 \u06A9\u062C\u0627\u0633\u062A\u061F|\u0412 \u0430\u0443\u0434\u0438\u0442\u043E\u0440\u0438\u0438 \u0434\u0432\u0430.|\u06A9\u0644\u0627\u0633 \u062F\u0648."],
+  uni_rector: ["\u041A\u043E\u0433\u0434\u0430 \u043E\u043D \u043E\u0442\u043A\u0440\u044B\u0442?|\u06A9\u06CC \u0628\u0627\u0632 \u0627\u0633\u062A\u061F|\u0421 \u0434\u0435\u0432\u044F\u0442\u0438 \u0434\u043E \u043F\u044F\u0442\u0438.|\u0627\u0632 \u0646\u0647 \u062A\u0627 \u067E\u0646\u062C.", "\u042F \u0431\u0443\u0434\u0443 \u0441\u0442\u0430\u0440\u0430\u0442\u044C\u0441\u044F.|\u062A\u0644\u0627\u0634 \u0645\u06CC\u200C\u06A9\u0646\u0645.|\u041C\u043E\u043B\u043E\u0434\u0435\u0446!|\u0622\u0641\u0631\u06CC\u0646!"],
+  uni_dean_1: ["\u041A\u043E\u0433\u0434\u0430 \u043E\u043D\u0430 \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442?|\u06A9\u06CC \u0628\u0627\u0632 \u0627\u0633\u062A\u061F|\u0414\u043E \u0432\u043E\u0441\u044C\u043C\u0438 \u0432\u0435\u0447\u0435\u0440\u0430.|\u062A\u0627 \u0647\u0634\u062A \u0634\u0628.", "\u0414\u043E \u0437\u0430\u0432\u0442\u0440\u0430!|\u062A\u0627 \u0641\u0631\u062F\u0627!|\u0414\u043E \u0437\u0430\u0432\u0442\u0440\u0430!|\u062A\u0627 \u0641\u0631\u062F\u0627!"],
+  uni_lib_stu_0: ["\u0415\u0441\u0442\u044C \u0440\u043E\u0437\u0435\u0442\u043A\u0430?|\u067E\u0631\u06CC\u0632 \u0647\u0633\u062A\u061F|\u0414\u0430, \u043F\u043E\u0434 \u0441\u0442\u043E\u043B\u043E\u043C.|\u0628\u0644\u0647\u060C \u0632\u06CC\u0631 \u0645\u06CC\u0632.", "\u042F \u0431\u0443\u0434\u0443 \u0442\u0438\u0448\u0435.|\u0622\u0631\u0627\u0645\u200C\u062A\u0631 \u0645\u06CC\u200C\u0634\u0648\u0645.|\u0421\u043F\u0430\u0441\u0438\u0431\u043E.|\u0645\u0645\u0646\u0648\u0646."],
+  fact_w3: ["\u0413\u0434\u0435 \u0432\u0437\u044F\u0442\u044C \u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438?|\u06AF\u0648\u0634\u06CC \u0627\u06CC\u0645\u0646\u06CC \u06A9\u062C\u0627\u0633\u062A\u061F|\u0423 \u0432\u0445\u043E\u0434\u0430.|\u06A9\u0646\u0627\u0631 \u0648\u0631\u0648\u062F\u06CC.", "\u0413\u0434\u0435 \u0441\u0442\u043E\u044F\u0442\u044C?|\u06A9\u062C\u0627 \u0628\u0627\u06CC\u0633\u062A\u0645\u061F|\u0417\u0430 \u0436\u0451\u043B\u0442\u043E\u0439 \u043B\u0438\u043D\u0438\u0435\u0439.|\u067E\u0634\u062A \u062E\u0637 \u0632\u0631\u062F."],
+  fact_w5: ["\u041C\u043E\u0436\u043D\u043E \u0431\u043B\u0438\u0436\u0435?|\u0645\u06CC\u200C\u0634\u0648\u062F \u0646\u0632\u062F\u06CC\u06A9\u200C\u062A\u0631 \u0628\u0631\u0648\u0645\u061F|\u041D\u0435\u0442, \u043E\u043F\u0430\u0441\u043D\u043E.|\u0646\u0647\u060C \u062E\u0637\u0631\u0646\u0627\u06A9 \u0627\u0633\u062A.", "\u0421\u043A\u043E\u043B\u044C\u043A\u043E \u0437\u0434\u0435\u0441\u044C \u0440\u043E\u0431\u043E\u0442\u043E\u0432?|\u0627\u06CC\u0646\u062C\u0627 \u0686\u0646\u062F \u0631\u0628\u0627\u062A \u0647\u0633\u062A\u061F|\u0414\u0432\u0435\u043D\u0430\u0434\u0446\u0430\u0442\u044C.|\u062F\u0648\u0627\u0632\u062F\u0647 \u062A\u0627."],
+  fact_w7: ["\u042D\u0442\u043E \u043E\u0447\u0435\u043D\u044C \u043C\u043D\u043E\u0433\u043E!|\u062E\u06CC\u0644\u06CC \u0632\u06CC\u0627\u062F \u0627\u0633\u062A!|\u0414\u0430, \u043E\u0447\u0435\u043D\u044C!|\u0628\u0644\u0647\u060C \u062E\u06CC\u0644\u06CC!", "\u041C\u043D\u0435 \u043D\u0440\u0430\u0432\u0438\u0442\u0441\u044F \u0441\u0438\u043D\u0438\u0439.|\u0622\u0628\u06CC \u0631\u0627 \u062F\u0648\u0633\u062A \u062F\u0627\u0631\u0645.|\u041C\u043D\u0435 \u0442\u043E\u0436\u0435!|\u0645\u0646 \u0647\u0645!"],
+  fact_w9: ["\u0414\u0430\u0439\u0442\u0435 \u043C\u043D\u0435 \u043C\u0430\u0441\u043A\u0443.|\u0628\u0647 \u0645\u0646 \u0645\u0627\u0633\u06A9 \u0628\u062F\u0647\u06CC\u062F.|\u0412\u043E\u0442, \u043D\u0430\u0434\u0435\u0432\u0430\u0439\u0442\u0435.|\u0628\u0641\u0631\u0645\u0627\u060C \u0628\u0632\u0646.", "\u041C\u043E\u0436\u043D\u043E \u0442\u0440\u043E\u0433\u0430\u0442\u044C?|\u0645\u06CC\u200C\u0634\u0648\u062F \u062F\u0633\u062A \u0632\u062F\u061F|\u041D\u0435\u0442, \u0435\u0449\u0451 \u043C\u043E\u043A\u0440\u0430\u044F.|\u0646\u0647\u060C \u0647\u0646\u0648\u0632 \u062E\u06CC\u0633 \u0627\u0633\u062A."],
+  fact_w10: ["\u042D\u0442\u043E \u043C\u043D\u043E\u0433\u043E!|\u0632\u06CC\u0627\u062F \u0627\u0633\u062A!|\u0414\u0430, \u043C\u0430\u0448\u0438\u043D\u0430 \u0431\u044B\u0441\u0442\u0440\u0430\u044F.|\u0628\u0644\u0647\u060C \u0645\u0627\u0634\u06CC\u0646 \u062A\u0646\u062F\u0631\u0648 \u0627\u0633\u062A.", "\u042F \u043C\u043E\u0433\u0443 \u043F\u043E\u043C\u043E\u0447\u044C?|\u0645\u06CC\u200C\u062A\u0648\u0627\u0646\u0645 \u06A9\u0645\u06A9 \u06A9\u0646\u0645\u061F|\u0414\u0430, \u0434\u0435\u0440\u0436\u0438 \u0437\u0434\u0435\u0441\u044C.|\u0628\u0644\u0647\u060C \u0627\u06CC\u0646\u062C\u0627 \u0631\u0627 \u0628\u06AF\u06CC\u0631."],
+  fact_w12: ["\u0413\u0434\u0435 \u043A\u0440\u0430\u043D?|\u062C\u0631\u062B\u0642\u06CC\u0644 \u06A9\u062C\u0627\u0633\u062A\u061F|\u0412\u0432\u0435\u0440\u0445\u0443, \u0441\u043C\u043E\u0442\u0440\u0438.|\u0628\u0627\u0644\u0627\u060C \u0628\u0628\u06CC\u0646.", "\u0412\u044B \u0440\u0430\u0431\u043E\u0442\u0430\u0435\u0442\u0435 \u0431\u044B\u0441\u0442\u0440\u043E!|\u0633\u0631\u06CC\u0639 \u06A9\u0627\u0631 \u0645\u06CC\u200C\u06A9\u0646\u06CC\u062F!|\u042D\u0442\u043E \u043E\u043F\u044B\u0442.|\u0627\u0632 \u062A\u062C\u0631\u0628\u0647 \u0627\u0633\u062A."],
+  fact_w15: ["\u042D\u0442\u043E \u043C\u043D\u043E\u0433\u043E \u0440\u0430\u0431\u043E\u0442\u044B.|\u06A9\u0627\u0631 \u0632\u06CC\u0627\u062F\u06CC \u0627\u0633\u062A.|\u0414\u0430, \u0442\u0440\u0438 \u0441\u043C\u0435\u043D\u044B.|\u0628\u0644\u0647\u060C \u0633\u0647 \u0634\u06CC\u0641\u062A.", "\u0413\u0434\u0435 \u043F\u0440\u043E\u0432\u0435\u0440\u043A\u0430?|\u0628\u0627\u0632\u0631\u0633\u06CC \u06A9\u062C\u0627\u0633\u062A\u061F|\u0412 \u043A\u043E\u043D\u0446\u0435 \u0437\u0430\u043B\u0430.|\u062A\u0647 \u0633\u0627\u0644\u0646."],
+  fact_qc_1: ["\u041A\u0443\u0434\u0430 \u043E\u043D\u0430 \u043F\u043E\u0435\u0434\u0435\u0442?|\u06A9\u062C\u0627 \u0645\u06CC\u200C\u0631\u0648\u062F\u061F|\u0412 \u043C\u0430\u0433\u0430\u0437\u0438\u043D \u043C\u0430\u0448\u0438\u043D.|\u0628\u0647 \u0641\u0631\u0648\u0634\u06AF\u0627\u0647 \u0645\u0627\u0634\u06CC\u0646.", "\u042F \u0442\u043E\u043B\u044C\u043A\u043E \u0441\u043C\u043E\u0442\u0440\u044E.|\u0641\u0642\u0637 \u0646\u06AF\u0627\u0647 \u0645\u06CC\u200C\u06A9\u0646\u0645.|\u0425\u043E\u0440\u043E\u0448\u043E, \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435.|\u0628\u0627\u0634\u062F\u060C \u0628\u0628\u06CC\u0646\u06CC\u062F."]
+};
 
 // src/stores/dialogues.ts
 var RTL_LANGS = /* @__PURE__ */ new Set(["fa", "ar"]);
@@ -9984,12 +10329,55 @@ var SPEAKER_TITLES = {
 function speakerTitle(npcId) {
   return SPEAKER_TITLES[DIALOGUE_ALIASES[npcId] ?? npcId] ?? "";
 }
+Object.assign(DIALOGUES, TREES);
+for (const [id, lines] of Object.entries(FOLLOW)) {
+  const first = DIALOGUES[id]?.choices[0];
+  if (!first) continue;
+  const [a, b, a2] = lines.map((line) => {
+    const [ru = "", fa = "", rr = "", rf = ""] = line.split("|");
+    return { ru, fa, reply: [{ ru: rr, fa: rf }] };
+  });
+  a.next = [a2];
+  first.next = [a, b];
+}
+var step = (line) => {
+  const [ru = "", fa = "", rr = "", rf = ""] = line.split("|");
+  return { ru, fa, reply: [{ ru: rr, fa: rf }] };
+};
+for (const [id, lines] of Object.entries(MORE)) {
+  lines.forEach((line, i) => {
+    const choice = DIALOGUES[id]?.choices[i + 1];
+    if (choice && line) choice.next = [step(line)];
+  });
+}
+var leaves = /* @__PURE__ */ new Set();
+var collect = (list) => list.forEach((c2) => c2.next ? collect(c2.next) : leaves.add(c2));
+Object.values(DIALOGUES).forEach((d) => collect(d.choices));
+leaves.forEach((c2) => {
+  if (/до свидания|пока!/i.test(c2.ru)) return;
+  c2.next = [{ ru: "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u0435, \u043F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430.", fa: "\u0644\u0637\u0641\u0627\u064B \u062A\u06A9\u0631\u0627\u0631 \u06A9\u0646\u06CC\u062F.", reply: c2.reply }];
+  if (!/спасибо/i.test(c2.ru)) {
+    c2.next.push({ ru: "\u0411\u043E\u043B\u044C\u0448\u043E\u0435 \u0441\u043F\u0430\u0441\u0438\u0431\u043E!", fa: "\u062E\u06CC\u0644\u06CC \u0645\u0645\u0646\u0648\u0646!", reply: [{ ru: "\u041F\u043E\u0436\u0430\u043B\u0443\u0439\u0441\u0442\u0430!", fa: "\u062E\u0648\u0627\u0647\u0634 \u0645\u06CC\u200C\u06A9\u0646\u0645!" }] });
+  }
+});
+for (const [id, s] of Object.entries(STORIES)) {
+  const guide = DIALOGUES[id];
+  if (!guide) continue;
+  const asks = ["\u0420\u0430\u0441\u0441\u043A\u0430\u0436\u0438\u0442\u0435 \u0438\u0441\u0442\u043E\u0440\u0438\u044E!|\u062F\u0627\u0633\u062A\u0627\u0646\u0634 \u0631\u0627 \u0628\u06AF\u0648\u06CC\u06CC\u062F!", "\u0427\u0442\u043E \u0431\u044B\u043B\u043E \u043F\u043E\u0442\u043E\u043C?|\u0628\u0639\u062F\u0634 \u0686\u0647 \u0634\u062F\u061F", "\u0427\u0442\u043E \u0435\u0449\u0451 \u0438\u043D\u0442\u0435\u0440\u0435\u0441\u043D\u043E?|\u062F\u06CC\u06AF\u0631 \u0686\u0647 \u0686\u06CC\u0632 \u062C\u0627\u0644\u0628\u06CC \u062F\u0627\u0631\u062F\u061F"];
+  let next;
+  for (let i = 2; i >= 0; i--) {
+    const c2 = step(`${asks[i]}|${s.ru[i]}`);
+    c2.next = next;
+    next = [c2];
+  }
+  DIALOGUES[id] = { ...guide, story: s, choices: [...next ?? [], ...guide.choices.slice(0, 2)] };
+}
 
 // src/systems/avatars.ts
 function hash(s) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
-  return h >>> 0;
+  let h2 = 2166136261;
+  for (let i = 0; i < s.length; i++) h2 = Math.imul(h2 ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h2 >>> 0;
 }
 function avatarKindFor(id) {
   if (id === "player") return "player";
@@ -10015,13 +10403,13 @@ var BG = {
   player: ["#cfeaf2", "#7fc1d6"]
 };
 function avatarSvg(id, kind = avatarKindFor(id)) {
-  const h = hash(id);
-  const skin = SKIN[h % SKIN.length];
-  const hair = kind === "player" ? "#1d1612" : HAIR[(h >> 3) % HAIR.length];
-  const female = kind !== "player" && kind !== "police" && (h >> 7 & 3) === 0;
-  const accent = SHOP_COL[(h >> 5) % SHOP_COL.length];
+  const h2 = hash(id);
+  const skin = SKIN[h2 % SKIN.length];
+  const hair = kind === "player" ? "#1d1612" : HAIR[(h2 >> 3) % HAIR.length];
+  const female = kind !== "player" && kind !== "police" && (h2 >> 7 & 3) === 0;
+  const accent = SHOP_COL[(h2 >> 5) % SHOP_COL.length];
   const [bg0, bg1] = BG[kind];
-  const gid = `ag${h.toString(36)}${kind}`;
+  const gid = `ag${h2.toString(36)}${kind}`;
   let body = "";
   let hat = "";
   let extra = "";
@@ -10118,7 +10506,15 @@ function iconFor(ru, index) {
   for (const [re, ico] of rules) if (re.test(t)) return ico;
   return ["\u{1F4AC}", "\u{1F642}", "\u2728", "\u{1F50E}"][index % 4];
 }
-var CSS = `
+function kindFor(ru) {
+  const t = ru.toLowerCase();
+  if (/до свидания|пока!/.test(t)) return ["#f1f0f6", "#d6d3e4", "#6b6490"];
+  if (/сколько|скидк|карт|наличн|куп|беру|нужн|кредит/.test(t)) return ["#eafbe7", "#bfe9bd", "#2f8a3e"];
+  if (t.includes("?")) return ["#eaf5ff", "#bcdcfb", "#1d6fc0"];
+  if (/спасибо|пожалуйста|здравств/.test(t)) return ["#fff6dc", "#ffdf94", "#b97800"];
+  return ["#fff0ec", "#ffcabc", "#c4503a"];
+}
+var CSS3 = `
 .cring{position:fixed;left:0;top:0;z-index:25;pointer-events:none;visibility:hidden;will-change:transform}
 .cring.on{visibility:visible}
 .cring-in{position:relative;width:100%;height:100%}
@@ -10134,10 +10530,10 @@ var CSS = `
 .cring.out .cring-s{opacity:0;transition:opacity .25s ease,transform .25s ease;transition-delay:0s}
 .cring.out .cring-s.pk{opacity:1;transform:translate(calc(var(--dx)*.1px),calc(var(--dy)*.1px)) scale(1.1);filter:drop-shadow(0 0 10px rgba(255,196,64,.95))}
 .cring-s svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 6px 10px rgba(14,22,34,.32))}
-.cring-s path{pointer-events:auto;cursor:pointer;fill:#fdf6ea;stroke:#e9d6b5;stroke-width:2;transition:fill .15s ease,stroke .15s ease;
+.cring-s path{pointer-events:auto;cursor:pointer;stroke:#fff;stroke-width:4;stroke-linejoin:round;transition:fill .15s ease,stroke .15s ease;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.cring-s:hover path,.cring-s path:focus-visible{fill:#fff3d4;stroke:#f2b73b;stroke-width:3;outline:none}
-.cring-s path:active,.cring-s.pk path{fill:#ffe7a8;stroke:#f2b73b;stroke-width:3}
+.cring-s:hover path,.cring-s path:focus-visible{stroke:#ffb520;stroke-width:5;outline:none}
+.cring-s path:active,.cring-s.pk path{stroke:#ffb520;stroke-width:6}
 .cring-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#16264a;
   font-family:'Segoe UI',Roboto,'DejaVu Sans',system-ui,sans-serif}
 .cring-lab b{display:block;font-weight:800;line-height:1.2}
@@ -10145,9 +10541,9 @@ var CSS = `
   font-family:Vazirmatn,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,'Segoe UI','DejaVu Sans',sans-serif}
 .cring.tr .cring-lab i{display:block}
 .cring-num{position:absolute;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;
-  background:#1d3f86;color:#fff;font:800 12px/1 system-ui,sans-serif;display:grid;place-items:center;
+  background:var(--a);color:#fff;font:800 12px/1 system-ui,sans-serif;display:grid;place-items:center;
   box-shadow:0 2px 4px rgba(10,20,50,.35),0 0 0 2px #fdf6ea}
-.cring-ico{position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1;
+.cring-ico{width:1.55em;height:1.55em;border-radius:50%;background:#fff;display:grid;place-items:center;border:2px solid var(--a);box-sizing:content-box;position:absolute;transform:translate(-50%,-50%);pointer-events:none;line-height:1;
   filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
 .cring-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 35% 30%,#2b4f9c,#13264f 70%);box-shadow:0 4px 12px rgba(8,16,40,.5),inset 0 0 0 3px rgba(255,255,255,.12);
@@ -10179,7 +10575,7 @@ var ChoiceRing = class {
     if (!document.getElementById("cring-style")) {
       const s = document.createElement("style");
       s.id = "cring-style";
-      s.textContent = CSS;
+      s.textContent = CSS3;
       document.head.appendChild(s);
     }
     this.root = document.createElement("div");
@@ -10218,16 +10614,17 @@ var ChoiceRing = class {
     this.root.classList.remove("out");
     this.choices = choices;
     this.onPick = onPick;
+    const n4 = choices.length > 3;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const R1 = Math.max(70, Math.min(128, Math.min(W, H) * 0.25, maxDiameter / 2));
+    const R1 = Math.max(70, Math.min(140, Math.min(W, H) * (n4 ? 0.36 : 0.3), maxDiameter / 2));
     const R0 = R1 * 0.3;
     const rm = (R0 + R1) / 2 + R1 * 0.02;
     this.size = R1 * 2;
     this.root.style.width = this.root.style.height = `${this.size}px`;
     this.inner.replaceChildren();
     const n = choices.length;
-    const step = Math.PI * 2 / n;
+    const step2 = Math.PI * 2 / n;
     const gap = 0.06;
     const compact = R1 < 100;
     const labW = (R1 - R0) * (n <= 3 ? 1.35 : 1.15);
@@ -10237,10 +10634,10 @@ var ChoiceRing = class {
     const icoSize = compact ? 16 : 22;
     const pt = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
     const at = (r, a) => [R1 + r * Math.cos(a), R1 + r * Math.sin(a)];
-    choices.forEach((c, i) => {
-      const mid = -Math.PI / 2 + i * step;
-      const a0 = mid - step / 2 + gap;
-      const a1 = mid + step / 2 - gap;
+    choices.forEach((c2, i) => {
+      const mid = -Math.PI / 2 + i * step2;
+      const a0 = mid - step2 / 2 + gap;
+      const a1 = mid + step2 / 2 - gap;
       const large = a1 - a0 > Math.PI ? 1 : 0;
       const slice = document.createElement("div");
       slice.className = "cring-s";
@@ -10256,7 +10653,7 @@ var ChoiceRing = class {
       );
       path.setAttribute("tabindex", "0");
       path.setAttribute("role", "button");
-      path.setAttribute("aria-label", c.ru);
+      path.setAttribute("aria-label", c2.ru);
       path.addEventListener("click", () => this.pick(i));
       path.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -10264,7 +10661,20 @@ var ChoiceRing = class {
           this.pick(i);
         }
       });
-      svg.appendChild(path);
+      const [top, bottom, accent] = kindFor(c2.ru);
+      slice.style.setProperty("--a", accent);
+      const grad = document.createElementNS(NS, "linearGradient");
+      grad.id = `cring-g${i}`;
+      grad.setAttribute("x2", "0");
+      grad.setAttribute("y2", "1");
+      for (const [o, col] of [["0", top], ["1", bottom]]) {
+        const stop = document.createElementNS(NS, "stop");
+        stop.setAttribute("offset", o);
+        stop.setAttribute("stop-color", col);
+        grad.appendChild(stop);
+      }
+      path.style.fill = `url(#cring-g${i})`;
+      svg.append(grad, path);
       slice.appendChild(svg);
       const lab = document.createElement("div");
       lab.className = "cring-lab";
@@ -10273,10 +10683,10 @@ var ChoiceRing = class {
       lab.style.left = `${lx}px`;
       lab.style.top = `${ly}px`;
       const b = document.createElement("b");
-      b.textContent = c.ru;
+      b.textContent = c2.ru;
       b.style.fontSize = `${fsRu}px`;
       const t = document.createElement("i");
-      t.textContent = c.tr;
+      t.textContent = c2.tr;
       t.style.fontSize = `${fsTr}px`;
       t.dir = "rtl";
       lab.append(b, t);
@@ -10286,15 +10696,15 @@ var ChoiceRing = class {
       num.textContent = String(i + 1);
       num.style.width = num.style.height = `${badge}px`;
       num.style.fontSize = `${compact ? 11 : 12.5}px`;
-      const [nx, ny] = at(R1 - badge * 0.95, mid - step / 2 + (compact ? 0.3 : 0.26));
+      const [nx, ny] = at(R1 - badge * 0.95, mid - step2 / 2 + (compact ? 0.3 : 0.26));
       num.style.left = `${nx}px`;
       num.style.top = `${ny}px`;
       slice.appendChild(num);
       const ico = document.createElement("div");
       ico.className = "cring-ico";
-      ico.textContent = iconFor(c.ru, i);
+      ico.textContent = iconFor(c2.ru, i);
       ico.style.fontSize = `${icoSize}px`;
-      const [ix, iy] = at(R1 - icoSize * 1.05, mid + step / 2 - (compact ? 0.32 : 0.27));
+      const [ix, iy] = at(R1 - icoSize * 0.3, mid + step2 / 2 - (compact ? 0.32 : 0.27));
       ico.style.left = `${ix}px`;
       ico.style.top = `${iy}px`;
       slice.appendChild(ico);
@@ -10353,6 +10763,7 @@ var Voice = class {
       this.synth.addEventListener?.("voiceschanged", () => this.pickVoice());
     }
   }
+  isMuted;
   synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
   ruVoice = null;
   token = 0;
@@ -10417,9 +10828,9 @@ var Voice = class {
   }
 };
 function voiceFor(id) {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) >>> 0;
-  return { pitch: 0.82 + h % 40 / 100, rate: 0.84 + (h >> 6) % 8 / 100 };
+  let h2 = 0;
+  for (let i = 0; i < id.length; i++) h2 = h2 * 31 + id.charCodeAt(i) >>> 0;
+  return { pitch: 0.82 + h2 % 40 / 100, rate: 0.84 + (h2 >> 6) % 8 / 100 };
 }
 var PLAYER_VOICE = { pitch: 1.12, rate: 0.9 };
 
@@ -10437,7 +10848,19 @@ var HEAD_OFFSET_Y = 0.55;
 var FALLBACK_HEAD_Y = 1.9;
 var TRANSLATION_MS = 7e3;
 var TYPE_MS = 24;
-var CSS2 = `
+var BYE = {
+  ru: "\u0414\u043E \u0441\u0432\u0438\u0434\u0430\u043D\u0438\u044F!",
+  fa: "\u062E\u062F\u0627\u062D\u0627\u0641\u0638!",
+  reply: [{ ru: "\u0414\u043E \u0441\u0432\u0438\u0434\u0430\u043D\u0438\u044F! \u0423\u0434\u0430\u0447\u0438!", fa: "\u062E\u062F\u0627\u062D\u0627\u0641\u0638! \u0645\u0648\u0641\u0642 \u0628\u0627\u0634\u06CC\u062F!" }]
+};
+var withBye = (list) => list.some((x) => /до свидания/i.test(x.ru)) ? list.slice(0, 4) : [...list.slice(0, 3), BYE];
+var CSS4 = `
+.dlg-story-btn{display:block;margin-top:5px;border:0;border-radius:12px;padding:5px 12px;background:#1d3f86;color:#fff;font:700 13px Tahoma,sans-serif;cursor:pointer;pointer-events:auto}
+.dlg-story-btn[hidden]{display:none}
+.dlg-words{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px;font:700 11px/1.6 Tahoma,'Segoe UI',sans-serif;color:#7a5200}
+.dlg-words:empty{display:none}
+.dlg-words span{background:#ffe9ae;border-radius:9px;padding:0 6px}
+@media (max-width:520px){.dlg-words span:nth-child(n+3){display:none}}
 .npc-dlg{position:fixed;left:50%;bottom:var(--dock-b,18px);z-index:20;pointer-events:none;
   width:min(780px,calc(100vw - 24px - var(--dock-r,0px)));display:flex;align-items:flex-end;gap:12px;
   transform:translate(-50%,calc(100% + 40px));opacity:0;visibility:hidden;
@@ -10526,7 +10949,7 @@ var DialoguePanel = class {
     if (!document.getElementById("npc-dlg-style")) {
       const style = document.createElement("style");
       style.id = "npc-dlg-style";
-      style.textContent = CSS2;
+      style.textContent = CSS4;
       document.head.appendChild(style);
     }
     this.root = document.createElement("div");
@@ -10566,7 +10989,17 @@ var DialoguePanel = class {
       e.stopPropagation();
       this.replay();
     });
-    this.card.append(this.portraitEl, tag, this.ruEl, this.trEl, hint, bar, this.sayBtn, next);
+    this.wordsEl.className = "dlg-words";
+    injectTheme();
+    this.storyBtn.className = "dlg-story-btn";
+    this.storyBtn.type = "button";
+    this.storyBtn.textContent = "\u{1F4D6} \u062F\u0627\u0633\u062A\u0627\u0646 \u06A9\u0627\u0645\u0644";
+    this.storyBtn.hidden = true;
+    this.storyBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.showStory();
+    });
+    this.card.append(this.storyBtn, this.portraitEl, tag, this.wordsEl, this.ruEl, this.trEl, hint, bar, this.sayBtn, next);
     this.goBtn = document.createElement("button");
     this.goBtn.type = "button";
     this.goBtn.className = "dlg-go";
@@ -10587,6 +11020,10 @@ var DialoguePanel = class {
     for (const s of stores) this.storeById.set(s.def.id, s);
     this.measure();
   }
+  camera;
+  npcs;
+  stores;
+  opts;
   root;
   card;
   portraitEl;
@@ -10605,6 +11042,10 @@ var DialoguePanel = class {
   phase = "closed";
   mode = "npc";
   npcTitle = "";
+  choices = [];
+  storyBtn = document.createElement("button");
+  storyEl = null;
+  wordsEl = document.createElement("div");
   currentLines = [];
   currentVoice = voiceFor("x");
   dockH = 110;
@@ -10785,8 +11226,9 @@ var DialoguePanel = class {
       } else {
         this.flowId++;
         this.stopVoice();
-        if (this.activeId === id) this.phase = "done";
-        this.dismiss();
+        const next = this.picked?.next;
+        if (next?.length && this.activeId === id) this.advance(next);
+        else this.dismiss();
       }
     } else if (this.phase === "done") {
       this.dismiss();
@@ -10797,6 +11239,7 @@ var DialoguePanel = class {
     this.close();
   }
   // ---------------------------------------------------------------- conversation flow
+  picked = null;
   pending = null;
   open(npc) {
     const dlg2 = dialogueFor(npc.id);
@@ -10805,9 +11248,20 @@ var DialoguePanel = class {
     const flow = ++this.flowId;
     this.activeId = npc.id;
     this.dialogue = dlg2;
+    this.choices = withBye(dlg2.choices);
+    this.storyBtn.hidden = !dlg2.story;
+    this.wordsEl.replaceChildren(
+      ...(dlg2.words ?? []).map(([ru, fa]) => {
+        const s = document.createElement("span");
+        s.textContent = `${ru} = ${fa}`;
+        s.dir = "auto";
+        return s;
+      })
+    );
     this.currentVoice = voiceFor(npc.id);
     this.phase = "greeting";
     this.pending = null;
+    this.wordsEl.hidden = false;
     this.hideTranslation();
     this.ring.hide();
     this.root.classList.remove("choosing");
@@ -10831,17 +11285,18 @@ var DialoguePanel = class {
     const avail = H - this.dockB - this.dockH - 14 - topSafe;
     this.root.classList.add("choosing");
     this.ring.show(
-      this.dialogue.choices.map((c) => ({ ru: c.ru, tr: translationOf(c) })),
+      this.choices.map((c2) => ({ ru: c2.ru, tr: translationOf(c2) })),
       (i) => this.pick(i),
-      Math.max(150, Math.min(260, avail))
+      Math.max(170, Math.min(280, avail))
     );
     if (this.root.classList.contains("tr-on")) this.ring.setTranslation(true);
   }
   pick(i) {
-    const dlg2 = this.dialogue;
     const id = this.activeId;
-    if (!dlg2 || !id) return;
-    const choice = dlg2.choices[i];
+    const choice = this.choices[i];
+    if (!choice || !id) return;
+    this.wordsEl.hidden = true;
+    this.picked = choice;
     const flow = ++this.flowId;
     this.phase = "reply";
     this.root.classList.remove("choosing");
@@ -10854,7 +11309,9 @@ var DialoguePanel = class {
       this.setMode("npc", true);
       this.showLines(choice.reply);
       this.say(choice.reply.map((l) => l.ru).join(" "), "npc", () => {
-        if (flow === this.flowId && this.activeId === id) this.phase = "done";
+        if (flow !== this.flowId || this.activeId !== id) return;
+        if (choice.next?.length) this.advance(choice.next);
+        else this.phase = "done";
       });
     };
     this.pending = npcTurn;
@@ -10863,7 +11320,31 @@ var DialoguePanel = class {
       window.setTimeout(npcTurn, 220);
     });
   }
+  showStory() {
+    const story = this.dialogue?.story;
+    const id = this.activeId;
+    if (!story || !id) return;
+    this.hideStory();
+    this.storyEl = createStoryCard(
+      id,
+      story,
+      STORIES[id]?.ru ?? [],
+      (ru) => this.opts.voice.speak(ru, this.currentVoice, () => {
+      }),
+      () => this.hideStory()
+    );
+    document.body.append(this.storyEl);
+  }
+  hideStory() {
+    this.storyEl?.remove();
+    this.storyEl = null;
+  }
+  advance(next) {
+    this.choices = withBye(next);
+    this.showChoices();
+  }
   close() {
+    this.hideStory();
     this.flowId++;
     this.stopVoice();
     this.ring.hide();
@@ -11624,9 +12105,9 @@ async function initGame() {
   });
   const onResize = () => {
     const w = window.innerWidth;
-    const h = window.innerHeight;
-    renderer.setSize(w, h, false);
-    cameraRig.resize(w, h);
+    const h2 = window.innerHeight;
+    renderer.setSize(w, h2, false);
+    cameraRig.resize(w, h2);
   };
   window.addEventListener("resize", onResize);
   function stepSimulation(dt) {
@@ -11764,27 +12245,3 @@ async function initGame() {
 initGame().catch((err) => {
   console.error("Failed to initialize Grand Mall Explorer:", err);
 });
-/*! Bundled license information:
-
-howler/dist/howler.js:
-  (*!
-   *  howler.js v2.2.4
-   *  howlerjs.com
-   *
-   *  (c) 2013-2020, James Simpson of GoldFire Studios
-   *  goldfirestudios.com
-   *
-   *  MIT License
-   *)
-  (*!
-   *  Spatial Plugin - Adds support for stereo and 3D audio where Web Audio is supported.
-   *  
-   *  howler.js v2.2.4
-   *  howlerjs.com
-   *
-   *  (c) 2013-2020, James Simpson of GoldFire Studios
-   *  goldfirestudios.com
-   *
-   *  MIT License
-   *)
-*/
