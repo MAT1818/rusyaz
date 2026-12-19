@@ -2682,9 +2682,9 @@ var IsometricCameraRig = class {
     /** Distance from target */
     this.distance = 22;
     this.targetDistance = 22;
-    this.minDistance = 10;
+    this.minDistance = 2.8;
     this.maxDistance = 96;
-    this.minPitch = 0.28;
+    this.minPitch = .02;
     this.maxPitch = 1.28;
     this.overviewMode = false;
     this.activePointerId = null;
@@ -2807,7 +2807,7 @@ var IsometricCameraRig = class {
     return this.overviewMode;
   }
   snapTo(x, z) {
-    this.target.set(x, 0.9, z);
+    this.target.set(x, this.targetDistance<9?1.65:.9, z);
     this.desiredTarget.set(x, 0.9, z);
     this.updateCameraTransform();
   }
@@ -2860,7 +2860,7 @@ var IsometricCameraRig = class {
       this.pitch = THREE2.MathUtils.lerp(this.pitch, 1.12, smooth);
       this.distance = THREE2.MathUtils.lerp(this.distance, ovDist, smooth);
     } else {
-      this.desiredTarget.set(playerX, 0.95, playerZ);
+      this.desiredTarget.set(playerX, this.targetDistance < 9 ? 1.65 : .95, playerZ);
       this.target.lerp(this.desiredTarget, smooth);
       this.yaw = THREE2.MathUtils.lerp(this.yaw, this.targetYaw, 1 - Math.exp(-10 * dt));
       this.pitch = THREE2.MathUtils.lerp(this.pitch, this.targetPitch, 1 - Math.exp(-10 * dt));
@@ -2875,6 +2875,22 @@ var IsometricCameraRig = class {
     const camY = this.target.y + vertDist;
     const camZ = this.target.z + Math.cos(this.yaw) * horizDist;
     this.camera.position.set(camX, camY, camZ);
+    // Raise the view over nearby walls when crossing a doorway.
+    if(this.obstacles && this.distance<10 && !this.overviewMode){
+      const dx=camX-this.target.x,dz=camZ-this.target.z;
+      let high=false;
+      for(const b of this.obstacles){
+        if(!b.tag?.includes("_wall_")&&!b.tag?.includes("_front_"))continue;
+        const x1=(b.minX-this.target.x)/(dx||1e-8),x2=(b.maxX-this.target.x)/(dx||1e-8);
+        const z1=(b.minZ-this.target.z)/(dz||1e-8),z2=(b.maxZ-this.target.z)/(dz||1e-8);
+        if(Math.max(0,Math.min(x1,x2),Math.min(z1,z2))<=Math.min(1,Math.max(x1,x2),Math.max(z1,z2))){high=true;break}
+      }
+      if(high)this.camera.position.set(this.target.x+dx*.15,this.target.y+this.distance,this.target.z+dz*.15);
+    }
+    const fov=this.distance<10 && this.camera.aspect<.8 ? 60 : 44;
+    if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix()}
+    const far=this.distance<10 ? 72 : 760;
+    if(this.camera.far!==far){this.camera.far=far;this.camera.updateProjectionMatrix()}
     this.camera.lookAt(this.target);
   }
 };
@@ -3775,7 +3791,90 @@ function addSphere(parent, r, x, y, z, color, roughness = 0.55) {
   parent.add(mesh);
   return mesh;
 }
+const goods = [
+"Молоко • Крупы • Соки","Хлеб • Круассаны • Торты","Мясо • Стейки • Колбасы","Рыба • Икра • Морепродукты","Яблоки • Томаты • Зелень","Сыр • Молоко • Йогурт","Пальто • Рубашки • Джинсы","Кроссовки • Сапоги • Туфли","Лекарства • Витамины","Духи • Кремы • Помады","Ноутбуки • Наушники","Телефоны • Чехлы","Книги • Тетради • Ручки","Посуда • Чайники","Диваны • Столы • Кресла","Мячи • Ракетки","Куклы • Машинки • Мишки","Корма • Лежанки","Букеты • Розы • Вазы","Кофе • Выпечка","Седаны • Купе","Дрели • Инструменты"
+];
+const displays=[[],[]];
+const unloadedPanel=new THREE5.MeshBasicMaterial();
+function productPanel(ctx,group,w,h,x,y,z,angle=0,index=ctx.def.number-1){
+ const page=Math.floor(index/12), cell=index%12;
+ const geo=new THREE5.PlaneGeometry(w,h), uv=geo.attributes.uv;
+ for(let i=0;i<4;i++)uv.setXY(i,(cell%3+.025+.95*uv.getX(i))/3,(3-Math.floor(cell/3)+.04+.92*uv.getY(i))/4);
+ const panel=new THREE5.Mesh(geo);
+ panel.position.set(x,y,z);panel.rotation.y=angle;panel.visible=false;
+ group.add(panel);displays[page].push(panel);
+}
+async function shopArt(){
+ await Promise.allSettled(["market","gallery","faces"].map(async(name,i)=>{
+  const url=new URL("assets/"+name+"-v1.webp",document.baseURI).href;
+  let src=url;
+  try{
+   const hit=await caches.match(url);
+   if(hit?.ok && hit.headers.get("content-type")?.startsWith("image/"))src=URL.createObjectURL(await hit.blob());
+   else {
+    const res=await fetch(url);
+    if(!res.ok)throw Error('art unavailable');
+    const blob=await res.blob();src=URL.createObjectURL(blob);
+    if(!navigator.serviceWorker?.controller){
+     const cache=await caches.open("mall-art-v1");
+     await cache.put(url,new Response(blob,{headers:{"Content-Type":"image/webp"}}));
+    }
+   }
+  }catch{}
+  const img=new Image();img.src=src;await img.decode();
+  if(i===2){
+   document.documentElement.style.setProperty("--portraits",'url("'+src+'")');
+   document.documentElement.classList.add("illustrated");
+   return;
+  }
+  const tex=new THREE5.Texture(img);tex.colorSpace=THREE5.SRGBColorSpace;tex.anisotropy=4;tex.needsUpdate=true;
+  const mat=new THREE5.MeshBasicMaterial({map:tex,toneMapped:false});
+  for(const panel of displays[i]){panel.material=mat;panel.visible=true}
+  if(src!==url)URL.revokeObjectURL(src);
+ }));
+}
+function boutiqueSign(def){
+ const c=document.createElement("canvas");c.width=1536;c.height=192;
+ const p=c.getContext("2d"),g=p.createLinearGradient(0,0,0,192);
+ g.addColorStop(0,"#633824");g.addColorStop(.24,"#a76137");g.addColorStop(1,"#492518");
+ p.fillStyle=g;p.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<190;i++){
+  p.fillStyle=i%3?"#ffcd8120":"#1d0e0b26";p.fillRect(0,i,1536,Math.sin(i*9)+1);
+ }
+ p.fillStyle="#efb976";p.fillRect(0,5,1536,3);p.fillRect(0,184,1536,3);
+ p.textAlign="center";p.fillStyle="#fff6d8";p.shadowColor="#ff9a38";p.shadowBlur=15;
+ p.font="bold 80px DejaVu Sans, sans-serif";p.fillText(def.name.toUpperCase(),768,97,1450);
+ p.font="bold 43px DejaVu Sans, sans-serif";p.fillText(goods[def.number-1],768,155,1440);
+ const tex=new THREE5.CanvasTexture(c);tex.colorSpace=THREE5.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+function decorateShop(ctx){
+ const {def,group}=ctx,w=def.width,d=def.depth;
+ const edge=(w-def.doorWidth)/2, size=Math.min(edge-.44,3.8);
+ for(const side of [-1,1]){
+  const cx=side*(w+def.doorWidth)/4;
+  const height=Math.min(1.93,size*.74);
+  productPanel(ctx,group,size,height,cx,.49+height/2,d/2-.49,0,def.number===13&&side===1?22:def.number-1);
+  addBox(group,size+.08,.09,.38,cx,.51,d/2-.56,0x563421,.4);
+  const gold=new THREE5.MeshBasicMaterial({color:0xffe6aa,toneMapped:false});
+  const light=new THREE5.Mesh(new THREE5.BoxGeometry(size,.042,.08),gold);
+  light.position.set(cx,2.77,d/2-.21);group.add(light);
+ }
+ const n=Math.max(2,Math.round((w-.65)/3.7)), width=(w-.65)/n;
+ for(let k=0;k<n;k++){
+  const cx=(k-(n-1)/2)*width;
+  productPanel(ctx,group,width-.04,2.84,cx,1.56,-d/2+.34,0,def.number===13&&k%2?22:def.number-1);
+ }
+ for(const s of [-1,1]){
+  const x=s*def.doorWidth*.34;
+  addCylinder(group,.013,.013,.46,x,2.98,d/2-.8,0x39211b,.43);
+  addCylinder(group,.076,.24,.21,x,2.67,d/2-.8,0x42322b,.32,.55);
+  const bulb=new THREE5.Mesh(new THREE5.CylinderGeometry(.217,.2,.04,20),new THREE5.MeshBasicMaterial({color:0xffedb5,toneMapped:false}));
+  bulb.position.set(x,2.56,d/2-.8);group.add(bulb);
+ }
+}
+
 function buildStoreShell(ctx) {
+  decorateShop(ctx);
   const { def, group, textures } = ctx;
   const { width: w, depth: d, doorWidth } = def;
   const h = STORE_WALL_HEIGHT;
@@ -3858,7 +3957,7 @@ function buildStoreShell(ctx) {
   const glassMat = new THREE5.MeshPhysicalMaterial({
     color: 14216956,
     transparent: true,
-    opacity: 0.3,
+    opacity: 0.14,
     roughness: 0.05,
     metalness: 0.12,
     clearcoat: 1,
@@ -3907,16 +4006,10 @@ function buildStoreShell(ctx) {
   fascia.position.set(0, h - fasciaH / 2 + 0.08, frontZ + 0.04);
   fascia.castShadow = true;
   group.add(fascia);
-  const signW = Math.min(w - 0.6, 8.2);
-  const signH = 0.88;
-  const signTex = createSignTexture(def.name, def.signBg, def.signFg, def.category);
-  const signMat = new THREE5.MeshStandardMaterial({
-    map: signTex,
-    roughness: 0.28,
-    metalness: 0.08,
-    emissive: new THREE5.Color(def.signBg),
-    emissiveIntensity: 0.14
-  });
+  const signW = Math.min(w - 0.3, 10.4);
+  const signH = 1.14;
+  const signTex = boutiqueSign(def);
+  const signMat = new THREE5.MeshBasicMaterial({map:signTex,toneMapped:false});
   const signBoard = new THREE5.Mesh(new THREE5.BoxGeometry(signW, signH, 0.16), [
     frameMat,
     frameMat,
@@ -3925,7 +4018,7 @@ function buildStoreShell(ctx) {
     signMat,
     signMat
   ]);
-  signBoard.position.set(0, h + 0.34, frontZ + 0.12);
+  signBoard.position.set(0, h - .11, frontZ + .27);
   signBoard.castShadow = true;
   group.add(signBoard);
   const threshold = new THREE5.Mesh(
@@ -3968,6 +4061,10 @@ function addShelfUnit(ctx, lx, lz, lw, ld, frameColor, productColors, height = 1
   addBox(g, span, 0.12, thick, 0, 0.06, 0, frameColor, 0.5, 0.2);
   addBox(g, span, 0.06, thick, 0, height - 0.03, 0, frameColor, 0.45, 0.25);
   addBox(g, span, height, 0.05, 0, height / 2, alongZ ? 0 : -thick / 2 + 0.03, frameColor, 0.58, 0.12);
+  if(ctx.def.number===13||ctx.def.number===1||ctx.def.number===9||ctx.def.number===10){
+    const tiles=Math.max(1,Math.round(span/(height*1.35)));
+    for(let i=0;i<tiles;i++)productPanel(ctx,g,(span-.14)/tiles,height-.19,(i-(tiles-1)/2)*(span-.14)/tiles,height/2+.03,thick/2+.012,0,ctx.def.number===13&&i%2?22:ctx.def.number-1);
+  }
   const stepY = (height - 0.36) / tiers;
   for (let t = 0; t < tiers; t++) {
     const sy = 0.24 + t * stepY;
@@ -5525,7 +5622,7 @@ function buildBookstoreStationery(ctx) {
   addBench(ctx, 4.8, -3.5, 2.2, 0.85, 4548182, 5188634);
   addSmallPlant(group, 6, -3.9, 12415300, 0.92);
   addCounter(ctx, 4.4, 3, 2.6, 0.95, 5188634, 15787220, true);
-  return { x: 4.4, z: 1.8 };
+  return { x: 1.27, z: 4.48 };
 }
 
 // src/stores/homeLifestyleStores.ts
@@ -9234,7 +9331,8 @@ var MallNPCManager = class {
       const npc = this.shoppers[i];
       const sdx0 = npc.x - playerX;
       const sdz0 = npc.z - playerZ;
-      const animate = sdx0 * sdx0 + sdz0 * sdz0 <= cull2;
+      const gap = sdx0 * sdx0 + sdz0 * sdz0;
+      const animate = gap <= cull2 && gap>1.55;
       if (npc.rig.root.visible !== animate) npc.rig.root.visible = animate;
       if (npc.pauseTimer > 0) {
         npc.pauseTimer -= dt;
@@ -10676,6 +10774,9 @@ var ChoiceRing = class {
       const large = a1 - a0 > Math.PI ? 1 : 0;
       const slice = document.createElement("div");
       slice.className = "cring-s";
+      slice.tabIndex=0; slice.setAttribute("role","button");slice.setAttribute("aria-label",c2.ru);
+      slice.onclick=()=>this.pick(i);
+      slice.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();this.pick(i)}};
       slice.style.setProperty("--i", String(i));
       slice.style.setProperty("--dx", (Math.cos(mid) * 10).toFixed(1));
       slice.style.setProperty("--dy", (Math.sin(mid) * 10).toFixed(1));
@@ -11191,6 +11292,10 @@ var DialoguePanel = class {
     const id = mode === "you" ? "player" : this.activeId ?? "x";
     const kind = avatarKindFor(id);
     this.portraitEl.innerHTML = avatarSvg(id, kind);
+    const shop=STORE_DEFINITIONS.find(d=>d.id===id);
+    const variant=mode==="you"?0:shop?1+(shop.number-1)%3:-1;
+    this.portraitEl.classList.toggle("studio",variant>=0);
+    this.portraitEl.style.backgroundPosition=["0 0","100% 0","0 100%","100% 100%"][variant]||"";
     this.tagIcoEl.textContent = tagIcon(kind);
     this.nameEl.textContent = mode === "you" ? "\u0412\u044B" : this.npcTitle;
     this.root.classList.toggle("you", mode === "you");
@@ -11702,7 +11807,7 @@ async function initGame() {
   const joystickKnob = document.getElementById("joystick-knob");
   const isTouch = window.matchMedia?.("(pointer: coarse)").matches ?? false;
   const maxRatio = isTouch ? Math.min(window.devicePixelRatio, 1.5) : Math.min(window.devicePixelRatio, 2);
-  const minRatio = isTouch ? 0.75 : 1;
+  const minRatio = isTouch ? 0.75 : .85;
   const renderer = new THREE22.WebGLRenderer({
     canvas,
     antialias: !isTouch || window.devicePixelRatio < 2,
@@ -11990,6 +12095,15 @@ async function initGame() {
       return updateZoneUI("9. Quality Inspection", "AUTOMOBILE FACTORY", "#1b7550");
     }
     if (px >= -82 && px <= 54 && pz >= -40 && pz <= 40) {
+      for(const shop of stores){
+        const d=shop.def, a=facingToRotationY(d.facing), dz=pz-d.z,dx=px-d.x;
+        const across=Math.abs(dx*Math.cos(a)-dz*Math.sin(a));
+        const ahead=dx*Math.sin(a)+dz*Math.cos(a)-d.depth/2;
+        if(across<d.doorWidth/2+.5 && ahead>0 && ahead<3.6){
+          currentFloorSurface="terrazzo";
+          return updateZoneUI(d.name,goods[d.number-1],d.signBg);
+        }
+      }
       for (let i = 0; i < stores.length; i++) {
         const { def } = stores[i];
         const hw = def.width * 0.5;
@@ -12032,9 +12146,22 @@ async function initGame() {
       virtualJoystick.reset();
     }
   }
+  let refreshPeople;
+  cameraRig.obstacles=collision.colliders.filter(b=>b.tag?.includes("_wall_")||b.tag?.includes("_front_"));
+  const viewBtn=document.getElementById("btn-view");
+  viewBtn?.addEventListener("click",()=>{
+    if(cameraRig.isOverview())btnOverview.click();
+    const near=cameraRig.targetDistance<9;
+    cameraRig.setAngles(cameraRig.yaw,near ? .92 : .04,near ? 22 : 5.45);
+    cameraRig.snapTo(player.x,player.z);
+  });
   function enterMall() {
     if (state.screen === "playing") return;
     state.screen = "playing";
+    player.teleport(22.7,17.45,Math.PI);
+    cameraRig.setAngles(.12,.04,5.45);
+    shopArt();
+    import("./atelier.js").then(m=>{refreshPeople=m.atelier(player,npcManager)}).catch(e=>console.warn("Using base characters",e));
     titleOverlay.classList.add("hidden");
     hudEl.classList.add("visible");
     audio.unlock();
@@ -12042,6 +12169,7 @@ async function initGame() {
     setTouchControls(true);
     cameraRig.snapTo(player.x, player.z);
   }
+  startBtn.disabled=false;startBtn.textContent="Войти • Enter";
   startBtn.addEventListener("click", enterMall);
   function teleportToArea(area) {
     const loc = LOCATION_LIST.find((l) => l.id === area);
@@ -12055,7 +12183,9 @@ async function initGame() {
     const resolved = collision.resolveCircle(loc.x, loc.z, 0.38);
     player.teleport(resolved.x, resolved.z, loc.yaw);
     detectCurrentZone(player.x, player.z);
-    if (loc.group === "Iconic Landmarks") {
+    if(loc.id.startsWith("visit-")){
+      cameraRig.setAngles(loc.yaw-Math.PI,.04,5.45);
+    }else if (loc.group === "Iconic Landmarks") {
       const viewYaw = loc.z > 0 ? Math.PI : 0;
       cameraRig.setAngles(viewYaw, 0.38, 56);
     } else if (loc.id === "gov_center" || loc.id === "police") {
@@ -12069,7 +12199,12 @@ async function initGame() {
     renderer.render(scene, cameraRig.camera);
     return true;
   }
+  for(const {def} of stores){
+    const point=localToWorld(def,0,def.depth/2+2.25);
+    LOCATION_LIST.push({id:"visit-"+def.id,label:def.name,subtitle:goods[def.number-1],group:"Магазины • Shops",...point,yaw:facingToRotationY(def.facing)+Math.PI});
+  }
   const groups = [
+    "Магазины • Shops",
     "Shopping & Services",
     "Campus & Industry",
     "Iconic Landmarks"
@@ -12137,9 +12272,9 @@ async function initGame() {
     }
     detectCurrentZone(player.x, player.z);
     if (npcManager) {
-      npcManager.update(dt, player.x, player.z, Math.max(58, cameraRig.getViewRadius() * 0.72));
+      npcManager.update(dt, player.x, player.z, cameraRig.distance<10 ? 25 : Math.max(58, cameraRig.getViewRadius() * 0.72));
     }
-    zoneCuller.update(player.x, player.z, cameraRig.getViewRadius());
+    zoneCuller.update(player.x, player.z, cameraRig.distance<10?64:cameraRig.getViewRadius());
     factory.update(dt);
     winterConstruction.update(dt, player.x, player.z);
     skylightTime += dt * 0.035;
@@ -12239,10 +12374,10 @@ async function initGame() {
         shadow.needsUpdate = true;
       }
     }
-    if (rawDt > 0.25) return;
+    if (rawDt > 1 || document.hidden) return;
     frames++;
     accMs += rawDt * 1e3;
-    if (frames < 40) return;
+    if (frames < 40 && (frames < 12 || accMs < 1200)) return;
     const avg = accMs / frames;
     frames = 0;
     accMs = 0;
@@ -12268,6 +12403,7 @@ async function initGame() {
     const dt = Math.min(rawDt, 0.1);
     adaptResolution(rawDt);
     stepSimulation(dt);
+    refreshPeople?.();
     renderer.render(scene, cameraRig.camera);
   }
   detectCurrentZone(player.x, player.z);
