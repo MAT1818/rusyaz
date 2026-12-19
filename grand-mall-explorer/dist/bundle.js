@@ -2313,7 +2313,7 @@ function configureTileTexture(tex, repeatX, repeatY, maxAnisotropy, isColor) {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = Math.min(8, maxAnisotropy);
+  tex.anisotropy = Math.min(isColor ? 8 : 4, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
 }
@@ -2340,24 +2340,24 @@ async function loadMallTextures(renderer) {
     asphaltNormal,
     asphaltRoughness
   ] = await Promise.all([
-    loader.loadAsync("assets/textures/mall_terrazzo.png"),
-    loader.loadAsync("assets/textures/mall_terrazzo_normal.png"),
-    loader.loadAsync("assets/textures/mall_terrazzo_roughness.png"),
-    loader.loadAsync("assets/textures/wood_parquet.png"),
-    loader.loadAsync("assets/textures/wood_parquet_normal.png"),
-    loader.loadAsync("assets/textures/wood_parquet_roughness.png"),
-    loader.loadAsync("assets/textures/ceramic_tile.png"),
-    loader.loadAsync("assets/textures/ceramic_tile_normal.png"),
-    loader.loadAsync("assets/textures/ceramic_tile_roughness.png"),
-    loader.loadAsync("assets/textures/wall_plaster.png"),
-    loader.loadAsync("assets/textures/wall_plaster_normal.png"),
-    loader.loadAsync("assets/textures/wall_plaster_roughness.png"),
-    loader.loadAsync("assets/textures/snow_ground.png"),
-    loader.loadAsync("assets/textures/snow_ground_normal.png"),
-    loader.loadAsync("assets/textures/snow_ground_roughness.png"),
-    loader.loadAsync("assets/textures/asphalt_road.png"),
-    loader.loadAsync("assets/textures/asphalt_road_normal.png"),
-    loader.loadAsync("assets/textures/asphalt_road_roughness.png")
+    loader.loadAsync("assets/textures/mall_terrazzo.webp"),
+    loader.loadAsync("assets/textures/mall_terrazzo_normal.webp"),
+    loader.loadAsync("assets/textures/mall_terrazzo_roughness.webp"),
+    loader.loadAsync("assets/textures/wood_parquet.webp"),
+    loader.loadAsync("assets/textures/wood_parquet_normal.webp"),
+    loader.loadAsync("assets/textures/wood_parquet_roughness.webp"),
+    loader.loadAsync("assets/textures/ceramic_tile.webp"),
+    loader.loadAsync("assets/textures/ceramic_tile_normal.webp"),
+    loader.loadAsync("assets/textures/ceramic_tile_roughness.webp"),
+    loader.loadAsync("assets/textures/wall_plaster.webp"),
+    loader.loadAsync("assets/textures/wall_plaster_normal.webp"),
+    loader.loadAsync("assets/textures/wall_plaster_roughness.webp"),
+    loader.loadAsync("assets/textures/snow_ground.webp"),
+    loader.loadAsync("assets/textures/snow_ground_normal.webp"),
+    loader.loadAsync("assets/textures/snow_ground_roughness.webp"),
+    loader.loadAsync("assets/textures/asphalt_road.webp"),
+    loader.loadAsync("assets/textures/asphalt_road_normal.webp"),
+    loader.loadAsync("assets/textures/asphalt_road_roughness.webp")
   ]);
   return {
     terrazzo: configureTileTexture(terrazzo, 1, 1, maxAniso, true),
@@ -2967,6 +2967,12 @@ var PlayerController = class {
         depthWrite: false
       })
     );
+    // Center-to-rim opacity falloff with no texture lookup.
+    const rgba = new Float32Array(shadowDisc.geometry.attributes.position.count * 4).fill(1);
+    for (let i=7; i<rgba.length; i+=4) rgba[i]=0;
+    shadowDisc.geometry.setAttribute("color", new THREE3.BufferAttribute(rgba,4));
+    shadowDisc.material.vertexColors = true;
+    shadowDisc.material.opacity = 0.56;
     shadowDisc.rotation.x = -Math.PI / 2;
     shadowDisc.position.y = 0.02;
     this.group.add(shadowDisc);
@@ -4167,27 +4173,35 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
     normalMap: mallFloorPbr.normalMap,
     normalScale: new THREE6.Vector2(0.4, 0.4),
     roughnessMap: mallFloorPbr.roughnessMap,
-    color: 15525595,
-    roughness: 0.36,
-    metalness: 0.08
+    vertexColors: true,
+    color: 0xf3ebdf,
+    roughness: 0.61,
+    metalness: 0.02
   });
-  const mallFloor = new THREE6.Mesh(new THREE6.PlaneGeometry(138, 82), mallFloorMat);
+  const mallFloor = new THREE6.Mesh(new THREE6.PlaneGeometry(138, 82, 69, 41), mallFloorMat);
   mallFloor.rotation.x = -Math.PI / 2;
   mallFloor.position.set(-14, 0, 0);
   mallFloor.receiveShadow = true;
   group.add(mallFloor);
   const runnerMat = new THREE6.MeshStandardMaterial({
-    color: 14274753,
-    roughness: 0.38,
+    map: textures.terrazzo,
+    color: 0x597379,
+    roughness: 0.29,
     metalness: 0.06
   });
   const brassMat = new THREE6.MeshStandardMaterial({
-    color: 12886370,
+    color: 0xe9b968,
     roughness: 0.28,
     metalness: 0.78
   });
+  function runnerPanel(width, depth) {
+    const geo = new THREE6.PlaneGeometry(width, depth);
+    const uv = geo.attributes.uv;
+    for (let i=0; i<uv.count; i++) uv.setXY(i, uv.getX(i)*width/4, uv.getY(i)*depth/4);
+    return new THREE6.Mesh(geo, runnerMat);
+  }
   for (const bz of [-20.5, 20.5]) {
-    const strip = new THREE6.Mesh(new THREE6.PlaneGeometry(130, 2.4), runnerMat);
+    const strip = runnerPanel(130, 2.4);
     strip.rotation.x = -Math.PI / 2;
     strip.position.set(-14, 6e-3, bz);
     strip.receiveShadow = true;
@@ -4199,7 +4213,7 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
       group.add(brass);
     }
   }
-  const nsStrip = new THREE6.Mesh(new THREE6.PlaneGeometry(3.6, 78), runnerMat);
+  const nsStrip = runnerPanel(3.6, 78);
   nsStrip.rotation.x = -Math.PI / 2;
   nsStrip.position.set(0, 7e-3, 0);
   nsStrip.receiveShadow = true;
@@ -4220,7 +4234,7 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
   group.add(plazaDisc);
   const plazaInnerDisc = new THREE6.Mesh(
     new THREE6.CircleGeometry(5.2, 48),
-    new THREE6.MeshStandardMaterial({ color: 14537925, roughness: 0.28, metalness: 0.1 })
+    new THREE6.MeshStandardMaterial({ map: textures.terrazzo, color: 0x597379, roughness: 0.28, metalness: 0.1 })
   );
   plazaInnerDisc.rotation.x = -Math.PI / 2;
   plazaInnerDisc.position.set(0, 0.011, 0);
@@ -4252,7 +4266,31 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
   buildWayfindingAndAmenities(group, collision, pottedTreeTemplate);
   buildPublicRestrooms(group, collision, textures);
   buildRelaxationLounge(group, collision, textures, pottedTreeTemplate);
-  return { group };
+  return { group, mallFloor };
+}
+// Bake soft contact shading into the existing floor draw, once before batching.
+function shadeConcourse(floor, boxes) {
+  const geo = floor.geometry;
+  const { widthSegments: w, heightSegments: h } = geo.parameters;
+  const colors = new Uint8Array(geo.attributes.position.count * 3).fill(255);
+  const x0 = floor.position.x - w, z0 = floor.position.z - h;
+  for (const b of boxes) {
+    for (let j = Math.max(0, Math.ceil((b.minZ-z0-3)/2)); j <= Math.min(h,(b.maxZ-z0+3)/2); j++) {
+      const dz = Math.max(0,b.minZ-z0-2*j,z0+2*j-b.maxZ);
+      for (let i = Math.max(0, Math.ceil((b.minX-x0-3)/2)); i <= Math.min(w,(b.maxX-x0+3)/2); i++) {
+        const dx = Math.max(0,b.minX-x0-2*i,x0+2*i-b.maxX);
+        const k = 3*(j*(w+1)+i);
+        const strength = Math.max(0,1-Math.sqrt(dx*dx+dz*dz)/3);
+        const c = Math.round(255-105*strength*strength);
+        if (c < colors[k]) {
+          colors[k] = c;
+          colors[k+1] = Math.round(0.94*c + 0.06*255);
+          colors[k+2] = Math.round(0.83*c + 0.17*255);
+        }
+      }
+    }
+  }
+  geo.setAttribute("color", new THREE6.BufferAttribute(colors,3,true));
 }
 function buildPerimeterWalls(group, collision, textures) {
   const wallH = 4.2;
@@ -11643,12 +11681,10 @@ var LOCATION_LIST = [
   { id: "monument_of_valor", label: "Monument of Valor", subtitle: "Memorial Hill, Eternal Flame & Statue", group: "Iconic Landmarks", x: 245, z: -132, yaw: Math.PI }
 ];
 async function initGame() {
-  if (document.fonts && document.fonts.ready) {
-    await Promise.race([
+  const fontsReady = document.fonts?.ready && Promise.race([
       document.fonts.ready,
       new Promise((resolve) => setTimeout(resolve, 600))
     ]);
-  }
   const canvas = document.getElementById("game-canvas");
   const hudEl = document.getElementById("hud");
   const titleOverlay = document.getElementById("title-overlay");
@@ -11677,7 +11713,7 @@ async function initGame() {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE22.SRGBColorSpace;
   renderer.toneMapping = THREE22.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.86;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE22.PCFShadowMap;
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -11689,13 +11725,13 @@ async function initGame() {
   const pmrem = new THREE22.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.52;
+  scene.environmentIntensity = 0.39;
   pmrem.dispose();
-  const hemiLight = new THREE22.HemisphereLight(15660540, 10135221, 1.12);
+  const hemiLight = new THREE22.HemisphereLight(0xd3e7ff, 0xb09b86, 0.81);
   hemiLight.position.set(0, 60, 0);
   scene.add(hemiLight);
-  const sunLight = new THREE22.DirectionalLight(16773594, 2.2);
-  sunLight.position.set(28, 48, 24);
+  const sunLight = new THREE22.DirectionalLight(0xffebce, 2.52);
+  sunLight.position.set(34, 48, 29);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
   sunLight.shadow.camera.near = 10;
@@ -11709,7 +11745,7 @@ async function initGame() {
   sunLight.shadow.normalBias = 0.028;
   scene.add(sunLight);
   scene.add(sunLight.target);
-  const fillLight = new THREE22.DirectionalLight(12375792, 0.52);
+  const fillLight = new THREE22.DirectionalLight(0xb3d6ff, 0.38);
   fillLight.position.set(-34, 28, -26);
   scene.add(fillLight);
   const collision = new CollisionWorld();
@@ -11741,7 +11777,8 @@ async function initGame() {
     loadOptionalGLB("assets/models/showroom_coupe.glb"),
     loadOptionalGLB("assets/models/forklift.glb"),
     loadOptionalGLB("assets/models/ambulance.glb"),
-    player.loadModel()
+    player.loadModel(),
+    fontsReady
   ]);
   const vehicles = {
     sedan: sedanTemplate,
@@ -11761,6 +11798,7 @@ async function initGame() {
     pottedTreeTemplate,
     vehicles
   );
+  shadeConcourse(mallShell.mallFloor, collision.colliders);
   const hospital = buildHospital(collision, textures, vehicles, pottedTreeTemplate);
   scene.add(hospital.group);
   const factory = buildAutoFactory(collision, textures, vehicles);
@@ -12105,8 +12143,8 @@ async function initGame() {
     factory.update(dt);
     winterConstruction.update(dt, player.x, player.z);
     skylightTime += dt * 0.035;
-    const sunOffsetX = 24 + Math.sin(skylightTime) * 6;
-    const sunOffsetZ = 20 + Math.cos(skylightTime) * 5;
+    const sunOffsetX = 34 + Math.sin(skylightTime) * 5;
+    const sunOffsetZ = 25 + Math.cos(skylightTime) * 4;
     sunLight.position.set(player.x + sunOffsetX, 48, player.z + sunOffsetZ);
     sunLight.target.position.set(player.x, 0, player.z);
     sunLight.target.updateMatrixWorld();
@@ -12185,7 +12223,22 @@ async function initGame() {
   let frames = 0;
   let accMs = 0;
   let cooldown = 0;
+  // Bound shadow fill cost during sustained slow rendering. Ignore tab switches.
+  let slowFrames = 0;
+  let reducedShadows = false;
   function adaptResolution(rawDt) {
+    if (!reducedShadows && !document.hidden && rawDt > 0 && rawDt < 0.6) {
+      slowFrames = rawDt > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+      if (slowFrames >= 8) {
+        reducedShadows = true;
+        const shadow = sunLight.shadow;
+        const size = isTouch ? 768 : 1024;
+        shadow.mapSize.set(size, size);
+        shadow.map?.dispose();
+        shadow.map = null;
+        shadow.needsUpdate = true;
+      }
+    }
     if (rawDt > 0.25) return;
     frames++;
     accMs += rawDt * 1e3;
@@ -12219,6 +12272,7 @@ async function initGame() {
   }
   detectCurrentZone(player.x, player.z);
   cameraRig.update(0.016, player.x, player.z, true);
+  zoneCuller.update(player.x, player.z, cameraRig.getViewRadius());
   renderer.render(scene, cameraRig.camera);
   requestAnimationFrame(animate);
 }
