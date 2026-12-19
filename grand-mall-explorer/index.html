@@ -572,6 +572,63 @@ body:has(.npc-dlg.on) .controls-hint{visibility:hidden}
  body .cring .cring-s{min-height:30px;padding:3px 6px}
 }
 </style>
+<style>
+:root{--ink:#09151e;--gold:#ffce85;--line:1px solid #fff3;--accent:#f4c27e}
+body #title-overlay{isolation:isolate;align-items:flex-start;padding:clamp(25px,7vw,140px);background:#09141e url("assets/dusk-v1.webp") 65% center/cover no-repeat}
+#title-overlay:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#050e18e8,#071320a3 39%,transparent 80%),linear-gradient(transparent 65%,#07111d91)}
+#title-overlay .title-plaque{padding:0;text-align:left;background:none;border:none;box-shadow:none;backdrop-filter:none;max-width:560px}
+#title-overlay .title-heading{font:700 clamp(52px,min(7.7vw,12vh),112px)/.93 Spectral,serif;color:#fff4e0;letter-spacing:-.055em;margin:28px 0 16px}
+#title-overlay .title-eyebrow{letter-spacing:.23em;font:700 12px 'DejaVu Sans',sans-serif;color:var(--gold)}
+.title-eyebrow:before{content:"";display:inline-block;width:38px;height:2px;background:var(--accent);vertical-align:middle;margin-right:13px}
+#title-overlay .title-subtitle,#title-overlay .title-footer{max-width:390px;color:#dce1e5;font:400 16px/1.6 VarelaRound,sans-serif}
+#title-overlay .title-footer{font-size:12px;color:#c3ccd2}
+#title-overlay #start-btn{border:0;border-radius:6px;padding:17px 30px;width:auto;min-width:215px;color:#1b1916;background:linear-gradient(125deg,#ffe1a8,#eda853);font:bold 16px 'DejaVu Sans',sans-serif;letter-spacing:.02em;box-shadow:0 10px 24px #0005;margin:12px 0}
+#start-btn:disabled{animation:waitlight 1.8s ease-in-out infinite}
+@keyframes waitlight{50%{opacity:.42}}
+#game-container:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,transparent 49%,#100e204f 110%),linear-gradient(#07132833,transparent 25%,transparent 70%,#060b1e33);z-index:1}
+#game-container #hud{z-index:12}
+#hud .hud-top .location-badge,body #hud .hud-btn,body .cring .cring-s,body .npc-dlg .npc-dlg-card,body .location-panel{background:linear-gradient(120deg,#0b1722f7,#112536e8);color:#fff8e9;box-shadow:0 5px 16px #020e1a40;border:var(--line)!important;border-radius:10px}
+#hud .location-badge:before{border-radius:8px;top:3px;left:4px;width:48px;height:48px;border:1px solid #fff5}
+body #hud .hud-btn.primary,body #hud .hud-btn.active,body #hud .hud-btn:hover,body .cring .cring-s:hover,body .cring .cring-s:focus-visible,body .cring .cring-s.pk{color:var(--ink);background:#ffcf88}
+body #hud .hud-btn{font-weight:500;letter-spacing:.02em}
+body .cring .cring-s{padding:10px 13px;border-radius:7px}
+body .cring .cring-s .cring-num{background:none;color:var(--gold);box-shadow:none;border:1px solid #ffdc9966;border-radius:4px}
+body .cring .cring-lab,body .cring .cring-lab i,body .npc-dlg .npc-dlg-ru,body .npc-dlg .npc-dlg-tr,body .npc-dlg .npc-dlg-hint{color:#fff8ed}
+body .cring .cring-s:is(:hover,:focus-visible,.pk) :is(.cring-num,.cring-lab,.cring-lab i){color:var(--ink)}
+body .npc-dlg .npc-dlg-ru{font:600 clamp(16px,1.5vw,22px)/1.35 'DejaVu Sans',sans-serif}
+body .npc-dlg .npc-dlg-hint{color:#e5ba85;bottom:6px}
+body .npc-dlg .dlg-tag,body .npc-dlg.you .dlg-tag{border-radius:6px;box-shadow:none;color:#181d21;background:var(--gold)}
+body .npc-dlg .dlg-tag-ico{display:none}
+body .npc-dlg .npc-dlg-name{font-size:14px}
+body .npc-dlg .dlg-portrait{border-radius:8px;border:1px solid #ffe3af77;box-shadow:none;width:clamp(64px,10vw,90px)}
+body .npc-dlg .npc-dlg-say{background:#fffbeb}
+body .dlg-next{border-top-color:var(--gold)}
+#game-container .location-panel-header{background:#152534;border-bottom:1px solid #fff1}
+.location-panel .location-panel-title,.location-panel .loc-group-title{color:var(--gold)}
+body .location-panel .loc-item-btn{background:#fffaef0b;border:1px solid #ffffff20;box-shadow:none;border-radius:7px;text-align:left}
+body .location-panel .loc-item-btn:hover{background:#ffd29324}
+.location-panel .loc-item-name{color:#fff4dd}.location-panel .loc-item-sub{color:#bdcbd3}
+body #joystick-knob{background:#f9d79c;border:2px solid #fffa}
+@media (pointer:fine){#hud.visible ~ #virtual-joystick:not(.active){opacity:.42}}
+@media(max-width:780px){
+ #hud .location-badge:before{width:37px;height:37px;top:2px;left:3px}
+ #hud .hud-actions{justify-content:flex-start}
+ body .cring .cring-s{padding:6px 7px}
+ body #hud .hud-btn{font-size:11px;padding:6px 8px}
+}
+@media(max-width:580px){
+ #title-overlay:before{background:linear-gradient(0deg,#071321fe,#071422bf 53%,transparent 97%)}
+ body #title-overlay{justify-content:flex-end;background-position:68% center;padding-bottom:9vh}
+ #title-overlay .title-heading{font-size:56px}
+ #title-overlay .title-subtitle{font-size:14px}
+}
+@media(max-height:500px){
+ #title-overlay .title-heading{font-size:40px;margin:12px 0}
+ #title-overlay .title-footer{display:none}
+ #title-overlay .title-subtitle{font-size:13px;margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){#start-btn:disabled{animation:none}}
+</style>
 </head>
 <body>
   <div id="game-container">
@@ -583,7 +640,7 @@ body:has(.npc-dlg.on) .controls-hint{visibility:hidden}
           <div class="location-category" id="location-category">MALL CORRIDOR</div>
           <div class="location-name" id="location-name">Main Entrance Foyer</div>
         </div>
-        <div class="hud-actions"><button class="hud-btn" id="btn-view" type="button">Camera</button>
+        <div class="hud-actions"><button class="hud-btn" id="btn-chat" type="button" aria-pressed="true">Talk on</button><button class="hud-btn" id="btn-view" type="button">Camera</button>
           <button class="hud-btn primary" id="btn-locations" type="button">Shops & City</button>
           <button class="hud-btn" id="btn-overview" type="button">Overview</button>
           <button class="hud-btn" id="btn-audio" type="button">Sound On</button>
@@ -620,16 +677,16 @@ body:has(.npc-dlg.on) .controls-hint{visibility:hidden}
     <div id="title-overlay">
       <div class="title-plaque">
         <div class="title-eyebrow">МИРА   •   ТОРГОВЫЙ ЦЕНТР</div>
-        <h1 class="title-heading">Grand Mall Explorer</h1>
+        <h1 class="title-heading">Grand Mall<br>Explorer</h1>
         <p class="title-subtitle">
-          Discover 22 shops, meet the staff and practise Russian. Start at the bookshop.
+          Explore 22 stores and practise Russian in the city. Your walk begins at the bookshop.
         </p>
         <button id="start-btn" type="button" disabled>Loading…</button>
-        <div class="title-footer">WASD / Joystick to Walk • Drag to Orbit Independently • Use "Shops & City" to Teleport</div>
+        <div class="title-footer">WASD  /  Joystick to move   ·   Drag to look around</div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="dist/bundle.js"></script>
+  <script type="module" src="dist/bundle.js?v=3"></script>
 </body>
 </html>

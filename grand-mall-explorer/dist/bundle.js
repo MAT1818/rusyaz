@@ -2684,7 +2684,7 @@ var IsometricCameraRig = class {
     this.targetDistance = 22;
     this.minDistance = 2.8;
     this.maxDistance = 96;
-    this.minPitch = .02;
+    this.minPitch = -.055;
     this.maxPitch = 1.28;
     this.overviewMode = false;
     this.activePointerId = null;
@@ -2807,7 +2807,7 @@ var IsometricCameraRig = class {
     return this.overviewMode;
   }
   snapTo(x, z) {
-    this.target.set(x, this.targetDistance<9?1.65:.9, z);
+    this.target.set(x, this.targetDistance<9?1.72:.9, z);
     this.desiredTarget.set(x, 0.9, z);
     this.updateCameraTransform();
   }
@@ -2860,7 +2860,7 @@ var IsometricCameraRig = class {
       this.pitch = THREE2.MathUtils.lerp(this.pitch, 1.12, smooth);
       this.distance = THREE2.MathUtils.lerp(this.distance, ovDist, smooth);
     } else {
-      this.desiredTarget.set(playerX, this.targetDistance < 9 ? 1.65 : .95, playerZ);
+      this.desiredTarget.set(playerX, this.targetDistance < 9 ? 1.72 : .95, playerZ);
       this.target.lerp(this.desiredTarget, smooth);
       this.yaw = THREE2.MathUtils.lerp(this.yaw, this.targetYaw, 1 - Math.exp(-10 * dt));
       this.pitch = THREE2.MathUtils.lerp(this.pitch, this.targetPitch, 1 - Math.exp(-10 * dt));
@@ -2885,9 +2885,14 @@ var IsometricCameraRig = class {
         const z1=(b.minZ-this.target.z)/(dz||1e-8),z2=(b.maxZ-this.target.z)/(dz||1e-8);
         if(Math.max(0,Math.min(x1,x2),Math.min(z1,z2))<=Math.min(1,Math.max(x1,x2),Math.max(z1,z2))){high=true;break}
       }
-      if(high)this.camera.position.set(this.target.x+dx*.15,this.target.y+this.distance,this.target.z+dz*.15);
+      this.lift=THREE2.MathUtils.lerp(this.lift||0,high?1:0,high ? .39 : .18);
+      if(this.lift>.001){
+        const angle=this.pitch+(1.42-this.pitch)*this.lift;
+        const radius=this.distance*Math.cos(angle);
+        this.camera.position.set(this.target.x+Math.sin(this.yaw)*radius,this.target.y+this.distance*Math.sin(angle),this.target.z+Math.cos(this.yaw)*radius);
+      }
     }
-    const fov=this.distance<10 && this.camera.aspect<.8 ? 60 : 44;
+    const fov=this.distance<10 && this.camera.aspect<.8 ? 66 : this.distance<10 ? 50 : 44;
     if(this.camera.fov!==fov){this.camera.fov=fov;this.camera.updateProjectionMatrix()}
     const far=this.distance<10 ? 72 : 760;
     if(this.camera.far!==far){this.camera.far=far;this.camera.updateProjectionMatrix()}
@@ -3075,7 +3080,8 @@ var PlayerController = class {
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       this.yaw += diff * Math.min(1, dt * 13);
-      this.walkPhase += dt * (input.sprint ? 13.5 : 10.5) * Math.min(1, inputMag);
+      const travelled=Math.hypot(stepX,stepZ);
+      this.walkPhase += Math.min(travelled*3.65,dt*(input.sprint?14:10.4));
       const stepSign = Math.sin(this.walkPhase) >= 0 ? 1 : -1;
       if (stepSign !== this.lastStepSign) {
         this.lastStepSign = stepSign;
@@ -3094,7 +3100,7 @@ var PlayerController = class {
     const lerpRate = Math.min(1, dt * 12);
     if (this.isMoving) {
       const swing = Math.sin(this.walkPhase);
-      const bob = Math.abs(Math.cos(this.walkPhase)) * 0.045;
+      const bob = Math.abs(Math.cos(this.walkPhase)) * 0.029;
       if (this.leftLeg) this.leftLeg.rotation.x = THREE3.MathUtils.lerp(this.leftLeg.rotation.x, swing * 0.58, lerpRate);
       if (this.rightLeg) this.rightLeg.rotation.x = THREE3.MathUtils.lerp(this.rightLeg.rotation.x, -swing * 0.58, lerpRate);
       if (this.leftArm) this.leftArm.rotation.x = THREE3.MathUtils.lerp(this.leftArm.rotation.x, -swing * 0.48, lerpRate);
@@ -3800,12 +3806,13 @@ function productPanel(ctx,group,w,h,x,y,z,angle=0,index=ctx.def.number-1){
  const page=Math.floor(index/12), cell=index%12;
  const geo=new THREE5.PlaneGeometry(w,h), uv=geo.attributes.uv;
  for(let i=0;i<4;i++)uv.setXY(i,(cell%3+.025+.95*uv.getX(i))/3,(3-Math.floor(cell/3)+.04+.92*uv.getY(i))/4);
- const panel=new THREE5.Mesh(geo);
+ const panel=new THREE5.Mesh(geo,unloadedPanel);
  panel.position.set(x,y,z);panel.rotation.y=angle;panel.visible=false;
  group.add(panel);displays[page].push(panel);
 }
-async function shopArt(){
- await Promise.allSettled(["market","gallery","faces"].map(async(name,i)=>{
+const artMaps=[];
+async function shopArt(receive){
+ await Promise.allSettled(["market","gallery","cast","balcony","skin"].map(async(name,i)=>{
   const url=new URL("assets/"+name+"-v1.webp",document.baseURI).href;
   let src=url;
   try{
@@ -3828,23 +3835,25 @@ async function shopArt(){
    return;
   }
   const tex=new THREE5.Texture(img);tex.colorSpace=THREE5.SRGBColorSpace;tex.anisotropy=4;tex.needsUpdate=true;
+  if(src!==url)URL.revokeObjectURL(src);
+  artMaps[i]=tex;
+  if(i>=3){receive(i,tex);return}
   const mat=new THREE5.MeshBasicMaterial({map:tex,toneMapped:false});
   for(const panel of displays[i]){panel.material=mat;panel.visible=true}
-  if(src!==url)URL.revokeObjectURL(src);
  }));
 }
 function boutiqueSign(def){
  const c=document.createElement("canvas");c.width=1536;c.height=192;
  const p=c.getContext("2d"),g=p.createLinearGradient(0,0,0,192);
- g.addColorStop(0,"#633824");g.addColorStop(.24,"#a76137");g.addColorStop(1,"#492518");
+ g.addColorStop(0,"#29160f");g.addColorStop(.34,"#683620");g.addColorStop(1,"#241615");
  p.fillStyle=g;p.fillRect(0,0,c.width,c.height);
  for(let i=0;i<190;i++){
   p.fillStyle=i%3?"#ffcd8120":"#1d0e0b26";p.fillRect(0,i,1536,Math.sin(i*9)+1);
  }
  p.fillStyle="#efb976";p.fillRect(0,5,1536,3);p.fillRect(0,184,1536,3);
- p.textAlign="center";p.fillStyle="#fff6d8";p.shadowColor="#ff9a38";p.shadowBlur=15;
- p.font="bold 80px DejaVu Sans, sans-serif";p.fillText(def.name.toUpperCase(),768,97,1450);
- p.font="bold 43px DejaVu Sans, sans-serif";p.fillText(goods[def.number-1],768,155,1440);
+ p.textAlign="center";p.fillStyle="#fff6d8";p.shadowColor="#ff9a38";p.shadowBlur=20;
+ p.font="bold 67px DejaVu Sans, sans-serif";p.fillText(def.name.toUpperCase(),768,97,1170);
+ p.font="36px DejaVu Sans, sans-serif";p.fillText(goods[def.number-1],768,155,1440);
  const tex=new THREE5.CanvasTexture(c);tex.colorSpace=THREE5.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
 function decorateShop(ctx){
@@ -4006,8 +4015,8 @@ function buildStoreShell(ctx) {
   fascia.position.set(0, h - fasciaH / 2 + 0.08, frontZ + 0.04);
   fascia.castShadow = true;
   group.add(fascia);
-  const signW = Math.min(w - 0.3, 10.4);
-  const signH = 1.14;
+  const signW = w - .12;
+  const signH = 1.10;
   const signTex = boutiqueSign(def);
   const signMat = new THREE5.MeshBasicMaterial({map:signTex,toneMapped:false});
   const signBoard = new THREE5.Mesh(new THREE5.BoxGeometry(signW, signH, 0.16), [
@@ -4271,7 +4280,7 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
     normalScale: new THREE6.Vector2(0.4, 0.4),
     roughnessMap: mallFloorPbr.roughnessMap,
     vertexColors: true,
-    color: 0xf3ebdf,
+    color: 0xb0a7a5,
     roughness: 0.61,
     metalness: 0.02
   });
@@ -4282,7 +4291,7 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
   group.add(mallFloor);
   const runnerMat = new THREE6.MeshStandardMaterial({
     map: textures.terrazzo,
-    color: 0x597379,
+    color: 0x35434a,
     roughness: 0.29,
     metalness: 0.06
   });
@@ -4331,7 +4340,7 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
   group.add(plazaDisc);
   const plazaInnerDisc = new THREE6.Mesh(
     new THREE6.CircleGeometry(5.2, 48),
-    new THREE6.MeshStandardMaterial({ map: textures.terrazzo, color: 0x597379, roughness: 0.28, metalness: 0.1 })
+    new THREE6.MeshStandardMaterial({ map: textures.terrazzo, color: 0x35434a, roughness: 0.28, metalness: 0.1 })
   );
   plazaInnerDisc.rotation.x = -Math.PI / 2;
   plazaInnerDisc.position.set(0, 0.011, 0);
@@ -4633,7 +4642,7 @@ function buildWayfindingAndAmenities(group, collision, pottedTreeTemplate) {
     group.add(g);
     collision.addBox(sp.x, sp.z, 0.68, 0.68, "wayfinding_sign");
   }
-  const benchXs = [-68, -42, -21, 21, 42];
+  const benchXs = [-68, -42, -21, 15, 42];
   for (const bx of benchXs) {
     for (const bz of [-20.5, 20.5]) {
       buildSlattedBench(group, bx, bz);
@@ -8176,6 +8185,8 @@ function buildWinterAndConstruction(collision, textures) {
       const bm = sp.beacon.material;
       bm.emissiveIntensity = beaconPulse;
     }
+    snowPoints.visible=!(Math.abs(playerZ)<41 && playerX>-83 && playerX<55);
+    if(!snowPoints.visible)return;
     const attr = snowGeo.getAttribute("position");
     const arr = attr.array;
     const half = snowSpan * 0.5;
@@ -8702,7 +8713,13 @@ function cloneCharacterRig(template, appearance) {
     })
   );
   shadowDisc.rotation.x = -Math.PI / 2;
-  shadowDisc.position.y = 0.018;
+  const shade=new Float32Array(shadowDisc.geometry.attributes.position.count*4).fill(1);
+  for(let i=7;i<shade.length;i+=4)shade[i]=0;
+  shadowDisc.geometry.setAttribute("color",new THREE18.BufferAttribute(shade,4));
+  shadowDisc.material.vertexColors=true;
+  shadowDisc.scale.set(1.48,1.12,1);
+  shadowDisc.material.opacity=.62;
+  shadowDisc.position.y=.035;
   root.add(shadowDisc);
   root.add(model);
   const pelvis = model.getObjectByName("Pelvis") ?? null;
@@ -9392,10 +9409,10 @@ var MallNPCManager = class {
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         npc.yaw += diff * Math.min(1, dt * 8);
-        npc.walkPhase += dt * npc.speed * 4.4;
+        npc.walkPhase += dt * npc.speed * 3.92;
         if (animate) {
           const swing = Math.sin(npc.walkPhase);
-          const bob = Math.abs(Math.cos(npc.walkPhase)) * 0.038;
+          const bob = Math.abs(Math.cos(npc.walkPhase)) * 0.026;
           if (npc.rig.leftLeg) npc.rig.leftLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftLeg.rotation.x, swing * 0.52, lerpRate);
           if (npc.rig.rightLeg) npc.rig.rightLeg.rotation.x = THREE18.MathUtils.lerp(npc.rig.rightLeg.rotation.x, -swing * 0.52, lerpRate);
           if (npc.rig.leftArm) npc.rig.leftArm.rotation.x = THREE18.MathUtils.lerp(npc.rig.leftArm.rotation.x, -swing * 0.4, lerpRate);
@@ -11826,22 +11843,22 @@ async function initGame() {
   });
   const scene = new THREE22.Scene();
   scene.background = new THREE22.Color(13228520);
-  scene.fog = new THREE22.Fog(13228520, 220, 560);
+  scene.fog = new THREE22.Fog(0xacc2d8, 220, 560);
   const pmrem = new THREE22.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.39;
+  scene.environmentIntensity = 0.31;
   pmrem.dispose();
-  const hemiLight = new THREE22.HemisphereLight(0xd3e7ff, 0xb09b86, 0.81);
+  const hemiLight = new THREE22.HemisphereLight(0xc4dcff, 0x997154, 0.72);
   hemiLight.position.set(0, 60, 0);
   scene.add(hemiLight);
-  const sunLight = new THREE22.DirectionalLight(0xffebce, 2.52);
+  const sunLight = new THREE22.DirectionalLight(0xffd5a3, 2.78);
   sunLight.position.set(34, 48, 29);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
   sunLight.shadow.camera.near = 10;
   sunLight.shadow.camera.far = 165;
-  const shadowExtent = isTouch ? 32 : 40;
+  const shadowExtent = isTouch ? 28 : 34;
   sunLight.shadow.camera.left = -shadowExtent;
   sunLight.shadow.camera.right = shadowExtent;
   sunLight.shadow.camera.top = shadowExtent;
@@ -11850,7 +11867,7 @@ async function initGame() {
   sunLight.shadow.normalBias = 0.028;
   scene.add(sunLight);
   scene.add(sunLight.target);
-  const fillLight = new THREE22.DirectionalLight(0xb3d6ff, 0.38);
+  const fillLight = new THREE22.DirectionalLight(0x99caff, 0.58);
   fillLight.position.set(-34, 28, -26);
   scene.add(fillLight);
   const collision = new CollisionWorld();
@@ -12146,7 +12163,14 @@ async function initGame() {
       virtualJoystick.reset();
     }
   }
-  let refreshPeople;
+  let refreshPeople,refreshArcade,talk=true;
+  const chat=document.getElementById("btn-chat");
+  chat?.addEventListener("click",()=>{
+    talk=!talk;
+    chat.textContent=talk?"Talk on":"Talk off";
+    chat.setAttribute("aria-pressed",String(talk));
+    if(!talk)dialoguePanel?.close();
+  });
   cameraRig.obstacles=collision.colliders.filter(b=>b.tag?.includes("_wall_")||b.tag?.includes("_front_"));
   const viewBtn=document.getElementById("btn-view");
   viewBtn?.addEventListener("click",()=>{
@@ -12158,10 +12182,15 @@ async function initGame() {
   function enterMall() {
     if (state.screen === "playing") return;
     state.screen = "playing";
-    player.teleport(22.7,17.45,Math.PI);
-    cameraRig.setAngles(.12,.04,5.45);
-    shopArt();
-    import("./atelier.js").then(m=>{refreshPeople=m.atelier(player,npcManager)}).catch(e=>console.warn("Using base characters",e));
+    player.teleport(22.45,18.35,Math.PI);
+    cameraRig.setAngles(-.24,.037,4.7);
+    const people=import("./atelier.js?v=3");
+    const architecture=import("./arcade.js?v=3");
+    people.then(m=>{refreshPeople=m.atelier(player,npcManager)}).catch(e=>console.warn("Base character fallback",e));
+    shopArt((i,tex)=>{
+      if(i===4)people.then(m=>m.faces(tex)).catch(console.warn);
+      if(i===3)architecture.then(m=>{refreshArcade=m.arcade(stores,player,cameraRig,tex,artMaps)}).catch(console.warn);
+    });
     titleOverlay.classList.add("hidden");
     hudEl.classList.add("visible");
     audio.unlock();
@@ -12181,6 +12210,7 @@ async function initGame() {
     btnOverview.classList.remove("active");
     btnOverview.textContent = "Overview";
     const resolved = collision.resolveCircle(loc.x, loc.z, 0.38);
+    sunLight.shadow.needsUpdate=true;
     player.teleport(resolved.x, resolved.z, loc.yaw);
     detectCurrentZone(player.x, player.z);
     if(loc.id.startsWith("visit-")){
@@ -12274,6 +12304,14 @@ async function initGame() {
     if (npcManager) {
       npcManager.update(dt, player.x, player.z, cameraRig.distance<10 ? 25 : Math.max(58, cameraRig.getViewRadius() * 0.72));
     }
+    if(npcManager && cameraRig.distance<10){
+      const vx=Math.sin(cameraRig.yaw), vz=Math.cos(cameraRig.yaw);
+      for(const {rig} of npcManager.shoppers){
+        const x=rig.root.position.x-player.x,z=rig.root.position.z-player.z;
+        const along=x*vx+z*vz;
+        if(along>-1.9 && along<cameraRig.distance && Math.abs(x*vz-z*vx)<.79)rig.root.visible=false;
+      }
+    }
     zoneCuller.update(player.x, player.z, cameraRig.distance<10?64:cameraRig.getViewRadius());
     factory.update(dt);
     winterConstruction.update(dt, player.x, player.z);
@@ -12284,11 +12322,22 @@ async function initGame() {
     sunLight.target.position.set(player.x, 0, player.z);
     sunLight.target.updateMatrixWorld();
     cameraRig.update(dt, player.x, player.z, state.screen === "title");
+    const close=cameraRig.distance<10;
+    scene.fog.near=close?20:220;scene.fog.far=close?85:560;
+    const night=close && Math.abs(player.z)<42 && player.x>-83 && player.x<55;
+    const targetLight=night?1.28:2.78;
+    const extent=close ? 16 : shadowExtent;
+    const sc=sunLight.shadow.camera;
+    if(sc.right!==extent){
+      sc.left=sc.bottom=-extent;sc.right=sc.top=extent;sc.updateProjectionMatrix();sunLight.shadow.needsUpdate=true
+    }
+    sunLight.intensity+=(targetLight-sunLight.intensity)*Math.min(1,dt*4);
+    player.speedScale=night ? (isTouch ? .45 : .38) : (isTouch?1.45:1);
     if (dialoguePanel) {
       dialoguePanel.update(
         player.x,
         player.z,
-        state.screen === "playing" && !state.overviewMode && !state.menuOpen
+        talk && state.screen === "playing" && !state.overviewMode && !state.menuOpen
       );
     }
     state.player.x = Number(player.x.toFixed(2));
@@ -12362,7 +12411,7 @@ async function initGame() {
   let slowFrames = 0;
   let reducedShadows = false;
   function adaptResolution(rawDt) {
-    if (!reducedShadows && !document.hidden && rawDt > 0 && rawDt < 0.6) {
+    if (!reducedShadows && !document.hidden && rawDt > 0 && rawDt < 1.5) {
       slowFrames = rawDt > 0.034 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
       if (slowFrames >= 8) {
         reducedShadows = true;
@@ -12396,6 +12445,7 @@ async function initGame() {
     }
   }
   const timer = new THREE22.Timer();
+  let shadowFrame=0;
   function animate(time) {
     requestAnimationFrame(animate);
     timer.update(time);
@@ -12403,7 +12453,11 @@ async function initGame() {
     const dt = Math.min(rawDt, 0.1);
     adaptResolution(rawDt);
     stepSimulation(dt);
-    refreshPeople?.();
+    refreshPeople?.();refreshArcade?.();
+    // Reuse shadows only on slow frames. Teleports always request a new map.
+    const reuse=reducedShadows && !player.isMoving && state.screen==="playing" && !state.overviewMode;
+    sunLight.shadow.autoUpdate=!reuse;
+    if(!reuse||++shadowFrame%3===0) sunLight.shadow.needsUpdate=true;
     renderer.render(scene, cameraRig.camera);
   }
   detectCurrentZone(player.x, player.z);
