@@ -231,7 +231,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'3.2.1',d:'2026-12-20',tabs:[],items:[
+const update={v:'3.3.0',d:'2026-12-20',tabs:[],items:[
+ ['✨',['Meet Mira. Tap for a hint.','میرا با چهرهٔ تازه، برای راهنمایی لمسش کن','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
+ ['💬',['New reactions in quizzes and partner chat','واکنش‌های تازه در تمرین و چت پارتنر','Réactions dans les exercices et le chat','تفاعل في الاختبارات والدردشة','Phản hồi trong bài tập và trò chuyện','练习与聊天反馈','Reações nos testes e no chat','Reacciones en pruebas y chat','Test ve sohbet tepkileri']]
+]}
+const release321={v:'3.2.1',d:'2026-12-20',tabs:[],items:[
  ['⛶',['Full screen from Home','تمام‌صفحه از گوشهٔ صفحهٔ خانه','Plein écran depuis l’accueil','ملء الشاشة من الرئيسية','Toàn màn hình từ trang chủ','从首页进入全屏','Tela cheia no início','Pantalla completa desde Inicio','Ana sayfada tam ekran']],
  ['🏙️',['Moscow in the bottom menu','مسکو در نوار پایین','Moscou dans le menu','موسكو في القائمة','Moskva trên thanh dưới','底部菜单中的莫斯科','Moscou no menu','Moscú en el menú','Menüde Moskova']],
  ['⚙️',['Settings under Me','تنظیمات در بخش «من»','Réglages dans Moi','الإعدادات في حسابي','Cài đặt trong Tôi','我的设置','Configurações em Eu','Ajustes en Yo','Ayarlar Ben bölümünde']]
@@ -253,10 +257,10 @@ async function launch(){
     let html=await response.text()
     if(!html.includes('const APP_CHANGELOG=['))throw Error()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.2.1</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.3.0</button>'
     html=integrate(scene(html)).replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.2.1"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.3.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

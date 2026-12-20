@@ -1,6 +1,7 @@
+import {guide,wire} from './mira.js'
 // Adapt the bundled lesson template before its scripts start.
 export function scene(html){
-  return html
+  return wire(html)
     .replace(/<script id="rain-v3">[\s\S]*?<\/script>/,'')
     .replace(/<style id="mira-life">[\s\S]*?<\/body>/, '</body>')
     .replace(/<script id="eyes-feature">[\s\S]*?<\/script>/,()=>'<script>('+guide.toString()+')()</script>')
@@ -13,81 +14,6 @@ export function scene(html){
     .replace('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА</span><div class="guide-slot" data-mx></div>')
     .replace('</head>','<link rel="stylesheet" href="./scenery/scene.css"></head>')
     .replace('</body>',()=>'<script>('+atmosphere.toString()+')();('+roads.toString()+')()</script></body>')
-}
-
-function guide(){
-  const storage=parent.lessonStore
-  let off=storage.getItem('miraOff')==='1',hint,timeout
-  const root=document.createElement('button')
-  root.className='mira-guide'
-  root.type='button'
-  root.innerHTML=`<svg viewBox="0 0 96 96" aria-hidden="true">
-   <defs>
-    <linearGradient id="pearl" x2=".28" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#eef3ff"/><stop offset=".85" stop-color="#afbed8"/><stop offset="1" stop-color="#7082ae"/></linearGradient>
-    <radialGradient id="visor" cx=".35" cy=".2" r=".8"><stop stop-color="#294d77"/><stop offset=".63" stop-color="#0b1c39"/><stop offset="1" stop-color="#040d24"/></radialGradient>
-    <linearGradient id="ear" x2="0" y2="1"><stop stop-color="#ffe89a"/><stop offset=".6" stop-color="#dc9039"/><stop offset="1" stop-color="#82542a"/></linearGradient>
-   </defs>
-   <path fill="url(#pearl)" d="M25 86q2-23 23-22t23 22q-24 13-46 0"/>
-   <path stroke="#456087" stroke-width="4" d="M37 78q10 6 22 0"/>
-   <circle cx="48" cy="84" r="3" fill="#42e8f7"/>
-   <g class="mira-face">
-    <path d="M48 22V10" stroke="#afc7ea" stroke-width="4"/><circle cx="48" cy="9" r="5" fill="#8affef"/>
-    <rect x="3" y="39" width="90" height="22" rx="10" fill="url(#ear)"/>
-    <rect x="10" y="17" width="76" height="58" rx="25" fill="url(#pearl)"/>
-    <rect x="16" y="26" width="64" height="43" rx="19" fill="url(#visor)"/>
-    <path d="M23 39q6-13 36-9" fill="none" stroke="#d4ecff" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>
-    <g class="mira-gaze"><g class="mira-lids" fill="#8afffa"><rect x="30" y="39" width="9" height="15" rx="5"/><rect x="57" y="39" width="9" height="15" rx="5"/></g>
-    <path d="M43 56q5 5 10 0" fill="none" stroke="#86efff" stroke-width="2.5" stroke-linecap="round"/></g>
-   </g></svg>`
-  const tip=document.createElement('div')
-  tip.className='mira-tip'
-  tip.setAttribute('role','status')
-  tip.hidden=true
-  function close(){tip.hidden=true;root.setAttribute('aria-expanded','false');clearTimeout(timeout)}
-  function show(){
-    if(!tip.hidden)return close()
-    const fa=lang==='fa',home=root.closest('.nh'),info=home&&window.HMG()
-    let advice=''
-    if(info){
-      const count=info.ruleDue+info.lbDue
-      const minutes=Math.max(0,Math.ceil(info.goal-info.min))
-      if(count)advice=fa?count+' مورد برای مرور داری. از حلقهٔ مرور شروع کن.':count+' items due. Tap the review ring to start.'
-      else if(!info.placed)advice=fa?'اگه قبلاً روسی خوندی، تعیین سطح رو بزن. برای شروع از درس اول، دکمهٔ پخش رو بزن.':'Already know some Russian? Take the level test. To start from the first lesson, press play.'
-      else if(minutes)advice=fa?'تا هدف امروزت '+minutes+' دقیقه مونده. با دکمهٔ پخش درس بعدی رو باز کن.':minutes+' min left today. Press play for the next lesson.'
-      else advice=document.querySelector('.nh-ct small')?.textContent
-      if(!['en','fa'].includes(lang))advice=document.querySelector('.nh-ct')?.innerText
-    }else advice=hint?.()||document.querySelector('.fl-fb')?.innerText||document.querySelector('.fl-bub')?.innerText
-    if(!advice)return
-    tip.textContent=advice
-    tip.dir='auto'
-    document.body.append(tip)
-    tip.hidden=false
-    root.setAttribute('aria-expanded','true')
-    const r=root.getBoundingClientRect()
-    tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,r.left+r.width/2-tip.offsetWidth/2))+'px'
-    tip.style.top=(r.bottom+tip.offsetHeight+12<innerHeight?r.bottom+8:Math.max(8,r.top-tip.offsetHeight-8))+'px'
-    timeout=setTimeout(close,8500)
-  }
-  root.onclick=show
-  addEventListener('pointerdown',e=>{if(!root.contains(e.target)&&!tip.contains(e.target))close()},true)
-  addEventListener('keydown',e=>{if(e.key==='Escape')close()})
-  addEventListener('resize',close)
-  addEventListener('scroll',close,{passive:true})
-  function mountAll(){
-    close()
-    const slot=document.querySelector('.fl-mx[data-mx],.guide-slot[data-mx]')
-    if(!slot)return
-    slot.hidden=off
-    root.setAttribute('aria-label',lang==='fa'?'راهنمای میرا':'Mira · Help')
-    if(!off)slot.append(root)
-  }
-  const mood=k=>root.dataset.mood=k
-  window.MIRA_EYES={state:()=>({off}),mountAll,hint:f=>hint=f,mood,
-    react:k=>mood(['correct','finish','streak','recall-ok'].includes(k)?'happy':'thinking'),
-    collapse:value=>{off=!!value;storage.setItem('miraOff',off?'1':'0');mountAll()}}
-  const init=window.homeInit
-  window.homeInit=function(){const r=init?.apply(this,arguments);mountAll();return r}
-  addEventListener('load',mountAll)
 }
 
 function atmosphere(){
