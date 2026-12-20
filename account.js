@@ -1,0 +1,260 @@
+import config from './firebase-config.js'
+import {merge} from './merge.mjs'
+const $=id=>document.getElementById(id)
+const main=document.querySelector('main')
+let fa=localStorage.rusLang ? localStorage.rusLang==='fa' :
+  (localStorage.madiSetV1?.includes('"fa"')||navigator.language.startsWith('fa'))
+const t=(a,b)=>fa?a:b
+const text=(id,a,b)=>$(id).textContent=t(a,b)
+const message=(a,b)=>text('msg',a,b)
+let signup=false,auth,A,F,db,user,store,collection,frame,timer,unsub
+let online=false,busy=false,ready=false,changed=false,failed=false
+const keys=new Set(('madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
+const prefix=()=> 'rus3.'+user.uid+'.'
+const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
+const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
+const visible=new Map()
+function write(k,value,base){
+  try{store.setItem(prefix()+k,JSON.stringify({value,base}))}
+  catch(e){failed=true;status();throw e}
+}
+function save(k,v){
+  if(!user||!auth.currentUser||auth.currentUser.uid!==user.uid)return
+  const r=read(k)
+  const value=merge(k,visible.has(k)?visible.get(k):r.value,String(v),r.value)
+  visible.set(k,String(v))
+  if(value===r.value)return
+  write(k,value,keys.has(k)?r.base:value)
+  if(keys.has(k)) schedule()
+}
+window.lessonStore={
+  getItem:k=>{const v=read(k).value;visible.set(k,v);return v},
+  setItem:save
+}
+function labels(){
+  document.documentElement.lang=fa?'fa':'en'
+  document.documentElement.dir=fa?'rtl':'ltr'
+  text('language','English','فارسی')
+  text('title','حساب کاربری','Your account')
+  text('enter','ورود','Sign in')
+  text('join','ساخت حساب','Register')
+  text('mailLabel','ایمیل (شناسهٔ ورود)','Email (login ID)')
+  text('passLabel',signup?'رمز عبور (حداقل ۸ نویسه)':'رمز عبور',signup?'Password (8+ characters)':'Password')
+  text('remember','دستگاه شخصی است، برای استفادهٔ آفلاین وارد بمانم','Personal device · stay signed in for offline use')
+  text('reset','رمزم رو فراموش کردم','Forgot password?')
+  text('nameLabel','نام نمایشی و آواتار','Display name and avatar')
+  text('importLabel','پیشرفت قبلی این دستگاه متعلق به من است و به حسابم منتقل شود.','Merge my earlier lessons and settings on this device into my account.')
+  text('logout','خروج از حساب','Sign out')
+  text('back','بازگشت','Back')
+  text('sync','همگام‌سازی','Sync now')
+  text('save',frame?'ذخیره':'ادامه به برنامه',frame?'Save':'Continue')
+  $('submit').textContent=$(signup?'join':'enter').textContent
+  $('pass').autocomplete=signup?'new-password':'current-password'
+  $('pass').minLength=signup?8:1
+  $('enter').setAttribute('aria-pressed',!signup)
+  $('join').setAttribute('aria-pressed',signup)
+  $('reset').hidden=signup
+  if(!user)text('info','در نسخهٔ ۳.۰.۰ برای ادامه وارد شو. اگر قبلاً بدون حساب تمرین کردی، حساب بساز و پیشرفتت رو منتقل کن.','Sign in to continue with 3.0.0. If you practiced without an account, register to import your progress.')
+  else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
+}
+$('language').onclick=()=>{fa=!fa;localStorage.rusLang=fa?'fa':'en';labels();if(user)status()}
+for(const id of ['join','enter'])$(id).onclick=()=>{signup=id==='join';labels();$('msg').textContent=''}
+labels()
+function error(e){
+  const c=e.code||''
+  if(c.includes('email-already'))message('این ایمیل قبلاً ثبت شده. وارد شو.','Email already registered. Sign in instead.')
+  else if(c.includes('weak-password'))message('رمز قوی‌تری انتخاب کن.','Choose a stronger password.')
+  else if(c.includes('too-many'))message('کمی بعد دوباره تلاش کن.','Too many attempts. Try later.')
+  else if(c.includes('network')||!navigator.onLine)message('اتصال اینترنت رو بررسی کن.','Check your connection.')
+  else message('ورود انجام نشد. ایمیل و رمز رو بررسی کن.','Unable to sign in. Check your email and password.')
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault()
+  $('submit').disabled=true
+  message('در حال اتصال…','Connecting…')
+  try{
+    if(!$('trust').checked)sessionStorage.setItem('rus3.session','session');else sessionStorage.removeItem('rus3.session')
+    await A.setPersistence(auth,$('trust').checked?A.browserLocalPersistence:A.browserSessionPersistence)
+    const fn=signup?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword
+    await fn(auth,$('mail').value.trim(),$('pass').value)
+    $('pass').value=''
+  }catch(e){error(e)}
+  finally{$('submit').disabled=false}
+}
+$('reset').onclick=async()=>{
+  if(!$('mail').reportValidity())return
+  $('reset').disabled=true
+  try{
+    await A.sendPasswordResetEmail(auth,$('mail').value.trim())
+    message('اگر حسابی وجود داشته باشه، لینک بازیابی به ایمیلت ارسال می‌شه.','If the account exists, check your inbox for a reset link.')
+  }catch(e){error(e)}
+  finally{$('reset').disabled=false}
+}
+function status(){
+  if(!user)return
+  if(!ready){message('برای ورود اولیه، اتصال به سرور لازمه.','Connect to the server for first sign-in.');return}
+  const pending=dirty().length
+  if(failed)message('فضای دستگاه کافی نیست. قبل از بستن برنامه فضا آزاد کن.','Storage full. Free up space before closing.')
+  else if(!online)message('اتصال به سرور برقرار نیست. تغییرات روی دستگاه می‌مونن.','Server unavailable. Changes remain on this device.')
+  else if(busy||pending)message('در انتظار همگام‌سازی…','Sync pending…')
+  else message('همگام شد ✓','Synced ✓')
+  $('notice').hidden=!frame||!main.hidden||!(failed||changed||(!online&&pending))
+  text('notice',failed?'خطای ذخیره‌سازی':changed?'تغییرات جدید · بارگذاری مجدد':'آفلاین · تغییرات روی دستگاه',failed?'Storage error':changed?'New progress · Reload':'Offline · Saved locally')
+}
+$('notice').onclick=()=>changed&&!failed?location.reload():openProfile()
+function schedule(delay=4000){
+  clearTimeout(timer)
+  timer=setTimeout(flush,delay)
+}
+async function flush(){
+  if(!online||busy||!ready||!navigator.onLine)return
+  busy=true
+  status()
+  try{
+    for(const k of dirty()){
+      const {value,base}=read(k)
+      const ref=F.doc(collection,k)
+      const committed=await F.runTransaction(db,async tx=>{
+        const snap=await tx.get(ref)
+        const remote=snap.data()?.value??null
+        const result=merge(k,base,value,remote)
+        if(result!==remote)tx.set(ref,{value:result})
+        return result
+      })
+      const current=read(k)
+      apply(k,merge(k,value,current.value,committed),committed)
+    }
+  }catch(e){online=false;setTimeout(listen,30000)}
+  finally{busy=false;status();if(online&&dirty().length)schedule()}
+}
+function apply(k,value,base){
+  if(frame&&read(k).value!==value)changed=true
+  write(k,value,base)
+}
+function legacy(){
+  return !localStorage.getItem('rus3.claimed')&&[...keys].some(k=>k!=='profile'&&localStorage.getItem(k)!=null)
+}
+function openProfile(){
+  main.hidden=false
+  if(frame)frame.hidden=true
+  $('profile').hidden=false
+  $('emailView').textContent=user.email
+  const p=JSON.parse(read('profile').value||'{}')
+  $('nickname').value=p.name||''
+  $('avatar').value=p.avatar||'🦊'
+  $('claim').hidden=!legacy()
+  $('back').hidden=!frame
+  $('edit').hidden=!ready
+  labels();status()
+}
+window.openAccount=openProfile
+$('back').onclick=()=>{main.hidden=true;frame.hidden=false;status()}
+$('sync').onclick=()=>{if(!online)listen();else flush()}
+$('logout').onclick=async()=>{
+  if(busy||dirty().length||failed){message('قبل از خروج باید تغییرات همگام بشن.','Sync your changes before signing out.');return}
+  unsub?.()
+  if(frame)frame.remove()
+  clearTimeout(timer)
+  const key=prefix()
+  user=null
+  await A.signOut(auth)
+  for(const k of Object.keys(store))if(k.startsWith(key))store.removeItem(k)
+  location.reload()
+}
+$('edit').onsubmit=async e=>{
+  e.preventDefault()
+  const name=$('nickname').value.trim()
+  if(!name)return $('nickname').focus()
+  if(legacy()&&$('importData').checked){
+    if(!confirm(t('پیشرفت این دستگاه به این ایمیل منتقل بشه؟','Import this device’s progress into this account?')+'\n'+user.email))return
+    for(const k of keys){
+      if(k==='profile')continue
+      const old=localStorage.getItem(k)
+      if(old!==null)save(k,merge(k,null,old,read(k).value))
+    }
+    localStorage.setItem('rus3.claimed',user.uid)
+  }
+  if(legacy())store.setItem(prefix()+'skip','1')
+  save('profile',JSON.stringify({name,avatar:$('avatar').value}))
+  flush()
+  if(frame)$('back').click()
+  else launch()
+}
+function start(){
+  if(ready)return
+  ready=true
+  store.setItem(prefix()+'initialized','1')
+  if(!read('profile').value||(legacy()&&!store.getItem(prefix()+'skip')))openProfile()
+  else launch()
+}
+function listen(){
+  if(!user||auth.currentUser?.uid!==user.uid)return
+  unsub?.()
+  unsub=F.onSnapshot(collection,{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.fromCache){online=false;status();return}
+    online=true
+    for(const d of snap.docs){
+      if(!keys.has(d.id)||d.metadata.hasPendingWrites)continue
+      const remote=d.data().value,r=read(d.id)
+      if(remote===r.base)continue
+      apply(d.id,merge(d.id,r.base,r.value,remote),remote)
+    }
+    start();status()
+    if(dirty().length)schedule(500)
+  },()=>{online=false;status()})
+}
+const update={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
+ ['☁️',['Sign in to sync your progress','ورود و همگام‌سازی پیشرفت','Connexion et synchronisation','تسجيل الدخول ومزامنة التقدم','Đăng nhập để đồng bộ','登录同步学习进度','Entre para sincronizar','Inicia sesión para sincronizar','İlerlemeni eşitlemek için giriş yap']],
+ ['📲',['Import previous progress from your profile','انتقال پیشرفت قبلی در حساب کاربری','Importer les progrès dans le profil','استيراد التقدم من الملف الشخصي','Nhập tiến độ từ hồ sơ','从个人资料导入进度','Importe o progresso no perfil','Importa el progreso en tu perfil','Profilden ilerleme aktar']]
+]}
+async function launch(){
+  if(frame)return
+  try{
+    const response=await fetch('./lessons.txt')
+    if(!response.ok)throw Error()
+    let html=await response.text()
+    if(!html.includes('const APP_CHANGELOG=['))throw Error()
+    const label=t('حساب کاربری','Account')
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.0.0</button>'
+    html=html.replaceAll('localStorage.', 'parent.lessonStore.')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.0.0"')
+      .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
+      .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
+    frame=document.createElement('iframe')
+    frame.title='RUSYAZ'
+    frame.allow='fullscreen; microphone; autoplay'
+    document.body.append(frame)
+    const page=frame.contentDocument
+    page.open()
+    page.write(html)
+    page.close()
+    main.hidden=true
+    status()
+  }catch{message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
+}
+async function boot(){
+  if(!config)throw Error()
+  const root='https://www.gstatic.com/firebasejs/11.10.0/firebase-'
+  const [app,a,f]=await Promise.all(['app','auth','firestore'].map(k=>import(root+k+'.js')))
+  A=a;F=f
+  const project=app.initializeApp(config)
+  auth=A.getAuth(project);db=F.getFirestore(project)
+  A.onAuthStateChanged(auth,u=>{
+    if(user&&user.uid!==u?.uid)return location.reload()
+    if(!u){$('profile').hidden=true;$('login').hidden=false;$('msg').textContent='';return}
+    if(user)return
+    user=u
+    $('login').hidden=true
+    store=sessionStorage.getItem('rus3.session')==='session'?sessionStorage:localStorage
+    collection=F.collection(db,'users',u.uid,'progress')
+    openProfile()
+    if(store.getItem(prefix()+'initialized'))setTimeout(start,1500)
+    listen()
+  })
+}
+addEventListener('offline',()=>{online=false;status()})
+addEventListener('online',listen)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+boot().catch(()=>{message('سرویس حساب در دسترس نیست. اتصال رو بررسی کن.','Account service unavailable. Check your connection.');$('retry').hidden=false})
