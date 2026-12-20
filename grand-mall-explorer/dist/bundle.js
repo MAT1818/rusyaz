@@ -3812,7 +3812,7 @@ function productPanel(ctx,group,w,h,x,y,z,angle=0,index=ctx.def.number-1){
 }
 const artMaps=[];
 async function shopArt(receive){
- await Promise.allSettled(["market","gallery","cast","balcony","skin"].map(async(name,i)=>{
+ await Promise.allSettled(["market","gallery","cast","balcony","people"].map(async(name,i)=>{
   const url=new URL("assets/"+name+"-v1.webp",document.baseURI).href;
   let src=url;
   try{
@@ -12156,14 +12156,51 @@ async function initGame() {
     updateZoneUI("Snowy City Boulevard", "WINTER CAMPUS", "#3b6c8c");
   }
   function setLocationMenuOpen(open) {
+    if(open&&focusId)setFocus(null);
+    btnLocations.setAttribute("aria-expanded",String(open));
     state.menuOpen = open;
     locationModal.classList.toggle("open", open);
     btnLocations.classList.toggle("active", open);
     if (open) {
       virtualJoystick.reset();
-    }
+      player.keys.clear();
+      dialoguePanel?.close();
+      showPlaces();
+    }else btnLocations.focus({preventScroll:true});
   }
   let refreshPeople,refreshArcade,talk=true;
+  const portrait=document.querySelector("#portrait-view");
+  const subject=new THREE22.Vector3(),axis=new THREE22.Vector3();
+  let focusId=null;
+  function setFocus(id){
+    focusId=id;
+    portrait.textContent=id?"بازگشت به بازی ×":"نمای نزدیک فروشنده";
+    portrait.setAttribute("aria-pressed",String(!!id));
+    document.body.classList.toggle("seller-view",!!id);
+    player.group.visible=!id;
+    cameraRig.camera.near=id ? .065 : .5;
+    cameraRig.camera.updateProjectionMatrix();
+  }
+  portrait.onclick=()=>setFocus(focusId?null:dialoguePanel?.activeId);
+  window.addEventListener("keydown",e=>{if(e.key==="Escape"&&focusId)setFocus(null)});
+  function focusSeller(){
+    const id=dialoguePanel?.activeId;
+    const person=id && npcManager?.shopkeepers.slice(0,22).find(p=>p.storeId===id);
+    portrait.hidden=!person;
+    if(!focusId)return;
+    if(!person||focusId!==id||player.isMoving||state.menuOpen||state.overviewMode){setFocus(null);return}
+    const head=person.rig.head;
+    head.getWorldPosition(subject);
+    subject.y+=.104;
+    const camera=cameraRig.camera;
+    const yaw=person.baseYaw+head.rotation.y*.64;
+    const range=.73/Math.tan(camera.fov*Math.PI/360)*.5;
+    axis.set(Math.sin(yaw),0,Math.cos(yaw));
+    camera.position.copy(subject).addScaledVector(axis,range);
+    camera.position.y+=.061;
+    camera.lookAt(subject);
+    for(const npc of npcManager.shoppers)if(npc.rig.root.position.distanceToSquared(person.rig.root.position)<3)npc.rig.root.visible=false;
+  }
   const chat=document.getElementById("btn-chat");
   chat?.addEventListener("click",()=>{
     talk=!talk;
@@ -12174,6 +12211,7 @@ async function initGame() {
   cameraRig.obstacles=collision.colliders.filter(b=>b.tag?.includes("_wall_")||b.tag?.includes("_front_"));
   const viewBtn=document.getElementById("btn-view");
   viewBtn?.addEventListener("click",()=>{
+    if(focusId){setFocus(null);return}
     if(cameraRig.isOverview())btnOverview.click();
     const near=cameraRig.targetDistance<9;
     cameraRig.setAngles(cameraRig.yaw,near ? .92 : .04,near ? 22 : 5.45);
@@ -12184,7 +12222,7 @@ async function initGame() {
     state.screen = "playing";
     player.teleport(22.45,18.35,Math.PI);
     cameraRig.setAngles(-.24,.037,4.7);
-    const people=import("./atelier.js?v=3");
+    const people=import("./atelier.js?v=4");
     const architecture=import("./arcade.js?v=3");
     people.then(m=>{refreshPeople=m.atelier(player,npcManager)}).catch(e=>console.warn("Base character fallback",e));
     shopArt((i,tex)=>{
@@ -12233,32 +12271,84 @@ async function initGame() {
     const point=localToWorld(def,0,def.depth/2+2.25);
     LOCATION_LIST.push({id:"visit-"+def.id,label:def.name,subtitle:goods[def.number-1],group:"Магазины • Shops",...point,yaw:facingToRotationY(def.facing)+Math.PI});
   }
-  const groups = [
-    "Магазины • Shops",
-    "Shopping & Services",
-    "Campus & Industry",
-    "Iconic Landmarks"
-  ];
-  for (const grp of groups) {
-    const sec = document.createElement("div");
-    const title = document.createElement("div");
-    title.className = "loc-group-title";
-    title.textContent = grp;
-    sec.appendChild(title);
-    const grid = document.createElement("div");
-    grid.className = "loc-grid";
-    for (const loc of LOCATION_LIST.filter((l) => l.group === grp)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "loc-item-btn";
-      btn.dataset.locId = loc.id;
-      btn.innerHTML = `<span class="loc-item-name">${loc.label}</span><span class="loc-item-sub">${loc.subtitle}</span>`;
-      btn.addEventListener("click", () => teleportToArea(loc.id));
-      grid.appendChild(btn);
-    }
-    sec.appendChild(grid);
-    locationListContainer.appendChild(sec);
+function makeDirectory(root,places,go){
+ const labels=[
+ ["سوپرمارکت","supermarket groceries"],["نانوایی و شیرینی","bakery cake bread"],["قصابی","butcher meat"],["ماهی‌فروشی","fish seafood"],["میوه و سبزیجات","fruit vegetables"],["لبنیات","dairy cheese milk"],
+ ["پوشاک","clothing fashion"],["کفش","shoes footwear"],["داروخانه","pharmacy medicine"],["عطر و لوازم آرایشی","cosmetics perfume"],["لوازم الکترونیکی","electronics"],["موبایل","phone mobile"],
+ ["کتاب و لوازم تحریر","books bookstore stationery"],["لوازم خانه","household goods"],["مبلمان","furniture"],["ورزش","sports equipment"],["اسباب‌بازی","toys"],["حیوانات خانگی","pet shop"],["گل‌فروشی","flowers"],["کافه و رستوران","cafe restaurant coffee"],["نمایشگاه خودرو","cars auto showroom"],["ابزارفروشی","tools hardware"]
+ ];
+ const city=[
+ ["مرکز خرید","Торговый центр"],["خدمات دولتی","Госуслуги"],["کلانتری","Полиция"],["بیمارستان","Городская больница"],["دانشگاه","Университет"],["کارخانه خودرو","Автозавод"],["راه‌سازی","Дорожные работы"],
+ ["میدان بزرگ","Дворцовая площадь"],["کلیسای چندگنبدی","Многоглавый собор"],["قلعهٔ تاریخی","Крепость"],["سالن اپرا","Оперный театр"],["کلیسای کنار کانال","Храм у канала"],["کاخ فواره‌ها","Дворец фонтанов"],["موزهٔ هنر","Музей искусств"],["برج دانشگاه","Башня академии"],["کلیسای طلایی","Золотой собор"],["یادمان دلاوری","Памятник доблести"]
+ ];
+ const groups=[
+ ["همه","Все","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+ ["خوراکی و کافه","Еда","M4 3v6q3 4 6 0V3 M7 3v18 M19 21V3q-6 4-5 11h5"],
+ ["پوشاک و زیبایی","Стиль","M8 3l-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4q-4 5-8 0Z"],
+ ["خانه و سرگرمی","Дом и досуг","M2 11l10-9 10 9 M5 10v11h14V10 M10 21v-6h4v6"],
+ ["فناوری و خودرو","Техника","M3 4h18v13H3z M8 21h8 M12 17v4"],
+ ["شهر و خدمات","Город","M3 21h18 M5 21V9h6v12 M11 21V3h8v18 M15 7h1 M15 11h1 M15 15h1"],
+ ["دیدنی‌ها","Достопримечательности","M2 8l10-6 10 6H2 M5 11v7 M12 11v7 M19 11v7 M2 21h20"]
+ ];
+ const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+ const norm=x=>x.toLowerCase().replaceAll("ё","е").replaceAll("ي","ی").replaceAll("ك","ک").replace(/[\s\u200c\u064e-\u0654-]/g,"");
+ const items=[];let n=0,s=0;
+ for(const p of places){
+   if(p.id==="hardware"||p.id==="showroom")continue;
+   const shop=p.id.startsWith("visit-"),idx=shop?s++:n++;
+   const [fa,extra]=(shop?labels:city)[idx];
+   const category=shop?[1,1,1,1,1,1,2,2,5,2,4,4,3,3,3,3,3,3,3,1,4,4][idx]:idx<7?5:6;
+   const image=shop?(idx<12?"market":"gallery"):idx===0?"dusk":"city";
+   const cell=shop?idx%12:idx-1,cols=shop?3:4;
+   const background='url("assets/'+image+'-v1.webp") '+(image==='dusk'?'75% center / cover':100*(cell%cols)/(cols-1)+'% '+100*Math.floor(cell/cols)/3+'% / '+(cols*100)+'% 400%');
+   const ru=shop?p.label:extra;
+   items.push({id:p.id,fa,ru,category,background,search:norm([p.label,p.subtitle,fa,extra,p.id,...groups[category].slice(0,2)].join(" "))});
+ }
+ const nav=root.querySelector(".dir-nav"),list=root.querySelector(".dir-list"),input=root.querySelector("input"),status=root.querySelector(".dir-count");
+ let active=0,loaded=false;
+ const tabs=groups.map(([fa,ru,path],i)=>{
+  const button=document.createElement("button");
+  button.innerHTML=icon(path)+'<span>'+fa+'</span><small>'+items.filter(it=>!i||it.category===i).length+'</small>';
+  button.title=ru;
+  button.onclick=()=>{active=i;input.value="";draw();button.scrollIntoView({block:"nearest",inline:"nearest"})};
+  nav.append(button);return button;
+ });
+ function draw(){
+  const q=norm(input.value);
+  const hits=items.filter(it=>q?it.search.includes(q):!active||it.category===active);
+  tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String((q?0:active)===i)));
+  status.textContent=hits.length.toLocaleString("fa-IR")+" مقصد";
+  list.replaceChildren();list.scrollTop=0;
+  if(!hits.length){list.innerHTML='<p class="dir-empty">مقصدی پیدا نشد. اسم کوتاه‌تری بنویس.</p>';return}
+  for(let i=1;i<groups.length;i++){
+   const group=hits.filter(it=>it.category===i);
+   if(!group.length)continue;
+   const title=document.createElement("h3");title.innerHTML=groups[i][0]+" <span lang=ru>"+groups[i][1]+"</span>";list.append(title);
+   for(const it of group){
+    const b=document.createElement("button");b.className="dir-place";b.dataset.locId=it.id;
+    b.innerHTML='<span class="dir-thumb"></span><span class="dir-info"><b>'+it.fa+'</b><span lang="ru" dir="ltr">'+it.ru+'</span></span>'+icon('M19 12H5m6-6-6 6 6 6');
+    b.firstChild.style.background=it.background;
+    b.onclick=()=>go(it.id);list.append(b)
+   }
   }
+ }
+ input.oninput=draw;
+ root.addEventListener("keydown",e=>{
+  if(e.key==="Escape")return;
+  e.stopPropagation();
+  if(e.key==="Enter"&&e.target===input){e.preventDefault();list.querySelector("button")?.click()}
+  if(e.key==="Tab"){
+    const focus=root.querySelectorAll("button,input"),first=focus[0],last=focus[focus.length-1];
+    if(e.shiftKey&&e.target===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&e.target===last){e.preventDefault();first.focus()}
+  }
+ });
+ return ()=>{
+  if(!loaded||input.value){input.value="";draw();loaded=true}
+  root.querySelector("#btn-close-locations").focus({preventScroll:true});
+ };
+}
+  const showPlaces=makeDirectory(locationModal,LOCATION_LIST,teleportToArea);
   btnLocations.addEventListener("click", () => {
     setLocationMenuOpen(!state.menuOpen);
   });
@@ -12340,6 +12430,7 @@ async function initGame() {
         talk && state.screen === "playing" && !state.overviewMode && !state.menuOpen
       );
     }
+    focusSeller();
     state.player.x = Number(player.x.toFixed(2));
     state.player.y = 0;
     state.player.z = Number(player.z.toFixed(2));
@@ -12450,10 +12541,11 @@ async function initGame() {
     requestAnimationFrame(animate);
     timer.update(time);
     const rawDt = timer.getDelta();
+    if(state.menuOpen)return;
     const dt = Math.min(rawDt, 0.1);
     adaptResolution(rawDt);
     stepSimulation(dt);
-    refreshPeople?.();refreshArcade?.();
+    refreshPeople?.(dt,dialoguePanel?.speaker==="npc"?dialoguePanel.activeId:null);refreshArcade?.();
     // Reuse shadows only on slow frames. Teleports always request a new map.
     const reuse=reducedShadows && !player.isMoving && state.screen==="playing" && !state.overviewMode;
     sunLight.shadow.autoUpdate=!reuse;

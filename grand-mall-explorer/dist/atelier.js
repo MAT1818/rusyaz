@@ -3,7 +3,7 @@ import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
 // One batch for each moving joint. Shared across all nearby people of the same style.
 const fabric = new T.MeshStandardMaterial({vertexColors:true,roughness:.72});
-const complexion=new T.MeshStandardMaterial({color:0xe9a782,roughness:.72});
+const complexion=new T.MeshBasicMaterial({color:0xe9a782,vertexColors:true,toneMapped:false});
 export function faces(map){complexion.map=map;complexion.color.set(0xffffff);complexion.needsUpdate=true}
 const templates = new Map();
 function pattern(style){
@@ -12,7 +12,7 @@ function pattern(style){
  const hero=style===0, uniform=style>0&&style<=3, bun=style===1||style===3||style===6;
  const ink=0x21182a,cream=0xfff4e3,blue=0x233663, gold=0xe7ad64;
  const skin=[0xf1ad82,0xffbb95,0xb87149,0xf6b997,0xd78e64,0xe5a77d,0xc17b55][style];
- const hair=[0x38211d,0x552619,0x241919,0x903d21,0x281917,0x875332,0x2a1815][style];
+ const hair=[0x38211d,0x4a2e22,0x241919,0x903d21,0x281917,0x875332,0x2a1815][style];
  const shirt=[cream,cream,0xe9efff,0x77ae9f,0x2d594d,0x7d4232,0x394659,0x405b8a,0xd39844,0x784c71,0x4c3738,0x526848,0x917d69][variant];
  const pants=hero?0x243b51:0x192331;
  const parts={};
@@ -33,57 +33,131 @@ function pattern(style){
   paint(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),10,r,5,false),c,0,0,0);
  }
  function batch(name){parts[name]=mergeGeometries(pieces);pieces=[]}
- // Continuous jaw, cheeks, recessed orbits and bridge. UVs follow the cheek arc.
- const type=hero?0:bun?(style===1?1:3):style===2||style===4?2:0;
- const chin=.042;
- const outline=[[.036,.025,.066],[.056,.058,.081],[.087,.078,.09],[.127,.09,.099],[.161,.094,.1],[.191,.094,.101],[.231,.093,.092],[.267,.067,.067],[.285,.004,.012]];
- const head=new T.PlaneGeometry(1,1,32,28),pos=head.attributes.position,uv=head.attributes.uv;
+ // Map each portrait to a contoured face. The outer cheeks blend into the skin
+ // tone instead of extending the portrait texture around the ears and neck.
+ const type=[0,1,2,3,4,5,6,7,8,2,0,3,4][variant];
+ const female=[1,3,6,7].includes(type);
+ const baseSkin=[0xdca489,0xf2bb98,0x985e3e,0xeeb897,0xbe805b,0xe6b494,0x8e5139,0xe5ae91,0xdeac8c][type];
+ const outline=[[.029,.009,.041],[.035,.037,.081],[.048,.052,.09],[.069,.069,.094],[.098,.080,.098],[.127,.091,.099],[.15,.095,.098],[.176,.094,.103],[.207,.094,.098],[.236,.091,.082],[.26,.072,.062],[.281,.019,.016],[.286,.001,.001]];
+ const eyeY=[.158,.157,.157,.156,.159,.156,.151,.154,.155][type];
+ const lipY=[.079,.077,.077,.078,.079,.08,.079,.076,.076][type];
+ const head=new T.PlaneGeometry(1,1,64,56),pos=head.attributes.position,uv=head.attributes.uv;
+ const blink=new Float32Array(pos.count*3),speak=new Float32Array(pos.count*3),colors=new Float32Array(3*pos.count);
  const bell=(a,w)=>Math.exp(-a*a/(w*w));
+ const tone=new T.Color(baseSkin);
  for(let j=0;j<pos.count;j++){
-  const t=uv.getX(j),v=uv.getY(j),a=(t-.5)*Math.PI*2,y=.036+.249*v;
+  const t=uv.getX(j),v=uv.getY(j),a=(t-.5)*Math.PI*2,y=.029+.257*v;
   const n=Math.max(1,outline.findIndex(q=>q[0]>=y-.0001)),lo=outline[n-1],hi=outline[n],f=(y-lo[0])/(hi[0]-lo[0]);
-  const x=(lo[1]*(1-f)+hi[1]*f)*Math.sin(a),z=(lo[2]*(1-f)+hi[2]*f)*Math.cos(a);
-  const nose=.029*bell(x,.014)*bell(y-.113,.028)+.013*bell(x,.011)*bell(y-.14,.043);
-  const eyes=.009*bell(Math.abs(x)-.037,.019)*bell(y-.158,.014);
-  const lips=.006*bell(x,.034)*bell(y-.081,.009);
-  pos.setXYZ(j,x,y,z+(z>0?nose-eyes+lips+.012*bell(y-.06,.04):0));
-  const u=T.MathUtils.clamp(.5+a*.54,.008,.992),h=T.MathUtils.clamp((y-chin)/.158,.006,.994);
-  uv.setXY(j,(type%2+u)*.5,(1-Math.floor(type/2)+h)*.5)
+  const x=(lo[1]*(1-f)+hi[1]*f)*Math.sin(a)*(female ? .943 : 1)*(female&&y<.113 ? .91+.09*y/.113:1);
+  const ax=Math.abs(x),front=Math.max(0,Math.cos(a));
+  const z=(lo[2]*(1-f)+hi[2]*f)*Math.cos(a);
+  const bridge=.015*bell(x,.012)*bell(y-.140,.034);
+  const nose=(female ? .021:.025)*bell(x,.012)*bell(y-.114,.015)+.009*bell(ax-.011,.008)*bell(y-.11,.008);
+  const cheek=.011*bell(ax-.044,.027)*bell(y-.129,.023);
+  const orbit=bell(ax-.037,.023)*bell(y-eyeY,.013);
+  const brow=.005*bell(ax-.034,.023)*bell(y-.178,.009);
+  const mouth=bell(x,.027)*bell(y-lipY,.016);
+  const jaw=.008*bell(y-.051,.016)*bell(x,.03);
+  pos.setXYZ(j,x,y,z+front*(bridge+nose+cheek-orbit*.006+brow+mouth*.006+jaw));
+  const u=T.MathUtils.clamp(.50+a*.57,.013,.987);
+  const coord=(y-lipY)*6.81+.224;
+  const h=T.MathUtils.clamp(coord>.89 ? .89+.10*Math.tanh((coord-.89)*7):coord,.009,.991);
+  uv.setXY(j,(type%3+u)/3,(2-Math.floor(type/3)+h)/3);
+  const shade=(.53+.47*front)*(.87+.13*Math.cos(a+.45))*(1-.18*bell(y-.038,.02)-.15*bell(y-.21,.026)+.09*bell(y-.14,.063));
+  colors.set([shade,shade,shade],3*j);
+  const eyelid=bell(ax-.036,.022)*bell(y-eyeY,.019)*front;
+  blink[j*3+1]=-(y-eyeY+.002)*eyelid*1.12;
+  speak[j*3+1]=-.007*front*bell(x,.034)*bell(y-lipY+.011,.016);
+  speak[j*3+2]=.003*mouth*front;
  }
+ head.setAttribute("color",new T.BufferAttribute(colors,3));
+ head.morphTargetsRelative=true;
+ head.morphAttributes.position=[new T.BufferAttribute(blink,3),new T.BufferAttribute(speak,3)];
  head.computeVertexNormals();parts.Face=head;
- oval(skin,0,.022,0,.059,.089,.059);
+ form(tone.clone().multiplyScalar(.64),0,0,-.013,.92,[[.064,-.048],[.047,.001],[.045,.04],[.059,.077]]);
  for(const side of [-1,1]){
-  oval(skin,.091*side,.138,-.001,.014,.026,.016);
-  oval(hair,.089*side,.196,-.005,.012,.05,.043,side*.12)
+  oval(tone.clone().multiplyScalar(.74),.087*side,.135,-.004,.013,.029,.016,side*.1);
+  oval(tone.clone().multiplyScalar(.62),.1*side,.136,.001,.004,.016,.009);
+  oval(hair,.089*side,.187,-.004,.009,.042,.035,side*.13);
+  if(female)oval(gold,.096*side,.109,.003,.005,.006,.005);
  }
- // Combed hair cap with a tapered nape and individually swept locks.
- const cap=new T.SphereGeometry(1,28,18);
- const p=cap.attributes.position;
+ // Tapered ribbons swept back from an asymmetric part. The dark underlayer
+ // keeps the fine highlights continuous in profile.
+ const long=female&&!bun;
+ const cap=new T.PlaneGeometry(1,1,80,20),p=cap.attributes.position;
+ function curl(a,l){
+  const front=(1+Math.cos(a))*.5,edge=long ? .006 : .081;
+  const base=edge+(.214-edge)*Math.pow(front,1.18)+.005*Math.sin(a*4+type)*front+.004*Math.sin(a*9+1);
+  const ang=a+Math.sin(l*Math.PI)*(.25+.035*Math.sin(a*5));
+  const lat=l*Math.PI/2;
+  const rad=(.105+.002*Math.cos(a*11+3*l)+.006*Math.sin(l*Math.PI))*Math.cos(lat);
+  return new T.Vector3(rad*Math.sin(ang),base+(.288-base)*Math.sin(lat),rad*1.14*Math.cos(ang)-.016)
+ }
  for(let j=0;j<p.count;j++){
-  const x=p.getX(j),y=p.getY(j),z=p.getZ(j),l=.5*(y+1),angle=Math.atan2(x,z);
-  const base=.096+.127*Math.pow(Math.max(0,(Math.cos(angle)+1)*.5),2);
-  const ripple=.004*Math.sin(30*angle+l*6)+.003*Math.cos(23*angle-8*l);
-  const rad=Math.sqrt(Math.max(0,1-l*l))*(.107+ripple);
-  p.setXYZ(j,Math.sin(angle)*rad,base+(.297-base)*l,Math.cos(angle)*rad*1.12-.015)
+   const v=curl(cap.attributes.uv.getX(j)*Math.PI*2,cap.attributes.uv.getY(j));
+   p.setXYZ(j,v.x,v.y,v.z)
  }
- cap.computeVertexNormals();paint(cap,hair,0,0,0);
- for(let i=0;i<24;i++){
-  const a=i*2.3999,side=Math.sin(a),z=Math.cos(a);
-  const lock=new T.Color(hair).multiplyScalar(.68+(i%6)*.16);
-  oval(lock,.079*side,.24+.022*z+.008*Math.cos(3*a),.075*z-.012,.023,.058,.029,bun?-.65*side:.9+.27*side,-.58*z,10)
+ cap.computeVertexNormals();
+ paint(cap,new T.Color(hair).multiplyScalar(.57),0,0,0);
+ const streak=new T.PlaneGeometry(1,1,144,14),aPos=streak.attributes.position;
+ for(let j=0;j<aPos.count;j++){
+  const t=streak.attributes.uv.getX(j),l=streak.attributes.uv.getY(j);
+  const a=t*Math.PI*2;
+  const v=curl(a,l);
+  const r=1.008+.032*(j%145%2)+.012*Math.sin(a*35-l*3);
+  aPos.setXYZ(j,r*v.x,v.y+.003*Math.sin(33*a)*(1-l),r*v.z)
  }
- if(bun){oval(hair,0,.279,-.107,.065,.063,.071);oval(gold,0,.256,-.081,.058,.012,.056)}
- else for(let j=0;j<13;j++){
-  const a=(j-6)*.012;
-  oval(hair,a,.248-.18*a,.081,.015,.047,.021,-.99+a*2,.24)
+ streak.computeVertexNormals();paint(streak,hair,0,0,0);
+ const shades=streak.attributes.color;
+ for(let j=0;j<shades.count;j++){
+  const t=j%145,l=streak.attributes.uv.getY(j);
+  const c=new T.Color(hair).multiplyScalar((.54+.35*Math.cos(t*9.3)+.24*Math.sin(t*5.2))*(1+.62*Math.sin(l*3.14)));
+  shades.setXYZ(j,c.r,c.g,c.b)
+ }
+ if(bun){
+   oval(hair,0,.289,-.10,.066,.059,.067);
+   for(let j=0;j<11;j++)oval(new T.Color(hair).multiplyScalar(.58+j*.06),.039*Math.sin(j*2.4),.296+.025*Math.cos(j*2.4),-.117,.022,.041,.039,j*.42);
+   for(const side of [-1,1]){
+    for(let i=0;i<4;i++){
+     const x=side*(.077+i*.003);
+     seam(new T.Color(hair).multiplyScalar(.6+.2*i),.0017,[x*.63,.244,.092],[x,.211,.075],[x*.98,.155,.066],[x*1.1,.11+.008*i,.054]);
+    }
+   }
+ }else if(!long){
+   for(let j=0;j<17;j++){
+    const x=(j-8)*.009;
+    const curve=new T.CatmullRomCurve3([new T.Vector3(x*.79,.272,.028),new T.Vector3(x,.253,.086),new T.Vector3(x+.015,.224+.01*Math.sin(j*.55),.102),new T.Vector3(x+.028,.207+.011*Math.sin(j*.55),.098)]);
+    const lock=new T.TubeGeometry(curve,8,.01,5,false);
+    const attr=lock.attributes.position;
+    for(let i=0;i<attr.count;i++){
+     const t=Math.floor(i/6)/8,c=curve.getPointAt(t);
+     const v=new T.Vector3().fromBufferAttribute(attr,i).lerp(c,t*t);
+     attr.setXYZ(i,v.x,v.y,v.z);
+    }
+    paint(lock,new T.Color(hair).multiplyScalar(.7+(j%5)*.11),0,0,0);
+   }
  }
  batch("HeadPivot");
- form(shirt,0,0,0,.67,[[0,-.046],[.167,-.045],[.171,-.02],[.191,.012],[.18,.03],[.193,.047],[.176,.105],[.168,.147],[.171,.177],[.197,.29],[.201,.35],[.206,.405],[.164,.454],[.078,.481],[0,.483]]);
+ form(shirt,0,0,0,.67,[[0,-.046],[.167,-.045],[.171,-.02],[.191,.012],[.18,.03],[.193,.047],[.176,.105],[.168,.147],[.171,.177],[.197,.29],[.201,.35],[.207,.392],[.184,.426],[.136,.456],[.078,.481],[0,.483]]);
  oval(pants,0,-.044,0,.18,.093,.119);
  if(uniform){
-  form(blue,0,0,.009,.717,[[.202,-.124],[.21,.016],[.19,.166],[.205,.327],[.19,.342]]);
-  for(const s of [-1,1]) oval(blue,s*.123,.378,.1,.025,.104,.022,s*-.17);
-  oval(cream,-.075,.28,.149,.046,.018,.006);
+  for(const s of [-1,1]){
+
+    const collar=new T.BufferGeometry();
+    collar.setAttribute('position',new T.Float32BufferAttribute([s*.006,.454,.113,s*.054,.502,.047,s*.102,.466,.069,s*.084,.404,.119],3));
+    collar.setIndex(s>0?[0,3,2,2,1,0]:[0,1,2,2,3,0]);
+    collar.setAttribute('uv',new T.BufferAttribute(new Float32Array(8),2));collar.computeVertexNormals();
+    paint(collar,0xf5ebd7,0,0,0);
+    seam(0xc2b6a4,.0016,[s*.006,.454,.114],[s*.047,.428,.117],[s*.084,.404,.121]);
+  }
+  for(let i=0;i<3;i++)oval(0x88755e,0,.423-i*.035,.143,.005,.005,.003);
+  form(blue,0,0,.009,.717,[[.202,-.124],[.21,.016],[.19,.166],[.211,.327],[.19,.342]]);
+  for(const s of [-1,1]){
+    seam(blue,.018,[s*.113,.321,.135],[s*.136,.407,.111],[s*.137,.458,.046],[s*.13,.456,-.068]);
+    oval(gold,s*.116,.326,.153,.008,.008,.004)
+  }
+  paint(new T.BoxGeometry(.091,.036,.006),gold,-.066,.281,.154);
+  for(let i=0;i<2;i++)paint(new T.BoxGeometry(.057-i*.024,.003,.003),blue,-.066,.286-i*.011,.158);
   seam(gold,.004,[-.09,.12,.133],[0,.116,.153],[.09,.12,.133]);
  }else{
   oval(shirt,0,.435,-.074,.19,.085,.136);
@@ -124,13 +198,22 @@ function pattern(style){
  templates.set(variant,parts);return parts;
 }
 function dress(root,style){
+ let face;
  const parts=pattern(style), swap=[],knees=[],elbows=[];
  for(const [name,geo] of Object.entries(parts)){
   const knee=name.endsWith('Knee');
   const elbow=name.endsWith('Elbow');
   const joint=root.getObjectByName(elbow?name.replace('Elbow','ArmPivot'):name==='Face'?'HeadPivot':knee?name.replace('Knee','LegPivot'):name);
   if(!joint)continue;
+  if(name.endsWith("ArmPivot")){
+    joint.position.x*=.855;
+    joint.position.y-=.043;
+    joint.scale.set(.84,1,.84)
+  }
+  if(name==="Torso"&&[1,3,6,7,11].includes(style))joint.scale.x=.89;
+  if(name==="HeadPivot"&&[1,3,6,7,11].includes(style))joint.scale.x=1.145;
   const mesh=new T.Mesh(geo,name==='Face'?complexion:fabric);
+  if(name==="Face")face=mesh;
   mesh.receiveShadow=true;mesh.castShadow=style===0;
   if(elbow){
    mesh.position.y=-.26;elbows.push([mesh,joint]);
@@ -145,9 +228,15 @@ function dress(root,style){
  const hips=root.getObjectByName('Hips'); if(hips)swap.push(hips);
  for(const m of swap)m.visible=false;
  const arms=['Left','Right'].map(n=>root.getObjectByName(n+'ArmPivot'));
- let previous=[0,0],phase=0;
- return ()=>{
-  phase+=.05;
+ let previous=[0,0],phase=Math.random()*3,blinkAt=phase+1.4+Math.random()*2;
+ return (dt,talking)=>{
+  phase+=dt;
+  if(face){
+   if(phase>blinkAt+.16)blinkAt=phase+2.6+Math.random()*3.4;
+   face.morphTargetInfluences[0]=Math.exp(-(((phase-blinkAt)/.058)**2));
+   const target=talking ? .55+.26*Math.sin(phase*18)+.16*Math.sin(phase*34):0;
+   face.morphTargetInfluences[1]+=Math.min(1,dt*22)*(target-face.morphTargetInfluences[1]);
+  }
   for(const [forearm,shoulder] of elbows){
     const bend=.105+Math.max(0,-shoulder.rotation.x)*.46;
     forearm.rotation.x+=( -bend-forearm.rotation.x)*.34
@@ -166,18 +255,18 @@ export function atelier(player,manager){
  const people=manager?[...manager.shopkeepers.slice(0,22),...manager.shoppers]:[];
  const moving=new Map();
  let frame=0;
- return function(){
-  updateHero();
+ return function(dt,speaker){
+  updateHero(dt,false);
   if(frame++%2===0){
    let budget=1;
    for(const [i,p] of people.entries()){
     const root=p.rig.root;
     if(!root.visible || moving.has(root)||root.position.distanceToSquared(player.group.position)>144)continue;
 
-    moving.set(root,dress(root,i<22?1+i%3:4+i%9));
+    moving.set(root,{update:dress(root,i<22?1+i%3:4+i%9),id:p.storeId});
     if(!--budget)break;
    }
   }
-  for(const [root,update] of moving)if(root.visible)update();
+  for(const [root,{update,id}] of moving)if(root.visible)update(dt,!!speaker && speaker===id);
  };
 }
