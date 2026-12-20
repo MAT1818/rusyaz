@@ -8,7 +8,7 @@ const t=(a,b)=>fa?a:b
 const text=(id,a,b)=>$(id).textContent=t(a,b)
 const message=(a,b)=>text('msg',a,b)
 let signup=false,auth,A,F,db,user,store,collection,frame,timer,unsub
-let online=false,busy=false,ready=false,changed=false,failed=false
+let loading=false,online=false,busy=false,ready=false,changed=false,failed=false
 const keys=new Set(('madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
 const prefix=()=> 'rus3.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
@@ -92,6 +92,7 @@ $('reset').onclick=async()=>{
 }
 function status(){
   if(!user)return
+  if(loading){message("در حال باز کردن درس‌ها…","Loading lessons…");return}
   if(!ready){message('برای ورود اولیه، اتصال به سرور لازمه.','Connect to the server for first sign-in.');return}
   const pending=dirty().length
   if(failed)message('فضای دستگاه کافی نیست. قبل از بستن برنامه فضا آزاد کن.','Storage full. Free up space before closing.')
@@ -181,7 +182,7 @@ $('edit').onsubmit=async e=>{
   else launch()
 }
 function start(){
-  if(ready)return
+  if(ready||!user)return
   ready=true
   store.setItem(prefix()+'initialized','1')
   if(!read('profile').value||(legacy()&&!store.getItem(prefix()+'skip')))openProfile()
@@ -208,7 +209,11 @@ const update={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
  ['📲',['Import previous progress from your profile','انتقال پیشرفت قبلی در حساب کاربری','Importer les progrès dans le profil','استيراد التقدم من الملف الشخصي','Nhập tiến độ từ hồ sơ','从个人资料导入进度','Importe o progresso no perfil','Importa el progreso en tu perfil','Profilden ilerleme aktar']]
 ]}
 async function launch(){
-  if(frame)return
+  if(frame||loading||!user)return
+  loading=true
+  $('save').disabled=true
+  $('logout').disabled=true
+  status()
   try{
     const response=await fetch('./lessons.txt')
     if(!response.ok)throw Error()
@@ -230,12 +235,14 @@ async function launch(){
     page.write(html)
     page.close()
     main.hidden=true
+    loading=false
     status()
-  }catch{message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
+  }catch{loading=false;message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
+  finally{$('save').disabled=false;$('logout').disabled=false}
 }
 async function boot(){
   if(!config)throw Error()
-  const root='https://www.gstatic.com/firebasejs/11.10.0/firebase-'
+  const root='./sdk/firebase-'
   const [app,a,f]=await Promise.all(['app','auth','firestore'].map(k=>import(root+k+'.js')))
   A=a;F=f
   const project=app.initializeApp(config)
