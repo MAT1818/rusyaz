@@ -1,9 +1,6 @@
 const dayKey=ms=>new Date(ms+10800000).toISOString().slice(0,10)
 export function activity({user,auth,A,F,db,store}){
-  const key='rus3.'+user.uid+'.metrics'
-  const allowed=()=>user.uid===auth.currentUser?.uid&&store.getItem(key)==='yes'
-  const opt=document.getElementById('metrics')
-  opt.checked=allowed()
+  const allowed=()=>user.uid===auth.currentUser?.uid
   let visit=1,seconds=0,mall=0,lessons=0,last=performance.now(),started=false
   const phone=matchMedia('(max-width:760px)').matches
   function elapsed(){
@@ -16,11 +13,13 @@ export function activity({user,auth,A,F,db,store}){
     const day=dayKey(Date.now()),uid=user.uid
     const inc=F.increment
     const data={day,uid,seen:F.serverTimestamp(),visits:inc(visit),phone:inc(phone?visit:0),desktop:inc(phone?0:visit),seconds:inc(Math.floor(seconds)),mall:inc(mall),lessons:inc(lessons)}
+    const batch=[visit,Math.floor(seconds),mall,lessons]
     visit=0;seconds%=1;mall=lessons=0
-    F.setDoc(F.doc(db,'activity',uid+'_'+day),data,{merge:true}).catch(()=>{})
+    F.setDoc(F.doc(db,'activity',uid+'_'+day),data,{merge:true}).catch(()=>{visit+=batch[0];seconds+=batch[1];mall+=batch[2];lessons+=batch[3]})
   }
   function resume(){last=performance.now();started=!document.hidden;report()}
-  opt.onchange=()=>{store.setItem(key,opt.checked?'yes':'no');seconds=lessons=mall=0;resume()}
+  addEventListener('pagehide',()=>{elapsed();started=false;report()})
+  addEventListener('pageshow',resume)
   document.addEventListener('visibilitychange',()=>{elapsed();resume()})
   addEventListener('online',report)
   setInterval(()=>{if(started&&allowed()){elapsed();report()}},90000)
@@ -80,7 +79,7 @@ export function activity({user,auth,A,F,db,store}){
         <div class="device"><div class="ring" style="--pct:${share}%;--rest:${visits?'#ffc973':'#30435f'}"><b>${visits?n(share)+'٪':'—'}</b></div>
         <div><span>کوچک · ${n(total('phone'))}</span><span>بزرگ · ${n(total('desktop'))}</span></div></div></section></div>
         <div class="duration"><span>زمان حضور <b>${n(Math.round(total('seconds')/60))} دقیقه</b></span><span>میانگین هر بازدید <b>${n(Math.round(total('seconds')/(visits||1)))} ثانیه</b></span></div>
-        <footer><p>${records.length?'':'هنوز آماری در این بازه ثبت نشده. '}فقط دستگاه‌هایی که «اشتراک آمار» را در حساب کاربری فعال کرده‌اند در این گزارش دیده می‌شوند.</p><button class="primary">تازه‌سازی آمار</button></footer>`
+        <footer><p>${records.length?'':'هنوز آماری در این بازه ثبت نشده. '}آمار تجمیعی حساب‌های واردشده از زمان ثبت در نسخهٔ جدید. فعالیت آفلاین ممکن است با تأخیر یا ناقص ثبت شود.</p><button class="primary">تازه‌سازی آمار</button></footer>`
         out.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{period=+b.dataset.days;draw()})
         out.querySelector('.primary').onclick=()=>{d.close();window.showInsights()}
       }

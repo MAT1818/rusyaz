@@ -77,7 +77,7 @@ async function load(signal){
   g.setIndex(new T.BufferAttribute(ix,1));g.computeVertexNormals()
   const mesh=new T.Mesh(g,surface(tex,d.name))
   mesh.name=d.name;mesh.frustumCulled=false
-  mesh.userData={base,tag,ix,m:Object.fromEntries(Object.entries(d.m).map(([k,b])=>[k,read(b)]))}
+  mesh.userData={base,tag,ix,arm:read(d.arm,Uint8Array),m:Object.fromEntries(Object.entries(d.m).map(([k,b])=>[k,read(b)]))}
   return mesh
  }))
 }
@@ -114,7 +114,7 @@ function part(name,x,y,z,arm){
  return Math.abs(y+3.1)<.62?'knee':'leg'
 }
 function shape(mesh,s,mood){
- const {base,tag,m,ix}=mesh.userData,g=mesh.geometry,p=g.attributes.position,q=p.array,n=mesh.name
+ const {base,tag,m,ix,arm}=mesh.userData,g=mesh.geometry,p=g.attributes.position,q=p.array,n=mesh.name
  q.set(base)
  for(const [k,v] of Object.entries(m)){
   if(!mood[k])continue
@@ -122,7 +122,7 @@ function shape(mesh,s,mood){
  }
  const a=s.features
  for(let i=0;i<q.length;i+=3){
-  let x=q[i],y=q[i+1],z=q[i+2],abs=Math.abs(x),hand=tag[i/3]&64
+  let x=q[i],y=q[i+1],z=q[i+2],abs=Math.abs(x),weight=arm[i/3]/255
   const face=clamp((y-6.78)*2),torso=clamp((6.6-y)*1.8)*clamp((y+.4)*1.8)
   if(face){
    const f=clamp((z-.8)*2)
@@ -145,25 +145,37 @@ function shape(mesh,s,mood){
    y=7+(y-7)*scale;z=.4+(z-.4)*scale
    if(n.startsWith('hair')){x*=1+(a.hvol-1)*.22;y+=clamp(y-8)*(a.hvol-1)*.32}
   }
-  if(hand){
-   x=Math.sign(x)*(abs*(1+(a.at-1)*.08)+(abs-2.7)*(a.at-1)*.28)
-   y=5.75+(y-5.75)*(1+(a.al-1)*.7)
-   if(y<1.1){x+=(x-Math.sign(x)*3)*(a.hsz-1)*.55;y+=(y-1.1)*((a.hsz-1)*.55+(a.finl-1)*.4)}
+  // Blend from the rest mesh. Never infer arm membership from a posed vertex.
+  const side=Math.sign(x),restY=y
+  const soft=v=>{v=clamp(v);return v*v*(3-2*v)}
+  const hips=soft((y+2.7)/3.4)*soft((4-y)/3)
+  const chest=soft((y-1.6)/3.1)*soft((6.94-y)/1.2)
+  const waist=soft((y-.35)/2)*soft((5.15-y)/2.45)
+  const broad=({thin:-.085,slim:-.05,mus:.07,plump:.11})[a.build]||0
+  const hipWidth=clamp(a.hw-1,-.18,.25)*.43
+  const width=clamp(hips*(hipWidth+broad*.58)+chest*((a.cw-1)*.52+broad)+waist*(broad+.026*a.belly),-.16,.19)
+  x*=1+width*(1-weight)
+  z*=1+(clamp(waist*(.083*a.belly+broad)+chest*broad+hips*broad*.44,-.17,.23))*(1-weight)
+  if(weight>0){
+   const upper=soft((5.9-restY)/1.7)
+   const palm=soft((1.15-restY)/.56)
+   const center=2.28+.67*soft((5.6-restY)/4.3)
+   const thick=upper*((a.at-1)*.46+.045*a.mus)+palm*(a.hsz-1)*.42
+   const ax=abs+(abs-center)*thick
+   const ay=restY+(restY-5.67)*(a.al-1)*.52*upper+(restY-1)*palm*((a.hsz-1)*.35+(a.finl-1)*.22)
+   const angle=Math.max(a.armUp*1.9,x<0?a.liftAngle||0:0)
+   const offset=clamp(broad+(a.cw-1)*.5,-.17,.2)*1.58
+   const dx=ax-1.9,dy=ay-5.67
+   x+=weight*(side*(1.9+offset+Math.cos(angle)*dx-Math.sin(angle)*dy)-x)
+   y+=weight*(5.67+Math.sin(angle)*dx+Math.cos(angle)*dy-y)
+   z+=weight*(z-.25)*thick
   }
-  if((a.armUp||a.armR&&x<0)&&hand){
-   const angle=(a.armR===2?.86:1.88)*clamp((6.22-y)*.83)
-   const vx=Math.abs(x)-1.9,vy=y-5.67
-   x=Math.sign(x)*(1.9+Math.cos(angle)*vx-Math.sin(angle)*vy)
-   y=5.67+Math.sin(angle)*vx+Math.cos(angle)*vy
-  }
-  const broad=({thin:-.14,slim:-.07,mus:.11,plump:.16})[a.build]||0
-  x*=1+torso*(broad+clamp((y-3)/2)*(a.cw-1)*.62+clamp((3-y)/2)*(a.hw-1)*.7)
-  z*=1+torso*(broad+clamp(1-Math.abs(y-2.6)/1.8)*a.belly*.13)
-  if(a.hunch)z+=.67*clamp((y-3)/4)
-  if(y<0&&!hand){x+=Math.sign(x)*clamp(1-Math.abs(y+3.2)/3.2)*.34*a.bow;z*=1+clamp(-y*.65)*(a.legt-1)*.6}
-  if(a.mus&&hand&&y>2)x+=Math.sign(x)*.06
-  if(y< -7)z*=1+(a.fs-1)*.8
-  y+=clamp((y+7.6)/8.5)*7.4*(a.ll-1)
+  if(a.hunch)z+=.4*soft((restY-2.7)/4.8)
+  const leg=soft((.65-restY)/2.9)*soft((restY+7.7)/2)
+  x+=side*leg*.23*a.bow*(1-weight)
+  z*=1+leg*(a.legt-1)*.49*(1-weight)
+  z*=1+soft((-restY-6.75)/1.2)*(a.fs-1)*.58
+  y+=clamp((restY+7.4)/7.6)*6.1*(a.ll-1)
   y+=clamp((y-6.15)*1.1)*.36*(a.nl-1)
   q[i]=x;q[i+1]=(y+8.28)*a.hgt-8.28;q[i+2]=z
  }
@@ -251,7 +263,11 @@ export async function model(canvas,s,choose,signal){
  function view(id,rotate=true){
   const [x,y,h]=views[id]||views.all
   const scale=s.features.hgt
-  goal=[x,(y+8.28)*scale-8.28+clamp((y+7.6)/8.5)*7.4*(s.features.ll-1)*scale+(id==='face'?.36*(s.features.nl-1):0),h*(id==='all'?Math.max(1,scale)+Math.max(0,s.features.ll-1)*.44:1)*Math.max(1,(id==='all'?.42:.72)/camera.aspect)]
+  goal=[x,(y+8.28)*scale-8.28+clamp((y+7.4)/7.6)*6.1*(s.features.ll-1)*scale+(id==='face'?.36*(s.features.nl-1):0),h*(id==='all'?Math.max(1,scale)+Math.max(0,s.features.ll-1)*.44:1)*Math.max(1,(id==='all'?.42:.72)/camera.aspect)]
+  if(id==='all'){
+   goal[1]=9.05*scale-8.28+3.05*(s.features.ll-1)*scale
+   goal[2]=Math.max(19.85*Math.max(1,scale)+Math.max(0,s.features.ll-1)*6.1,(s.features.armR||s.features.armUp?16.8:8.7)/camera.aspect)
+  }
   if(rotate){
    const t=id==='back'?Math.PI:id==='hand'||id==='foot'?-.3:id==='face'?-.24:-.10
    target=angle+Math.atan2(Math.sin(t-angle),Math.cos(t-angle))
@@ -267,7 +283,7 @@ export async function model(canvas,s,choose,signal){
   glasses.visible=!!a.glasses;jewels.visible=!!a.earring
   for(const item of [glasses,jewels]){
    item.scale.set(a.hs,a.hgt*a.hs,a.hs)
-   item.position.set(0,8.28*(a.hgt-1)+(7*(1-a.hs)+7.4*(a.ll-1)+.36*(a.nl-1))*a.hgt,.4*(1-a.hs))
+   item.position.set(0,8.28*(a.hgt-1)+(7*(1-a.hs)+6.1*(a.ll-1)+.36*(a.nl-1))*a.hgt,.4*(1-a.hs))
   }
   const next={...poses[s.mood],...s.emote}
   if(next.open)next.open=Math.min(next.open,.24)

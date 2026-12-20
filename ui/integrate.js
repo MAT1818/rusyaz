@@ -2,8 +2,15 @@ export function integrate(html){
   return html
     .replace('window.bodyPage=()=>modeBar(0)+bp()', 'window.bodyPage=()=>bp()')
     .replace("nChat:'Partner|پارتنر|","nChat:'Messages|پیام‌ها|")
-    .replace("function fabUpd(){let f=", "function fabUpd(){if(!OV)return;let f=")
-    .replace("CD.pend=0;save();openSetup('new')","CD.pend=0;save()")
+    // Preserve placement results without scheduling the retired partner exercises.
+    .replace(/const _fs=famSpecs;famSpecs=function\(k,u\)[^\n]*ch-nb[^\n]*\nconst _nv=window.nav;[^\n]*/,'')
+    .replace(/function sync\(\)\{if\(!CD.who[^\n]*/,'function sync(){}')
+    .replace(/function track\(P,ok,u,er,hinted\)\{[^]*?\/\* ---- placement ->/,'function track(){}\n/* ---- placement ->')
+    .replace(/setInterval\(\(\)=>\{try\{if\(CD.pend[^\n]*\nfixPending\(\);setInterval[^\n]*/,'')
+    .replace("if(!CD.who){CD.pend=1;save()}","")
+    .replace("window.CH={sync,place,check,open:openChat,setup:openSetup","window.CH={sync,place,check,open:()=>navGo(9),setup:()=>navGo(9)")
+    .replace("if(b)openChat()","if(b)navGo(9)")
+    .replace("${row('chat',IC.chat,t('rChat'),t('rChatS'),'#6366f1')}","")
     .replace(/window.chPage=\(\)=>[^\n]*\nwindow.chInit=[^\n]*/,()=>`window.chPage=()=>'<div id="dialogs">МИРА …</div>'
     window.chInit=()=>{
       const el=document.getElementById('dialogs')
@@ -13,7 +20,7 @@ export function integrate(html){
         css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css';document.head.append(css)
       }
       import(new URL('messenger/dialog.js',document.baseURI).href).then(m=>{
-        if(el.isConnected)m.open(el,{fa:lang==='fa',say,store:parent.lessonStore,practice:openChat})
+        if(el.isConnected)m.open(el,{fa:lang==='fa',say,store:parent.lessonStore})
       }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
     }`)
     .replace('function bodyPage(){',()=>`function bodyPage(){

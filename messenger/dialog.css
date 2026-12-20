@@ -23,7 +23,6 @@ html body:has(#dialogs) #m{width:100%!important;max-width:1180px!important;margi
 #dialogs b{font-size:17px;font-weight:770;color:inherit}
 #dialogs small{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #dialogs em{color:#8edfcf;font-size:12px;font-style:normal}
-#dialogs .practice{flex:none;padding:13px;color:#ffe0a2;border-top:1px solid #ffffff20;font-size:13px}
 #dialogs section{background:linear-gradient(160deg,#e7f2f4,#f6efe5 90%);color:#152d47;position:relative}
 #dialogs .person{background:#fffaf4f5;display:flex;align-items:center;gap:12px;padding:13px 22px;box-shadow:0 1px 9px #0a274510;z-index:1}
 #dialogs .person .portrait{width:46px;height:46px}
@@ -75,3 +74,22 @@ html body:has(#dialogs) main#m{margin-block:0!important;min-height:0!important}
 /* Keep the header and composer anchored when the lesson frame scrolls to a translation. */
 html body #m #dialogs{position:fixed;inset:12px 12px auto;width:auto;max-width:1156px;margin-inline:auto;z-index:5}
 @media(max-width:720px){html body #m #dialogs{inset:6px 6px auto}}
+#dialogs [hidden]{display:none!important}
+#dialogs .brain{border:1px solid #17566a30;border-radius:20px;background:#e6eeef;color:#185268;padding:6px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+#dialogs .brain.on{background:#115b61;color:#f4fffe}
+#dialogs .mind{font:inherit;width:min(410px,94vw);max-height:85dvh;margin:auto;padding:21px;border-radius:25px;border:1px solid #94caea47;background:linear-gradient(145deg,#1d4264,#0a192e);color:#fff;text-align:start;box-shadow:0 20px 60px #03142560}
+#dialogs .mind::backdrop{background:#091729ad;backdrop-filter:blur(4px)}
+#dialogs .mind h2{color:#fff;margin:3px 0;font-size:22px}
+#dialogs .mind p{color:#d8e6f4;font-size:14px;line-height:1.85;margin:8px 0}
+#dialogs .mind small{letter-spacing:.5px;color:#ffdc95;font-size:11px}
+#dialogs .mind button{width:100%;border-radius:14px;background:#d2edff19;padding:8px;margin-block:4px;font-weight:700;font-size:14px}
+#dialogs .mind [data-close]{float:inline-end;width:36px;font-size:20px;padding:2px}
+#dialogs .mind output{display:block;color:#9beedb;margin-block:10px;font-size:14px}
+#dialogs .mind :is([data-load],[data-job]){background:#93eed6;color:#10273d}
+#dialogs .mind .work{display:flex;gap:8px;margin-bottom:8px}
+#dialogs .advice{max-height:min(142px,22dvh);overflow:auto;margin:2px 12px;border:1px solid #30677924;border-radius:16px;background:#f8fffa;padding:7px 12px;color:#235362;font-size:14px}
+#dialogs .advice small{color:#2e6b76;font-weight:650;font-size:12px}
+#dialogs .advice button{padding:4px 8px;margin:3px 4px 1px 0;background:#d1f1e9;text-align:start;border-radius:9px;overflow-wrap:anywhere;max-width:100%}
+#dialogs .writing{letter-spacing:normal;animation:none}
+#dialogs [data-stop]{font-size:12px;background:#edf3f4;padding:4px 12px;border-radius:12px}
+@media(max-width:425px){#dialogs .person{gap:5px;padding:9px 5px}#dialogs .person .portrait{width:37px;height:37px}#dialogs .person em{display:none}#dialogs .brain{font-size:12px;padding:5px 8px}#dialogs .person b{font-size:15px}#dialogs .person small{font-size:11px}}

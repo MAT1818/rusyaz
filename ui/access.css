@@ -96,3 +96,5 @@ html,body{overscroll-behavior-y:none}
  .insights footer{flex-direction:column}
  .insights footer button{width:100%}
 }
+#newFields:not([hidden]){display:grid;gap:8px}
+#metricsText{font-size:.77rem;line-height:1.75;color:#b8cce1;margin-block:6px}

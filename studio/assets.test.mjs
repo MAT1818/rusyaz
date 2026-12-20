@@ -27,3 +27,17 @@ test('indices, sparse expression offsets, UVs and picking tags agree',()=>{
     }
   }
 })
+test('sleeve weights are independent of pelvis and trousers',()=>{
+ for(const m of meshes.filter(m=>m.name==='skin'||m.name.startsWith('outfit'))){
+  assert.equal(m.arm[1],m.tag[1])
+  let moved=0
+  for(let i=0;i<m.tag[1];i++){
+   const x=data.readInt16LE(offset+m.xyz[0]+i*6)/3000
+   const y=data.readInt16LE(offset+m.xyz[0]+i*6+2)/3000
+   const weight=data[offset+m.arm[0]+i]
+   if(y<2.1&&Math.abs(x)<1.9)assert.equal(weight,0,m.name)
+   if(weight===255)moved++
+  }
+  assert.ok(moved>0,m.name)
+ }
+})

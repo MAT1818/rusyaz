@@ -1,3 +1,5 @@
+import {assistant} from './tools.js'
+import {check} from './check.js'
 const people=[
  ['Анна','آنا','Anna','کافه و زندگی روزمره','Coffee & daily life','Привет! Я заняла столик у окна ☕ Тебе кофе или чай?','سلام! یه میز کنار پنجره گرفتم. قهوه می‌خوری یا چای؟','Hi! I got us a window table. Coffee or tea?','Кофе, пожалуйста!|Хочу чай.|А что ты пьёшь?',[
  [/чай|чаю|чای/,'Тогда возьмём чайник на двоих. С мятой или с лимоном?','پس یه قوری برای دوتامون بگیریم. با نعنا یا لیمو؟','Let’s share a pot. Mint or lemon?'],
@@ -55,7 +57,7 @@ const svg=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const photo=i=>'<i class="portrait" style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i>'
 const clock=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
-export function open(root,{fa,say,store,practice}){
+export function open(root,{fa,say,store}){
  const t=(a,b)=>fa?a:b, lang=fa?1:2, key='miraDialog1.'
  const drafts=[],busy=[],unread=new Set()
  let active=0,query=''
@@ -67,9 +69,9 @@ export function open(root,{fa,say,store,practice}){
  root.dir='ltr'
  root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
  <label>${svg('search')}<input dir="auto" type="search" maxlength="64" placeholder="${t('جست‌وجوی مخاطب','Search contacts')}"></label>
- <div class="roster"></div><button class="practice">${svg('learn')}${t('تمرین‌های درس با پارتنر','Guided lesson chats')}</button></aside>
+ <div class="roster"></div></aside>
  <section><div class="person"></div><div class="stream" role="log" aria-live="polite"></div><div class="options"></div>
- <form><input autocomplete="off" maxlength="500" dir="auto" placeholder="${t('پیام بنویس…','Write a message…')}"><button aria-label="${t('ارسال','Send')}">${svg('send')}</button></form></section>`
+ <div class="advice" hidden aria-live="polite"></div><form><input lang="ru" spellcheck="true" autocomplete="off" maxlength="500" dir="auto" placeholder="${t('پیام بنویس…','Write a message…')}"><button aria-label="${t('ارسال','Send')}">${svg('send')}</button></form></section>`
  const viewport=parent.visualViewport
  if(viewport){
   const fit=()=>root.style.setProperty('--usable',Math.min(innerHeight,viewport.height)+'px')
@@ -81,6 +83,7 @@ export function open(root,{fa,say,store,practice}){
   watch.observe(root.parentNode,{childList:true})
  }
  const input=find('form input'),stream=find('.stream')
+ const tools=assistant(root,input,t,store,()=>active)
  function list(){
   find('.roster').innerHTML=people.map((p,i)=>{
    if(!p.slice(0,5).join(' ').toLowerCase().includes(query))return ''
@@ -91,8 +94,8 @@ export function open(root,{fa,say,store,practice}){
  function messages(){
   const p=people[active]
   stream.innerHTML='<div class="tag">'+t('گفت‌وگوی تمرینی','Practice chat')+'</div>'+histories[active].map(({line,mine,time},j)=>
-   `<article class="${mine?'mine':'theirs'}"><div dir="auto">${esc(line[0])}</div>${mine?'':`<div class="meaning" dir="auto" hidden>${esc(line[lang])}</div>`}<footer>${mine?'✓✓':`<button data-sound="${j}" aria-label="${t('تلفظ','Listen')}">${svg('voice')}</button><button data-trans aria-expanded="false">${t('ترجمه','Translate')}</button>`}<time>${time?clock(time):''}</time></footer></article>`).join('')+
-   (busy[active]?'<article class="typing">•••</article>':'')
+   `<article class="${mine?'mine':'theirs'}"><div dir="auto">${esc(line[0])}</div>${mine?'':`<div class="meaning" dir="auto" hidden>${esc(line[lang]||"")}</div>`}<footer>${mine?'✓✓':`<button data-sound="${j}" aria-label="${t('تلفظ','Listen')}">${svg('voice')}</button><button data-trans="${j}" aria-expanded="false">${t('ترجمه','Translate')}</button>`}<time>${time?clock(time):''}</time></footer></article>`).join('')+
+   (busy[active]?tools.enabled()?`<article class="typing writing"><span>…</span> <button data-stop>${t('توقف','Stop')}</button></article>`:'<article class="typing">•••</article>':'')
   find('.person small').textContent=busy[active]?'печатает…':p[lang+2]
   find('.options').innerHTML=histories[active].length===1?p[8].split('|').map(v=>'<button data-answer>'+v.trim()+'</button>').join(''):''
   stream.scrollTop=stream.scrollHeight
@@ -103,7 +106,8 @@ export function open(root,{fa,say,store,practice}){
   root.classList.toggle('inside',show)
   unread.delete(i)
   const p=people[i]
-  find('.person').innerHTML=`<button data-back aria-label="${t('بازگشت','Back')}">${svg('back')}</button>${photo(i)}<span><b>${p[0]} <em>· ${p[lang]}</em></b><small></small></span><div class="orb-slot" data-orb="chat"></div>`
+  find('.person').innerHTML=`<button data-back aria-label="${t('بازگشت','Back')}">${svg('back')}</button>${photo(i)}<span><b>${p[0]} <em>· ${p[lang]}</em></b><small></small></span><button class="brain" aria-label="Mira AI" data-ai>✦ ${t('هوش میرا','AI')}</button><div class="orb-slot" data-orb="chat"></div>`
+  tools.change()
   messages()
   window.MIRA_EYES?.mountAll?.()
  }
@@ -113,27 +117,23 @@ export function open(root,{fa,say,store,practice}){
  }
  function answer(i){
   const log=histories[i],text=log.at(-1).line[0]
-  const line=reply(i,text,log.at(-2)?.line[0])
+  const fallback=reply(i,check(text).text,log.at(-2)?.line[0])
   busy[i]=true
-  setTimeout(()=>{
+  const deliver=line=>{
    if(!root.isConnected)return
    histories[i].push({line,time:Date.now()});busy[i]=false;save(i)
    if(i!==active||(!root.classList.contains('inside')&&innerWidth<=720)){unread.add(i);list();return}
    window.MIRA_EYES?.chat('reply');messages()
-  },680+Math.min(1100,line[0].length*14))
+  }
+  if(tools.enabled())tools.reply(i,log).then(v=>deliver([v])).catch(()=>{tools.fail(i);deliver(fallback)})
+  else setTimeout(()=>deliver(fallback),680+Math.min(1100,fallback[0].length*14))
  }
  function send(){
   const text=input.value.trim()
   if(!text||busy[active])return
-  const corrected=({__proto__:null,'превет':'привет','спосибо':'спасибо','пожалуста':'пожалуйста','хачу':'хочу','хороше':'хорошо'})[text.toLowerCase().replace(/[!.,?]+$/,'')]
-  if(corrected&&input.dataset.warned!==text){
-   input.dataset.warned=text
-   window.MIRA_EYES?.chat('typo',corrected)
-   input.focus()
-   return
-  }
+  tools.clear()
   histories[active].push({line:[text],mine:true,time:Date.now()})
-  input.dataset.warned='';input.value='';save(active);answer(active);messages()
+  input.value='';save(active);answer(active);messages()
   window.MIRA_EYES?.chat('wait')
   input.focus({preventScroll:true})
  }
@@ -148,11 +148,17 @@ export function open(root,{fa,say,store,practice}){
   if('sound' in d)say(histories[active][+d.sound].line[0])
   if('trans' in d){
    const el=b.closest('article').querySelector('.meaning')
+   const i=active,m=histories[i][+d.trans]
+   if(!m.line[lang]){
+    b.disabled=true;el.hidden=false;el.textContent='…'
+    tools.translate(m.line[0],lang).then(v=>{m.line[lang]=v;save(i);messages()}).catch(()=>{el.textContent=t('برای ترجمهٔ این پیام، هوش میرا را فعال کن.','Enable AI for generated messages.')}).finally(()=>b.disabled=false)
+    return
+   }
    el.hidden=!el.hidden;b.setAttribute('aria-expanded',!el.hidden)
    el.closest('article').scrollIntoView({block:'nearest'})
   }
   if('answer' in d){input.value=b.textContent;send()}
-  if(b.matches('.practice'))practice()
+
  }
  histories.forEach((h,i)=>{if(h.at(-1).mine)answer(i)})
  select(0,false)

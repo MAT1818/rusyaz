@@ -53,7 +53,7 @@ export async function studio(el,data,signal){
   BP[id]={id,ru:w,nm:[e,f],g:gender,gr:[{t:['','Useful phrase','ترکیب کاربردی'],i:[[term,enText,faText]]}]}
  }
  const root=el,find=q=>root.querySelector(q)
- const initial=()=>({features:{...defaults,s:'#ffffff',h:null,i:null},outfit:3,hair:0,shoes:1,hat:false,mood:'calm',view:'face',emote:{},top:null,bottom:null,shoeColor:null})
+ const initial=()=>({features:{...defaults,liftAngle:0,s:'#ffffff',h:null,i:null},outfit:3,hair:0,shoes:1,hat:false,mood:'calm',view:'face',emote:{},top:null,bottom:null,shoeColor:null})
  let s=initial(),tab=0,id='face',zone='h',example=[],engine,word='',pending='',timer
  const tabs=[['face','حالت چهره','Mood'],['body','اعضای بدن','Body'],['wear','پوشاک','Clothes'],['color','رنگ‌ها','Colours']]
  const views={face:t('چهره','Face'),all:t('تمام‌قد','Full body'),torso:t('بالاتنه','Torso'),back:t('پشت','Back'),hand:t('دست','Hand'),legs:t('پاها','Legs')}
@@ -164,7 +164,7 @@ export async function studio(el,data,signal){
   if(p.glasses)s.features.glasses=s.glasses=!s.glasses
   if(p.earring)s.features.earring=s.earring=!s.earring
   if(w==='широкие плечи')s.features.cw=1.19
-  if(p.armR||p.armUp||p.wave){s.features.armR=p.armR||0;s.features.armUp=p.armUp||0;focus('all',false)}
+  if(p.armR||p.armUp||p.wave){s.features.armR=p.armR||0;s.features.armUp=p.armUp||0;s.features.liftAngle=p.armR===2?.54:1.9;focus('all',false)}
   if(p.eo&&pending===w){s.emote={};s.features.eo=1}
   if(w==='моргать'||w==='зевать'||w==='чихать'){
     s.emote={blink:w==='зевать'?.55:.98,open:w==='моргать'?0:.55}
@@ -185,8 +185,15 @@ export async function studio(el,data,signal){
   if(k==='listen'||k==='phrase'||k==='form')return say(k==='form'?v:k==='phrase'?example[2]:word)
   if(k==='save'){save(word,example[1]);note(...example);return}
   if(k==='turn')return engine?.turn(+v*.74)
-  if(k==='view')return focus(v)
+
   if(k==='reset'){clearTimeout(s.delay);s.earring=s.glasses=false;Object.assign(s,initial());tab=0;id='face';zone='h';pending='';refresh(true);focus('face');engine?.turn(0)}
+  if(k==='tab'||k==='view'||k==='wear'||k==='zone'||k==='mood'){
+   if(s.features.armR||s.features.armUp||s.features.liftAngle){
+    Object.assign(s.features,{armR:0,armUp:0,liftAngle:0})
+    engine?.update()
+   }
+  }
+  if(k==='view')return focus(v)
   if(k==='tab'){
    tab=+v
    if(tab===2)note(wear[s.outfit][2],wear[s.outfit][fa?3:4])
