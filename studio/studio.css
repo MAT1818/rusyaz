@@ -33,7 +33,6 @@ html[dir=rtl] #atelier .st-lab,#atelier:dir(rtl) .st-lab{direction:rtl}
 #atelier h2{font-size:clamp(20px,2.1vw,27px);font-weight:900}
 #atelier h3{color:var(--green);font-size:14px;margin:12px 0 8px}
 #atelier h3:first-child{margin-top:0}
-#atelier .st-old{color:var(--faint);font-size:12px;white-space:nowrap}
 #atelier .st-tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;gap:4px;border-radius:18px;background:#06152b88}
 #atelier .st-tabs button{border:none;background:none;color:var(--faint);padding:11px 3px}
 #atelier .st-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#ffe4a3,#efb456);color:#162542;box-shadow:0 3px 14px #0002}
@@ -103,9 +102,6 @@ html[dir=rtl] #atelier .st-lab,#atelier:dir(rtl) .st-lab{direction:rtl}
  #atelier .st-forms{grid-template-columns:repeat(2,1fr)}
 }
 @media(prefers-reduced-motion:reduce){#atelier button{transition:none}}
-html body #m:has(#atelier) #mdmode{display:flex;align-items:center;margin:0 0 8px;gap:6px;flex-wrap:nowrap}
-html body #m:has(#atelier) #mdmode button.btn{flex:0 1 auto;padding:7px 16px!important;background:#758bac12!important;color:var(--tx)!important;font-size:13px;border:1px solid #8a9eb44d!important;box-shadow:none}
-html body #m:has(#atelier) #mdmode button.btn.on{background:#193651!important;color:#ffe0a2!important}
 #atelier .st-label{z-index:1}
 #atelier .st-grid button[aria-pressed=true]:has(.st-pic){border:1.5px solid var(--green)}
 #atelier .st-stage canvas{height:calc(100% - 48px);top:1px}
@@ -115,7 +111,6 @@ html body #m:has(#atelier) #mdmode button.btn.on{background:#193651!important;co
 #atelier .st-menu{overscroll-behavior:contain}
 #atelier .st-zones button{padding:9px 7px}
 #atelier .st-grid .st-pic{max-width:97px}
-#atelier .st-mode{display:none}
 #atelier .st-focus{position:absolute;height:22px;width:22px;border-radius:50%;border:2px solid #fff;background:#13bcb75c;box-shadow:0 0 0 5px #3bf6ed4a;transform:translate(-50%,-50%);pointer-events:none;animation:st-mark 1.15s both}
 @keyframes st-out{to{opacity:0}}
 @keyframes st-mark{0%{opacity:0;scale:.7}15%,60%{opacity:1}100%{opacity:0;scale:1.2}}
@@ -126,8 +121,6 @@ html body #m:has(#atelier) #mdmode button.btn.on{background:#193651!important;co
  #atelier .st-grid b[lang=ru]{font-size:clamp(12px,1.08vw,16px)}
 }
 @media(max-width:760px){
- html body #m:has(#atelier) #mdmode button.btn{font-size:clamp(10px,2.88vw,13px);padding:6px 5px!important;flex:1;white-space:nowrap;letter-spacing:-.25px}
- html body #m:has(#atelier) #mdmode{margin-bottom:5px}
  #atelier .st-layout{height:clamp(516px,calc(100dvh - 147px - env(safe-area-inset-bottom)),900px)}
  #atelier .st-stage{height:40%}
  #atelier .st-stage canvas,#atelier .st-stage.full canvas{height:calc(100% - 39px);top:0}
@@ -136,7 +129,6 @@ html body #m:has(#atelier) #mdmode button.btn.on{background:#193651!important;co
  #atelier .st-tabs button{font-size:11px}
  #atelier .st-zones button{min-width:28%;padding:7px}
  #atelier .st-head{display:none}
- #atelier .st-mode{display:block;position:absolute;top:51px;right:13px;font-size:11px;color:#143044;background:#ffffffa8;padding:4px 8px}
  #atelier .st-menu{overscroll-behavior:auto}
 }
 @media(max-height:710px) and (max-width:760px){

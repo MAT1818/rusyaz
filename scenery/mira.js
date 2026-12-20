@@ -208,7 +208,7 @@ export function guide(){
     if(k==='lat'&&fa)bubble('کیبوردمون هنوز روسی یاد نگرفته؟ روی ⌨ بزن تا حروف روسی بیاد.',4000)
   }
   function mountAll(){
-    const slot=document.querySelector('.tgx:not(.out) [data-orb]')||
+    const slot=document.querySelector('.tgx:not(.out) [data-orb]')||document.querySelector('#dialogs [data-orb]')||
       document.querySelector('#plx [data-orb]')||
       document.querySelector('#fl-root [data-orb],#fl-root .fl-mx[data-mx],.rcl-qh [data-orb],.guide-slot[data-mx]')
     if(slot)slot.hidden=off

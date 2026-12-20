@@ -63,12 +63,12 @@ export async function studio(el,data,signal){
  <canvas aria-label="${t('مدل سه‌بعدی قابل چرخش','Rotatable 3D model')}"></canvas>
  <div class="st-label" dir="ltr"><i></i> МИРА <span> / </span> 3D</div>
  <button class="st-reset" data-do="reset" title="${t('بازنشانی','Reset')}" aria-label="${t('بازنشانی','Reset')}">${icon('reset')}</button>
- <button class="st-mode" data-do="legacy" aria-label="2D">2D</button>
+
  <div class="st-load" role="status">${t('در حال آماده‌سازی مدل…','Preparing model…')}</div>
  <div class="st-turn">${btn('turn',-1,'↶')}${btn('turn',0,icon('turn')+t('نمای روبه‌رو','Front'))}${btn('turn',1,'↷')}</div>
  <div class="st-views"></div></div>
  <div class="st-lab"><div class="st-head"><div><small dir="ltr">СЛОВАРЬ &nbsp; / &nbsp; 01</small><h2>${t('آدم‌ها را توصیف کن','Describe people')}</h2></div>
- <button data-do="legacy" class="st-old">${t('نمای ساده','2D view')}</button></div>
+</div>
  <div class="st-tabs">${tabs.map(([i,f,e],j)=>btn('tab',j,icon(i)+'<span>'+t(f,e)+'</span>',j===0)).join('')}</div>
  <div class="st-word" aria-live="polite"></div><div class="st-menu"></div></div></div>`
  const menu=find('.st-menu')
@@ -181,7 +181,7 @@ export async function studio(el,data,signal){
   const b=e.target.closest('[data-do]')
   if(!b)return
   const {do:k,val:v}=b.dataset
-  if(k==='legacy')return data.legacy()
+  if(k==='retry')return data.retry()
   if(k==='listen'||k==='phrase'||k==='form')return say(k==='form'?v:k==='phrase'?example[2]:word)
   if(k==='save'){save(word,example[1]);note(...example);return}
   if(k==='turn')return engine?.turn(+v*.74)
@@ -231,6 +231,6 @@ export async function studio(el,data,signal){
  }catch(e){
   if(signal.aborted)return
   console.warn('3D studio',e)
-  find('.st-load').innerHTML=t('نمای سه‌بعدی در دسترس نیست.','3D view unavailable.')+' '+btn('legacy','',t('باز کردن نمای ساده','Open 2D view'))
+  find('.st-load').innerHTML=t('نمای سه‌بعدی در دسترس نیست.','3D view unavailable.')+' '+btn('retry','',t('تلاش دوباره','Retry'))
  }
 }

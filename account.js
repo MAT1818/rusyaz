@@ -231,7 +231,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'3.4.0',d:'2026-12-20',tabs:[],items:[
+const update={v:'3.5.0',d:'2026-12-21',tabs:[],items:[
+ ['💬',['Messages · Five Russian practice partners with individual chats','پیام‌ها · پنج پارتنر تمرینی با گفت‌وگوهای جداگانه']],
+ ['✨',['3D studio · Softer lighting, expressions and colour transitions','استودیوی سه‌بعدی · نورپردازی تازه و تغییر نرم‌تر چهره و رنگ‌ها']]
+]}
+const release340={v:'3.4.0',d:'2026-12-20',tabs:[],items:[
  ['✨',['3D studio in Body parts','استودیوی سه‌بعدی در جزوه‌ها، بخش اعضای بدن','Corps en 3D','أجزاء الجسم ثلاثية الأبعاد','Cơ thể 3D','人体三维模型','Corpo em 3D','Cuerpo en 3D','3B vücut']],
  ['🎨',['Explore emotions, outfits and colours','چهره، پوشاک و رنگ‌ها را تغییر بده و صفت‌های روسی را یاد بگیر.','Émotions et vêtements','المشاعر والملابس','Cảm xúc và trang phục','情绪和服装','Emoções e roupas','Emociones y ropa','Duygular ve giysiler']]
 ]}
@@ -261,10 +265,10 @@ async function launch(){
     let html=await response.text()
     if(!html.includes('const APP_CHANGELOG=['))throw Error()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.4.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.5.0</button>'
     html=integrate(scene(html)).replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.4.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.5.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

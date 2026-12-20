@@ -1,5 +1,21 @@
 export function integrate(html){
   return html
+    .replace('window.bodyPage=()=>modeBar(0)+bp()', 'window.bodyPage=()=>bp()')
+    .replace("nChat:'Partner|پارتنر|","nChat:'Messages|پیام‌ها|")
+    .replace("function fabUpd(){let f=", "function fabUpd(){if(!OV)return;let f=")
+    .replace("CD.pend=0;save();openSetup('new')","CD.pend=0;save()")
+    .replace(/window.chPage=\(\)=>[^\n]*\nwindow.chInit=[^\n]*/,()=>`window.chPage=()=>'<div id="dialogs">МИРА …</div>'
+    window.chInit=()=>{
+      const el=document.getElementById('dialogs')
+      if(!el)return
+      if(!document.getElementById('dialog-css')){
+        const css=document.createElement('link')
+        css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css';document.head.append(css)
+      }
+      import(new URL('messenger/dialog.js',document.baseURI).href).then(m=>{
+        if(el.isConnected)m.open(el,{fa:lang==='fa',say,store:parent.lessonStore,practice:openChat})
+      }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
+    }`)
     .replace('function bodyPage(){',()=>`function bodyPage(){
       return '<div id="atelier" aria-busy="true"><div style="padding:30px">МИРА · 3D</div></div>'
     }
@@ -10,12 +26,7 @@ export function integrate(html){
       const ac=new AbortController()
       const watch=new MutationObserver(()=>{if(!el.isConnected){watch.disconnect();ac.abort()}})
       watch.observe(document.getElementById('m'),{childList:true})
-      function legacy(){
-        if(!el.isConnected)return
-        document.getElementById('m').innerHTML='<button class="btn" type="button" id="returnStudio">МИРА · 3D</button>'+classicPage()
-        document.getElementById('returnStudio').onclick=()=>navGo(50)
-        classicInit()
-      }
+      function retry(){if(el.isConnected)navGo(50)}
       if(!document.getElementById('studio-css')){
         const css=document.createElement('link')
         css.id='studio-css';css.rel='stylesheet';css.href='studio/studio.css'
@@ -23,9 +34,9 @@ export function integrate(html){
       }
       import(new URL('studio/studio.js',document.baseURI).href).then(async mod=>{
         if(!el.isConnected)return
-        await mod.studio(el,{BP,GENP,lang,l:IX[lang]??0,GR,GL,defaults:ST0,effect:fxOf,save:lbAdd,has:lbHas,say,legacy},ac.signal)
+        await mod.studio(el,{BP,GENP,lang,l:IX[lang]??0,GR,GL,defaults:ST0,effect:fxOf,save:lbAdd,has:lbHas,say,retry},ac.signal)
         el.setAttribute('aria-busy','false')
-      }).catch(e=>{console.warn('Studio unavailable',e);legacy()})
+      }).catch(e=>{console.warn('Studio unavailable',e);el.innerHTML='<button class="btn">↻ 3D</button>';el.firstChild.onclick=retry})
     }
     function classicInit(){`)
     .replace(/\/\* touch screens: first tap opens[^]*?\},true\);/,'')
@@ -39,7 +50,7 @@ const NAVI=`)
       "${lang==='fa'?'تمام‌صفحه':'Full screen'}"+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>')
     .replace("if(cur!==k){memSave();","if(cur!==k){memSave();if(k==='me'&&MEM.me?.tab===131)delete MEM.me;")
     .replace(/return .<div class="bn-in">[^\n]+/,s=>s.replaceAll('esc(t(l))','esc(navTitle(l))').replace('data-bn="${k}"','data-bn="${k}" ${k==="mall"?\'data-mall="open"\':""}'))
-    .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',activeKey()==='notes');`)
+    .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',['notes','chat'].includes(activeKey()));`)
     .replace('const GO={home:',"const GO={admin:()=>parent.showInsights?.(),home:")
     .replace(/let ov=null,pushed=false;[^]*?window.MALL=\{open:openMall,close:closeMall\};/,()=> '('+moscow.toString()+')(MALL_SRC,T_);')
     .replace('<script id="app-changelog">',()=>'<script>('+bindings.toString()+')()</script><script id="app-changelog">')
