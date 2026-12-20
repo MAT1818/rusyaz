@@ -1,3 +1,4 @@
+import {scene} from './scenery/scene.js'
 import config from './firebase-config.js'
 import {merge} from './merge.mjs'
 const $=id=>document.getElementById(id)
@@ -54,7 +55,7 @@ function labels(){
   $('enter').setAttribute('aria-pressed',!signup)
   $('join').setAttribute('aria-pressed',signup)
   $('reset').hidden=signup
-  if(!user)text('info','در نسخهٔ ۳.۰.۰ برای ادامه وارد شو. اگر قبلاً بدون حساب تمرین کردی، حساب بساز و پیشرفتت رو منتقل کن.','Sign in to continue with 3.0.0. If you practiced without an account, register to import your progress.')
+  if(!user)text('info','در نسخهٔ ۳.۱.۰ برای ادامه وارد شو. اگر قبلاً بدون حساب تمرین کردی، حساب بساز و پیشرفتت رو منتقل کن.','Sign in to continue with 3.1.0. If you practiced without an account, register to import your progress.')
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
 $('language').onclick=()=>{fa=!fa;localStorage.rusLang=fa?'fa':'en';labels();if(user)status()}
@@ -204,9 +205,14 @@ function listen(){
     if(dirty().length)schedule(500)
   },()=>{online=false;status()})
 }
-const update={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
+const previous={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
  ['☁️',['Sign in to sync your progress','ورود و همگام‌سازی پیشرفت','Connexion et synchronisation','تسجيل الدخول ومزامنة التقدم','Đăng nhập để đồng bộ','登录同步学习进度','Entre para sincronizar','Inicia sesión para sincronizar','İlerlemeni eşitlemek için giriş yap']],
  ['📲',['Import previous progress from your profile','انتقال پیشرفت قبلی در حساب کاربری','Importer les progrès dans le profil','استيراد التقدم من الملف الشخصي','Nhập tiến độ từ hồ sơ','从个人资料导入进度','Importe o progresso no perfil','Importa el progreso en tu perfil','Profilden ilerleme aktar']]
+]}
+const update={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
+ ['🌨️',['Moscow at dusk and in snow','غروب بارانی و شب برفی مسکو','Moscou sous la pluie et la neige','موسكو تحت المطر والثلج','Mưa và tuyết ở Moskva','莫斯科的雨雪','Chuva e neve em Moscou','Lluvia y nieve en Moscú','Moskova’da yağmur ve kar']],
+ ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
+ ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
 async function launch(){
   if(frame||loading||!user)return
@@ -220,10 +226,10 @@ async function launch(){
     let html=await response.text()
     if(!html.includes('const APP_CHANGELOG=['))throw Error()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.0.0</button>'
-    html=html.replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.0.0"')
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.1.0</button>'
+    html=scene(html).replaceAll('localStorage.', 'parent.lessonStore.')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.1.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
