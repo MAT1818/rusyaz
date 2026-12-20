@@ -3,15 +3,17 @@ export function integrate(html){
     .replace(/\/\* touch screens: first tap opens[^]*?\},true\);/,'')
     .replace('</head>','<link rel="stylesheet" href="ui/studio.css"></head>')
     .replace('${window.MALL_ICON?window.MALL_ICON():\'\'}','')
-    .replace('const NAVI=',()=>`IC.set=IC.gear;IC.admin=IC.chart;IC.mall=ic('<path d="M4 10v10h16V10M2 9l2-5h16l2 5q-2 4-5 1-3 3-5 0-3 3-5 0-3 3-5-1zM9 20v-6h6v6"/>')
-const navTitle=k=>k==='mall'?(lang==='fa'?'فروشگاه':'Mall'):k==='admin'?(lang==='fa'?'مدیریت':'Admin'):k==='set'?(lang==='fa'?'تنظیمات':'Settings'):t(k)
+    .replace('const NAVI=',()=>`IC.set=IC.gear;IC.admin=IC.chart;IC.mall=ic('<path d="M2 21h20M4 21V10h4v11m8 0V10h4v11M3 10l3-5 3 5m6 0 3-5 3 5M8 13h8m-8-3 4-8 4 8m-6 11v-4a2 2 0 014 0v4"/>')
+const navTitle=k=>k==='mall'?(lang==='fa'?'مسکو':'Moscow'):k==='admin'?(lang==='fa'?'مدیریت':'Admin'):t(k)
 const NAVI=`)
-    .replace("['chat','nChat'],['me','nMe']","['mall','mall'],['chat','nChat'],['me','nMe'],['set','set'],...(parent.showInsights?[['admin','admin']]:[])")
-    .replace("if(tab==130||tab==131||tab==80)return'me'","if(tab==131)return'set';if(tab==130||tab==80)return'me'")
+    .replace("['chat','nChat'],['me','nMe']","['mall','mall'],['chat','nChat'],['me','nMe'],...(parent.showInsights?[['admin','admin']]:[])")
+    .replace(/<button type="button" class="nh-gear"[^\n]*?<\/button>/,()=>'<button class="nh-gear" type="button" data-screen aria-label="'+
+      "${lang==='fa'?'تمام‌صفحه':'Full screen'}"+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>')
+    .replace("if(cur!==k){memSave();","if(cur!==k){memSave();if(k==='me'&&MEM.me?.tab===131)delete MEM.me;")
     .replace(/return .<div class="bn-in">[^\n]+/,s=>s.replaceAll('esc(t(l))','esc(navTitle(l))').replace('data-bn="${k}"','data-bn="${k}" ${k==="mall"?\'data-mall="open"\':""}'))
     .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',activeKey()==='notes');`)
     .replace('const GO={home:',"const GO={admin:()=>parent.showInsights?.(),home:")
-    .replace('function openMall(){',"function openMall(){parent.miraEvent?.('mall');")
+    .replace(/let ov=null,pushed=false;[^]*?window.MALL=\{open:openMall,close:closeMall\};/,()=> '('+moscow.toString()+')(MALL_SRC,T_);')
     .replace('<script id="app-changelog">',()=>'<script>('+bindings.toString()+')()</script><script id="app-changelog">')
     .replace('const lbSave=','window.linkData(LBK,()=>LB);const lbSave=')
     .replace(/const save=\(\)=>\{try\{(?:D.ver=VER;)?localStorage.setItem\(KEY,JSON.stringify\(D\)\)/g,s=>'window.linkData(KEY,()=>D);'+s)
@@ -32,6 +34,10 @@ const NAVI=`)
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
 }
 function bindings(){
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-screen]'))parent.toggleScreen()
+  })
+  parent.guardRefresh(window)
   const hooks=new Map()
   window.linkData=(k,f)=>hooks.set(k,f)
   let timer
@@ -72,4 +78,58 @@ function bindings(){
     new MutationObserver(watch).observe(document.getElementById('m'),{childList:true})
     watch()
   })
+}
+
+// Keep navigation in the host. A nested about:blank frame must never go back
+// through the lesson document when the game closes.
+function moscow(src,label){
+  let current
+  function close(fromBack=false){
+    if(!current)return
+    const {overlay,game,opener,marker}=current
+    current=null
+    document.documentElement.classList.remove('mall-open')
+    overlay.hidden=true
+    try{game.contentWindow.stop();game.contentWindow.releaseCity?.()}catch{}
+    overlay.remove()
+    opener?.focus({preventScroll:true})
+    dispatchEvent(new Event('resize'))
+    if(!fromBack&&marker&&parent.history.state?.city===marker)parent.history.back()
+  }
+  function open(){
+    if(current)return
+    const overlay=document.createElement('div'),game=document.createElement('iframe'),exit=document.createElement('button')
+    overlay.id='mall-ov'
+    overlay.setAttribute('role','dialog')
+    overlay.setAttribute('aria-modal','true')
+    overlay.setAttribute('aria-label','مسکو')
+    game.title='Москва'
+    game.allow='autoplay; fullscreen'
+    game.src=src
+    exit.type='button';exit.className='mo-x';exit.textContent='✕'
+    exit.title=label('cl');exit.setAttribute('aria-label',exit.title)
+    exit.onclick=()=>close()
+    const escape=e=>{if(e.key==='Escape'&&!e.defaultPrevented)close()}
+    overlay.onkeydown=escape
+    game.onload=()=>{
+      if(current?.game!==game)return
+      const w=game.contentWindow
+      parent.guardRefresh(w)
+      w.addEventListener('keydown',e=>{
+        if(w.document.querySelector('#location-modal.open,input:focus,textarea:focus'))return
+        escape(e)
+      },true)
+    }
+    const marker=Date.now()
+    current={overlay,game,opener:document.activeElement,marker}
+    try{parent.history.pushState({city:marker},'')}catch{current.marker=null}
+    overlay.append(game,exit)
+    document.body.append(overlay)
+    document.documentElement.classList.add('mall-open')
+    exit.focus({preventScroll:true})
+    parent.miraEvent?.('mall')
+  }
+  parent.addEventListener('popstate',()=>close(true))
+  document.addEventListener('click',e=>{if(e.target.closest('[data-mall="open"]')){e.preventDefault();open()}})
+  window.MALL={open,close:()=>close()}
 }

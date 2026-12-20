@@ -93,3 +93,13 @@ html[data-mode=dark] #fl-root{--lesson-paper:#102744}
 #fl-root .fl-qt .px-p:only-child{color:var(--tx);font-size:1.15rem;line-height:1.7}
 html:has(body.nh-on),html body.nh-on{height:100dvh!important;overflow:hidden!important}
 html body.nh-on .nh .nh-hero{height:100dvh!important;overflow-y:auto!important}
+html,body{overscroll-behavior-y:none}
+html[data-th-ts] body:is(.nh-on,.fl-on) main#m{zoom:1!important}
+html[data-th-ts="-2"]{--reading:.82}
+html[data-th-ts="-1"]{--reading:.91}
+html[data-th-ts="1"]{--reading:1.12}
+html[data-th-ts="2"]{--reading:1.26}
+html[data-th-ts] .nh-hero :is(.nh-bot,.nh-stats),html[data-th-ts] #fl-root .fl-sheet{zoom:var(--reading,1)}
+html[data-th-ts] .nh-hero .nh-bot{padding-bottom:calc((95px + env(safe-area-inset-bottom)) / var(--reading,1))}
+html body #mall-ov .mo-x{touch-action:manipulation;z-index:10;box-shadow:0 3px 14px #06173366}
+html body #mall-ov[hidden]{display:none!important}

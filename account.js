@@ -231,7 +231,12 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
+const update={v:'3.2.1',d:'2026-12-20',tabs:[],items:[
+ ['⛶',['Full screen from Home','تمام‌صفحه از گوشهٔ صفحهٔ خانه','Plein écran depuis l’accueil','ملء الشاشة من الرئيسية','Toàn màn hình từ trang chủ','从首页进入全屏','Tela cheia no início','Pantalla completa desde Inicio','Ana sayfada tam ekran']],
+ ['🏙️',['Moscow in the bottom menu','مسکو در نوار پایین','Moscou dans le menu','موسكو في القائمة','Moskva trên thanh dưới','底部菜单中的莫斯科','Moscou no menu','Moscú en el menú','Menüde Moskova']],
+ ['⚙️',['Settings under Me','تنظیمات در بخش «من»','Réglages dans Moi','الإعدادات في حسابي','Cài đặt trong Tôi','我的设置','Configurações em Eu','Ajustes en Yo','Ayarlar Ben bölümünde']]
+]}
+const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
  ['✨',['Mira • New home and lessons','خانه و درس‌های تازهٔ میرا','Nouveaux cours','دروس جديدة','Bài học mới','全新课程','Novas aulas','Nuevas clases','Yeni dersler']],
  ['☁️',['Shared progress across devices','ترکیب پیشرفت گوشی و لپ‌تاپ','Progrès synchronisés','مزامنة التقدم','Đồng bộ tiến độ','同步进度','Sincronização','Progreso sincronizado','Eşitlenen ilerleme']],
  ['🛍️',['Mall in the bottom menu','فروشگاه در منوی پایین','Boutique dans le menu','المتجر في القائمة','Cửa hàng','底部商店','Loja no menu','Tienda en el menú','Mağaza menüde']]
@@ -248,10 +253,10 @@ async function launch(){
     let html=await response.text()
     if(!html.includes('const APP_CHANGELOG=['))throw Error()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.2.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.2.1</button>'
     html=integrate(scene(html)).replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.2.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.2.1"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -295,3 +300,17 @@ addEventListener('online',listen)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 boot().catch(()=>{showPage();message('سرویس حساب در دسترس نیست. اتصال رو بررسی کن.','Account service unavailable. Check your connection.');$('retry').hidden=false})
+
+window.guardRefresh=w=>w.addEventListener('keydown',e=>{
+  if(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.code==='KeyR'))e.preventDefault()
+},true)
+guardRefresh(window)
+window.toggleScreen=async()=>{
+  try{
+    if(document.fullscreenElement)return await document.exitFullscreen()
+    if(document.fullscreenEnabled)return await document.documentElement.requestFullscreen()
+    if(document.webkitFullscreenElement)return document.webkitExitFullscreen()
+    if(document.documentElement.webkitRequestFullscreen)return document.documentElement.webkitRequestFullscreen()
+  }catch{}
+  alert(t('برای نمایش اپ بدون نوار مرورگر، از منوی مرورگر «افزودن به صفحهٔ اصلی» یا «نصب برنامه» رو انتخاب کن و از آیکن میرا وارد شو.','Install Mira or add it to your home screen, then open it from its icon.'))
+}

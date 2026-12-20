@@ -9476,13 +9476,10 @@ body .sc-ru>span{flex:1}
 `;
 function injectTheme() {
   if (document.getElementById("ui-theme")) return;
-  const font = document.createElement("link");
-  font.rel = "stylesheet";
-  font.href = "https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Vazirmatn:wght@400;700;800&display=swap";
   const style = document.createElement("style");
   style.id = "ui-theme";
   style.textContent = CSS;
-  document.head.append(font, style);
+  document.head.append(style);
 }
 
 // src/systems/storyCard.ts
@@ -11830,13 +11827,27 @@ async function initGame() {
     antialias: !isTouch || window.devicePixelRatio < 2,
     powerPreference: "high-performance"
   });
-  let pixelRatio = maxRatio;
+  let disposed=false,frameId=0
+  window.releaseCity=()=>{
+    if(disposed)return
+    disposed=true
+    cancelAnimationFrame(frameId)
+    try{window.speechSynthesis?.cancel()}catch{}
+    try{renderer.dispose()}finally{renderer.forceContextLoss()}
+  }
+  window.addEventListener("pagehide",window.releaseCity,{once:true})
+  const breathe=()=>new Promise(resolve=>setTimeout(resolve,0))
+  // Software WebGL can block input for seconds on a single shadow pass.
+  const gl=renderer.getContext()
+  const info=gl.getExtension("WEBGL_debug_renderer_info")
+  const software=!!info&&/swiftshader|llvmpipe|software renderer|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+  let pixelRatio = software ? minRatio : maxRatio;
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE22.SRGBColorSpace;
   renderer.toneMapping = THREE22.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.86;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !software;
   renderer.shadowMap.type = THREE22.PCFShadowMap;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
@@ -11902,6 +11913,8 @@ async function initGame() {
     player.loadModel(),
     fontsReady
   ]);
+  await breathe()
+  if(disposed)return
   const vehicles = {
     sedan: sedanTemplate,
     suv: suvTemplate,
@@ -11912,6 +11925,8 @@ async function initGame() {
   scene.add(player.group);
   const mallShell = buildMallArchitecture(collision, textures, pottedTreeTemplate);
   scene.add(mallShell.group);
+  await breathe()
+  if(disposed)return
   const stores = buildAllStores(
     scene,
     collision,
@@ -11921,14 +11936,24 @@ async function initGame() {
     vehicles
   );
   shadeConcourse(mallShell.mallFloor, collision.colliders);
+  await breathe()
+  if(disposed)return
   const hospital = buildHospital(collision, textures, vehicles, pottedTreeTemplate);
   scene.add(hospital.group);
+  await breathe()
+  if(disposed)return
   const factory = buildAutoFactory(collision, textures, vehicles);
   scene.add(factory.group);
+  await breathe()
+  if(disposed)return
   const institutions = buildInstitutions(collision, textures, vehicles, pottedTreeTemplate);
   scene.add(institutions.group);
+  await breathe()
+  if(disposed)return
   const winterConstruction = buildWinterAndConstruction(collision, textures);
   scene.add(winterConstruction.group);
+  await breathe()
+  if(disposed)return
   const landmarks = buildTenLandmarks(collision, textures);
   scene.add(landmarks.group);
   {
@@ -11947,10 +11972,14 @@ async function initGame() {
     });
   }
   const allStores = scene.getObjectByName("AllStores");
+  await breathe()
+  if(disposed)return
   const mergeInfo = mergeStaticMeshes(
     [mallShell.group, institutions.group, hospital.group, landmarks.group, ...allStores ? [allStores] : []]
   );
   console.info(`[perf] merged ${mergeInfo.before} static meshes into ${mergeInfo.after}`);
+  await breathe()
+  if(disposed)return
   const zoneCuller = new ZoneCuller([
     mallShell.group,
     hospital.group,
@@ -12538,10 +12567,13 @@ function makeDirectory(root,places,go){
   const timer = new THREE22.Timer();
   let shadowFrame=0;
   function animate(time) {
-    requestAnimationFrame(animate);
+    if(disposed)return
+    if(document.hidden||state.screen==="title"){frameId=requestAnimationFrame(animate);return}
+    const start=performance.now()
+    const schedule=()=>{if(!disposed)frameId=requestAnimationFrame(animate)}
+    if(state.menuOpen){schedule();return}
     timer.update(time);
     const rawDt = timer.getDelta();
-    if(state.menuOpen)return;
     const dt = Math.min(rawDt, 0.1);
     adaptResolution(rawDt);
     stepSimulation(dt);
@@ -12551,12 +12583,13 @@ function makeDirectory(root,places,go){
     sunLight.shadow.autoUpdate=!reuse;
     if(!reuse||++shadowFrame%3===0) sunLight.shadow.needsUpdate=true;
     renderer.render(scene, cameraRig.camera);
+    if(software || performance.now()-start>70)setTimeout(schedule,32)
+    else schedule()
   }
   detectCurrentZone(player.x, player.z);
   cameraRig.update(0.016, player.x, player.z, true);
   zoneCuller.update(player.x, player.z, cameraRig.getViewRadius());
-  renderer.render(scene, cameraRig.camera);
-  requestAnimationFrame(animate);
+  if(!disposed)frameId=requestAnimationFrame(animate);
 }
 initGame().catch((err) => {
   console.error("Failed to initialize Grand Mall Explorer:", err);

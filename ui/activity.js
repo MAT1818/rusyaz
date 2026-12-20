@@ -31,7 +31,8 @@ export function activity({user,auth,A,F,db,store}){
     if(auth.currentUser?.uid!==user.uid)return
     const d=document.createElement('dialog')
     d.dir='rtl';d.className='insights'
-    d.innerHTML=`<div class="dash-head"><button aria-label="بستن" class="dismiss">×</button><div><small>МИРА • ۳.۲</small><h2>گزارش فعالیت</h2></div><a target="_blank" rel="noopener" href="https://console.firebase.google.com/project/rusyaz/authentication/users">فهرست حساب‌ها ↗</a></div>
+    d.setAttribute('aria-label','مدیریت میرا')
+    d.innerHTML=`<div class="dash-head"><div><small>МИРА &nbsp; / &nbsp; مدیریت</small><h2>نبض فعالیت</h2></div><button aria-label="بستن" class="dismiss">×</button></div>
     <div class="result" role="status">دریافت آمار…</div>`
     document.body.append(d)
     d.querySelector('.dismiss').onclick=()=>d.close()
@@ -56,19 +57,34 @@ export function activity({user,auth,A,F,db,store}){
       const unique=arr=>new Set(arr.map(x=>x.uid)).size
       const sum=(k,r=rows)=>r.reduce((n,x)=>n+x[k],0)
       const n=v=>v.toLocaleString('fa-IR')
-      const daily=days.map(v=>sum('visits',rows.filter(x=>x.day===v)))
-      const today=rows.filter(x=>x.day===days[6])
-      const active=unique(rows.filter(x=>x.seen?.toMillis()>now-180000))
-      const visits=sum('visits'),share=100*sum('phone')/(visits||1)
-      const stats=[['فعال در ۳ دقیقهٔ اخیر',active],['کاربران امروز',unique(today)],['کاربران هفته',unique(rows)],['دفعات باز شدن',visits],['شروع درس',sum('lessons')],['ورود به فروشگاه',sum('mall')],['دقیقه در برنامه',Math.round(sum('seconds')/60)],['میانگین دقیقه در هر بازدید',Math.round(sum('seconds')/60/(visits||1))]]
-      out.innerHTML=`<p>هفت روز اخیر به وقت مسکو · ${new Date().toLocaleTimeString('fa-IR',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})}</p>
-      <div class="dash-grid">${stats.map(([label,value])=>'<div><b>'+n(value)+'</b>'+label+'</div>').join('')}</div>
-      <h3>بازدید روزانه</h3><div class="bars">${daily.map((v,i)=>'<div><b>'+n(v)+'</b><i style="height:'+Math.max(2,94*v/Math.max(...daily,1))+'px"></i>'+new Date(days[i]).toLocaleDateString('fa-IR',{weekday:'short',timeZone:'Europe/Moscow'})+'</div>').join('')}</div>
-      <h3>نمایش روی موبایل و دسکتاپ</h3>
-      <div class="ratio"><i style="width:${share}%"></i></div>
-      <p>صفحهٔ کوچک ${n(sum('phone'))} • صفحهٔ بزرگ ${n(sum('desktop'))}</p>
-      <p>${rows.length?'':'هنوز فعالیتی ثبت نشده. '}فقط فعالیت آنلاین دستگاه‌هایی که در حساب کاربری گزارش‌دهی رو فعال کرده‌اند نمایش داده می‌شه. تعداد بازدید با تعداد ثبت‌نام فرق داره.</p><button class="primary">به‌روزرسانی</button>`
-      out.querySelector('button').onclick=()=>{d.close();window.showInsights()}
+      let period=7
+      function draw(){
+        const dates=days.slice(-period)
+        const records=rows.filter(x=>dates.includes(x.day))
+        const total=k=>sum(k,records)
+        const daily=dates.map(v=>sum('visits',records.filter(x=>x.day===v)))
+        const active=unique(rows.filter(x=>x.seen?.toMillis()>now-180000))
+        const visits=total('visits'),share=visits?Math.round(100*total('phone')/visits):0
+        const stamp=new Date(now).toLocaleTimeString('fa-IR',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})
+        const stats=[['کاربر یکتا',unique(records)],['بازدید',visits],['شروع درس',total('lessons')],['ورود به مسکو',total('mall')]]
+        const day=v=>new Date(v).toLocaleDateString('fa-IR',{weekday:'short',timeZone:'Europe/Moscow'})
+        const peak=Math.max(1,...daily)
+        out.innerHTML=`
+        <div class="tools"><span>مسکو · ${stamp}</span><div>${[1,7].map(k=>'<button data-days="'+k+'" aria-pressed="'+(period===k)+'">'+(k===1?'امروز':'۷ روز اخیر')+'</button>').join('')}</div></div>
+        <div class="pulse"><i></i><b>${n(active)}</b> کاربر فعال در ۳ دقیقهٔ اخیر</div>
+        <div class="dash-grid">${stats.map(([label,value])=>'<div><span>'+label+'</span><b>'+n(value)+'</b></div>').join('')}</div>
+        <div class="charts">
+        <section><h3>بازدید روزانه</h3>
+        <div class="bars">${daily.map((v,i)=>'<div><b>'+n(v)+'</b><i style="height:'+Math.max(3,95*v/peak)+'px"></i>'+day(dates[i])+'</div>').join('')}</div></section>
+        <section><h3>سهم بازدید بر اساس صفحه</h3>
+        <div class="device"><div class="ring" style="--pct:${share}%;--rest:${visits?'#ffc973':'#30435f'}"><b>${visits?n(share)+'٪':'—'}</b></div>
+        <div><span>کوچک · ${n(total('phone'))}</span><span>بزرگ · ${n(total('desktop'))}</span></div></div></section></div>
+        <div class="duration"><span>زمان حضور <b>${n(Math.round(total('seconds')/60))} دقیقه</b></span><span>میانگین هر بازدید <b>${n(Math.round(total('seconds')/(visits||1)))} ثانیه</b></span></div>
+        <footer><p>${records.length?'':'هنوز آماری در این بازه ثبت نشده. '}فقط دستگاه‌هایی که «اشتراک آمار» را در حساب کاربری فعال کرده‌اند در این گزارش دیده می‌شوند.</p><button class="primary">تازه‌سازی آمار</button></footer>`
+        out.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{period=+b.dataset.days;draw()})
+        out.querySelector('.primary').onclick=()=>{d.close();window.showInsights()}
+      }
+      draw()
     }catch{out.textContent='دریافت گزارش انجام نشد. اتصال اینترنت و تأیید ایمیل رو بررسی کن.'}
   }
 }
