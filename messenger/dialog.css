@@ -72,3 +72,6 @@ html body:has(#dialogs) main#m{margin-block:0!important;min-height:0!important}
 #dialogs:focus-within{min-height:0}
 #dialogs label:focus-within{border-color:#7defdb}
 @media(max-height:520px){#dialogs .person{padding:4px 10px}#dialogs form{margin:2px 6px;padding:3px 6px 3px 12px}#dialogs .sky{display:none}#dialogs .options{flex-wrap:nowrap;overflow-x:auto;justify-content:start}#dialogs .options button{flex:none}}
+/* Keep the header and composer anchored when the lesson frame scrolls to a translation. */
+html body #m #dialogs{position:fixed;inset:12px 12px auto;width:auto;max-width:1156px;margin-inline:auto;z-index:5}
+@media(max-width:720px){html body #m #dialogs{inset:6px 6px auto}}

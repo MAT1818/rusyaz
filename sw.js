@@ -1,4 +1,4 @@
-const V='rusyaz-3.5.0'
+const V='rusyaz-3.5.0.1'
 const root='./sdk/firebase-'
 const files=['messenger/dialog.js','messenger/dialog.css','messenger/people.webp','scenery/mira.js','scenery/mira.css','ui/ru.woff2','ui/en.woff2','ui/fa.woff2','ui/access.css','ui/activity.js','ui/studio.css','ui/integrate.js','scenery/portrait-day.webp','scenery/portrait-night.webp','scenery/scene.js','scenery/scene.css','scenery/rain.webp','scenery/snow.webp','./','index.html','account.js','merge.mjs','firebase-config.js','lessons.txt','manifest.webmanifest','favicon.png','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png',...['app','auth','firestore'].map(k=>root+k+'.js')]
 const urls=new Set(files.map(x=>new URL(x,self.registration.scope).href))
