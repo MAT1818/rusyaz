@@ -1,3 +1,5 @@
+import {integrate} from './ui/integrate.js'
+import {activity} from './ui/activity.js'
 import {scene} from './scenery/scene.js'
 import config from './firebase-config.js'
 import {merge} from './merge.mjs'
@@ -9,7 +11,7 @@ const t=(a,b)=>fa?a:b
 const text=(id,a,b)=>$(id).textContent=t(a,b)
 const message=(a,b)=>text('msg',a,b)
 let signup=false,auth,A,F,db,user,store,collection,frame,timer,unsub
-let loading=false,online=false,busy=false,ready=false,changed=false,failed=false
+let loading=false,online=false,busy=false,ready=false,failed=false
 const keys=new Set(('madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
 const prefix=()=> 'rus3.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
@@ -32,11 +34,20 @@ window.lessonStore={
   getItem:k=>{const v=read(k).value;visible.set(k,v);return v},
   setItem:save
 }
+const showPage=()=>document.body.classList.remove('starting')
+$('reveal').onclick=()=>{
+  const visible=$('pass').type==='password'
+  $('pass').type=visible?'text':'password'
+  $('reveal').setAttribute('aria-pressed',visible)
+  $('reveal').setAttribute('aria-label',visible?t('پنهان کردن رمز','Hide password'):t('نمایش رمز','Show password'))
+}
 function labels(){
+  text('metricsText','اشتراک آمار استفاده با مدیر شامل زمان حضور، اندازهٔ صفحه، بازدید، درس و بازی با شناسهٔ حساب','Share usage counts, active time and screen category with the administrator using my account ID.')
+  $('reveal').setAttribute('aria-label',t('نمایش رمز','Show password'))
   document.documentElement.lang=fa?'fa':'en'
   document.documentElement.dir=fa?'rtl':'ltr'
   text('language','English','فارسی')
-  text('title','حساب کاربری','Your account')
+  text('title',user?'حساب کاربری':signup?'حساب میرا رو بساز':'به میرا خوش اومدی',user?'Your account':signup?'Create your Mira account':'Welcome to Mira')
   text('enter','ورود','Sign in')
   text('join','ساخت حساب','Register')
   text('mailLabel','ایمیل (شناسهٔ ورود)','Email (login ID)')
@@ -55,7 +66,7 @@ function labels(){
   $('enter').setAttribute('aria-pressed',!signup)
   $('join').setAttribute('aria-pressed',signup)
   $('reset').hidden=signup
-  if(!user)text('info','در نسخهٔ ۳.۱.۰ برای ادامه وارد شو. اگر قبلاً بدون حساب تمرین کردی، حساب بساز و پیشرفتت رو منتقل کن.','Sign in to continue with 3.1.0. If you practiced without an account, register to import your progress.')
+  if(!user)text('info','با یک حساب، یادگیری روسی رو روی گوشی و لپ‌تاپ ادامه بده.','Learn Russian on your phone and laptop with one account.')
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
 $('language').onclick=()=>{fa=!fa;localStorage.rusLang=fa?'fa':'en';labels();if(user)status()}
@@ -100,13 +111,13 @@ function status(){
   else if(!online)message('اتصال به سرور برقرار نیست. تغییرات روی دستگاه می‌مونن.','Server unavailable. Changes remain on this device.')
   else if(busy||pending)message('در انتظار همگام‌سازی…','Sync pending…')
   else message('همگام شد ✓','Synced ✓')
-  $('notice').hidden=!frame||!main.hidden||!(failed||changed||(!online&&pending))
-  text('notice',failed?'خطای ذخیره‌سازی':changed?'تغییرات جدید · بارگذاری مجدد':'آفلاین · تغییرات روی دستگاه',failed?'Storage error':changed?'New progress · Reload':'Offline · Saved locally')
+  $('notice').hidden=!frame||!main.hidden||!(failed||(!online&&pending))
+  text('notice',failed?'خطای ذخیره‌سازی':'آفلاین · تغییرات روی دستگاه',failed?'Storage error':'Offline · Saved locally')
 }
-$('notice').onclick=()=>changed&&!failed?location.reload():openProfile()
+$('notice').onclick=()=>openProfile()
 function schedule(delay=4000){
-  clearTimeout(timer)
-  timer=setTimeout(flush,delay)
+  if(timer)return
+  timer=setTimeout(()=>{timer=null;flush()},delay)
 }
 async function flush(){
   if(!online||busy||!ready||!navigator.onLine)return
@@ -130,13 +141,19 @@ async function flush(){
   finally{busy=false;status();if(online&&dirty().length)schedule()}
 }
 function apply(k,value,base){
-  if(frame&&read(k).value!==value)changed=true
+  const update=frame&&read(k).value!==value
   write(k,value,base)
+  if(update){
+    try{
+      if(frame.contentWindow.receiveProgress?.(k,value)){visible.set(k,value);return}
+    }catch{}
+  }
 }
 function legacy(){
   return !localStorage.getItem('rus3.claimed')&&[...keys].some(k=>k!=='profile'&&localStorage.getItem(k)!=null)
 }
 function openProfile(){
+  showPage()
   main.hidden=false
   if(frame)frame.hidden=true
   $('profile').hidden=false
@@ -209,10 +226,15 @@ const previous={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
  ['☁️',['Sign in to sync your progress','ورود و همگام‌سازی پیشرفت','Connexion et synchronisation','تسجيل الدخول ومزامنة التقدم','Đăng nhập để đồng bộ','登录同步学习进度','Entre para sincronizar','Inicia sesión para sincronizar','İlerlemeni eşitlemek için giriş yap']],
  ['📲',['Import previous progress from your profile','انتقال پیشرفت قبلی در حساب کاربری','Importer les progrès dans le profil','استيراد التقدم من الملف الشخصي','Nhập tiến độ từ hồ sơ','从个人资料导入进度','Importe o progresso no perfil','Importa el progreso en tu perfil','Profilden ilerleme aktar']]
 ]}
-const update={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
+const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['🌨️',['Moscow at dusk and in snow','غروب بارانی و شب برفی مسکو','Moscou sous la pluie et la neige','موسكو تحت المطر والثلج','Mưa và tuyết ở Moskva','莫斯科的雨雪','Chuva e neve em Moscou','Lluvia y nieve en Moscú','Moskova’da yağmur ve kar']],
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
+]}
+const update={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
+ ['✨',['Mira • New home and lessons','خانه و درس‌های تازهٔ میرا','Nouveaux cours','دروس جديدة','Bài học mới','全新课程','Novas aulas','Nuevas clases','Yeni dersler']],
+ ['☁️',['Shared progress across devices','ترکیب پیشرفت گوشی و لپ‌تاپ','Progrès synchronisés','مزامنة التقدم','Đồng bộ tiến độ','同步进度','Sincronização','Progreso sincronizado','Eşitlenen ilerleme']],
+ ['🛍️',['Mall in the bottom menu','فروشگاه در منوی پایین','Boutique dans le menu','المتجر في القائمة','Cửa hàng','底部商店','Loja no menu','Tienda en el menú','Mağaza menüde']]
 ]}
 async function launch(){
   if(frame||loading||!user)return
@@ -226,10 +248,10 @@ async function launch(){
     let html=await response.text()
     if(!html.includes('const APP_CHANGELOG=['))throw Error()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.1.0</button>'
-    html=scene(html).replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.1.0"')
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.2.0</button>'
+    html=integrate(scene(html)).replaceAll('localStorage.', 'parent.lessonStore.')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.2.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -241,9 +263,10 @@ async function launch(){
     page.write(html)
     page.close()
     main.hidden=true
+    showPage()
     loading=false
     status()
-  }catch{loading=false;message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
+  }catch{main.hidden=false;showPage();loading=false;message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
   finally{$('save').disabled=false;$('logout').disabled=false}
 }
 async function boot(){
@@ -255,14 +278,15 @@ async function boot(){
   auth=A.getAuth(project);db=F.getFirestore(project)
   A.onAuthStateChanged(auth,u=>{
     if(user&&user.uid!==u?.uid)return location.reload()
-    if(!u){$('profile').hidden=true;$('login').hidden=false;$('msg').textContent='';return}
+    if(!u){showPage();$('profile').hidden=true;$('login').hidden=false;$('msg').textContent='';return}
     if(user)return
     user=u
     $('login').hidden=true
     store=sessionStorage.getItem('rus3.session')==='session'?sessionStorage:localStorage
     collection=F.collection(db,'users',u.uid,'progress')
-    openProfile()
-    if(store.getItem(prefix()+'initialized'))setTimeout(start,1500)
+    activity({user,auth,A,F,db,store})
+    if(store.getItem(prefix()+'initialized')&&read('profile').value)start()
+    else setTimeout(()=>{if(user&&!ready)openProfile()},4500)
     listen()
   })
 }
@@ -270,4 +294,4 @@ addEventListener('offline',()=>{online=false;status()})
 addEventListener('online',listen)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
-boot().catch(()=>{message('سرویس حساب در دسترس نیست. اتصال رو بررسی کن.','Account service unavailable. Check your connection.');$('retry').hidden=false})
+boot().catch(()=>{showPage();message('سرویس حساب در دسترس نیست. اتصال رو بررسی کن.','Account service unavailable. Check your connection.');$('retry').hidden=false})

@@ -2,9 +2,9 @@
 <html lang="fa" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="3.1.0">
+<meta name="app-version" content="3.2.0">
 <meta name="theme-color" content="#102747">
-<title>RUSYAZ · 3.1.0</title>
+<title>МИРА · 3.2.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -35,15 +35,18 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:white}
 #notice{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:#102747;color:#fff;box-shadow:0 5px 25px #0004}
 #emailView{overflow-wrap:anywhere;direction:ltr;text-align:center}
 </style>
+<link rel="stylesheet" href="ui/access.css">
+<body class="starting">
+<div class="launch" role="status"><strong>МИРА</strong><i></i></div>
 <main><article>
-<header><img src="icon-192.png" width="48" height="48" alt="">RUSYAZ <small>3.1.0</small><button id="language">English</button></header>
+<header><div class="brand">МИРА <span lang="fa">میرا</span></div> <small>3.2.0</small><button id="language">English</button></header>
 <h1 id="title">حساب کاربری</h1>
 <p id="info"></p>
 <form id="login" hidden>
 <nav><button type="button" id="enter"></button><button type="button" id="join"></button></nav>
 <label for="mail" id="mailLabel"></label><input id="mail" type="email" dir="ltr" autocomplete="username" required>
-<label for="pass" id="passLabel"></label><input id="pass" type="password" dir="ltr" required>
-<label class="line"><input type="checkbox" id="trust"><span id="remember"></span></label>
+<label for="pass" id="passLabel"></label><div class="password"><input id="pass" type="password" dir="ltr" required><button id="reveal" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<label class="line"><input type="checkbox" id="trust" checked><span id="remember"></span></label>
 <button class="primary" id="submit"></button>
 <button type="button" id="reset"></button>
 </form>
@@ -55,6 +58,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:white}
 <label class="line" id="claim" hidden><input type="checkbox" id="importData"><span id="importLabel"></span></label>
 <button class="primary" id="save"></button>
 </form>
+<label class="line"><input id="metrics" type="checkbox"><span id="metricsText"></span></label>
 <button id="sync"></button>
 <button id="back"></button>
 <button id="logout"></button>

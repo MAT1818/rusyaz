@@ -98,15 +98,24 @@ function atmosphere(){
     const c=document.createElement('canvas')
     c.width=512;c.height=128
     const g=c.getContext('2d')
-    for(let i=0;i<120;i++){
-      const x=Math.random()*512,y=Math.random()*90,r=10+Math.random()*58
-      for(const dx of [-512,0,512]){
-        const a=g.createRadialGradient(x+dx,y,0,x+dx,y,r)
-        a.addColorStop(0,i%3?'rgba(181,198,219,.13)':'rgba(14,32,63,.20)')
-        a.addColorStop(1,'rgba(92,126,150,0)')
-        g.fillStyle=a;g.fillRect(x+dx-r,y-r,2*r,2*r)
+    // Periodic turbulence produces coherent cloud banks without a frame-by-frame filter.
+    const pixels=g.createImageData(512,128),data=pixels.data
+    const noise=Array.from({length:6},(_,i)=>{
+      const w=8<<i,h=3<<i,points=Float32Array.from({length:w*(h+1)},()=>Math.random())
+      return (x,y)=>{
+        x*=w;y*=h
+        const u=Math.floor(x),v=Math.floor(y),f=x-u,r=y-v,k=f*f*(3-2*f),l=r*r*(3-2*r)
+        const at=j=>points[j*w+u]*(1-k)+points[j*w+(u+1)%w]*k
+        return at(v)*(1-l)+at(v+1)*l
       }
+    })
+    for(let y=0;y<128;y++)for(let x=0;x<512;x++){
+      let m=0
+      for(let o=0;o<noise.length;o++)m+=(noise[o](x/512,y/128)-.5)*Math.pow(.58,o)
+      const i=(y*512+x)*4
+      data[i]=m>0?203:9;data[i+1]=m>0?220:22;data[i+2]=m>0?241:48;data[i+3]=Math.min(159,Math.abs(m)*287)
     }
+    g.putImageData(pixels,0,0)
     const fade=g.createLinearGradient(0,0,0,128)
     fade.addColorStop(0,'black');fade.addColorStop(.52,'black');fade.addColorStop(1,'transparent')
     g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,0,512,128)
@@ -118,7 +127,7 @@ function atmosphere(){
     canvas.width=width*ratio;canvas.height=height*ratio
     ctx.setTransform(ratio,0,0,ratio,0,0)
     flakes=Array.from({length:Math.min(260,Math.max(58,Math.round(width*height/3900)))},()=>({
-      x:Math.random()*width,y:Math.random()*height,z:Math.random()**2,phase:Math.random()*6.28
+      x:Math.random()*width,y:Math.random()*height,z:Math.random()**2,phase:Math.random()*6.28,ground:Math.random()
     }))
     rings=[]
   }
@@ -129,20 +138,26 @@ function atmosphere(){
     const dt=Math.min(.05,(t-last)/1000);last=t
     const snow=document.documentElement.dataset.mode==='dark',wind=.105+.055*Math.sin(t/5900)+.03*Math.sin(t/1800)
     ctx.clearRect(0,0,width,height)
-    const w=Math.max(width,height*1.35)
-    ctx.globalAlpha=snow?.47:.65
+    const w=Math.max(width,height*1.06)
+    ctx.globalAlpha=snow?.49:.72
     for(let layer=0;layer<2;layer++){
-      const x=t*(layer?.008:.003)%w
-      for(const i of [x,x-w])ctx.drawImage(mist,i,-height*.04,w,height*(layer?.36:.29))
+      const x=t*(layer?.023:.009)%w
+      for(const i of [x,x-w])ctx.drawImage(mist,i,-height*.04,w,height*(layer?.34:.24))
     }
     ctx.lineCap='round'
+    const aspect=width/height
+    const floor=height*(aspect<=.8?.64:aspect>2.2?.72+.11*aspect/1.777:.835)
     for(const f of flakes){
       const z=f.z,sway=Math.sin(t*.0012+f.phase)
       const v=snow?21+z*57:420+z*540
       f.y+=dt*v;f.x+=dt*(snow?sway*(9+14*z)+v*(wind*4-.32):-wind*v)
       if(f.x<-8)f.x=width+7
       if(f.x>width+8)f.x=-7
-      if(f.y>height+14){f.y=-12;f.x=Math.random()*width}
+      const contact=snow?height+14:floor+(height-floor)*f.ground
+      if(f.y>=contact){
+        if(!snow&&rings.length<125)rings.push({x:f.x,y:contact,age:0,z:f.ground,seed:f.phase})
+        f.y=-18;f.x=Math.random()*width;f.ground=Math.random()
+      }
       if(snow){
         ctx.fillStyle='#f6fbff';ctx.globalAlpha=(.28+.5*z)*(.89+.11*sway)
         const r=.56+1.6*z
@@ -150,18 +165,26 @@ function atmosphere(){
         if(z>.75){ctx.globalAlpha=.13;ctx.beginPath();ctx.arc(f.x,f.y,r*1.65,0,6.29);ctx.fill()}
       }else{
         const len=v*(.011+.011*z)
-        ctx.globalAlpha=.15+.22*z
+        ctx.globalAlpha=.19+.26*z
         ctx.strokeStyle='#e2f1ff';ctx.lineWidth=.55+.82*z
         ctx.beginPath();ctx.moveTo(f.x+len*wind,f.y-len);ctx.lineTo(f.x,f.y);ctx.stroke()
       }
     }
-    if(!snow&&width/height<2.35){
-      const floor=height*.5+Math.max(height,width*941/1672)*.33
-      if(Math.random()<dt*22)rings.push({x:Math.random()*width,y:floor+(height-floor)*Math.random(),age:0})
-      rings=rings.filter(r=>(r.age+=dt)<.46)
+    if(!snow){
+      rings=rings.filter(r=>(r.age+=dt)<.555)
       for(const r of rings){
-        ctx.globalAlpha=.33*(1-r.age/.46);ctx.lineWidth=.8;ctx.strokeStyle='#ffe2bd'
-        ctx.beginPath();ctx.ellipse(r.x,r.y,1+22*r.age,.35+4*r.age,0,0,6.29);ctx.stroke()
+        const life=r.age/.555,radius=(1+Math.sqrt(life)*(8+17*r.z))
+        ctx.globalAlpha=.74*(1-life)**1.4;ctx.lineWidth=.82+r.z*.45
+        ctx.strokeStyle=r.seed>3?'#ffe0ab':'#cfeaff'
+        ctx.beginPath();ctx.ellipse(r.x,r.y,radius,radius*(.13+.09*r.z),0,0,6.29);ctx.stroke()
+        if(r.age<.2){
+          ctx.fillStyle='#ffedd9'
+          for(let i=0;i<4;i++){
+            const vx=Math.sin(r.seed+1.6*i)*42,vy=58+24*Math.cos(i+r.seed)
+            const rise=vy*r.age-390*r.age*r.age
+            if(rise>0)ctx.fillRect(r.x+vx*r.age,r.y-rise,1.3,1.7)
+          }
+        }
       }
     }
     ctx.globalAlpha=1

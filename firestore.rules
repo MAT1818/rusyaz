@@ -12,5 +12,19 @@ service cloud.firestore {
         && request.resource.data.value is string
         && request.resource.data.value.size() <= 950000;
     }
+    match /activity/{id} {
+      allow read: if request.auth != null && request.auth.uid == 'qxRZgXEy4tT2hNTiCRqxeWXlgmY2' && request.auth.token.email_verified == true;
+      function valid(d) {
+        return d.keys().hasOnly(['uid','day','seen','visits','seconds','phone','desktop','lessons','mall'])
+          && d.uid == request.auth.uid && d.day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && id == d.uid + '_' + d.day && d.seen == request.time
+          && d.visits is int && d.visits >= 0 && d.visits <= 10000
+          && d.seconds is int && d.seconds >= 0 && d.seconds <= 172800
+          && d.phone is int && d.desktop is int && d.phone >= 0 && d.desktop >= 0 && d.phone + d.desktop == d.visits
+          && d.lessons is int && d.lessons >= 0 && d.lessons <= 50000
+          && d.mall is int && d.mall >= 0 && d.mall <= 50000;
+      }
+      allow create, update: if request.auth != null && valid(request.resource.data);
+    }
   }
 }

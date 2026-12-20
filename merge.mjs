@@ -1,21 +1,35 @@
 // Reconcile independent lesson fields against the last acknowledged cloud copy.
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const map=x=>x && typeof x==='object' && !Array.isArray(x)
-function reconcile(base,local,remote,key){
+function reconcile(base,local,remote,key,parent,root=key){
   if(same(local,base)) return remote
   if(same(remote,base)||same(local,remote)) return local
+  if(root==='madiLeitnerV1'&&parent==='w'&&map(local)&&map(remote)){
+    // Concurrent reviews choose a coherent schedule. A later intentional reset still wins on its own.
+    const rank=w=>[+!!w.done,w.box||0,w.last||0,w.due||0]
+    const a=rank(local),b=rank(remote),i=a.findIndex((v,j)=>v!==b[j])
+    const [winner,other]=i<0||a[i]>=b[i]?[local,remote]:[remote,local]
+    const card={...other,...winner,m:winner.m||other.m||'',done:winner.done||0}
+    for(const k of ['know','soso','forgot'])card[k]=Math.max(local[k]||0,remote[k]||0)
+    return card
+  }
   if(map(local)&&map(remote)){
     const out=Object.create(null)
     for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
       if(['__proto__','constructor','prototype'].includes(k)) continue
-      out[k]=reconcile(base?.[k],local[k],remote[k],k)
+      out[k]=reconcile(base?.[k],local[k],remote[k],k,key,root)
     }
     return out
   }
   if(Array.isArray(local)&&Array.isArray(remote)&&
      ['phx-done','chx-done','madiMathTheoryV1','madiTabsSeen'].includes(key))
     return [...new Set([...remote,...local])]
-  if(typeof local==='number'&&typeof remote==='number'&&/^(xp|best|score|gxqbest|streak|open|done)$/.test(key))
+  if(Array.isArray(local)&&Array.isArray(remote)&&['hist','seen','used'].includes(key)){
+    const entries=[...new Map([...remote,...local].map(v=>[JSON.stringify(v),v])).values()]
+    return entries.slice(-500)
+  }
+  if(key==='done'&&typeof local==='boolean'&&typeof remote==='boolean')return local||remote
+  if(typeof local==='number'&&typeof remote==='number'&&(parent==='best'||/^(xp|best|score|gxqbest|streak|open|done|acc|passed|sec|ok|n)$/.test(key)))
     return Math.max(local,remote)
   return local===undefined && base===undefined ? remote : local
 }
