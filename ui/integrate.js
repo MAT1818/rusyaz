@@ -1,5 +1,33 @@
 export function integrate(html){
   return html
+    .replace('function bodyPage(){',()=>`function bodyPage(){
+      return '<div id="atelier" aria-busy="true"><div style="padding:30px">МИРА · 3D</div></div>'
+    }
+    function classicPage(){`)
+    .replace('function bodyInit(){',()=>`function bodyInit(){
+      const el=document.getElementById('atelier')
+      if(!el)return
+      const ac=new AbortController()
+      const watch=new MutationObserver(()=>{if(!el.isConnected){watch.disconnect();ac.abort()}})
+      watch.observe(document.getElementById('m'),{childList:true})
+      function legacy(){
+        if(!el.isConnected)return
+        document.getElementById('m').innerHTML='<button class="btn" type="button" id="returnStudio">МИРА · 3D</button>'+classicPage()
+        document.getElementById('returnStudio').onclick=()=>navGo(50)
+        classicInit()
+      }
+      if(!document.getElementById('studio-css')){
+        const css=document.createElement('link')
+        css.id='studio-css';css.rel='stylesheet';css.href='studio/studio.css'
+        document.head.append(css)
+      }
+      import(new URL('studio/studio.js',document.baseURI).href).then(async mod=>{
+        if(!el.isConnected)return
+        await mod.studio(el,{BP,GENP,lang,l:IX[lang]??0,GR,GL,defaults:ST0,effect:fxOf,save:lbAdd,has:lbHas,say,legacy},ac.signal)
+        el.setAttribute('aria-busy','false')
+      }).catch(e=>{console.warn('Studio unavailable',e);legacy()})
+    }
+    function classicInit(){`)
     .replace(/\/\* touch screens: first tap opens[^]*?\},true\);/,'')
     .replace('</head>','<link rel="stylesheet" href="ui/studio.css"></head>')
     .replace('${window.MALL_ICON?window.MALL_ICON():\'\'}','')

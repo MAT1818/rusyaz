@@ -1,0 +1,147 @@
+html body:has(#atelier) #m{max-width:1260px!important;width:100%!important;padding:10px 12px 110px!important;margin-inline:auto;zoom:1!important;box-sizing:border-box}
+#atelier{--gold:#ffda8b;--green:#80e7d7;--faint:#b5c6e0;--line:#c2dbff21;position:relative;text-align:start;color:#f5f8ff;background:radial-gradient(ellipse at 30% 0,#223f61,transparent 58%),#0a1a31;border-radius:30px;box-shadow:0 12px 36px #071a3924;isolation:isolate;overflow:hidden;font-family:var(--ff);line-height:1.55}
+#atelier *{box-sizing:border-box}
+#atelier button,#atelier select{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;margin:0;padding:8px 10px;font:inherit;font-size:13px;font-weight:720;line-height:1.5;text-align:center;cursor:pointer;background:#ffffff08;color:inherit;box-shadow:none;border:1px solid var(--line);border-radius:14px;transition:background .18s,border-color .18s,transform .18s;touch-action:manipulation}
+#atelier button:focus-visible,#atelier select:focus-visible{outline:3px solid var(--green);outline-offset:-3px}
+#atelier button:active{transform:scale(.97)}
+#atelier button[aria-pressed=true]{background:#194550;border-color:#64e3d3;color:white}
+#atelier button svg{width:19px;height:19px;flex:none}
+#atelier b[lang=ru]{font:850 15px/1.35 var(--ff);overflow-wrap:anywhere;letter-spacing:0;color:inherit}
+#atelier .st-layout{display:grid;grid-template-columns:43% 1fr;height:clamp(580px,calc(100dvh - 166px),780px);direction:ltr;gap:6px;padding:8px}
+#atelier .st-stage{position:relative;min-width:0;min-height:0;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#f2e7d2 0%,#bfd2dd 39%,#7597af 81%,#53758e);color:#15284c}
+#atelier .st-stage:before{content:'';position:absolute;inset:0;background:linear-gradient(118deg,#ffffff33,transparent 34%),radial-gradient(ellipse at center 85%,#1d334c55,transparent 32%);pointer-events:none}
+#atelier .st-stage canvas{width:100%;height:calc(100% - 102px);position:absolute;top:24px;left:0;touch-action:none;cursor:grab}
+#atelier .st-stage canvas:active{cursor:grabbing}
+#atelier .st-label,#atelier .st-reset{position:absolute;top:13px;left:14px;display:flex;align-items:center;gap:7px;font:950 12px var(--ff);letter-spacing:1.5px}
+#atelier .st-label{padding:9px 10px;border-radius:14px;background:#ffffff89;pointer-events:none}
+#atelier .st-label i{width:7px;height:7px;background:#089585;border-radius:50%;box-shadow:0 0 0 3px #1697871f}
+#atelier .st-label span{color:#8e9caa}
+#atelier .st-reset{left:auto;right:14px;background:#ffffff9c;color:#10294a}
+#atelier .st-turn,#atelier .st-views{position:absolute;bottom:54px;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding-inline:6px}
+#atelier .st-turn button{background:#122c48c7;color:white;font-size:12px;backdrop-filter:blur(8px);min-height:35px}
+#atelier .st-turn button:not(:nth-child(2)){font:700 19px/1 system-ui;width:38px}
+#atelier .st-views{bottom:0;background:#0d2441;padding:6px;gap:2px;height:47px}
+#atelier .st-views button{flex:1;white-space:nowrap;font-size:12px;padding:7px 2px;background:none;color:#deebfc;border-color:transparent;border-radius:10px}
+#atelier .st-views button[aria-pressed=true]{background:var(--gold);color:#1a293e}
+#atelier .st-load{position:absolute;text-align:center;left:50%;top:48%;transform:translate(-50%,-50%);background:#102541e0;color:white;border:1px solid #fff3;border-radius:16px;padding:9px 13px;width:max-content;max-width:94%;font-size:14px;direction:rtl}
+#atelier .st-load.ready{top:auto;bottom:101px;transform:translateX(-50%);pointer-events:none;font-size:12px;padding:5px 12px}
+#atelier .st-lab{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 14px;gap:13px;direction:ltr}
+html[dir=rtl] #atelier .st-lab,#atelier:dir(rtl) .st-lab{direction:rtl}
+#atelier .st-head,#atelier .st-row,#atelier .st-parts,#atelier .st-phrase{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#atelier .st-head small{color:var(--gold);font:850 11px var(--ff);letter-spacing:2px;display:block;text-align:inherit}
+#atelier h2,#atelier h3{margin:0;line-height:1.45;color:white;background:none;border:none;padding:0}
+#atelier h2{font-size:clamp(20px,2.1vw,27px);font-weight:900}
+#atelier h3{color:var(--green);font-size:14px;margin:12px 0 8px}
+#atelier h3:first-child{margin-top:0}
+#atelier .st-old{color:var(--faint);font-size:12px;white-space:nowrap}
+#atelier .st-tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:4px;gap:4px;border-radius:18px;background:#06152b88}
+#atelier .st-tabs button{border:none;background:none;color:var(--faint);padding:11px 3px}
+#atelier .st-tabs button[aria-pressed=true]{background:linear-gradient(120deg,#ffe4a3,#efb456);color:#162542;box-shadow:0 3px 14px #0002}
+#atelier .st-word{background:linear-gradient(116deg,#1d415c,#17314e);border:1px solid #9fc2db30;border-radius:19px;padding:12px 14px}
+#atelier .st-row>div{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+#atelier .st-row b{font-size:clamp(17px,1.8vw,22px)}
+#atelier .st-row span{color:#abf5e9;font-size:14px}
+#atelier [data-do=listen]{color:#102b46;background:var(--green);padding:10px;border-radius:50%}
+#atelier .st-save{color:var(--gold);font-size:12px}
+#atelier .st-phrase{width:100%;border:0;border-top:1px solid #eefaff1a;border-radius:0;margin-top:8px;padding:9px 0 0;background:none;color:#f6fafc;text-align:start;direction:ltr}
+#atelier .st-phrase span{color:#cfdcef;font-size:13px;font-weight:550;direction:rtl}
+#atelier .st-menu{overflow:auto;min-height:0;scrollbar-color:#42617d transparent;scrollbar-width:thin;padding-block:2px 6px;padding-inline-end:4px}
+#atelier .st-grid{display:grid;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#atelier .st-grid button{position:relative;flex-direction:column;gap:2px;min-width:0;overflow:hidden;border-radius:15px;padding:6px 4px 8px}
+#atelier .st-grid button span{font-size:12px;color:#c3d4e9;font-weight:530}
+#atelier .st-grid button[aria-pressed=true] span{color:var(--green)}
+#atelier .st-grid button[aria-pressed=true]:has(.st-pic):after{content:'✓';position:absolute;top:9px;right:8px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#11695f;color:white;box-shadow:0 1px 5px #0003}
+#atelier .st-pic{display:block;width:100%;max-width:116px;aspect-ratio:170/195;background-image:url(looks.webp);background-size:500% 400%;border-radius:10px;margin-bottom:4px}
+#atelier .st-pic.empty{display:grid;place-items:center;background:#28445f}
+#atelier .st-pic.empty svg{width:48%;height:48%}
+#atelier .st-forms button{padding:10px 2px}
+#atelier .st-hair{grid-template-columns:repeat(6,1fr)}
+#atelier .st-words{grid-template-columns:repeat(2,minmax(0,1fr))}
+#atelier .st-words button{padding:12px 10px}
+#atelier .st-zones{display:flex;flex-wrap:wrap;gap:5px}
+#atelier .st-zones button{flex:1;white-space:nowrap}
+#atelier .st-dot,#atelier .st-paint i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 3px 5px #fff3,0 0 0 1px #fff4;margin-bottom:5px}
+#atelier .st-paint button{padding-block:11px}
+#atelier .st-parts{margin:0;color:var(--green);font-size:14px}
+#atelier select{appearance:auto;width:68%;min-height:42px;background:#1a3753;color:white}
+#atelier .st-guide{font-size:13px;color:var(--faint);margin:7px 0}
+@media(hover:hover){#atelier button:hover{border-color:var(--green);background-color:#355370}}
+@media(max-width:980px){
+ #atelier .st-layout{grid-template-columns:39% 1fr}
+ #atelier .st-grid{gap:6px}
+ #atelier .st-lab{padding:8px;gap:9px}
+ #atelier .st-grid b[lang=ru]{font-size:13px}
+ #atelier .st-tabs button{flex-direction:column;padding:6px 1px;font-size:12px;gap:3px}
+ #atelier .st-views button{font-size:11px}
+}
+@media(max-width:760px){
+ html body:has(#atelier) #m{padding-inline:4px!important}
+ #atelier{border-radius:20px}
+ #atelier .st-layout{display:flex;flex-direction:column;padding:5px;height:clamp(615px,calc(100dvh - 94px),940px);gap:0}
+ #atelier .st-head{display:none}
+ #atelier .st-stage{flex:none;height:40%;border-radius:16px}
+ #atelier .st-stage canvas{height:calc(100% - 41px);top:0}
+ #atelier .st-views{height:39px}
+ #atelier .st-turn{bottom:47px;justify-content:space-between;padding-inline:12px}
+ #atelier .st-turn button:nth-child(2){position:absolute;top:-46px;left:12px;width:38px;font-size:0;gap:0}
+ #atelier .st-reset,#atelier .st-label{top:9px}
+ #atelier .st-label{font-size:10px;left:8px}
+ #atelier .st-load.ready{bottom:49px;max-width:65%;font-size:10px}
+ #atelier .st-lab{flex:1;padding:6px 2px 0;gap:6px}
+ #atelier .st-menu{padding:0 2px 12px}
+ #atelier .st-word{padding:8px 9px;border-radius:14px}
+ #atelier .st-row span,#atelier .st-phrase span{font-size:11px}
+ #atelier .st-phrase{flex-wrap:wrap;gap:2px 6px;padding-top:5px;margin-top:5px}
+ #atelier .st-phrase b[lang=ru]{font-size:13px}
+ #atelier .st-save{font-size:0;gap:0;padding:8px}
+ #atelier .st-grid b[lang=ru]{font-size:clamp(10px,2.95vw,14px)}
+ #atelier .st-words b[lang=ru]{font-size:14px}
+ #atelier .st-hair{grid-template-columns:repeat(3,1fr)}
+ #atelier .st-hair .st-pic{max-width:74px}
+ #atelier .st-grid button span{font-size:11px}
+ #atelier .st-tabs{gap:2px}
+ #atelier .st-forms{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){#atelier button{transition:none}}
+html body #m:has(#atelier) #mdmode{display:flex;align-items:center;margin:0 0 8px;gap:6px;flex-wrap:nowrap}
+html body #m:has(#atelier) #mdmode button.btn{flex:0 1 auto;padding:7px 16px!important;background:#758bac12!important;color:var(--tx)!important;font-size:13px;border:1px solid #8a9eb44d!important;box-shadow:none}
+html body #m:has(#atelier) #mdmode button.btn.on{background:#193651!important;color:#ffe0a2!important}
+#atelier .st-label{z-index:1}
+#atelier .st-grid button[aria-pressed=true]:has(.st-pic){border:1.5px solid var(--green)}
+#atelier .st-stage canvas{height:calc(100% - 48px);top:1px}
+#atelier .st-stage.full canvas{top:12px;height:calc(100% - 105px)}
+#atelier .st-stage.full:before{background:radial-gradient(ellipse 29% 2.8% at 50% calc(100% - 116px),#081a385e,transparent)}
+#atelier .st-load.ready{animation:st-out .42s 3.8s both}
+#atelier .st-menu{overscroll-behavior:contain}
+#atelier .st-zones button{padding:9px 7px}
+#atelier .st-grid .st-pic{max-width:97px}
+#atelier .st-mode{display:none}
+#atelier .st-focus{position:absolute;height:22px;width:22px;border-radius:50%;border:2px solid #fff;background:#13bcb75c;box-shadow:0 0 0 5px #3bf6ed4a;transform:translate(-50%,-50%);pointer-events:none;animation:st-mark 1.15s both}
+@keyframes st-out{to{opacity:0}}
+@keyframes st-mark{0%{opacity:0;scale:.7}15%,60%{opacity:1}100%{opacity:0;scale:1.2}}
+@media(min-width:761px){
+ #atelier .st-layout{height:clamp(562px,calc(100dvh - 154px),820px)}
+ #atelier .st-grid .st-pic{max-width:clamp(69px,calc(24dvh - 116px),110px)}
+ #atelier .st-head{padding-inline:3px}
+ #atelier .st-grid b[lang=ru]{font-size:clamp(12px,1.08vw,16px)}
+}
+@media(max-width:760px){
+ html body #m:has(#atelier) #mdmode button.btn{font-size:clamp(10px,2.88vw,13px);padding:6px 5px!important;flex:1;white-space:nowrap;letter-spacing:-.25px}
+ html body #m:has(#atelier) #mdmode{margin-bottom:5px}
+ #atelier .st-layout{height:clamp(516px,calc(100dvh - 147px - env(safe-area-inset-bottom)),900px)}
+ #atelier .st-stage{height:40%}
+ #atelier .st-stage canvas,#atelier .st-stage.full canvas{height:calc(100% - 39px);top:0}
+ #atelier .st-stage.full:before{background:radial-gradient(ellipse 23% 2.8% at 50% calc(100% - 51px),#081a3861,transparent)}
+ #atelier .st-turn button:nth-child(2){left:10px}
+ #atelier .st-tabs button{font-size:11px}
+ #atelier .st-zones button{min-width:28%;padding:7px}
+ #atelier .st-head{display:none}
+ #atelier .st-mode{display:block;position:absolute;top:51px;right:13px;font-size:11px;color:#143044;background:#ffffffa8;padding:4px 8px}
+ #atelier .st-menu{overscroll-behavior:auto}
+}
+@media(max-height:710px) and (max-width:760px){
+ #atelier .st-tabs button{flex-direction:row;gap:2px}
+ #atelier .st-tabs button svg{width:14px}
+ #atelier .st-row b[lang=ru]{font-size:15px}
+ #atelier .st-stage{height:39%}
+}
