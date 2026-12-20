@@ -85,7 +85,7 @@ export function guide(){
       const count=info.ruleDue+info.lbDue
       const minutes=Math.max(0,Math.ceil(info.goal-info.min))
       if(count)advice=fa?count+' مورد برای مرور داری. از حلقهٔ مرور شروع کن.':count+' items due. Tap the review ring to start.'
-      else if(!info.placed)advice=fa?'اگه قبلاً روسی خوندی، تعیین سطح رو بزن. برای شروع از درس اول، دکمهٔ پخش رو بزن.':'Already know some Russian? Take the level test. To start from the first lesson, press play.'
+      else if(!info.placed)advice=fa?'اگه قبلاً روسی خوندی، تعیین سطح رو بزن. برای ادامهٔ آزمون دکمهٔ زیر رو بزن.':'Already know some Russian? Take the level test. Resume placement below.'
       else if(minutes)advice=fa?'تا هدف امروزت '+minutes+' دقیقه مونده. با دکمهٔ پخش درس بعدی رو باز کن.':minutes+' min left today. Press play for the next lesson.'
       else advice=document.querySelector('.nh-ct small')?.textContent
       if(!['en','fa'].includes(lang))advice=document.querySelector('.nh-ct')?.innerText
@@ -99,6 +99,15 @@ export function guide(){
   function bubble(advice,ms){
     clearTimeout(timeout)
     tip.textContent=advice
+    if(place==='home'&&window.journey){
+      tip.style.pointerEvents='auto'
+      for(const [key,label] of [['go',journey.plan().label],['ai',lang==='fa'?'هوش میرا':'Mira AI']]){
+        const b=document.createElement('button')
+        b.type='button';b.dataset.journey=key;b.textContent=label;b.onclick=close
+        b.style.cssText='display:block;width:100%;font:inherit;font-weight:800;border:0;border-radius:10px;color:#0d2441;background:#ffda87;padding:6px;margin-top:6px'
+        tip.append(b)
+      }
+    }
     tip.dir='auto'
     document.body.append(tip)
     tip.hidden=false

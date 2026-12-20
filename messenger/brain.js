@@ -1,7 +1,19 @@
 // No conversation data goes to the model host. Only the pinned weights are fetched.
-const url='https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf'
-const size=396705472
-const bucket='mira-weights-1'
+const lite='https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf'
+const large='https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/d7f544eead698dbd1f15126ef60b45a1e1933222/Qwen3-1.7B-Q4_K_M.gguf'
+let url=lite,size=396705472,bucket='mira-weights-1'
+export function isPro(){return url===large}
+export async function select(pro){
+ if(pro===isPro())return
+ if(opening)throw Error('busy')
+ const old=engine
+ engine=null
+ await queue.catch(()=>{})
+ await old?.exit()
+ url=pro?large:lite
+ size=pro?1107409472:396705472
+ bucket=pro?'mira-weights-pro':'mira-weights-1'
+}
 const partSize=8*1024*1024
 const file=i=>url+'?part='+i
 async function restore(cache){
@@ -69,29 +81,31 @@ export async function load(progress,allowDownload=true){
   const quiet=()=>{}
   const model=new Wllama({'single-thread/wllama.wasm':runtime},{logger:{log:quiet,debug:quiet,warn:quiet,error:quiet}})
   try{
-   await model.loadModel([blob],{n_ctx:1536,n_batch:128,n_threads:1})
+   await model.loadModel([blob],{n_ctx:isPro()?2560:1536,n_batch:128,n_threads:1})
    controller.signal.throwIfAborted()
    engine=model
   }catch(e){try{await model.exit()}catch{}throw e}
  })()
  try{await opening}finally{opening=null;cancel=null}
 }
-const personas=['Анна, бариста','Максим, гид','София, библиотекарь','Тимур, фотограф','Лиза, музыкант']
+const personas=['Анна, бариста, говоришь тепло и с юмором','Максим, московский гид, любишь необычные истории','София, библиотекарь, вдумчивая и тактичная','Тимур, фотограф, замечаешь детали и цвета','Лиза, музыкант, общительная и энергичная']
 export function generate(id,log,mode,onToken,signal){
  const job=async()=>{
   signal.throwIfAborted()
   if(!engine)throw Error('not ready')
-  const task=mode==='reply'?'Ты '+personas[id]+'. Ответь другу на русском в 1–2 коротких предложениях по теме. Обращайся на ты.':
+  const task=mode==='reply'?'Ты '+personas[id]+'. Ответь другу на русском в 1–2 коротких предложениях по теме. Учитывай предыдущие реплики, не повторяй приветствие. Обращайся на ты. '+['Поделись коротким примером из жизни.','Задай один уместный встречный вопрос.','Отреагируй на настроение собеседника.'][Math.floor(Math.random()*3)]:
+   mode==='explain'?'Ты Мира, преподаватель русского языка. Дай правильный вариант фразы, кратко объясни ошибку и приведи пример. Если ошибок нет, объясни смысл.':
+   mode==='variants'?'Предложи три разных естественных варианта этой фразы по-русски: дружеский, нейтральный и вежливый.':
    mode==='correct'?'Исправь ошибки в русском тексте. Сохрани смысл. Выведи только исправленный текст.':
    mode==='translate'?'Translate to '+(id===1?'Persian':'English')+'. Output the translation only.':
    'Напиши новый короткий текст по-русски на тему сообщения. Только текст.'
   const turn=(role,s)=>'<|im_start|>'+role+'\n'+clean(s)+'<|im_end|>\n'
-  const context=log.slice(mode==='reply'?-3:-1).map((m,i,items)=>turn(m.mine?'user':'assistant',m.line[0].slice(0,i===items.length-1?500:120))).join('')
+  const context=log.slice(mode==='reply'?(isPro()?-12:-6):-1).map((m,i,items)=>turn(m.mine?'user':'assistant',m.line[0].slice(0,i===items.length-1?500:120))).join('')
   const prompt=turn('system',task+' /no_think')+context+'<|im_start|>assistant\n<think>\n\n</think>\n\n'
   const tokens=await engine.tokenize(prompt,true)
-  if(tokens.length>1320)throw Error('too long')
-  const out=await engine.createCompletion(prompt,{nPredict:mode==='correct'?185:100,useCache:true,stopTokens:[151645],abortSignal:signal,
-    sampling:{temp:mode==='correct'?.1:.56,top_k:20,top_p:.92,penalty_repeat:1.12},
+  if(tokens.length>(isPro()?2270:1320))throw Error('too long')
+  const out=await engine.createCompletion(prompt,{nPredict:mode==='correct'?185:mode==='reply'?124:220,useCache:true,stopTokens:[151645],abortSignal:signal,
+    sampling:{temp:mode==='correct'?.1:mode==='reply'?.79:.54,top_k:20,top_p:.92,penalty_repeat:1.12},
     onNewToken:(n,p,s)=>{if(!signal.aborted)onToken(clean(s))}})
   signal.throwIfAborted()
   const result=clean(out.replace(/<think>[\s\S]*?<\/think>/gi,''))

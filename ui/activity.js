@@ -32,6 +32,7 @@ export function activity({user,auth,A,F,db,store}){
     d.dir='rtl';d.className='insights'
     d.setAttribute('aria-label','مدیریت میرا')
     d.innerHTML=`<div class="dash-head"><div><small>МИРА &nbsp; / &nbsp; مدیریت</small><h2>نبض فعالیت</h2></div><button aria-label="بستن" class="dismiss">×</button></div>
+    <div class="tools"><div><button data-tab="people">کاربران</button><button data-tab="stats">گزارشات</button></div></div>
     <div class="result" role="status">دریافت آمار…</div>`
     document.body.append(d)
     d.querySelector('.dismiss').onclick=()=>d.close()
@@ -53,11 +54,43 @@ export function activity({user,auth,A,F,db,store}){
       const now=Date.now(),days=Array.from({length:7},(_,i)=>dayKey(now-(6-i)*86400000))
       const q=F.query(F.collection(db,'activity'),F.where('day','>=',days[0]),F.where('day','<=',days[6]))
       const rows=(await F.getDocsFromServer(q)).docs.map(s=>s.data())
+      const members=(await F.getDocsFromServer(F.collection(db,'members'))).docs.map(s=>({...s.data(),uid:s.id})).sort((a,b)=>b.seen.toMillis()-a.seen.toMillis())
       const unique=arr=>new Set(arr.map(x=>x.uid)).size
       const sum=(k,r=rows)=>r.reduce((n,x)=>n+x[k],0)
       const n=v=>v.toLocaleString('fa-IR')
       let period=7
+      const tabs=d.querySelectorAll('[data-tab]')
+      function mark(key){tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===key))}
+      function roster(target,period){
+        const byId=new Map()
+        for(const row of period){
+          if(!byId.has(row.uid))byId.set(row.uid,[])
+          byId.get(row.uid).push(row)
+        }
+        const list=document.createElement('section')
+        const date=t=>t?.toDate().toLocaleDateString('fa-IR',{timeZone:'Europe/Moscow'})
+        for(const person of members){
+          const data=byId.get(person.uid)||[]
+          if(target!==out&&!data.length)continue
+          const row=document.createElement('div')
+          row.style.cssText='padding:13px;border-bottom:1px solid #8da3c330;overflow-wrap:anywhere'
+          const title=document.createElement('strong'),meta=document.createElement('small')
+          title.textContent=person.name+' · '+person.uid.slice(-6)
+          meta.style.cssText='display:block;margin-top:6px;line-height:2'
+          meta.textContent=target===out?'عضویت '+date(person.joined)+' · آخرین ورود '+date(person.seen):
+            n(sum('visits',data))+' بازدید · '+n(Math.round(sum('seconds',data)/60))+' دقیقه · '+n(sum('lessons',data))+' درس · '+n(sum('mall',data))+' مسکو'
+          row.append(title,meta);list.append(row)
+        }
+        target.append(list)
+      }
+      function people(){
+        mark('people')
+        out.innerHTML='<h3>'+n(members.length)+' حساب ثبت‌شده</h3>'
+        roster(out,rows)
+      }
+      tabs[0].onclick=people;tabs[1].onclick=()=>draw()
       function draw(){
+        mark('stats')
         const dates=days.slice(-period)
         const records=rows.filter(x=>dates.includes(x.day))
         const total=k=>sum(k,records)
@@ -80,6 +113,10 @@ export function activity({user,auth,A,F,db,store}){
         <div><span>کوچک · ${n(total('phone'))}</span><span>بزرگ · ${n(total('desktop'))}</span></div></div></section></div>
         <div class="duration"><span>زمان حضور <b>${n(Math.round(total('seconds')/60))} دقیقه</b></span><span>میانگین هر بازدید <b>${n(Math.round(total('seconds')/(visits||1)))} ثانیه</b></span></div>
         <footer><p>${records.length?'':'هنوز آماری در این بازه ثبت نشده. '}آمار تجمیعی حساب‌های واردشده از زمان ثبت در نسخهٔ جدید. فعالیت آفلاین ممکن است با تأخیر یا ناقص ثبت شود.</p><button class="primary">تازه‌سازی آمار</button></footer>`
+        const named=document.createElement('div')
+        named.innerHTML='<h3>فعالیت کاربران ثبت‌شده</h3>'
+        roster(named,records)
+        out.append(named)
         out.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{period=+b.dataset.days;draw()})
         out.querySelector('.primary').onclick=()=>{d.close();window.showInsights()}
       }

@@ -93,3 +93,4 @@ html body #m #dialogs{position:fixed;inset:12px 12px auto;width:auto;max-width:1
 #dialogs .writing{letter-spacing:normal;animation:none}
 #dialogs [data-stop]{font-size:12px;background:#edf3f4;padding:4px 12px;border-radius:12px}
 @media(max-width:425px){#dialogs .person{gap:5px;padding:9px 5px}#dialogs .person .portrait{width:37px;height:37px}#dialogs .person em{display:none}#dialogs .brain{font-size:12px;padding:5px 8px}#dialogs .person b{font-size:15px}#dialogs .person small{font-size:11px}}
+#dialogs .sky .brain{margin-left:10px;padding:4px 10px;font-size:13px;border-radius:20px;background:#082341dc;color:#ffdd93}#dialogs.inside .sky .brain{display:none}

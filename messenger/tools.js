@@ -5,15 +5,23 @@ export function assistant(root,input,t,store,active){
  panel.className='mind';panel.dir=t('rtl','ltr')
  panel.innerHTML=`<button data-close aria-label="Close">×</button><small>МИРА　/　AI</small><h2>${t('هوش میرا','Mira AI')}</h2>
  <p>${t('پیشنهادهای املا و دستور زبان هنگام تایپ فعال‌اند. برای پاسخ آزاد، ویرایش یا نوشتن متن روسی، مدل اختیاری را روی همین دستگاه اجرا کن.','Spelling and grammar suggestions work as you type. Enable a local model for open conversation, proofreading and writing in Russian.')}</p>
- <p>${t('دانلود از Hugging Face حدود ۴۰۰ مگابایت است. متن چت برای پردازش از دستگاه خارج نمی‌شود. سرعت به دستگاه بستگی دارد. پاسخ‌ها ممکن است اشتباه باشند.','About 400 MB from Hugging Face. Chats are processed on this device. Speed varies and answers may be incorrect.')}</p>
- <output role="status"></output><button data-load></button><button data-disable>${t('حالت ساده','Basic mode')}</button>
+ <p>${t('مدل پیشرفته برای دستگاه‌های پرحافظه است و ممکن است کندتر باشد. منبع دانلود Hugging Face است. متن چت برای پردازش از دستگاه خارج نمی‌شود. سرعت به دستگاه بستگی دارد. پاسخ‌ها ممکن است اشتباه باشند.','Downloads from Hugging Face. Pro requires more memory and can be slower. Chats are processed on this device. Speed varies and answers may be incorrect.')}</p>
+ <select aria-label="Qwen3" style="font:inherit;width:100%;padding:10px;border-radius:12px;background:#102441;color:white;direction:ltr"><option value="lite">Qwen3 0.6B · 400 MB</option><option value="pro">Qwen3 1.7B Pro · 1.11 GB</option></select><output role="status"></output><button data-load></button><button data-disable>${t('حالت ساده','Basic mode')}</button>
  <button data-remove>${t('حذف مدل از این دستگاه','Delete model from device')}</button>
- <div class="work"><button data-job="correct">${t('اصلاح نوشته','Proofread')}</button><button data-job="write">${t('تولید متن تازه','Write new text')}</button></div>
- <small>Qwen3 0.6B · Q4_K_M · Unsloth</small>`
+ <div class="work" style="flex-wrap:wrap"><button data-job="explain">${t('میرا، توضیح بده','Explain')}</button><button data-job="variants">${t('سه لحن متفاوت','Three tones')}</button><button data-job="correct">${t('اصلاح نوشته','Proofread')}</button><button data-job="write">${t('تولید متن تازه','Write new text')}</button></div>
+ <small>Qwen3 · Q4_K_M · Unsloth</small>`
  root.append(panel)
  const get=q=>panel.querySelector(q),output=get('output'),load=get('[data-load]')
  const life=new AbortController(),key='miraLocalAI'
  let worker,timer,seq=0,enabled=store.getItem(key)==='yes',loading=false,draft,loaded=false
+ const picker=get('select')
+ picker.value=store.getItem('miraTier')||'lite'
+ const init=ai.select(picker.value==='pro').catch(()=>{picker.value=ai.isPro()?'pro':'lite'})
+ picker.onchange=async()=>{
+   picker.disabled=true;abandon();prefer(false)
+   try{await ai.select(picker.value==='pro');store.setItem('miraTier',picker.value)}
+   finally{picker.disabled=false;refresh()}
+ }
  const tasks=new Map()
  const available=()=>enabled&&ai.ready()
  function clear(){
@@ -31,7 +39,7 @@ export function assistant(root,input,t,store,active){
   }
   hint.hidden=false
  }
- const reasons={verb:t('تطابق فعل','Verb agreement'),spelling:t('املا','Spelling'),gender:t('جنس و شمار','Gender or number'),number:t('عدد و اسم','Numeral'),object:t('مفعول مستقیم','Accusative'),place:t('مکان','Location'),motion:t('جهت حرکت','Direction'),from:t('مبدأ','Origin')}
+ const reasons={case:t('حالت ضمیر','Pronoun case'),verb:t('تطابق فعل','Verb agreement'),spelling:t('املا','Spelling'),gender:t('جنس و شمار','Gender or number'),number:t('عدد و اسم','Numeral'),object:t('مفعول مستقیم','Accusative'),place:t('مکان','Location'),motion:t('جهت حرکت','Direction'),from:t('مبدأ','Origin')}
  function inspect(){
   clear()
   const text=input.value
@@ -59,14 +67,14 @@ export function assistant(root,input,t,store,active){
  }
  input.addEventListener('input',inspect)
  function badge(){
-  const b=root.querySelector('[data-ai]')
-  if(b)b.classList.toggle('on',available())
+  const b=root.querySelectorAll('[data-ai]')
+  b.forEach(button=>button.classList.toggle('on',available()))
  }
  async function refresh(){
-  loaded=await ai.cached()
+  await init;picker.disabled=loading;loaded=await ai.cached()
   badge()
   load.hidden=available()
-  load.textContent=loading?t('لغو','Cancel'):loaded||ai.ready()?t('فعال‌سازی','Enable'):t('دانلود و فعال‌سازی · ۴۰۰ مگابایت','Download and enable · 400 MB')
+  load.textContent=loading?t('لغو','Cancel'):loaded||ai.ready()?t('فعال‌سازی','Enable'):ai.isPro()?t('دانلود و فعال‌سازی · ۱٫۱۱ گیگابایت','Download and enable · 1.11 GB'):t('دانلود و فعال‌سازی · ۴۰۰ مگابایت','Download and enable · 400 MB')
   get('[data-disable]').hidden=!available()
   get('[data-remove]').hidden=loading||!(loaded||ai.ready())
   get('.work').hidden=!available()
@@ -75,7 +83,7 @@ export function assistant(root,input,t,store,active){
  function prefer(value){enabled=value;store.setItem(key,value?'yes':'no');badge()}
  async function start(allowDownload=true){
   if(loading){ai.stop();return}
-  loading=true;load.textContent=t('لغو','Cancel');output.textContent='…'
+  loading=true;picker.disabled=true;load.textContent=t('لغو','Cancel');output.textContent='…'
   get('[data-remove]').hidden=true
   try{
    await ai.load(n=>{output.textContent=n===100?t('آماده‌سازی…','Preparing…'):n+'%'},allowDownload)
@@ -98,7 +106,8 @@ export function assistant(root,input,t,store,active){
   const valid=()=>i===active()&&original===input.value&&draft===controller
   clear();show(t('در حال نوشتن…','Writing…'))
   try{
-   const out=await ai.generate(i,[{mine:true,line:[check(original).text]}],mode,v=>{if(valid())show(v)},controller.signal)
+   const out=await ai.generate(i,[{mine:true,line:[mode==='explain'?original:check(original).text]}],mode,v=>{if(valid())show(v)},controller.signal)
+   if(valid()&&['explain','variants'].includes(mode)){show(out);window.MIRA_EYES?.chat('fixed');return}
    if(valid())suggestion(t('پیشنهاد میرا · برای استفاده لمس کن','Tap to use suggestion'),[[out,out]])
   }catch{if(valid())show(t('تولید انجام نشد. متن کوتاه‌تری امتحان کن.','Could not generate. Try a shorter prompt.'))}
  }
@@ -124,12 +133,12 @@ export function assistant(root,input,t,store,active){
   }
  })
  watch.observe(root.parentNode,{childList:true})
- if(enabled&&!ai.ready())ai.cached().then(yes=>{if(yes&&root.isConnected)start(false)})
+ if(enabled&&!ai.ready())init.then(()=>ai.cached()).then(yes=>{if(yes&&root.isConnected)start(false)})
  return {
   change(){draft?.abort();clear();badge()},clear,enabled:available,
   async reply(i,log){
    const ctrl=new AbortController();tasks.set(i,ctrl)
-   const past=log.slice(-3).map(m=>m.mine?{...m,line:[check(m.line[0]).text]}:m)
+   const past=log.slice(-12).map(m=>m.mine?{...m,line:[check(m.line[0]).text]}:m)
    try{return await ai.generate(i,past,'reply',value=>{
     const row=root.querySelector('.typing span')
     if(active()===i&&row){
