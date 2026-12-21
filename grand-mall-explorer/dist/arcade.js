@@ -155,6 +155,7 @@ function showroom(def,tex){
  const g=new T.Group(),{box,batch}=assembly();
  const w=def.width,z=def.depth/2,door=def.doorWidth/2,span=w/2-door;
  const props=stock(def.number);
+ millwork(g,def,tex);
  const roof=new T.Mesh(new T.PlaneGeometry(w-.25,def.depth-.14),new T.MeshBasicMaterial({color:0x754028,toneMapped:false}));
  roof.rotation.x=Math.PI/2;roof.position.y=3.31;g.add(roof);
  for(let j=0;j<4;j++)box(0xffdfae,0,3.285,def.depth*(.35-j*.236),w-.52,.03,.072);
@@ -208,4 +209,48 @@ export function arcade(stores,player,rig,facade,atlas){
    if(s.set)s.set.visible=close
   }
  }
+}
+// Merchandise in front of the side walls plus recessed illuminated woodwork.
+function millwork(g,def,tex){
+ const {box,tube,batch}=assembly(),w=def.width/2,d=def.depth/2
+ const lit=new T.MeshBasicMaterial({color:0xffe7bb,toneMapped:false})
+
+ const book=def.number===13
+ const slice=def.number-1-(def.number>12?12:0)
+ const art=new T.MeshBasicMaterial({map:tex,toneMapped:false,color:0xdfdbd9})
+ function bay(x,z,yaw,length){
+  const plane=new T.PlaneGeometry(length,2.77),uv=plane.attributes.uv
+  if(!book)for(let i=0;i<4;i++)uv.setXY(i,(slice%3+.025+.95*uv.getX(i))/3,(3-Math.floor(slice/3)+.04+.92*uv.getY(i))/4)
+  const shelf=new T.Mesh(plane,art)
+  shelf.rotation.y=yaw;shelf.position.set(x,1.54,z);g.add(shelf)
+  const across=Math.abs(yaw)>1
+  const depth=across?.24:length
+  for(let n=0;n<=(book?5:1);n++){
+   const y=.158+2.768*n/(book?5:1)
+   box(0x4c2b1d,x,y,z,depth,.057,across?length:.24)
+   box(0xb8874a,x,y+.012,z,depth+.012,.009,(across?length:.24)+.012)
+  }
+  for(const s of [-1,1])box(0x41291d,x+(across?0:s*length/2),1.54,z+(across?s*length/2:0),across?.27:.064,2.93,across?.064:.27)
+ }
+ for(const s of [-1,1]){
+  const x=s*(w-.38),length=(2*d-1.42)/2
+  for(const dir of [-1,1])bay(x,dir*length*.5,-s*Math.PI/2,length)
+  for(let i=0;i<4;i++){
+   const z=d*(.71-.48*i)
+   tube(0x161b22,s*w*.62,3.171,z,.117,.117,.186,18)
+   const spot=new T.Mesh(new T.CircleGeometry(.098,18),lit)
+   spot.position.set(s*w*.62,3.073,z);spot.rotation.x=-Math.PI/2;g.add(spot)
+   glow(g,s*w*.62,.034,z,2.85,3.3,0xffc991,.22)
+  }
+ }
+ if(book){
+  const width=(w-.46)
+  for(const s of [-1,1])bay(s*width*.5,-d+.426,0,width)
+  new T.TextureLoader().load('assets/books.webp',map=>{
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+   art.map=map;art.color.setHex(0xfaf5ef);art.needsUpdate=true
+  })
+ }
+ for(let j=0;j<20;j++)box(j%3===0?0x4b2d1f:0x593427,0,3.312,(j-9.5)*d*.1,w*2-.25,.038,d*.095)
+ g.add(batch())
 }

@@ -252,21 +252,43 @@ function dress(root,style){
 }
 export function atelier(player,manager){
  const updateHero=dress(player.group,0);
+ const stop=new AbortController()
+ window.addEventListener('pagehide',()=>stop.abort(),{once:true})
+ let build,hero
+ import('./cast.js?v=1').then(m=>m.actors(stop.signal)).then(make=>{
+  hero=make(player.group,0,true);build=make
+ }).catch(e=>console.warn('Standard characters',e))
  const people=manager?[...manager.shopkeepers.slice(0,22),...manager.shoppers]:[];
  const moving=new Map();
  let frame=0;
  return function(dt,speaker){
-  updateHero(dt,false);
+  updateHero(dt,false);hero?.(dt,false,true);
   if(frame++%2===0){
    let budget=1;
    for(const [i,p] of people.entries()){
     const root=p.rig.root;
     if(!root.visible || moving.has(root)||root.position.distanceToSquared(player.group.position)>144)continue;
 
-    moving.set(root,{update:dress(root,i<22?1+i%3:4+i%9),id:p.storeId});
+    moving.set(root,{update:dress(root,i<22?1+i%3:4+i%9),id:p.storeId,style:i+1});
     if(!--budget)break;
    }
   }
-  for(const [root,{update,id}] of moving)if(root.visible)update(dt,!!speaker && speaker===id);
+  let budget=frame%3===0?1:0,limit=matchMedia('(pointer:coarse)').matches?4:7
+  const nearby=[]
+  for(const [root,actor] of moving)if(root.visible){
+   actor.distance=root.position.distanceToSquared(player.group.position)
+   nearby.push([root,actor])
+  }
+  nearby.sort((a,b)=>a[1].distance-b[1].distance)
+  for(const [root,a] of nearby){
+   const speaking=!!speaker&&speaker===a.id
+   const high=!!build&&(speaking||a.distance<(a.hd?100:75)&&limit-->0)
+   if(high&&!a.hd&&budget>0){
+    budget--
+    a.hd=build(root,a.style,false)
+   }
+   if(!high||!a.hd)a.update(dt,speaking)
+   a.hd?.(dt,speaking,high)
+  }
  };
 }

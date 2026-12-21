@@ -2807,7 +2807,7 @@ var IsometricCameraRig = class {
     return this.overviewMode;
   }
   snapTo(x, z) {
-    this.target.set(x, this.targetDistance<9?1.72:.9, z);
+    this.target.set(x, this.targetDistance<9?1.54:.9, z);
     this.desiredTarget.set(x, 0.9, z);
     this.updateCameraTransform();
   }
@@ -2860,7 +2860,7 @@ var IsometricCameraRig = class {
       this.pitch = THREE2.MathUtils.lerp(this.pitch, 1.12, smooth);
       this.distance = THREE2.MathUtils.lerp(this.distance, ovDist, smooth);
     } else {
-      this.desiredTarget.set(playerX, this.targetDistance < 9 ? 1.72 : .95, playerZ);
+      this.desiredTarget.set(playerX, this.targetDistance < 9 ? 1.54 : .95, playerZ);
       this.target.lerp(this.desiredTarget, smooth);
       this.yaw = THREE2.MathUtils.lerp(this.yaw, this.targetYaw, 1 - Math.exp(-10 * dt));
       this.pitch = THREE2.MathUtils.lerp(this.pitch, this.targetPitch, 1 - Math.exp(-10 * dt));
@@ -3898,7 +3898,7 @@ function buildStoreShell(ctx) {
     normalScale: new THREE5.Vector2(0.45, 0.45),
     roughnessMap: floorPbr.roughnessMap,
     color: def.floorTint,
-    roughness: def.floorType === "wood" ? 0.62 : 0.36,
+    roughness: def.floorType === "wood" ? 0.43 : 0.32,
     metalness: 0.06
   });
   const floor = new THREE5.Mesh(new THREE5.PlaneGeometry(w - 0.1, d - 0.1), floorMat);
@@ -4280,9 +4280,9 @@ function buildMallArchitecture(collision, textures, pottedTreeTemplate) {
     normalScale: new THREE6.Vector2(0.4, 0.4),
     roughnessMap: mallFloorPbr.roughnessMap,
     vertexColors: true,
-    color: 0xb0a7a5,
-    roughness: 0.61,
-    metalness: 0.02
+    color: 0xb2aba9,
+    roughness: 0.36,
+    metalness: 0.19
   });
   const mallFloor = new THREE6.Mesh(new THREE6.PlaneGeometry(138, 82, 69, 41), mallFloorMat);
   mallFloor.rotation.x = -Math.PI / 2;
@@ -11841,12 +11841,12 @@ async function initGame() {
   const gl=renderer.getContext()
   const info=gl.getExtension("WEBGL_debug_renderer_info")
   const software=!!info&&/swiftshader|llvmpipe|software renderer|softpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
-  let pixelRatio = software ? minRatio : maxRatio;
+  let pixelRatio = software ? Math.min(1,maxRatio) : maxRatio;
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE22.SRGBColorSpace;
   renderer.toneMapping = THREE22.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.86;
+  renderer.toneMappingExposure = 1.02;
   renderer.shadowMap.enabled = !software;
   renderer.shadowMap.type = THREE22.PCFShadowMap;
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -11860,10 +11860,10 @@ async function initGame() {
   scene.environment = envTex;
   scene.environmentIntensity = 0.31;
   pmrem.dispose();
-  const hemiLight = new THREE22.HemisphereLight(0xc4dcff, 0x997154, 0.72);
+  const hemiLight = new THREE22.HemisphereLight(0xd3e4ff, 0xffc28a, 0.88);
   hemiLight.position.set(0, 60, 0);
   scene.add(hemiLight);
-  const sunLight = new THREE22.DirectionalLight(0xffd5a3, 2.78);
+  const sunLight = new THREE22.DirectionalLight(0xffe6c6, 2.05);
   sunLight.position.set(34, 48, 29);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
@@ -11878,9 +11878,11 @@ async function initGame() {
   sunLight.shadow.normalBias = 0.028;
   scene.add(sunLight);
   scene.add(sunLight.target);
-  const fillLight = new THREE22.DirectionalLight(0x99caff, 0.58);
+  const fillLight = new THREE22.DirectionalLight(0xadcfff, 0.85);
   fillLight.position.set(-34, 28, -26);
   scene.add(fillLight);
+  const glassLight=new THREE22.PointLight(0xffcd94,0,9,2)
+  scene.add(glassLight)
   const collision = new CollisionWorld();
   const audio = new MallAudio();
   const cameraRig = new IsometricCameraRig(canvas, window.innerWidth / Math.max(1, window.innerHeight));
@@ -12220,10 +12222,10 @@ async function initGame() {
     if(!person||focusId!==id||player.isMoving||state.menuOpen||state.overviewMode){setFocus(null);return}
     const head=person.rig.head;
     head.getWorldPosition(subject);
-    subject.y+=.104;
+    subject.y=1.605;
     const camera=cameraRig.camera;
     const yaw=person.baseYaw+head.rotation.y*.64;
-    const range=.73/Math.tan(camera.fov*Math.PI/360)*.5;
+    const range=.82/Math.tan(camera.fov*Math.PI/360)*.5;
     axis.set(Math.sin(yaw),0,Math.cos(yaw));
     camera.position.copy(subject).addScaledVector(axis,range);
     camera.position.y+=.061;
@@ -12250,9 +12252,16 @@ async function initGame() {
     if (state.screen === "playing") return;
     state.screen = "playing";
     player.teleport(22.45,18.35,Math.PI);
-    cameraRig.setAngles(-.24,.037,4.7);
-    const people=import("./atelier.js?v=4");
-    const architecture=import("./arcade.js?v=3");
+    cameraRig.setAngles(-.215,.06,isTouch?4.6:4.15);
+    new THREE22.TextureLoader().load('assets/atrium.webp',map=>{
+      if(disposed){map.dispose();return}
+      map.colorSpace=THREE22.SRGBColorSpace
+      map.mapping=THREE22.EquirectangularReflectionMapping
+      scene.environment=map
+      scene.environmentIntensity=1.05
+    })
+    const people=import("./atelier.js?v=6");
+    const architecture=import("./arcade.js?v=6");
     people.then(m=>{refreshPeople=m.atelier(player,npcManager)}).catch(e=>console.warn("Base character fallback",e));
     shopArt((i,tex)=>{
       if(i===4)people.then(m=>m.faces(tex)).catch(console.warn);
@@ -12444,7 +12453,11 @@ function makeDirectory(root,places,go){
     const close=cameraRig.distance<10;
     scene.fog.near=close?20:220;scene.fog.far=close?85:560;
     const night=close && Math.abs(player.z)<42 && player.x>-83 && player.x<55;
-    const targetLight=night?1.28:2.78;
+    const targetLight=night?1.39:2.42;
+    glassLight.position.set(player.x-1.6,3.04,player.z-.55);
+    glassLight.intensity+=(night?10-glassLight.intensity:-glassLight.intensity)*Math.min(1,dt*4);
+    if(focusId){glassLight.position.copy(subject);glassLight.position.x-=.84;glassLight.position.y+=.88;glassLight.position.z+=1.38;glassLight.intensity=2.65}
+
     const extent=close ? 16 : shadowExtent;
     const sc=sunLight.shadow.camera;
     if(sc.right!==extent){

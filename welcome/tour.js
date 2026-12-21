@@ -54,7 +54,7 @@ export async function welcome({read,save,flush,fa}){
   function advance(){
    if(!stage){
     save('madiSetV1',JSON.stringify({...JSON.parse(read('madiSetV1').value||'{}'),lang}))
-    save('madiAppSeenV','5.0.0')
+    save('madiAppSeenV','5.1.0')
    }
    stage=stage?stage+1:2
    save('welcomeV1',JSON.stringify({stage,lang}))

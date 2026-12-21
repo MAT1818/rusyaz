@@ -8,7 +8,7 @@ const poses={
 }
 const views={all:[0,.55,19.65],face:[0,8.08,3.61],torso:[0,3.85,9.3],legs:[0,-4,10.5],hand:[2.98,.12,3.75],arm:[2.1,2.9,8.7],foot:[1.25,-7.42,3.8],back:[0,3.6,9.6]}
 const tint=(hex)=>new T.Color(hex||'#fff')
-function surface(tex,name){
+export function surface(tex,name){
  const foliage=/hair|lashes|brows/.test(name)
  const skin=name==='skin',eye=name==='eyes',hair=name.startsWith('hair')
  const mat=new T.MeshStandardMaterial({map:tex,roughness:eye?.21:hair?.73:skin?.59:.77,
@@ -57,7 +57,7 @@ function surface(tex,name){
  }
  return mat
 }
-async function load(signal){
+export async function load(signal){
  const res=await fetch(new URL('./alex.bin',import.meta.url),{signal})
  if(!res.ok)throw Error(res.status)
  const data=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
