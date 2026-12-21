@@ -44,6 +44,13 @@ export function reply(i,text,previous=''){
  [/грустно|плохо|устал/,'Хочешь рассказать, что случилось? Я слушаю.','دوست داری بگی چی شده؟ گوش می‌دم.','Want to tell me what happened? I’m listening.'],
  [/^(привет|приветик|здравствуй(те)?|سلام|hi|hello)[!.، ]*$/,'Привет! Я '+p[0]+'. Как тебя зовут?','سلام! من '+p[1]+' هستم. اسمت چیه؟','Hi! I’m '+p[2]+'. What’s your name?']]
  const shared=[
+  [/как прош[её]л твой день|как день/,'День был насыщенный! А что у тебя сегодня получилось лучше всего?','روز شلوغی بود! تو امروز کدوم کار رو بهتر از همه انجام دادی؟','Busy day! What went best for you today?'],
+  [/почему|зачем/,'Хороший вопрос. А как ты сам это объяснишь? Попробуй начать с «потому что».','سؤال خوبیه. خودت چطور توضیحش می‌دی؟ با «چون» شروع کن.','Good question. Try explaining it with “because”.'],
+  [/я (учу|изучаю) русский/,'Здорово! Что пока труднее — говорить или понимать на слух?','عالیه! فعلاً حرف زدن سخت‌تره یا درک شنیداری؟','Great! Is speaking or listening harder so far?'],
+  [/скучно|нечего делать/,'Давай сыграем. Опиши предмет рядом с тобой, а название пока не говори.','بیا بازی کنیم. یه چیز کنار خودت رو بدون گفتن اسمش توصیف کن.','Let’s play. Describe something nearby without naming it.'],
+  [/устал|хочу спать/,'Пора передохнуть. Хочешь, сегодня ограничимся одной фразой?','وقت استراحته. امروز فقط یه عبارت تمرین کنیم؟','Time to rest. Just one phrase today?'],
+  [/боюсь|стесняюсь/,'Ошибаться можно. Давай начнём с одной простой фразы о тебе.','اشتباه کردن عادیه. با یه جملهٔ ساده دربارهٔ خودت شروع کنیم.','Mistakes are fine. Let’s start with a short sentence about you.'],
+  [/я из |живу в /,'А какое место в твоём городе ты покажешь друзьям первым?','کدوم جای شهرت رو اول به دوستات نشون می‌دی؟','What would you show friends first in your city?'],
   [/^(нет|не хочу|не знаю|не могу)([ !,.]|$)/,'Хорошо, не будем настаивать. А что тебе сейчас интересно?','باشه، اصرار نمی‌کنم. الان چه چیزی برات جالبه؟','No pressure. What are you interested in right now?'],
   [/^как сказать|не понимаю|повтори/,'Давай помедленнее. Нажми на значок звука под сообщением.','بیا آروم‌تر پیش بریم. روی علامت صدا زیر پیام بزن.','Let’s slow down. Tap the speaker below a message.']
  ]
@@ -67,7 +74,7 @@ export function open(root,{fa,say,store}){
  })
  const find=q=>root.querySelector(q)
  root.dir='ltr'
- root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
+ root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><button type="button" class="brain" data-ai>✦ ${t('هوش میرا','Mira AI')}</button><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
  <label>${svg('search')}<input dir="auto" type="search" maxlength="64" placeholder="${t('جست‌وجوی مخاطب','Search contacts')}"></label>
  <div class="roster"></div></aside>
  <section><div class="person"></div><div class="stream" role="log" aria-live="polite"></div><div class="options"></div>

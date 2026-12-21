@@ -1,0 +1,19 @@
+#tour{margin:auto;padding:0;width:min(92vw,580px);max-height:94dvh;border:1px solid #fff3;border-radius:30px;background:linear-gradient(165deg,#163d66,#071731 72%);box-shadow:0 40px 100px #020d26b3;color:white;font:500 1rem/1.85 Mira,system-ui}
+#tour::backdrop{background:#03132bd6;backdrop-filter:blur(16px)}
+#tour .tourbar,#tour .tourfoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tour .tourbar{padding:12px 6%;color:#ffda8b;direction:ltr}
+#tour section{padding:1em 6% 1.55em;animation:tourin .45s}
+#tour button,#tour select{font:inherit;font-weight:750;border:none;background:#ffffff14;color:white;border-radius:15px;padding:.45em 1em;cursor:pointer}
+#tour select{display:block;width:100%;margin-top:.65em;color:#142747;background:white}
+#tour #next{flex:1;background:linear-gradient(115deg,#ffd790,#ffb64d);color:#112440;padding:.75em}
+#tour .tourfoot{margin-top:1.3em}
+#tour h2,#tour p{margin:.35em 0}
+#tour p,#tour label{color:#dae8ff}
+#tour progress{width:75%;margin-inline-start:5%;height:9px;accent-color:#ffc874}
+#tour .toursky{height:clamp(115px,23dvh,230px);background:linear-gradient(90deg,#091c3b9c,#11366544),url(../scenery/snow.webp) center 53%/cover;display:flex;align-items:center;justify-content:center;direction:ltr;gap:3%}
+#tour .toursky span{font-size:clamp(20px,5.3vw,40px);font-weight:900;text-shadow:0 3px 14px #000}
+#tour img{width:32%;height:95%;object-fit:contain;filter:drop-shadow(0 0 18px #65deff88);animation:tourfly 3s ease-in-out infinite}
+@keyframes tourfly{0%,100%{transform:translateY(-5%) rotate(5deg)}50%{transform:translateY(6%) rotate(-6deg)}}
+@keyframes tourin{from{transform:translateY(10px);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#tour img,#tour section{animation:none}}
+#tour button{width:auto;color:#fff}#tour p,#tour label{font-size:1rem}#tour small{color:#ffd78d}

@@ -1,5 +1,12 @@
+import {course} from './course.js'
 export function integrate(html){
   return html
+    .replace('function mePage(){', 'function mePage(){return journey.page(true)}function oldMePage(){')
+    .replace('function plHome(){', 'function plHome(){return journey.page(false,oldPlan())}function oldPlan(){')
+    .replace("if(a==='rv'){const p=document.getElementById('nh-pop');nhPop(p&&p.hidden);","if(a==='rv'){window.jrOpen=false;navGo(80);")
+    .replace('function cont(){goMap()}',"function cont(){if(HV==='map')goMap();else journey.next()}")
+    .replace('<span class="nh-ct"><b>${c1}</b><small>${esc(hn)}</small>',()=>'<span class="nh-ct"><b>${journey.plan().label}</b><small>${esc(hn)}</small>')
+    .replace('<script id="app-changelog">',()=>'<script>('+course.toString()+')()</script><script id="app-changelog">')
     .replace('window.bodyPage=()=>modeBar(0)+bp()', 'window.bodyPage=()=>bp()')
     .replace("nChat:'Partner|پارتنر|","nChat:'Messages|پیام‌ها|")
     // Preserve placement results without scheduling the retired partner exercises.
@@ -57,7 +64,7 @@ const NAVI=`)
       "${lang==='fa'?'تمام‌صفحه':'Full screen'}"+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>')
     .replace("if(cur!==k){memSave();","if(cur!==k){memSave();if(k==='me'&&MEM.me?.tab===131)delete MEM.me;")
     .replace(/return .<div class="bn-in">[^\n]+/,s=>s.replaceAll('esc(t(l))','esc(navTitle(l))').replace('data-bn="${k}"','data-bn="${k}" ${k==="mall"?\'data-mall="open"\':""}'))
-    .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',['notes','chat'].includes(activeKey()));`)
+    .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',['notes','chat'].includes(activeKey())||tab===80||tab===130);`)
     .replace('const GO={home:',"const GO={admin:()=>parent.showInsights?.(),home:")
     .replace(/let ov=null,pushed=false;[^]*?window.MALL=\{open:openMall,close:closeMall\};/,()=> '('+moscow.toString()+')(MALL_SRC,T_);')
     .replace('<script id="app-changelog">',()=>'<script>('+bindings.toString()+')()</script><script id="app-changelog">')

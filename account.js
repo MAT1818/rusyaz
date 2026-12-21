@@ -1,3 +1,7 @@
+import {emailCode} from './welcome/email.js'
+let fromMail=location.hash.startsWith('#verify=')?location.href:''
+if(fromMail)history.replaceState(null,'',location.pathname)
+import {welcome} from './welcome/tour.js'
 import {integrate} from './ui/integrate.js'
 import {activity} from './ui/activity.js'
 import {scene} from './scenery/scene.js'
@@ -11,10 +15,11 @@ const t=(a,b)=>fa?a:b
 const text=(id,a,b)=>$(id).textContent=t(a,b)
 const message=(a,b)=>text('msg',a,b)
 let verified='',resetEmail='',attempt=0
-let signup=false,auth,A,F,db,user,store,collection,frame,timer,unsub
+let provision,member,registered=false,approved,notice
+let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
-const keys=new Set(('madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
-const prefix=()=> 'rus3.'+user.uid+'.'
+const keys=new Set(('welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
+const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
 const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
 const visible=new Map()
@@ -43,8 +48,9 @@ $('reveal').onclick=()=>{
   $('reveal').setAttribute('aria-label',visible?t('پنهان کردن رمز','Hide password'):t('نمایش رمز','Show password'))
 }
 function labels(){
-  text('metricsText','برای بهبود میرا، تعداد بازدید، زمان حضور، گروه اندازهٔ نمایشگر و تعداد شروع درس و بازی با شناسهٔ حساب برای گزارش مدیریت ثبت می‌شود. متن پیام‌ها جزو این آمار نیست.','Mira records visits, active time, screen category and lesson and game starts with your account ID for admin reports. Reports exclude messages.')
-  text('codeLabel','لینک یا کد بازیابیِ داخل ایمیل','Reset link or code from your email')
+  text('metricsText','نام نمایشی و تاریخ عضویت همراه با تعداد بازدید، زمان حضور، گروه اندازهٔ نمایشگر و تعداد شروع درس و بازی با شناسهٔ حساب برای گزارش مدیریت ثبت می‌شود. متن پیام‌ها جزو این آمار نیست.','Mira records display name, registration date, visits, active time, screen category and lesson and game starts with your account ID for admin reports. Reports exclude messages.')
+  text('codeLabel','کد یا لینک کامل داخل ایمیل','Code or full link from the email')
+  text('resend','ارسال دوباره','Resend email')
   text('newLabel','رمز جدید (حداقل ۸ نویسه)','New password (at least 8 characters)')
   text('againLabel','تکرار رمز جدید','Confirm new password')
   text('cancelReset','بازگشت به ورود','Back to sign in')
@@ -61,19 +67,20 @@ function labels(){
   text('remember','دستگاه شخصی است، برای استفادهٔ آفلاین وارد بمانم','Personal device · stay signed in for offline use')
   text('reset','رمزم رو فراموش کردم','Forgot password?')
   text('nameLabel','نام نمایشی و آواتار','Display name and avatar')
-  text('importLabel','پیشرفت قبلی این دستگاه متعلق به من است و به حسابم منتقل شود.','Merge my earlier lessons and settings on this device into my account.')
   text('logout','خروج از حساب','Sign out')
   text('back','بازگشت','Back')
   text('sync','همگام‌سازی','Sync now')
   text('save',frame?'ذخیره':'ادامه به برنامه',frame?'Save':'Continue')
-  $('submit').textContent=$(signup?'join':'enter').textContent
+  $('passLabel').hidden=$('pass').disabled=$('pass').parentNode.hidden=signup
+  $('submit').textContent=signup?t('ارسال کد تأیید ایمیل','Send email code'):$(signup?'join':'enter').textContent
   $('pass').autocomplete=signup?'new-password':'current-password'
   $('pass').minLength=signup?8:1
   $('enter').setAttribute('aria-pressed',!signup)
   $('join').setAttribute('aria-pressed',signup)
   $('reset').hidden=signup
-  if(!$('recovery').hidden)text('title','بازیابی رمز','Reset password')
-  if(!user)text('info','با یک حساب، یادگیری روسی رو روی گوشی و لپ‌تاپ ادامه بده.','Learn Russian on your phone and laptop with one account.')
+  if(!$('recovery').hidden)text('title',signup?'تأیید ایمیل':'بازیابی رمز',signup?'Verify email':'Reset password')
+  if(!$('recovery').hidden)text('info',verified?'ایمیل تأیید شد. رمز شخصی خودت رو بساز.':'لینک تأیید رو از ایمیلت اینجا بچسبون. اگه ایمیل رو نمی‌بینی، پوشهٔ اسپم رو نگاه کن.',verified?'Email confirmed. Choose your password.':'Paste the email link here. Check your spam folder if needed.')
+  else if(!user)text('info','برای شروع مسیر جدید، حتی با ایمیل قبلی یک بار ثبت‌نام کن. اگر قبلاً این مرحله رو انجام دادی، «ورود» رو بزن.','Register once for the new journey, even with an old email. Already done? Sign in.')
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
 $('language').onclick=()=>{fa=!fa;localStorage.rusLang=fa?'fa':'en';labels();if(user)status()}
@@ -94,8 +101,8 @@ $('login').onsubmit=async e=>{
   try{
     if(!$('trust').checked)sessionStorage.setItem('rus3.session','session');else sessionStorage.removeItem('rus3.session')
     await A.setPersistence(auth,$('trust').checked?A.browserLocalPersistence:A.browserSessionPersistence)
-    const fn=signup?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword
-    await fn(auth,$('mail').value.trim(),$('pass').value)
+    if(signup)return await requestCode(true)
+    await A.signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value)
     $('pass').value=''
   }catch(e){error(e)}
   finally{$('submit').disabled=false}
@@ -104,6 +111,10 @@ function recovery(open){
   attempt++
   verified=''
   $('recovery').reset()
+  $('recipient').textContent=resetEmail
+  $('recovery').classList.remove('confirmed')
+  $('resetCode').hidden=$('codeLabel').hidden=false
+  $('resend').hidden=!resetEmail
   $('recovery').hidden=!open
   $('login').hidden=open
   $('newFields').hidden=true
@@ -112,23 +123,33 @@ function recovery(open){
   $('pass').value=''
   labels()
   if(open){
-    text('title','بازیابی رمز','Reset password')
+    text('codeLabel','کد یا لینک کامل داخل ایمیل','Code or full link from the email')
     $('resetCode').focus()
   }
 }
-$('cancelReset').onclick=()=>{recovery(false);message('','')}
-$('reset').onclick=async()=>{
+$('cancelReset').onclick=()=>{if(auth.currentUser)return location.reload();recovery(false);message('','')}
+$('reset').onclick=()=>requestCode(false)
+$('resend').onclick=()=>{if(resetEmail){$('mail').value=resetEmail;requestCode(false)}}
+async function requestCode(create){
   if(!$('mail').reportValidity())return
-  $('reset').disabled=true
+  $('resend').disabled=$('join').disabled=$('enter').disabled=$('submit').disabled=$('reset').disabled=true
   resetEmail=$('mail').value.trim()
   const run=++attempt
   try{
+    if(create){
+      // A one-use password-setting link works for both legacy and new addresses.
+      const opaque=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')+'!Z9'
+      try{
+        await A.createUserWithEmailAndPassword(provision,resetEmail,opaque)
+        await A.signOut(provision)
+      }catch(e){if(e.code!=='auth/email-already-in-use')throw e}
+    }
     await A.sendPasswordResetEmail(auth,resetEmail)
     if(run!==attempt||user)return
     recovery(true)
-    message('اگر حسابی وجود داشته باشه، ایمیل می‌رسه. روی لینک بزن یا لینک کامل رو اینجا بچسبون.','If the account exists, open the email link or paste the entire link here.')
+    message('فقط از آخرین ایمیل استفاده کن.','Use the most recent email.')
   }catch(e){if(run===attempt)error(e)}
-  finally{$('reset').disabled=false}
+  finally{$('resend').disabled=$('join').disabled=$('enter').disabled=$('submit').disabled=$('reset').disabled=false}
 }
 $('recovery').onsubmit=async e=>{
   e.preventDefault()
@@ -137,25 +158,39 @@ $('recovery').onsubmit=async e=>{
   try{
     if(!verified){
       const raw=$('resetCode').value.trim()
-      let code=raw
-      if(/^https?:/i.test(raw))code=new URL(raw).searchParams.get('oobCode')
+      const code=emailCode(raw)
       if(!code)throw Error('Missing code')
       const address=await A.verifyPasswordResetCode(auth,code)
       if(run!==attempt)return
-      if(address.toLowerCase()!==resetEmail.toLowerCase())throw Error('Wrong account')
+      if(resetEmail&&address.toLowerCase()!==resetEmail.toLowerCase())throw Error('Wrong account')
+      resetEmail=address
+      $('recipient').textContent=address
+      $('mail').value=address
       verified=code
+      $('resend').hidden=$('resetCode').hidden=$('codeLabel').hidden=true
+      $('recovery').classList.add('confirmed')
+      labels()
       $('resetCode').value=''
       $('resetCode').disabled=true
       $('newFields').hidden=false
       $('newPass').disabled=$('again').disabled=false
       text('verify','ذخیرهٔ رمز جدید','Save password')
-      message('ایمیل تأیید شد. رمز جدید رو وارد کن.','Verified. Choose a new password.')
+      message('','')
       $('newPass').focus()
     }else{
       if($('newPass').value!==$('again').value)return message('رمزها یکی نیستند.','Passwords do not match.')
-      await A.confirmPasswordReset(auth,verified,$('newPass').value)
+      const password=$('newPass').value
+      if(auth.currentUser){
+        if(auth.currentUser.email?.toLowerCase()!==resetEmail.toLowerCase()){
+          message('این لینک متعلق به حساب بازشده نیست. در مرورگر دیگری بازش کن.','This link belongs to a different account. Open it in another browser.');return
+        }
+        await A.signOut(auth)
+      }
+      await A.confirmPasswordReset(auth,verified,password)
       if(run!==attempt)return
       recovery(false)
+      approved=resetEmail.toLowerCase()
+      try{await A.signInWithEmailAndPassword(auth,resetEmail,password);return}catch{approved=null}
       message('رمز عوض شد. با رمز جدید وارد شو.','Password changed. Sign in with your new password.')
     }
   }catch(e){
@@ -200,19 +235,17 @@ async function flush(){
       apply(k,merge(k,value,current.value,committed),committed)
     }
   }catch(e){online=false;setTimeout(listen,30000)}
-  finally{busy=false;status();if(online&&dirty().length)schedule()}
+  finally{busy=false;status();if(online&&dirty().length){clearTimeout(timer);timer=null;schedule(250)}}
 }
 function apply(k,value,base){
   const update=frame&&read(k).value!==value
   write(k,value,base)
+  if(k==='welcomeV1'&&value)dispatchEvent(new CustomEvent('mira-welcome',{detail:JSON.parse(value)}))
   if(update){
     try{
       if(frame.contentWindow.receiveProgress?.(k,value)){visible.set(k,value);return}
     }catch{}
   }
-}
-function legacy(){
-  return !localStorage.getItem('rus3.claimed')&&[...keys].some(k=>k!=='profile'&&localStorage.getItem(k)!=null)
 }
 function openProfile(){
   showPage()
@@ -221,9 +254,9 @@ function openProfile(){
   $('profile').hidden=false
   $('emailView').textContent=user.email
   const p=JSON.parse(read('profile').value||'{}')
-  $('nickname').value=p.name||''
+  $('nickname').value=p.name||registered?.name||''
   $('avatar').value=p.avatar||'🦊'
-  $('claim').hidden=!legacy()
+
   $('back').hidden=!frame
   $('edit').hidden=!ready
   labels();status()
@@ -246,16 +279,12 @@ $('edit').onsubmit=async e=>{
   e.preventDefault()
   const name=$('nickname').value.trim()
   if(!name)return $('nickname').focus()
-  if(legacy()&&$('importData').checked){
-    if(!confirm(t('پیشرفت این دستگاه به این ایمیل منتقل بشه؟','Import this device’s progress into this account?')+'\n'+user.email))return
-    for(const k of keys){
-      if(k==='profile')continue
-      const old=localStorage.getItem(k)
-      if(old!==null)save(k,merge(k,null,old,read(k).value))
-    }
-    localStorage.setItem('rus3.claimed',user.uid)
-  }
-  if(legacy())store.setItem(prefix()+'skip','1')
+  $('save').disabled=true
+  try{
+    await F.setDoc(member,{name,seen:F.serverTimestamp(),...(!registered?{joined:F.serverTimestamp()}:{})},{merge:true})
+    registered={name};delete sessionStorage.miraVerified
+  }catch{message('ثبت نام نمایشی انجام نشد. اتصال رو بررسی کن و دوباره بزن.','Could not save your name. Reconnect and retry.');return}
+  finally{$('save').disabled=false}
   save('profile',JSON.stringify({name,avatar:$('avatar').value}))
   flush()
   if(frame)$('back').click()
@@ -265,7 +294,7 @@ function start(){
   if(ready||!user)return
   ready=true
   store.setItem(prefix()+'initialized','1')
-  if(!read('profile').value||(legacy()&&!store.getItem(prefix()+'skip')))openProfile()
+  if(!read('profile').value)openProfile()
   else launch()
 }
 function listen(){
@@ -293,7 +322,13 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'3.6.0',d:'2026-12-21',tabs:[],items:[
+const update={v:'5.0.0',d:'2026-12-21',tabs:[],items:[
+ ['✦',['A guided start in nine languages and a single next step.','شروع با راهنمای ۹ زبانه و یک قدم مشخص در هر نوبت.']],
+ ['✓',['Sign up once by email. Use Sign in on your other devices.','یک بار با ایمیل ثبت‌نام کن. در دستگاه‌های دیگر «ورود» رو بزن.']],
+ ['✦',['Verified accounts, Mira tour and a daily plan','تأیید ایمیل، راهنمای میرا و مسیر روزانه']],
+ ['✧',['Optional Pro model in Messages','مدل پیشرفتهٔ اختیاری در پیام‌ها']]
+]}
+const release360={v:'3.6.0',d:'2026-12-21',tabs:[],items:[
  ['✦',['Messages · Open AI to download the optional local model for free-form Russian replies.','در پیام‌ها، از دکمهٔ هوش میرا مدل اختیاری را برای پاسخ آزاد روسی دانلود کن.']],
  ['✓',['Spelling and grammar suggestions. Chat is optional and separate from review.','پیشنهادهای املا و دستور زبان. چت از تکالیف مرور جدا شده است.']],
  ['☁',['Admin statistics include visits, time, screen category, lesson and game starts with account ID, excluding message content.','بازدید، زمان حضور، گروه اندازهٔ نمایشگر و تعداد شروع درس و بازی با شناسهٔ حساب برای گزارش مدیریت ثبت می‌شود. متن پیام‌ها جزو این آمار نیست.']]
@@ -320,6 +355,23 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
  ['☁️',['Shared progress across devices','ترکیب پیشرفت گوشی و لپ‌تاپ','Progrès synchronisés','مزامنة التقدم','Đồng bộ tiến độ','同步进度','Sincronização','Progreso sincronizado','Eşitlenen ilerleme']],
  ['🛍️',['Mall in the bottom menu','فروشگاه در منوی پایین','Boutique dans le menu','المتجر في القائمة','Cửa hàng','底部商店','Loja no menu','Tienda en el menú','Mağaza menüde']]
 ]}
+// Only the common lesson shell is cached. User data is bound after restoration.
+async function template(){
+  const url=new URL('./__mira_template_5_0_0',location.href)
+  let cache
+  try{
+    cache=await caches.open('rusyaz-5.0.0')
+    const hit=await cache.match(url)
+    if(hit)return hit.text()
+  }catch{}
+  const response=await fetch('./lessons.txt')
+  if(!response.ok)throw Error('lessons')
+  const raw=await response.text()
+  if(!raw.includes('const APP_CHANGELOG=['))throw Error('template')
+  const html=integrate(scene(raw)).replaceAll('localStorage.', 'parent.lessonStore.')
+  if(cache)cache.put(url,new Response(html)).catch(()=>{})
+  return html
+}
 async function launch(){
   if(frame||loading||!user)return
   loading=true
@@ -327,15 +379,14 @@ async function launch(){
   $('logout').disabled=true
   status()
   try{
-    const response=await fetch('./lessons.txt')
-    if(!response.ok)throw Error()
-    let html=await response.text()
-    if(!html.includes('const APP_CHANGELOG=['))throw Error()
+    const placement=await welcome({read,save,flush,fa})
+    document.body.classList.add('starting')
+    let html=await template()
     const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 3.6.0</button>'
-    html=integrate(scene(html)).replaceAll('localStorage.', 'parent.lessonStore.')
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="3.6.0"')
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 5.0.0</button>'
+    html=html
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="5.0.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -346,6 +397,15 @@ async function launch(){
     page.open()
     page.write(html)
     page.close()
+    if(placement){
+      const w=frame.contentWindow
+      let count=0
+      const wait=setInterval(()=>{
+        if(page.getElementById('splash')&&count++<65)return
+        clearInterval(wait)
+        if(w.plEnsure&&w.plStart3&&!w.HMG?.().placed){w.plEnsure();w.plStart3(true)}
+      },110)
+    }
     main.hidden=true
     showPage()
     loading=false
@@ -360,17 +420,60 @@ async function boot(){
   A=a;F=f
   const project=app.initializeApp(config)
   auth=A.getAuth(project);db=F.getFirestore(project)
-  A.onAuthStateChanged(auth,u=>{
+  provision=A.initializeAuth(app.initializeApp(config,'enrollment'),{persistence:A.inMemoryPersistence})
+  A.onAuthStateChanged(auth,async u=>{
+    if(fromMail){
+      const link=fromMail;fromMail=''
+      showPage();recovery(true)
+      $('resetCode').value=link
+      $('recovery').requestSubmit()
+      return
+    }
+    if(!u&&verified)return
     if(user&&user.uid!==u?.uid)return location.reload()
-    if(!u){showPage();$('profile').hidden=true;$('login').hidden=false;$('msg').textContent='';return}
+    if(!u){showPage();$('profile').hidden=true;$('login').hidden=false;$('msg').textContent=notice||'';notice='';return}
     if(user)return
+    registered=false
     if(!$('recovery').hidden)recovery(false)
+    store=sessionStorage.getItem('rus3.session')==='session'?sessionStorage:localStorage
+    member=F.doc(db,'members',u.uid)
+    const known=store.getItem('mira.member.'+u.uid+'.initialized')
+    const enrolling=approved===u.email?.toLowerCase()||sessionStorage.miraVerified===u.uid
+    approved=null
+    try{
+      if(!u.emailVerified&&enrolling){
+        await A.reload(u)
+        if(!u.emailVerified){
+          if(sessionStorage.miraVerified!==u.uid)await A.sendEmailVerification(u)
+          sessionStorage.miraVerified=u.uid
+          showPage();$('login').hidden=true;$('retry').hidden=false
+          message('ایمیل دوم رو باز کن، روی لینک تأیید بزن و اینجا «تلاش دوباره» رو بزن.','Open the second email, verify your address and retry here.')
+          return
+        }
+        await A.getIdToken(u,true)
+      }
+      if(u.emailVerified){
+        registered=known?JSON.parse(store.getItem('mira.member.'+u.uid+'.profile')||'{}').value:null
+        registered=registered?JSON.parse(registered):(await F.getDocFromServer(member)).data()
+      }
+      if(!u.emailVerified||(!registered&&!enrolling)){
+        signup=true;labels()
+        notice=t('با همین ایمیل یک بار ثبت‌نام کن تا مسیر تازه‌ات فعال بشه.','Register once with this email to activate your new profile.')
+        return await A.signOut(auth)
+      }
+      if(!registered)sessionStorage.miraVerified=u.uid
+      else {delete sessionStorage.miraVerified;F.setDoc(member,{seen:F.serverTimestamp()},{merge:true}).catch(()=>{})}
+    }catch{showPage();$('retry').hidden=false;message('تأیید حساب انجام نشد. دوباره تلاش کن.','Could not verify account. Retry.');return}
+    if(auth.currentUser?.uid!==u.uid)return
     user=u
     $('login').hidden=true
-    store=sessionStorage.getItem('rus3.session')==='session'?sessionStorage:localStorage
-    collection=F.collection(db,'users',u.uid,'progress')
+    collection=F.collection(db,'members',u.uid,'learning')
     activity({user,auth,A,F,db,store})
-    if(store.getItem(prefix()+'initialized')&&read('profile').value)start()
+    if(store.getItem(prefix()+'initialized')&&read('profile').value){
+      // A second device might already have finished the welcome flow.
+      if(navigator.onLine&&JSON.parse(read('welcomeV1').value||'{}').stage!==13)setTimeout(start,4500)
+      else start()
+    }
     else setTimeout(()=>{if(user&&!ready)openProfile()},4500)
     listen()
   })

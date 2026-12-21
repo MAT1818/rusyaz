@@ -103,3 +103,21 @@ html[data-th-ts] .nh-hero :is(.nh-bot,.nh-stats),html[data-th-ts] #fl-root .fl-s
 html[data-th-ts] .nh-hero .nh-bot{padding-bottom:calc((95px + env(safe-area-inset-bottom)) / var(--reading,1))}
 html body #mall-ov .mo-x{touch-action:manipulation;z-index:10;box-shadow:0 3px 14px #06173366}
 html body #mall-ov[hidden]{display:none!important}
+.journey{max-width:670px;margin:auto;padding:16px 10px 110px;display:grid;gap:12px}
+.journey .jr-top,.jr-line{display:flex;align-items:center;gap:12px}
+.jr-top strong,.jr-line span{flex:1;overflow-wrap:anywhere;font-weight:840}
+.jr-top strong{font-size:1.32rem}
+.jr-top span,.jr-line small{font-size:.84rem;opacity:.8}
+.journey .jr-hero{box-shadow:0 10px 30px #10255325;background:linear-gradient(100deg,#081d40bb,#082042f5),url(../scenery/snow.webp) center 55%/cover;color:#fff;padding:22px;border-radius:26px}
+.jr-hero img{float:inline-end;width:28%;max-width:120px}
+.jr-hero h2{color:#fff!important;margin:6px 0;font-size:1.4rem}
+.jr-hero small{color:#ffda90}
+.jr-hero progress{display:block;width:60%;height:10px;margin:12px 0 22px;accent-color:#ffc364}
+.journey>button,.journey .jr-pair button,.journey .jr-hero button,.journey summary{font:inherit;font-weight:800;border:1px solid #8099bb44;border-radius:16px;background:#819ac113;color:inherit;width:100%;padding:13px;cursor:pointer}
+.journey .jr-hero button{color:#11223f;background:linear-gradient(115deg,#ffe5a7,#ffbf55)}
+.journey>section{border:1px solid #8099bb44;border-radius:22px;padding:5px}
+.jr-line{padding:10px 12px;border-radius:17px}
+.jr-line b{background:#8494b022;border-radius:50%;width:30px;text-align:center;line-height:30px}
+.jr-now{background:#30b9c821}
+.jr-now b{background:#067886;color:white}
+.jr-pair{display:flex;gap:10px;margin-block:6px}

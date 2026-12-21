@@ -98,3 +98,16 @@ html,body{overscroll-behavior-y:none}
 }
 #newFields:not([hidden]){display:grid;gap:8px}
 #metricsText{font-size:.77rem;line-height:1.75;color:#b8cce1;margin-block:6px}
+.mailSteps{display:flex;gap:6px;margin-block:16px}
+.mailSteps span{flex:1;background:#ffffff25;height:4px;border-radius:20px}
+.mailSteps span:nth-child(-n+2),.confirmed .mailSteps span{background:linear-gradient(90deg,#ffdf94,#f4a750)}
+#recipient{text-align:center;color:#95e6df;overflow-wrap:anywhere;letter-spacing:.02em}
+#resend,#cancelReset{font-size:.87rem;padding:10px 4px;max-width:49%;color:#dfebff}
+#resend{color:#ffda8b}
+#resetCode{font-family:monospace;letter-spacing:.04em}
+.insights input[type=search]{margin:12px 0;background:#061830;border:1px solid #fff3;color:#eaf1ff;font-size:16px}
+.insights input[type=search]::placeholder{color:#aec5df}
+.member-list{border-radius:18px;background:#ffffff07}
+.member-list small{color:#a7dae7}
+.member-list strong{unicode-bidi:plaintext}
+.insights .tools [aria-pressed=true]{color:#10264a;background:#ffdd93}

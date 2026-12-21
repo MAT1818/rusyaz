@@ -34,6 +34,12 @@ function reconcile(base,local,remote,key,parent,root=key){
   return local===undefined && base===undefined ? remote : local
 }
 export function merge(key,base,local,remote){
+  if(key==='welcomeV1'&&local&&remote){
+    try{
+      const a=JSON.parse(local).stage,b=JSON.parse(remote).stage
+      if(a!==b)return a>b?local:remote
+    }catch{return local}
+  }
   if(local===base) return remote
   if(remote===base||local===remote) return local
   if(remote==null) return local
