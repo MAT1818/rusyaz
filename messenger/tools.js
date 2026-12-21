@@ -1,5 +1,5 @@
-import * as ai from './brain.js'
-import {check} from './check.js'
+import * as ai from './brain.js?m5'
+import {check} from './check.js?m5'
 export function assistant(root,input,t,store,active){
  const panel=document.createElement('dialog'),hint=root.querySelector('.advice')
  panel.className='mind';panel.dir=t('rtl','ltr')

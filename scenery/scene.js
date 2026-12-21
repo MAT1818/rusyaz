@@ -1,4 +1,4 @@
-import {guide,wire} from './mira.js'
+import {guide,wire} from './mira.js?m5'
 // Adapt the bundled lesson template before its scripts start.
 export function scene(html){
   return wire(html)

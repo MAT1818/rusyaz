@@ -1,5 +1,5 @@
-import {assistant} from './tools.js'
-import {check} from './check.js'
+import {assistant} from './tools.js?m5'
+import {check} from './check.js?m5'
 const people=[
  ['Анна','آنا','Anna','کافه و زندگی روزمره','Coffee & daily life','Привет! Я заняла столик у окна ☕ Тебе кофе или чай?','سلام! یه میز کنار پنجره گرفتم. قهوه می‌خوری یا چای؟','Hi! I got us a window table. Coffee or tea?','Кофе, пожалуйста!|Хочу чай.|А что ты пьёшь?',[
  [/чай|чаю|чای/,'Тогда возьмём чайник на двоих. С мятой или с лимоном?','پس یه قوری برای دوتامون بگیریم. با نعنا یا لیمو؟','Let’s share a pot. Mint or lemon?'],

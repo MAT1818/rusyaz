@@ -24,9 +24,9 @@ export function integrate(html){
       if(!el)return
       if(!document.getElementById('dialog-css')){
         const css=document.createElement('link')
-        css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css';document.head.append(css)
+        css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css?m5';document.head.append(css)
       }
-      import(new URL('messenger/dialog.js',document.baseURI).href).then(m=>{
+      import(new URL('messenger/dialog.js?m5',document.baseURI).href).then(m=>{
         if(el.isConnected)m.open(el,{fa:lang==='fa',say,store:parent.lessonStore})
       }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
     }`)
@@ -54,7 +54,7 @@ export function integrate(html){
     }
     function classicInit(){`)
     .replace(/\/\* touch screens: first tap opens[^]*?\},true\);/,'')
-    .replace('</head>','<link rel="stylesheet" href="ui/studio.css"></head>')
+    .replace('</head>','<link rel="stylesheet" href="ui/studio.css?m5"></head>')
     .replace('${window.MALL_ICON?window.MALL_ICON():\'\'}','')
     .replace('const NAVI=',()=>`IC.set=IC.gear;IC.admin=IC.chart;IC.mall=ic('<path d="M2 21h20M4 21V10h4v11m8 0V10h4v11M3 10l3-5 3 5m6 0 3-5 3 5M8 13h8m-8-3 4-8 4 8m-6 11v-4a2 2 0 014 0v4"/>')
 const navTitle=k=>k==='mall'?(lang==='fa'?'مسکو':'Moscow'):k==='admin'?(lang==='fa'?'مدیریت':'Admin'):t(k)

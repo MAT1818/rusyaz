@@ -2,11 +2,11 @@ import {emailCode} from './welcome/email.js'
 let fromMail=location.hash.startsWith('#verify=')?location.href:''
 if(fromMail)history.replaceState(null,'',location.pathname)
 import {welcome} from './welcome/tour.js'
-import {integrate} from './ui/integrate.js'
-import {activity} from './ui/activity.js'
-import {scene} from './scenery/scene.js'
+import {integrate} from './ui/integrate.js?m5'
+import {activity} from './ui/activity.js?m5'
+import {scene} from './scenery/scene.js?m5'
 import config from './firebase-config.js'
-import {merge} from './merge.mjs'
+import {merge} from './merge.mjs?m5'
 const $=id=>document.getElementById(id)
 const main=document.querySelector('main')
 let fa=localStorage.rusLang ? localStorage.rusLang==='fa' :
@@ -79,7 +79,7 @@ function labels(){
   $('join').setAttribute('aria-pressed',signup)
   $('reset').hidden=signup
   if(!$('recovery').hidden)text('title',signup?'تأیید ایمیل':'بازیابی رمز',signup?'Verify email':'Reset password')
-  if(!$('recovery').hidden)text('info',verified?'ایمیل تأیید شد. رمز شخصی خودت رو بساز.':'لینک تأیید رو از ایمیلت اینجا بچسبون. اگه ایمیل رو نمی‌بینی، پوشهٔ اسپم رو نگاه کن.',verified?'Email confirmed. Choose your password.':'Paste the email link here. Check your spam folder if needed.')
+  if(!$('recovery').hidden)text('info',verified?'ایمیل تأیید شد. رمز شخصی خودت رو بساز.':'لینک ایمیل تنظیم رمز رو باز نکن. روی گوشی نگهش دار یا روی لپ‌تاپ راست‌کلیک کن، «کپی لینک» رو بزن و اینجا بچسبون. پوشهٔ اسپم رو هم ببین.',verified?'Email confirmed. Choose your password.':'In the password reset email, long-press or right-click the link. Copy its address and paste it here without opening it. Check spam too.')
   else if(!user)text('info','برای شروع مسیر جدید، حتی با ایمیل قبلی یک بار ثبت‌نام کن. اگر قبلاً این مرحله رو انجام دادی، «ورود» رو بزن.','Register once for the new journey, even with an old email. Already done? Sign in.')
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
@@ -357,10 +357,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_5_0_0',location.href)
+  const url=new URL('./__mira_template_5_0_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-5.0.0')
+    cache=await caches.open('rusyaz-5.0.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
