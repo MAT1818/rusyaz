@@ -28,9 +28,29 @@ import config from './firebase-config.js'
 import {merge} from './merge.mjs?m5'
 const $=id=>document.getElementById(id)
 const main=document.querySelector('main')
-let fa=localStorage.rusLang ? localStorage.rusLang==='fa' :
-  (localStorage.madiSetV1?.includes('"fa"')||navigator.language.startsWith('fa'))
-const t=(a,b)=>fa?a:b
+import {languages,valid,initial,mount,pack,direction,lookup} from './locales/i18n.js'
+let locale=initial(),fa=locale==='fa',dict={},translate=x=>x,shell,courseView
+const t=(a,b)=>fa?a:translate(b)
+for(const [k,v] of Object.entries(languages))$('language').add(new Option(v,k))
+async function selectLocale(code){
+  if(!valid(code))return
+  const changed=code!==locale
+  locale=code;fa=code==='fa'
+  localStorage.rusLang=code
+  if(changed){
+    shell?.stop();courseView?.stop()
+    dict={};translate=x=>x;labels()
+  }
+  let data
+  try{data=await pack(code)}catch{return}
+  if(locale!==code)return
+  dict=data;translate=lookup(dict,locale)
+  shell?.stop();courseView?.stop()
+  labels()
+  shell=mount(document,locale,dict)
+  if(frame?.contentDocument?.body)courseView=mount(frame.contentDocument,locale,dict)
+}
+window.miraLocale=code=>{if(valid(code)&&locale!==code)selectLocale(code)}
 const text=(id,a,b)=>$(id).textContent=t(a,b)
 const message=(a,b)=>text('msg',a,b)
 let verified='',resetEmail='',attempt=0
@@ -75,9 +95,9 @@ function labels(){
   text('cancelReset','بازگشت به ورود','Back to sign in')
   text('verify',verified?'ذخیرهٔ رمز جدید':'بررسی کد',verified?'Save password':'Verify code')
   $('reveal').setAttribute('aria-label',t('نمایش رمز','Show password'))
-  document.documentElement.lang=fa?'fa':'en'
-  document.documentElement.dir=fa?'rtl':'ltr'
-  text('language','English','فارسی')
+  document.documentElement.lang=locale
+  document.documentElement.dir=direction(locale)
+  $('language').value=locale;$('language').setAttribute('aria-label',t('زبان','Language'))
   text('title',user?'حساب کاربری':signup?'حساب میرا رو بساز':'به میرا خوش اومدی',user?'Your account':signup?'Create your Mira account':'Welcome to Mira')
   text('enter','ورود','Sign in')
   text('join','ساخت حساب','Register')
@@ -103,9 +123,16 @@ function labels(){
   else if(!user)text('info','برای شروع مسیر جدید، حتی با ایمیل قبلی یک بار ثبت‌نام کن. اگر قبلاً این مرحله رو انجام دادی، «ورود» رو بزن.','Register once for the new journey, even with an old email. Already done? Sign in.')
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
-$('language').onclick=()=>{fa=!fa;localStorage.rusLang=fa?'fa':'en';labels();if(user)status()}
+$('language').onchange=async e=>{
+ const code=e.target.value
+ await selectLocale(code)
+ if(locale!==code)return
+ if(frame)frame.contentWindow.BN?.setLang(code)
+ if(user)status()
+}
 for(const id of ['join','enter'])$(id).onclick=()=>{signup=id==='join';labels();$('msg').textContent=''}
 labels()
+selectLocale(locale)
 function error(e){
   const c=e.code||''
   if(c.includes('email-already'))message('این ایمیل قبلاً ثبت شده. وارد شو.','Email already registered. Sign in instead.')
@@ -357,7 +384,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'5.1.0',d:'2026-12-21',tabs:[],items:[
+const update={v:'5.2.0',d:'2026-12-21',tabs:[],items:[
+ ['🌐',['Language','زبان','Langue','اللغة','Ngôn ngữ','语言','Idioma','Idioma','Dil']],
  ['✦',['Moscow · Detailed characters, reflections and shop interiors','مسکو · شخصیت‌های سه‌بعدی، بازتاب نور و جزئیات بیشتر داخل مغازه‌ها']],
  ...(pinService?[['✓',['Six-digit email verification','کد شش‌رقمی برای ثبت‌نام و بازیابی رمز']]]:[])
 ]}
@@ -390,10 +418,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_5_1_0_r1',location.href)
+  const url=new URL('./__mira_template_5_2_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-5.1.0-r1')
+    cache=await caches.open('rusyaz-5.2.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -412,14 +440,16 @@ async function launch(){
   $('logout').disabled=true
   status()
   try{
-    const placement=await welcome({read,save,flush,fa})
+    const placement=await welcome({read,save,flush,fa,locale})
+    const saved=JSON.parse(read('madiSetV1').value||'{}').lang
+    if(valid(saved)&&saved!==locale)await selectLocale(saved)
     document.body.classList.add('starting')
     let html=await template()
-    const label=t('حساب کاربری','Account')
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 5.1.0</button>'
+    const label=fa?'حساب کاربری':'Account'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 5.2.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="5.1.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="5.2.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -430,6 +460,8 @@ async function launch(){
     page.open()
     page.write(html)
     page.close()
+    courseView?.stop()
+    courseView=mount(page,locale,dict)
     if(placement){
       const w=frame.contentWindow
       let count=0

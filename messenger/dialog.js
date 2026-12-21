@@ -64,7 +64,7 @@ const svg=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const photo=i=>'<i class="portrait" style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i>'
 const clock=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
-export function open(root,{fa,say,store}){
+export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
  const t=(a,b)=>fa?a:b, lang=fa?1:2, key='miraDialog1.'
  const drafts=[],busy=[],unread=new Set()
  let active=0,query=''
@@ -73,7 +73,9 @@ export function open(root,{fa,say,store}){
   return [{line:p.slice(5,8)}]
  })
  const find=q=>root.querySelector(q)
- root.dir='ltr'
+ const slot=['ru','fa','en','fr','ar','vi','zh','pt','es','tr'].indexOf(locale)
+ const meaning=line=>line[slot]||line[lang]
+ root.dir=['fa','ar'].includes(locale)?'rtl':'ltr'
  root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><button type="button" class="brain" data-ai>✦ ${t('هوش میرا','Mira AI')}</button><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
  <label>${svg('search')}<input dir="auto" type="search" maxlength="64" placeholder="${t('جست‌وجوی مخاطب','Search contacts')}"></label>
  <div class="roster"></div></aside>
@@ -95,13 +97,13 @@ export function open(root,{fa,say,store}){
   find('.roster').innerHTML=people.map((p,i)=>{
    if(!p.slice(0,5).join(' ').toLowerCase().includes(query))return ''
    const last=histories[i].at(-1)
-   return `<button data-user="${i}" aria-pressed="${i===active}">${photo(i)}<span><b>${p[0]}</b><small dir="auto">${esc(busy[i]?'печатает…':last.time?last.line[0]:p[lang+2])}</small></span><em>${unread.has(i)?'●':last.time?clock(last.time):'0'+(i+1)}</em></button>`
+   return `<button data-user="${i}" aria-pressed="${i===active}">${photo(i)}<span><b>${p[0]}</b><small dir="auto" ${last.time?'translate="no"':''}>${esc(busy[i]?'печатает…':last.time?last.line[0]:p[lang+2])}</small></span><em>${unread.has(i)?'●':last.time?clock(last.time):'0'+(i+1)}</em></button>`
   }).join('')||'<p>'+t('مخاطبی پیدا نشد','No matches')+'</p>'
  }
  function messages(){
   const p=people[active]
   stream.innerHTML='<div class="tag">'+t('گفت‌وگوی تمرینی','Practice chat')+'</div>'+histories[active].map(({line,mine,time},j)=>
-   `<article class="${mine?'mine':'theirs'}"><div dir="auto">${esc(line[0])}</div>${mine?'':`<div class="meaning" dir="auto" hidden>${esc(line[lang]||"")}</div>`}<footer>${mine?'✓✓':`<button data-sound="${j}" aria-label="${t('تلفظ','Listen')}">${svg('voice')}</button><button data-trans="${j}" aria-expanded="false">${t('ترجمه','Translate')}</button>`}<time>${time?clock(time):''}</time></footer></article>`).join('')+
+   `<article class="${mine?'mine':'theirs'}"><div dir="auto" translate="no">${esc(line[0])}</div>${mine?'':`<div class="meaning" dir="auto" hidden>${esc(meaning(line)||"")}</div>`}<footer>${mine?'✓✓':`<button data-sound="${j}" aria-label="${t('تلفظ','Listen')}">${svg('voice')}</button><button data-trans="${j}" aria-expanded="false">${t('ترجمه','Translate')}</button>`}<time>${time?clock(time):''}</time></footer></article>`).join('')+
    (busy[active]?tools.enabled()?`<article class="typing writing"><span>…</span> <button data-stop>${t('توقف','Stop')}</button></article>`:'<article class="typing">•••</article>':'')
   find('.person small').textContent=busy[active]?'печатает…':p[lang+2]
   find('.options').innerHTML=histories[active].length===1?p[8].split('|').map(v=>'<button data-answer>'+v.trim()+'</button>').join(''):''
@@ -156,9 +158,9 @@ export function open(root,{fa,say,store}){
   if('trans' in d){
    const el=b.closest('article').querySelector('.meaning')
    const i=active,m=histories[i][+d.trans]
-   if(!m.line[lang]){
+   if(!meaning(m.line)){
     b.disabled=true;el.hidden=false;el.textContent='…'
-    tools.translate(m.line[0],lang).then(v=>{m.line[lang]=v;save(i);messages()}).catch(()=>{el.textContent=t('برای ترجمهٔ این پیام، هوش میرا را فعال کن.','Enable AI for generated messages.')}).finally(()=>b.disabled=false)
+    tools.translate(m.line[0],slot).then(v=>{m.line[slot]=v;save(i);messages()}).catch(()=>{el.textContent=t('برای ترجمهٔ این پیام، هوش میرا را فعال کن.','Enable AI for generated messages.')}).finally(()=>b.disabled=false)
     return
    }
    el.hidden=!el.hidden;b.setAttribute('aria-expanded',!el.hidden)

@@ -1,6 +1,11 @@
 import {course} from './course.js'
 export function integrate(html){
   return html
+    .replace('window.BN={go:GO,','window.BN={setLang,go:GO,')
+    .replace('lang=e.target.value;draw()', 'lang=e.target.value;parent.miraLocale?.(lang);draw()')
+    .replace('lang=t.dataset.v;if($(', 'lang=t.dataset.v;parent.miraLocale?.(lang);if($(')
+    .replace('lang=c;draw()}ST.lang','lang=c;parent.miraLocale?.(lang);draw()}ST.lang')
+    .replace('ST.lang=c;sv()', 'ST.lang=c;sv();parent.miraLocale?.(c)')
     .replace('function mePage(){', 'function mePage(){return journey.page(true)}function oldMePage(){')
     .replace('function plHome(){', 'function plHome(){return journey.page(false,oldPlan())}function oldPlan(){')
     .replace("if(a==='rv'){const p=document.getElementById('nh-pop');nhPop(p&&p.hidden);","if(a==='rv'){window.jrOpen=false;navGo(80);")
@@ -8,7 +13,7 @@ export function integrate(html){
     .replace('<span class="nh-ct"><b>${c1}</b><small>${esc(hn)}</small>',()=>'<span class="nh-ct"><b>${journey.plan().label}</b><small>${esc(hn)}</small>')
     .replace('<script id="app-changelog">',()=>'<script>('+course.toString()+')()</script><script id="app-changelog">')
     .replace('window.bodyPage=()=>modeBar(0)+bp()', 'window.bodyPage=()=>bp()')
-    .replace("nChat:'Partner|پارتنر|","nChat:'Messages|پیام‌ها|")
+    .replace("nChat:'Partner|پارتنر|Partenaire|الشريك|Bạn học|搭档|Parceiro|Compañero|Partner","nChat:'Messages|پیام‌ها|Messages|الرسائل|Tin nhắn|消息|Mensagens|Mensajes|Mesajlar")
     // Preserve placement results without scheduling the retired partner exercises.
     .replace(/const _fs=famSpecs;famSpecs=function\(k,u\)[^\n]*ch-nb[^\n]*\nconst _nv=window.nav;[^\n]*/,'')
     .replace(/function sync\(\)\{if\(!CD.who[^\n]*/,'function sync(){}')
@@ -27,7 +32,7 @@ export function integrate(html){
         css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css?m5';document.head.append(css)
       }
       import(new URL('messenger/dialog.js?m5',document.baseURI).href).then(m=>{
-        if(el.isConnected)m.open(el,{fa:lang==='fa',say,store:parent.lessonStore})
+        if(el.isConnected)m.open(el,{locale:lang,fa:lang==='fa',say,store:parent.lessonStore})
       }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
     }`)
     .replace('function bodyPage(){',()=>`function bodyPage(){
@@ -158,7 +163,9 @@ function moscow(src,label){
     overlay.setAttribute('aria-label','مسکو')
     game.title='Москва'
     game.allow='autoplay; fullscreen'
-    game.src=src
+    const gameURL=new URL(src,document.baseURI)
+    gameURL.searchParams.set('lang',document.documentElement.lang)
+    game.src=gameURL.href
     exit.type='button';exit.className='mo-x';exit.textContent='✕'
     exit.title=label('cl');exit.setAttribute('aria-label',exit.title)
     exit.onclick=()=>close()

@@ -16,10 +16,10 @@ export function guide(lang){
  const pages=steps.map(([ru,a,b,c,d],i)=>[ru,...(lines[i]?lines[i].split('|'):lang==='fa'?[a,c]:[b,d])])
  return {controls:controls.split('|'),trust,end:end.split('|'),pages}
 }
-export async function welcome({read,save,flush,fa}){
+export async function welcome({read,save,flush,fa,locale}){
  const last=JSON.parse(read('welcomeV1').value||'{}')
  if(last.stage>=13)return false
- let stage=last.stage===1?2:last.stage||0,lang=Object.hasOwn(copy,last.lang)?last.lang:fa?'fa':'en',audio,muted=false
+ let stage=last.stage===1?2:last.stage||0,lang=Object.hasOwn(copy,last.lang)?last.lang:locale||(fa?'fa':'en'),audio,muted=false
  const box=document.createElement('dialog')
  box.id='tour'
  document.body.append(box)
@@ -54,7 +54,7 @@ export async function welcome({read,save,flush,fa}){
   function advance(){
    if(!stage){
     save('madiSetV1',JSON.stringify({...JSON.parse(read('madiSetV1').value||'{}'),lang}))
-    save('madiAppSeenV','5.1.0')
+    save('madiAppSeenV','5.2.0')
    }
    stage=stage?stage+1:2
    save('welcomeV1',JSON.stringify({stage,lang}))

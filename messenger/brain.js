@@ -127,7 +127,7 @@ export function generate(id,log,mode,onToken,signal){
    mode==='explain'?'Ты Мира, преподаватель русского языка. Дай правильный вариант фразы, кратко объясни ошибку и приведи пример. Если ошибок нет, объясни смысл.':
    mode==='variants'?'Предложи три разных естественных варианта этой фразы по-русски: дружеский, нейтральный и вежливый.':
    mode==='correct'?'Исправь ошибки в русском тексте. Сохрани смысл. Выведи только исправленный текст.':
-   mode==='translate'?'Translate to '+(id===1?'Persian':'English')+'. Output the translation only.':
+   mode==='translate'?'Translate to '+(['Russian','Persian','English','French','Arabic','Vietnamese','Simplified Chinese','Portuguese','Spanish','Turkish'][id]||'English')+'. Output the translation only.':
    'Напиши новый короткий текст по-русски на тему сообщения. Только текст.'
   const turn=(role,s)=>'<|im_start|>'+role+'\n'+clean(s)+'<|im_end|>\n'
   const context=log.slice(mode==='reply'?(isPro()?-12:-6):-1).map((m,i,items)=>turn(m.mine?'user':'assistant',m.line[0].slice(0,i===items.length-1?500:120))).join('')

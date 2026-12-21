@@ -693,6 +693,15 @@ body.seller-view .dlg-mark,body.seller-view #virtual-joystick{display:none}
  .dir-nav button:nth-child(6){grid-column:auto}
 }
 @media(max-height:500px){#portrait-view{top:73px;bottom:auto}}
+</style><style>
+.dir-layout button,.dir-place .dir-info b{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#location-modal[dir=ltr] .atlas,#location-modal[dir=ltr] .dir-info{text-align:left;direction:ltr}
+html:not(:lang(fa),:lang(ar)) .sc-body,html:not(:lang(fa),:lang(ar)) .sc-card{direction:ltr;text-align:start}
+#hud .hud-actions{max-width:100%;flex-wrap:wrap}
+@media(max-width:600px){
+ #hud .hud-actions .hud-btn{font-size:clamp(10px,2.7vw,12px);max-width:29vw;white-space:normal;line-height:1.2}
+ .dir-nav button span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
 </style></head>
 <body>
   <div id="game-container">
@@ -705,7 +714,7 @@ body.seller-view .dlg-mark,body.seller-view #virtual-joystick{display:none}
           <div class="location-name" id="location-name">Main Entrance Foyer</div>
         </div>
         <div class="hud-actions"><button class="hud-btn" id="btn-chat" type="button" aria-pressed="true">Talk on</button><button class="hud-btn" id="btn-view" type="button">Camera</button>
-          <button class="hud-btn primary" id="btn-locations" aria-haspopup="dialog" aria-expanded="false" aria-controls="location-modal" title="مغازه‌ها و شهر • Shops & City" type="button" lang="fa" dir="rtl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>مقصدها ▾</button>
+          <button class="hud-btn primary" id="btn-locations" aria-haspopup="dialog" aria-expanded="false" aria-controls="location-modal" title="Shops & City" type="button" lang="fa" dir="rtl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>مقصدها ▾</button>
           <button class="hud-btn" id="btn-overview" type="button">Overview</button>
           <button class="hud-btn" id="btn-audio" type="button">Sound On</button>
         </div>
@@ -744,11 +753,11 @@ body.seller-view .dlg-mark,body.seller-view #virtual-joystick{display:none}
           Explore 22 stores and practise Russian in the city. Your walk begins at the bookshop.
         </p>
         <button id="start-btn" type="button" disabled>Loading…</button>
-        <div class="title-footer">WASD  /  Joystick to move   ·   Drag to look around</div>
+        <div class="title-footer">WASD  /  <span>Joystick to move</span>   ·   <span>Drag to look around</span></div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="dist/bundle.js?v=6"></script>
+  <script type="module" src="dist/bundle.js?v=52"></script>
 </body>
 </html>

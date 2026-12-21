@@ -88,7 +88,7 @@ export function guide(){
       else if(!info.placed)advice=fa?'اگه قبلاً روسی خوندی، تعیین سطح رو بزن. برای ادامهٔ آزمون دکمهٔ زیر رو بزن.':'Already know some Russian? Take the level test. Resume placement below.'
       else if(minutes)advice=fa?'تا هدف امروزت '+minutes+' دقیقه مونده. با دکمهٔ پخش درس بعدی رو باز کن.':minutes+' min left today. Press play for the next lesson.'
       else advice=document.querySelector('.nh-ct small')?.textContent
-      if(!['en','fa'].includes(lang))advice=document.querySelector('.nh-ct')?.innerText
+
     }else if(place==='chat')advice=document.querySelector('#chtip:not([hidden]) span')?.innerText||document.querySelector('.tgx-rp')?.innerText||chatLine||(fa?'وقتی پیامت آماده شد بفرست، با هم چکش می‌کنیم.':'Send your reply when ready. I’ll help you check it.')
     else if(place==='test'||place==='review')advice=document.querySelector('.pl-fb,.rcl-fb')?.innerText||(fa?'وقت داری، سؤال رو یک بار دیگه بخون.':'Take a moment to reread the question.')
     else advice=hint?.()||document.querySelector('.fl-fb')?.innerText||document.querySelector('.fl-bub')?.innerText

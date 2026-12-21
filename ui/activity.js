@@ -29,7 +29,7 @@ export function activity({user,auth,A,F,db,store}){
   window.showInsights=async()=>{
     if(auth.currentUser?.uid!==user.uid)return
     const d=document.createElement('dialog')
-    d.dir='rtl';d.className='insights'
+    d.dir=document.documentElement.dir;d.className='insights'
     d.setAttribute('aria-label','مدیریت میرا')
     d.innerHTML=`<div class="dash-head"><div><small>МИРА &nbsp; / &nbsp; مدیریت</small><h2>نبض فعالیت</h2></div><button aria-label="بستن" class="dismiss">×</button></div>
     <div class="tools"><div><button data-tab="people">کاربران</button><button data-tab="stats">گزارشات</button></div></div>
@@ -59,7 +59,7 @@ export function activity({user,auth,A,F,db,store}){
       const rows=activityRows.filter(r=>ids.has(r.uid))
       const unique=arr=>new Set(arr.map(x=>x.uid)).size
       const sum=(k,r=rows)=>r.reduce((n,x)=>n+x[k],0)
-      const n=v=>v.toLocaleString('fa-IR')
+      const n=v=>v.toLocaleString(document.documentElement.lang)
       let period=7
       const tabs=d.querySelectorAll('[data-tab]')
       function mark(key){tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===key))}
@@ -70,14 +70,14 @@ export function activity({user,auth,A,F,db,store}){
           byId.get(row.uid).push(row)
         }
         const list=document.createElement('section')
-        const date=t=>t?.toDate().toLocaleDateString('fa-IR',{timeZone:'Europe/Moscow'})
+        const date=t=>t?.toDate().toLocaleDateString(document.documentElement.lang,{timeZone:'Europe/Moscow'})
         for(const person of members){
           const data=byId.get(person.uid)||[]
           if(target!==out&&!data.length)continue
           const row=document.createElement('div')
           row.style.cssText='padding:13px;border-bottom:1px solid #8da3c330;overflow-wrap:anywhere'
           const title=document.createElement('strong'),meta=document.createElement('small')
-          title.textContent=person.name+' · '+person.uid.slice(-6)
+          title.translate=false;title.textContent=person.name+' · '+person.uid.slice(-6)
           meta.style.cssText='display:block;margin-top:6px;line-height:2'
           meta.textContent=target===out?'عضویت '+date(person.joined)+' · آخرین ورود '+date(person.seen):
             n(sum('visits',data))+' بازدید · '+n(Math.round(sum('seconds',data)/60))+' دقیقه · '+n(sum('lessons',data))+' درس · '+n(sum('mall',data))+' مسکو'
@@ -117,9 +117,9 @@ export function activity({user,auth,A,F,db,store}){
         const daily=dates.map(v=>sum('visits',records.filter(x=>x.day===v)))
         const active=unique(rows.filter(x=>x.seen?.toMillis()>now-180000))
         const visits=total('visits'),share=visits?Math.round(100*total('phone')/visits):0
-        const stamp=new Date(now).toLocaleTimeString('fa-IR',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})
+        const stamp=new Date(now).toLocaleTimeString(document.documentElement.lang,{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit'})
         const stats=[['کاربر یکتا',unique(records)],['بازدید',visits],['شروع درس',total('lessons')],['ورود به مسکو',total('mall')]]
-        const day=v=>new Date(v).toLocaleDateString('fa-IR',{weekday:'short',timeZone:'Europe/Moscow'})
+        const day=v=>new Date(v).toLocaleDateString(document.documentElement.lang,{weekday:'short',timeZone:'Europe/Moscow'})
         const peak=Math.max(1,...daily)
         out.innerHTML=`
         <div class="tools"><span>مسکو · ${stamp}</span><div>${[1,7].map(k=>'<button data-days="'+k+'" aria-pressed="'+(period===k)+'">'+(k===1?'امروز':'۷ روز اخیر')+'</button>').join('')}</div></div>

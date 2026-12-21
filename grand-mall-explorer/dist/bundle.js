@@ -1,3 +1,8 @@
+import {initial,valid,pack,mount,direction} from '../../locales/i18n.js'
+const requested=new URL(location.href).searchParams.get('lang')
+const cityLanguage=valid(requested)?requested:initial()
+const cityCopy=await pack(cityLanguage,'city').catch(()=>({}))
+const {translate:cityText}=mount(document,cityLanguage,cityCopy,true)
 // src/main.ts
 import * as THREE22 from "three";
 import { GLTFLoader as GLTFLoader2 } from "three/addons/loaders/GLTFLoader.js";
@@ -9823,9 +9828,9 @@ var MORE = {
 
 // src/stores/dialogues.ts
 var RTL_LANGS = /* @__PURE__ */ new Set(["fa", "ar"]);
-var activeTranslation = "fa";
+var activeTranslation = cityLanguage;
 var getTranslationLang = () => activeTranslation;
-var translationOf = (line, lang = activeTranslation) => line[lang] ?? line.fa;
+var translationOf = (line, lang = activeTranslation) => line[lang] ?? cityText(line.fa);
 function dlg(greeting, choices) {
   return {
     greeting: greeting.map(([ru, fa]) => ({ ru, fa })),
@@ -10838,7 +10843,7 @@ var ChoiceRing = class {
       const t = document.createElement("i");
       t.textContent = c2.tr;
       t.style.fontSize = `${fsTr}px`;
-      t.dir = "rtl";
+      t.dir = direction(cityLanguage);
       lab.append(b, t);
       slice.appendChild(lab);
       const num = document.createElement("div");
@@ -11390,7 +11395,7 @@ var DialoguePanel = class {
     this.wordsEl.replaceChildren(
       ...(dlg2.words ?? []).map(([ru, fa]) => {
         const s = document.createElement("span");
-        s.textContent = `${ru} = ${fa}`;
+        s.textContent = `${ru} = ${cityText(fa)}`;
         s.dir = "auto";
         return s;
       })
@@ -12274,7 +12279,7 @@ async function initGame() {
     setTouchControls(true);
     cameraRig.snapTo(player.x, player.z);
   }
-  startBtn.disabled=false;startBtn.textContent="Войти • Enter";
+  startBtn.disabled=false;startBtn.textContent="Войти • "+cityText("Enter");
   startBtn.addEventListener("click", enterMall);
   function teleportToArea(area) {
     const loc = LOCATION_LIST.find((l) => l.id === area);
@@ -12329,7 +12334,7 @@ function makeDirectory(root,places,go){
  ["دیدنی‌ها","Достопримечательности","M2 8l10-6 10 6H2 M5 11v7 M12 11v7 M19 11v7 M2 21h20"]
  ];
  const icon=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
- const norm=x=>x.toLowerCase().replaceAll("ё","е").replaceAll("ي","ی").replaceAll("ك","ک").replace(/[\s\u200c\u064e-\u0654-]/g,"");
+ const norm=x=>x.toLocaleLowerCase(cityLanguage).normalize('NFD').replace(/\p{M}/gu,'').replaceAll("ё","е").replaceAll("ي","ی").replaceAll("ك","ک").replace(/[\s\u200c\u064e-\u0654-]/g,"");
  const items=[];let n=0,s=0;
  for(const p of places){
    if(p.id==="hardware"||p.id==="showroom")continue;
@@ -12340,14 +12345,14 @@ function makeDirectory(root,places,go){
    const cell=shop?idx%12:idx-1,cols=shop?3:4;
    const background='url("assets/'+image+'-v1.webp") '+(image==='dusk'?'75% center / cover':100*(cell%cols)/(cols-1)+'% '+100*Math.floor(cell/cols)/3+'% / '+(cols*100)+'% 400%');
    const ru=shop?p.label:extra;
-   items.push({id:p.id,fa,ru,category,background,search:norm([p.label,p.subtitle,fa,extra,p.id,...groups[category].slice(0,2)].join(" "))});
+   items.push({id:p.id,fa,ru,category,background,search:norm([p.label,p.subtitle,fa,cityText(fa),cityText(groups[category][0]),extra,p.id,...groups[category].slice(0,2)].join(" "))});
  }
  const nav=root.querySelector(".dir-nav"),list=root.querySelector(".dir-list"),input=root.querySelector("input"),status=root.querySelector(".dir-count");
  let active=0,loaded=false;
  const tabs=groups.map(([fa,ru,path],i)=>{
   const button=document.createElement("button");
   button.innerHTML=icon(path)+'<span>'+fa+'</span><small>'+items.filter(it=>!i||it.category===i).length+'</small>';
-  button.title=ru;
+  button.title=cityText(fa)+" · "+ru;
   button.onclick=()=>{active=i;input.value="";draw();button.scrollIntoView({block:"nearest",inline:"nearest"})};
   nav.append(button);return button;
  });
@@ -12355,7 +12360,7 @@ function makeDirectory(root,places,go){
   const q=norm(input.value);
   const hits=items.filter(it=>q?it.search.includes(q):!active||it.category===active);
   tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String((q?0:active)===i)));
-  status.textContent=hits.length.toLocaleString("fa-IR")+" مقصد";
+  status.textContent=hits.length.toLocaleString(cityLanguage)+" · "+cityText("مقصدها");
   list.replaceChildren();list.scrollTop=0;
   if(!hits.length){list.innerHTML='<p class="dir-empty">مقصدی پیدا نشد. اسم کوتاه‌تری بنویس.</p>';return}
   for(let i=1;i<groups.length;i++){

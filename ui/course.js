@@ -27,9 +27,9 @@ export function course(){
   const {g,rows,at,label}=plan()
   const esc=window.HMX.esc
   const p=JSON.parse(parent.lessonStore.getItem('profile')||'{}')
-  const n=x=>Math.round(x).toLocaleString(lang==='fa'?'fa-IR':'en')
-  return `<div class="journey" dir="${lang==='fa'?'rtl':'ltr'}">
-   <div class="jr-top"><strong>${me?esc(p.name||tr('من','Me')):tr('مرور امروز','Daily review')}</strong>
+  const n=x=>Math.round(x).toLocaleString(lang)
+  return `<div class="journey" dir="${['fa','ar'].includes(lang)?'rtl':'ltr'}">
+   <div class="jr-top"><strong ${me&&p.name?'translate="no"':''}>${me?esc(p.name||tr('من','Me')):tr('مرور امروز','Daily review')}</strong>
    <span dir="ltr">${esc(g.cefr||'МИРА')} · ${n(g.done)} / ${n(g.total)}</span></div>
    <div class="jr-hero"><img src="welcome/robot.svg" alt="Mira">
    <small>${tr('قدم بعدی تو','Your next step')}</small>
