@@ -54,7 +54,7 @@ window.miraLocale=code=>{if(valid(code)&&locale!==code)selectLocale(code)}
 const text=(id,a,b)=>$(id).textContent=t(a,b)
 const message=(a,b)=>text('msg',a,b)
 let verified='',resetEmail='',attempt=0
-let provision,member,registered=false,approved,notice
+let member,registered=false
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
 const keys=new Set(('welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
@@ -110,17 +110,16 @@ function labels(){
   text('back','بازگشت','Back')
   text('sync','همگام‌سازی','Sync now')
   text('save',frame?'ذخیره':'ادامه به برنامه',frame?'Save':'Continue')
-  $('passLabel').hidden=$('pass').disabled=$('pass').parentNode.hidden=signup
-  $('submit').textContent=signup?t('ارسال کد تأیید ایمیل','Send email code'):$(signup?'join':'enter').textContent
+  $('submit').textContent=$(signup?'join':'enter').textContent
   $('pass').autocomplete=signup?'new-password':'current-password'
   $('pass').minLength=signup?8:1
   $('enter').setAttribute('aria-pressed',!signup)
   $('join').setAttribute('aria-pressed',signup)
   $('reset').hidden=signup
-  if(!$('recovery').hidden)text('title',signup?'تأیید ایمیل':'بازیابی رمز',signup?'Verify email':'Reset password')
+  if(!$('recovery').hidden)text('title','بازیابی رمز','Reset password')
   if(challenge&&!verified)text('info','کد شش‌رقمی ایمیل رو وارد کن. پنج دقیقه فرصت داری. پوشهٔ اسپم رو هم ببین.','Enter the six-digit code within five minutes. Check spam too.')
   else if(!$('recovery').hidden)text('info',verified?'ایمیل تأیید شد. رمز شخصی خودت رو بساز.':'لینک ایمیل تنظیم رمز رو باز نکن. روی گوشی نگهش دار یا روی لپ‌تاپ راست‌کلیک کن، «کپی لینک» رو بزن و اینجا بچسبون. پوشهٔ اسپم رو هم ببین.',verified?'Email confirmed. Choose your password.':'In the password reset email, long-press or right-click the link. Copy its address and paste it here without opening it. Check spam too.')
-  else if(!user)text('info','برای شروع مسیر جدید، حتی با ایمیل قبلی یک بار ثبت‌نام کن. اگر قبلاً این مرحله رو انجام دادی، «ورود» رو بزن.','Register once for the new journey, even with an old email. Already done? Sign in.')
+  else if(!user)$('info').textContent=''
   else text('info','پیشرفت، واژه‌ها و تنظیماتت در حساب ابری ذخیره می‌شن.','Progress, vocabulary and settings sync with your account.')
 }
 $('language').onchange=async e=>{
@@ -143,16 +142,16 @@ function error(e){
 }
 $('login').onsubmit=async e=>{
   e.preventDefault()
-  $('submit').disabled=true
+  $('join').disabled=$('enter').disabled=$('reset').disabled=$('submit').disabled=true
   message('در حال اتصال…','Connecting…')
   try{
     if(!$('trust').checked)sessionStorage.setItem('rus3.session','session');else sessionStorage.removeItem('rus3.session')
     await A.setPersistence(auth,$('trust').checked?A.browserLocalPersistence:A.browserSessionPersistence)
-    if(signup)return await requestCode(true)
-    await A.signInWithEmailAndPassword(auth,$('mail').value.trim(),$('pass').value)
+    const submit=signup?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword
+    await submit(auth,$('mail').value.trim(),$('pass').value)
     $('pass').value=''
   }catch(e){error(e)}
-  finally{$('submit').disabled=false}
+  finally{$('join').disabled=$('enter').disabled=$('reset').disabled=$('submit').disabled=false}
 }
 $('resetCode').oninput=e=>{if(challenge)e.target.value=digits(e.target.value)}
 $('resetCode').onpaste=e=>{
@@ -188,22 +187,14 @@ function recovery(open){
   }
 }
 $('cancelReset').onclick=()=>{if(auth.currentUser)return location.reload();recovery(false);message('','')}
-$('reset').onclick=()=>requestCode(false)
-$('resend').onclick=()=>{if(resetEmail){$('mail').value=resetEmail;requestCode(false)}}
-async function requestCode(create){
+$('reset').onclick=()=>requestCode()
+$('resend').onclick=()=>{if(resetEmail){$('mail').value=resetEmail;requestCode()}}
+async function requestCode(){
   if(!$('mail').reportValidity())return
   $('resend').disabled=$('join').disabled=$('enter').disabled=$('submit').disabled=$('reset').disabled=true
   resetEmail=$('mail').value.trim()
   const run=++attempt
   try{
-    if(create){
-      // A one-use password-setting link works for both legacy and new addresses.
-      const opaque=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')+'!Z9'
-      try{
-        await A.createUserWithEmailAndPassword(provision,resetEmail,opaque)
-        await A.signOut(provision)
-      }catch(e){if(e.code!=='auth/email-already-in-use')throw e}
-    }
     const sent=pinService?await exchange('send',resetEmail):await A.sendPasswordResetEmail(auth,resetEmail)
     if(run!==attempt||user)return
     challenge=pinService?sent:''
@@ -250,8 +241,7 @@ $('recovery').onsubmit=async e=>{
       await A.confirmPasswordReset(auth,verified,password)
       if(run!==attempt)return
       recovery(false)
-      approved=resetEmail.toLowerCase()
-      try{await A.signInWithEmailAndPassword(auth,resetEmail,password);return}catch{approved=null}
+      try{await A.signInWithEmailAndPassword(auth,resetEmail,password);return}catch{}
       message('رمز عوض شد. با رمز جدید وارد شو.','Password changed. Sign in with your new password.')
     }
   }catch(e){
@@ -344,7 +334,7 @@ $('edit').onsubmit=async e=>{
   $('save').disabled=true
   try{
     await F.setDoc(member,{name,seen:F.serverTimestamp(),...(!registered?{joined:F.serverTimestamp()}:{})},{merge:true})
-    registered={name};delete sessionStorage.miraVerified
+    registered={name}
   }catch{message('ثبت نام نمایشی انجام نشد. اتصال رو بررسی کن و دوباره بزن.','Could not save your name. Reconnect and retry.');return}
   finally{$('save').disabled=false}
   save('profile',JSON.stringify({name,avatar:$('avatar').value}))
@@ -387,7 +377,7 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
 const update={v:'5.2.0',d:'2026-12-21',tabs:[],items:[
  ['🌐',['Language','زبان','Langue','اللغة','Ngôn ngữ','语言','Idioma','Idioma','Dil']],
  ['✦',['Moscow · Detailed characters, reflections and shop interiors','مسکو · شخصیت‌های سه‌بعدی، بازتاب نور و جزئیات بیشتر داخل مغازه‌ها']],
- ...(pinService?[['✓',['Six-digit email verification','کد شش‌رقمی برای ثبت‌نام و بازیابی رمز']]]:[])
+ ...(pinService?[['✓',['Six-digit recovery code','کد شش‌رقمی برای بازیابی رمز']]]:[])
 ]}
 const release360={v:'3.6.0',d:'2026-12-21',tabs:[],items:[
  ['✦',['Messages · Open AI to download the optional local model for free-form Russian replies.','در پیام‌ها، از دکمهٔ هوش میرا مدل اختیاری را برای پاسخ آزاد روسی دانلود کن.']],
@@ -485,7 +475,6 @@ async function boot(){
   A=a;F=f
   const project=app.initializeApp(config)
   auth=A.getAuth(project);db=F.getFirestore(project)
-  provision=A.initializeAuth(app.initializeApp(config,'enrollment'),{persistence:A.inMemoryPersistence})
   A.onAuthStateChanged(auth,async u=>{
     if(fromMail){
       const link=fromMail;fromMail=''
@@ -496,38 +485,17 @@ async function boot(){
     }
     if(!u&&verified)return
     if(user&&user.uid!==u?.uid)return location.reload()
-    if(!u){showPage();$('profile').hidden=true;$('login').hidden=false;$('msg').textContent=notice||'';notice='';return}
+    if(!u){showPage();$('profile').hidden=true;$('login').hidden=false;$('msg').textContent='';return}
     if(user)return
     registered=false
     if(!$('recovery').hidden)recovery(false)
     store=sessionStorage.getItem('rus3.session')==='session'?sessionStorage:localStorage
     member=F.doc(db,'members',u.uid)
     const known=store.getItem('mira.member.'+u.uid+'.initialized')
-    const enrolling=approved===u.email?.toLowerCase()||sessionStorage.miraVerified===u.uid
-    approved=null
     try{
-      if(!u.emailVerified&&enrolling){
-        await A.reload(u)
-        if(!u.emailVerified){
-          if(sessionStorage.miraVerified!==u.uid)await A.sendEmailVerification(u)
-          sessionStorage.miraVerified=u.uid
-          showPage();$('login').hidden=true;$('retry').hidden=false
-          message('ایمیل دوم رو باز کن، روی لینک تأیید بزن و اینجا «تلاش دوباره» رو بزن.','Open the second email, verify your address and retry here.')
-          return
-        }
-        await A.getIdToken(u,true)
-      }
-      if(u.emailVerified){
-        registered=known?JSON.parse(store.getItem('mira.member.'+u.uid+'.profile')||'{}').value:null
-        registered=registered?JSON.parse(registered):(await F.getDocFromServer(member)).data()
-      }
-      if(!u.emailVerified||(!registered&&!enrolling)){
-        signup=true;labels()
-        notice=t('با همین ایمیل یک بار ثبت‌نام کن تا مسیر تازه‌ات فعال بشه.','Register once with this email to activate your new profile.')
-        return await A.signOut(auth)
-      }
-      if(!registered)sessionStorage.miraVerified=u.uid
-      else {delete sessionStorage.miraVerified;F.setDoc(member,{seen:F.serverTimestamp()},{merge:true}).catch(()=>{})}
+      const cached=known&&JSON.parse(store.getItem('mira.member.'+u.uid+'.profile')||'{}').value
+      registered=cached?JSON.parse(cached):(await F.getDocFromServer(member)).data()
+      if(registered)F.setDoc(member,{seen:F.serverTimestamp()},{merge:true}).catch(()=>{})
     }catch{showPage();$('retry').hidden=false;message('تأیید حساب انجام نشد. دوباره تلاش کن.','Could not verify account. Retry.');return}
     if(auth.currentUser?.uid!==u.uid)return
     user=u

@@ -14,7 +14,7 @@ service cloud.firestore {
     }
     match /members/{uid} {
       function self() {
-        return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+        return request.auth != null && request.auth.uid == uid;
       }
       function admin() {
         return request.auth != null && request.auth.uid == 'qxRZgXEy4tT2hNTiCRqxeWXlgmY2' && request.auth.token.email_verified == true;
