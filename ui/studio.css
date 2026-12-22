@@ -121,3 +121,10 @@ html body #mall-ov[hidden]{display:none!important}
 .jr-now{background:#30b9c821}
 .jr-now b{background:#067886;color:white}
 .jr-pair{display:flex;gap:10px;margin-block:6px}
+.journey>button.jr-tour{display:flex;gap:14px;align-items:center;text-align:start;padding:19px 22px;min-height:91px;border-radius:22px;border:1px solid #ffdc9960;background:linear-gradient(90deg,#0b2551f7,#0b2653ba 48%,#13335b20),url(../scenery/rain.webp) 50% 54%/cover;color:#ffdc95;box-shadow:0 6px 24px #081c4020;cursor:pointer}
+.journey[dir=rtl]>button.jr-tour{background-image:linear-gradient(270deg,#0b2551f7,#0b2653ba 48%,#13335b20),url(../scenery/rain.webp)}
+.jr-tour strong{font-size:1.26rem;color:#fff;flex:1}
+.jr-tour span{background:#ffde9e;color:#12294e;border-radius:50%;width:32px;line-height:32px;text-align:center}
+.jr-tour:hover svg{transform:rotate(22deg)}
+.jr-tour svg{transition:transform .35s ease}
+.jr-tour:disabled{opacity:.72}

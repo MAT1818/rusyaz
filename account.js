@@ -57,7 +57,7 @@ let verified='',resetEmail='',attempt=0
 let provision,member,registered=false,approved,notice
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
-const keys=new Set(('welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr profile').split(' '))
+const keys=new Set(('welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
 const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
 const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
@@ -421,7 +421,7 @@ async function template(){
   const url=new URL('./__mira_template_5_2_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-5.2.0-r1')
+    cache=await caches.open('rusyaz-5.2.0-r2')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}

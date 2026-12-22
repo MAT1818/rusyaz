@@ -23,6 +23,10 @@ export function course(){
    default:homeView('map')
   }
  }
+ const tourTitle=()=>({fa:'روسیه‌گردی',ar:'اكتشف روسيا',fr:'Explorer la Russie',es:'Explora Rusia',pt:'Explorar a Rússia',tr:'Rusya’yı keşfet',vi:'Khám phá Nga',zh:'探索俄罗斯'})[lang]||'Explore Russia'
+ function exploreLink(){
+   return `<button type="button" class="jr-tour" data-journey="travel" translate="no"><svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="16" r="13"/><path d="M22 10l-4 8-8 4 4-8z" fill="#ffd381"/></svg><strong>${tourTitle()}</strong><span>↗</span></button>`
+ }
  function page(me,details=''){
   const {g,rows,at,label}=plan()
   const esc=window.HMX.esc
@@ -31,6 +35,7 @@ export function course(){
   return `<div class="journey" dir="${['fa','ar'].includes(lang)?'rtl':'ltr'}">
    <div class="jr-top"><strong ${me&&p.name?'translate="no"':''}>${me?esc(p.name||tr('من','Me')):tr('مرور امروز','Daily review')}</strong>
    <span dir="ltr">${esc(g.cefr||'МИРА')} · ${n(g.done)} / ${n(g.total)}</span></div>
+   ${me?exploreLink():''}
    <div class="jr-hero"><img src="welcome/robot.svg" alt="Mira">
    <small>${tr('قدم بعدی تو','Your next step')}</small>
    <h2>${label}</h2><span>${n(g.min)} / ${n(g.goal)} ${tr('دقیقه امروز','min today')}</span>
@@ -44,6 +49,16 @@ export function course(){
  window.journey={next,page,plan}
  document.addEventListener('click',e=>{
   const job=e.target.closest('[data-journey]')?.dataset.journey
+  if(job==='travel'){
+   const button=e.target.closest('button')
+   if(button.disabled)return
+   button.disabled=true
+   import(new URL('explore/guide.js',document.baseURI).href).then(m=>m.openGuide(lang,parent.lessonStore)).catch(()=>{
+    const title=button.querySelector('strong')
+    title.textContent='↻ '+tourTitle()
+   }).finally(()=>{button.disabled=false})
+   return
+  }
   if(job==='profile')parent.openAccount()
   if(job==='go')next()
   if(job==='more'){window.jrOpen=true;navGo(80)}
