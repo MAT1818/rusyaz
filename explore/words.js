@@ -30,6 +30,9 @@ km|کیلومتر|km|كم|km|km|km|km|km|公里
 plan|نکتهٔ بازدید|Visit tip|نصيحة للزيارة|Conseil de visite|Consejo de visita|Ziyaret ipucu|Dica de visita|Mẹo tham quan|游览提示
 when|زمان پیشنهادی|Allow about|الوقت المقترح|Durée suggérée|Tiempo sugerido|Önerilen süre|Duração sugerida|Thời gian gợi ý|建议游览时间
 min|دقیقه|min|دقيقة|min|min|dk|min|phút|分钟
+budget|بودجه|Budget|ميزانية|Budget|Presup.|Bütçe|Previsão|Dự trù|预算
+ticketPage|بلیت و تعرفه‌ها|Tickets & prices|التذاكر والأسعار|Billets et tarifs|Entradas y precios|Bilet ve fiyatlar|Ingressos e preços|Vé và giá|门票与价格
+basis|این بازه از قیمت ورودی جاهای مشابه به دست اومده و فقط برای برنامه‌ریزیه. نرخ خود این مکان مشخص نیست.|Budget based on entry prices at similar places. This venue’s rate is unknown.|تقدير حسب أسعار أماكن مشابهة. سعر هذا المكان غير معروف.|Estimation basée sur des sites similaires. Tarif du lieu inconnu.|Estimación basada en sitios similares. Se desconoce la tarifa de este lugar.|Benzer yerlerden tahmini bütçe. Buranın ücreti bilinmiyor.|Estimativa com base em locais parecidos. Preço deste local desconhecido.|Dự trù theo nơi tương tự. Chưa rõ giá tại đây.|根据同类场所估算，此地实际票价未知。
 official|اطلاعات رسمی|Official information|معلومات رسمية|Site officiel|Sitio oficial|Resmî bilgiler|Site oficial|Trang chính thức|官方信息
 prices|قیمت و تخفیف امروز|Today’s prices & discounts|أسعار وخصومات اليوم|Tarifs et réductions du jour|Precios y descuentos de hoy|Güncel fiyat ve indirimler|Preços e descontos de hoje|Giá và ưu đãi hôm nay|当日票价及优惠
 feeNote|قبل از حرکت، نرخ مهمان خارجی و مدارک لازم برای تخفیف رو بررسی کن.|Check visitor rates and documents needed for concessions before leaving.|تحقق من أسعار الزوار الأجانب وإثبات الخصم قبل الذهاب.|Vérifiez les tarifs étrangers et justificatifs de réduction avant de partir.|Consulta la tarifa para extranjeros y los documentos para descuentos.|Yabancı ziyaretçi ücretini ve indirim belgelerini önceden kontrol et.|Confira as tarifas para estrangeiros e os comprovantes de desconto.|Kiểm tra giá vé cho khách nước ngoài và giấy tờ để được giảm giá.|出发前请核实外籍游客票价和优惠所需证件。
@@ -58,7 +61,7 @@ nearMe|فاصلهٔ مستقیم|Straight-line distance|المسافة المب�
 retry|تلاش دوباره|Retry|أعد المحاولة|Réessayer|Reintentar|Yeniden dene|Tentar novamente|Thử lại|重试
 error|اتصال اینترنت رو بررسی کن.|Check your internet connection.|تحقق من اتصال الإنترنت.|Vérifiez la connexion.|Revisa tu conexión.|İnterneti kontrol et.|Verifique a conexão.|Kiểm tra kết nối mạng.|请检查网络连接。
 all|همه|All|الكل|Tout|Todo|Tümü|Tudo|Tất cả|全部
-limit|تا ۱۰۰۰ روبل|Up to ₽1,000|حتى ١٠٠٠ روبل|Jusqu’à 1 000 ₽|Hasta 1000 ₽|En fazla 1000 ₽|Até 1000 ₽|Tối đa 1000 ₽|不超过1000卢布
+limit|ورودی از ۱۰۰۰ روبل یا کمتر|Up to ₽1,000|حتى ١٠٠٠ روبل|Jusqu’à 1 000 ₽|Hasta 1000 ₽|En fazla 1000 ₽|Até 1000 ₽|Tối đa 1000 ₽|不超过1000卢布
 reduced|نرخ ویژه با مدرک معتبر|Concession with proof|سعر مخفض بإثبات|Réduit sur justificatif|Reducida con justificante|Belgeli indirim|Desconto com comprovante|Giảm giá khi có giấy tờ|凭证优惠
 other|اتباع سایر کشورها|Other nationalities|الجنسيات الأخرى|Autres nationalités|Otras nacionalidades|Diğer ülke vatandaşları|Outras nacionalidades|Quốc tịch khác|其他国籍
 parkFee|پارکینگ، یک ساعت اول رایگان، سپس روزی ۵۰۰ ₽|Parking is free for one hour, then ₽500 per day|المواقف مجانية لساعة ثم ٥٠٠ ₽ يومياً|Parking gratuit une heure puis 500 ₽ par jour|Aparcamiento gratuito una hora, después 500 ₽ al día|Otopark ilk saat ücretsiz, sonra günlük 500 ₽|Estacionamento grátis por uma hora, depois 500 ₽ por dia|Đỗ xe miễn phí giờ đầu, sau đó 500 ₽ mỗi ngày|停车首小时免费，之后每天500卢布`

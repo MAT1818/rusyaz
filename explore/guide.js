@@ -1,5 +1,5 @@
 import {words,labels,languages} from './words.js'
-import {official,features,transport,parks,phrases,costs} from './facts.js'
+import {sampleRates,tariffs,venues,official,features,transport,parks,phrases,costs} from './facts.js'
 const paths={
  back:'M19 12H5m7-7-7 7 7 7',close:'M6 6l12 12M6 18 18 6',heart:'M12 21 3.9 13A5.9 5.9 0 0 1 12 4.5 5.9 5.9 0 0 1 20.1 13Z',search:'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z',pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',star:'m12 2 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3L5.8 21 7 14.1 2 9.2l6.9-1Z',compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16 8l-3 5-5 3 3-5Z',ticket:'M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zm13 1v2m0 3v2m0 3v2',sort:'M4 5h16M4 12h11M4 19h6',cat:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',external:'M6 18 18 6M6 6h12v12',listen:'M10 4 5 9H2v6h3l5 5ZM14 8q4 4 0 8m4-11q7 7 0 14',shuffle:'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3M14 9q2-3 4-3h3m-3-3 3 3-3 3',copy:'M8 8h12v13H8ZM4 16H3V3h12v1'}
 const icon=(k,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${k==='star'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`
@@ -29,7 +29,20 @@ export async function openGuide(language,store){
  const num=v=>v.toLocaleString(l,{maximumFractionDigits:1})
  const name=z=>l==='fa'?z.fa:z.i?.[l]||z.n
  const city=z=>l==='fa'?z.cf:major[z.city]?.split('|')[ix-1]||translit(z.city)
- const price=z=>costs[z.id]?costs[z.id][1]+' ₽':w[z.fee]
+ const listed=z=>costs[z.id]?.[1]??sampleRates[z.id]
+ const ranges=new Map()
+ // Use the central half of comparable admission samples only for budgeting.
+ function setRanges(){
+  for(let type of new Set(rows.map(z=>z.type))){
+   const sample=rows.filter(z=>z.type===type&&listed(z)).map(z=>parseInt(listed(z),10)).sort((a,b)=>a-b)
+   if(sample.length<4)continue
+   const low=sample[Math.floor(sample.length*.25)],high=sample[Math.floor(sample.length*.75)]
+   ranges.set(type,low===high?String(low):low+'–'+high)
+  }
+ }
+ const estimate=z=>!listed(z)&&z.fee==='ticket'&&ranges.get(z.type)
+ const price=z=>listed(z)?'≈ '+listed(z)+' ₽':estimate(z)?w.budget+' '+estimate(z)+' ₽':w[z.fee]
+ const feeOf=z=>listed(z)?'ticket':z.fee
  const neighbors=z=>z.neighbors??=rows.filter(x=>x!==z).map(x=>[x,dist(z,x)]).filter(x=>x[1]<50).sort((a,b)=>a[1]-b[1]).slice(0,3)
  const caption=z=>{
   const feature=features[z.id]?.split('|')[ix]
@@ -54,7 +67,7 @@ export async function openGuide(language,store){
   g.querySelectorAll('i').forEach((el,j)=>el.classList.toggle('on',j===n))
  }
  function card(z){
-  return `<article data-id="${z.id}">${gallery(z)}<button class="info" data-do="detail"><span class="top">${badge(z)}<small>${num(z.v)} ${w.votes}</small></span><b dir="auto">${esc(name(z))}</b><span class="where">${icon('pin',14)} ${esc(city(z))} · ${types[z.type]}</span><span class="excerpt">${esc(caption(z))}</span><span class="price ${z.fee}">${icon('ticket',15)} <bdi>${price(z)}</bdi></span></button></article>`
+  return `<article data-id="${z.id}">${gallery(z)}<button class="info" data-do="detail"><span class="top">${badge(z)}<small>${num(z.v)} ${w.votes}</small></span><b dir="auto">${esc(name(z))}</b><span class="where">${icon('pin',14)} ${esc(city(z))} · ${types[z.type]}</span><span class="excerpt">${esc(caption(z))}</span><span class="price ${feeOf(z)}">${icon('ticket',15)} <bdi dir="auto">${price(z)}</bdi></span></button></article>`
  }
  function picker(key,ico,title,options,value){
   return `<label class="picker ${value?'chosen':''}">${icon(ico,17)}<span>${esc(options.find(([k])=>k===value)?.[1]||title)}</span>${icon('right',13)}<select aria-label="${title}" data-select="${key}"><option value="">${title}</option>${options.map(([k,v])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`
@@ -68,7 +81,7 @@ export async function openGuide(language,store){
  }
  function matches(){
   const q=norm(query)
-  filtered=rows.filter(z=>(tab!=='saved'||saved[z.id])&&(!town||town===z.city)&&(!type||+type===z.type)&&(!fee||z.fee===fee||fee==='limit'&&(z.fee==='free'||costs[z.id]?.[0]<=1000))&&(!q||z.search.includes(q)))
+  filtered=rows.filter(z=>(tab!=='saved'||saved[z.id])&&(!town||town===z.city)&&(!type||+type===z.type)&&(!fee||feeOf(z)===fee||fee==='limit'&&(z.fee==='free'||parseInt(listed(z),10)<=1000))&&(!q||z.search.includes(q)))
   if(order==='rating')filtered.sort((a,b)=>b.r-a.r||b.v-a.v)
   if(order==='popular')filtered.sort((a,b)=>b.v-a.v)
  }
@@ -94,18 +107,19 @@ export async function openGuide(language,store){
   const nearby=neighbors(z)
   const ticket=costs[z.id],amount=ticket?.[2]
   const ask=phrases[z.type]
-  const search='https://yandex.ru/search/?text='+encodeURIComponent(z.ru+' '+z.city+' официальный сайт цены билеты льготы')
+  const ticketURL=tariffs[z.id],site=venues[z.id]||official[z.id]
   main.innerHTML=`<div class="detail"><div>${gallery(z,true)}<div class="credits">${external(review(z),w.source+' · Tripadvisor')}</div></div><section>
   <div class="top">${badge(z)}<small>${num(z.v)} ${w.votes}</small></div>
   <h1 dir="auto">${esc(name(z))}</h1><div class="ru" lang="ru" dir="ltr">${esc(z.ru)}</div>
   <div class="where">${icon('pin',16)} ${esc(city(z))} · ${types[z.type]}</div>
   ${features[z.id]?'<p>'+esc(caption(z))+'</p>':''}
   <div class="route"><bdi dir="ltr">${esc(address(z))}</bdi><div>${external(map(z),w.map,'primary')}<button data-do="copy">${icon('copy',16)} ${w.copy}</button></div></div>
-  <h3>${w.cost} · <bdi>${price(z)}</bdi></h3>
+  <h3>${w.cost} · <bdi dir="auto">${price(z)}</bdi></h3>
   ${amount?`<p>${w.reduced} · <bdi>${esc(amount)}</bdi></p>`:''}
   ${z.id==='21167956'?'<p>'+w.parkFee+'</p>':''}
   <p>${z.fee==='free'?w.freeNote:w.feeNote}</p>
-  ${external(official[z.id]||search,official[z.id]?w.official:w.prices+' · Yandex')}
+  ${estimate(z)?'<p class="estimate">'+w.basis+'</p>':''}
+  ${ticketURL?external(ticketURL,icon('ticket',19)+w.ticketPage,'primary buy'):site?external(site,w.official):''}
   <h3>${w.plan}</h3><p>${tips[z.type]}</p>
   <p>${w.when} · ${num([45,120,120,150,180,180,90,120,60,60,40,60,45][z.type])} ${w.min}</p>
   <div class="say"><small>${w.phrase}</small><div dir="ltr" lang="ru">${ask}</div>${window.speechSynthesis?`<button data-do="listen">${icon('listen')} ${w.listen}</button>`:''}</div>
@@ -204,6 +218,7 @@ export async function openGuide(language,store){
    const r=await fetch(new URL('places.json',import.meta.url))
    if(!r.ok)throw Error()
    rows=await r.json()
+   setRanges()
    for(const z of rows){
     z.search=norm([z.n,z.ru,z.city,z.fa,z.cf,z.addr,city(z),types[z.type],...(Object.values(z.i||{})),z.id==='21167956'?'Главный храм Вооруженных сил РФ':z.id==='300367'?'Василия Блаженного واسیلی مقدس سنت بازیل':z.id==='300366'?'رد اسکوئر':''].join(' '))
     dict.set(z.id,z)
