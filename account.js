@@ -408,10 +408,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_5_2_0_r1',location.href)
+  const url=new URL('./__mira_template_5_2_0_r5',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-5.2.0-r2')
+    cache=await caches.open('rusyaz-5.2.0-r5')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}

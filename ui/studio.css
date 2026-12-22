@@ -128,3 +128,16 @@ html body #mall-ov[hidden]{display:none!important}
 .jr-tour:hover svg{transform:rotate(22deg)}
 .jr-tour svg{transition:transform .35s ease}
 .jr-tour:disabled{opacity:.72}
+#fl-root .cx{width:min(100%,660px);margin:auto;text-align:start;padding:clamp(0px,1vw,12px);box-sizing:border-box}
+#fl-root .cx h2{margin:0;text-align:center;line-height:1.32;font-size:clamp(22px,4vw,32px);color:#142f54}
+#fl-root .cx p{font-size:clamp(15px,2.1vw,18px);line-height:1.85;color:#35496a;margin:12px auto 16px}
+#fl-root .cx-line{display:flex;width:100%;gap:13px;border-radius:20px;align-items:center;margin-top:10px;padding:14px;color:#102747;background:linear-gradient(115deg,#ddf6f1,#f8fffe);border:1px solid #b5e5dd;user-select:none;transition:transform .18s ease}
+#fl-root .cx-line:last-child{background:linear-gradient(115deg,#fff1ce,#fffbef);border-color:#f1dbab}
+#fl-root .cx-line:active{transform:scale(.982)}
+#fl-root .cx-line i{border-radius:50%;height:38px;flex:0 0 38px;display:grid;place-items:center;background:#16345a;color:white}
+#fl-root .cx-line svg{width:18px;height:18px}
+#fl-root .cx-line span{flex:1}
+#fl-root .cx-line b{display:block;font-size:clamp(17px,2.8vw,22px);line-height:1.45;text-align:left}
+#fl-root .cx-line small{display:block;text-align:start;font-size:15px;line-height:1.7;color:#364f6a;margin-top:5px}
+#fl-root .cx mark,#fl-root .fl-sen mark{border-radius:6px;padding:0 3px;color:#006756;background:#aeeadf}
+#fl-root .cx-line:last-child mark{background:#ffdf91;color:#74420a}
