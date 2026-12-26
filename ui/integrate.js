@@ -1,7 +1,8 @@
+import {withVerbs} from './verbs.js'
 import {expandPath} from "./path.js"
 import {course} from './course.js'
 export function integrate(html){
-  return expandPath(html)
+  return withVerbs(expandPath(html))
     .replace('window.BN={go:GO,','window.BN={setLang,go:GO,')
     .replace('lang=e.target.value;draw()', 'lang=e.target.value;parent.miraLocale?.(lang);draw()')
     .replace('lang=t.dataset.v;if($(', 'lang=t.dataset.v;parent.miraLocale?.(lang);if($(')
