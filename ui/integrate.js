@@ -1,8 +1,9 @@
+import {upgrade} from './six.js'
 import {withVerbs} from './verbs.js'
 import {expandPath} from "./path.js"
 import {course} from './course.js'
 export function integrate(html){
-  return withVerbs(expandPath(html))
+  const result=withVerbs(expandPath(html))
     .replace('window.BN={go:GO,','window.BN={setLang,go:GO,')
     .replace('lang=e.target.value;draw()', 'lang=e.target.value;parent.miraLocale?.(lang);draw()')
     .replace('lang=t.dataset.v;if($(', 'lang=t.dataset.v;parent.miraLocale?.(lang);if($(')
@@ -92,6 +93,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
+  return upgrade(result)
 }
 function bindings(){
   document.addEventListener('click',e=>{

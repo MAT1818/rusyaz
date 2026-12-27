@@ -1,3 +1,4 @@
+import {russian} from '../ui/russian.js'
 export const languages={fa:'فارسی',en:'English',ar:'العربية',fr:'Français',es:'Español',tr:'Türkçe',pt:'Português',vi:'Tiếng Việt',zh:'中文'}
 export const valid=k=>Object.hasOwn(languages,k)
 export const direction=k=>k==='ar'||k==='fa'?'rtl':'ltr'
@@ -55,6 +56,7 @@ const attrs=['title','aria-label','placeholder','alt']
 export function mount(doc,code,data,city=false){
  const translate=lookup(data,code),root=doc.documentElement
  const dir=direction(code)
+ const owner=city&&doc.defaultView.frameElement?.closest('#mall-ov')?doc.defaultView.parent:doc.defaultView
  root.lang=code
  if(!city)root.dir=dir
  else for(const e of doc.querySelectorAll('[lang=fa],#location-modal,.title-subtitle,.title-footer,.hud-actions')){
@@ -65,12 +67,22 @@ export function mount(doc,code,data,city=false){
    if(!s)return
    const values=originals.get(node)
    const last=values?.[key]
-   if(last?.out===s&&last.code===code)return
+   if(last?.out===s&&last.code===code&&last.ru===!!owner.miraRU)return
    const source=last?.out===s?last.source:s
-   const t=translate(source)
+   const native=translate(source)
+   let t=native
+   if(owner.miraRU){
+     const el=node.nodeType===3?node.parentElement:node
+     if((city||el?.closest('#bn,.nh,.hm-mp,.v6-tools,.v6-links,.journey,.bs,.nb-top,.nb-bar,.nb-grid,.nb-h,.nb-ct,.fl-top,.study-trail,.fl-fab,[data-fl=next],#dialogs .sky,#dialogs button,#dialogs header,#dialogs input,#dialogs h1,#dialogs small,[data-bn],button[title],.lb-tabs,#t,#s,.lb-tabs,.lb-bank,.nb-back,.nb-n,.nb-h,.bs-rows,.fl-fab,button[data-fl],.mp-top,.journey,.pl-tools'))&&el&&!el.closest('[translate=no],.ru,.vb,.fl-card,.fl-q,.mine')){
+       let x=source.trim(),y=russian[x]||russian[native.trim()]
+       if(typeof y==='string'&&y)t=source.replace(x,()=>y)
+       else if(/^([0-9۰-۹]+) \/ ([0-9۰-۹]+) (min today|دقیقه امروز)$/.test(x))t=x.replace(/min today|دقیقه امروز/,'мин сегодня')
+       else if(/^Pass «.+» first$/.test(x))t='Сначала пройдите '+x.slice(5,-6)
+     }
+   }
    if(t!==s){
      const record=values||{}
-     record[key]={code,source,out:t};originals.set(node,record)
+     record[key]={code,source,out:t,ru:!!owner.miraRU};originals.set(node,record)
      write(t)
    }
  }
@@ -93,7 +105,10 @@ export function mount(doc,code,data,city=false){
    }
    for(const n of added)if(n.isConnected&&!added.has(n.parentNode))scan(n)
  })
+ const refresh=()=>scan(doc.body)
+ owner.document.addEventListener('mira-ui',refresh)
+ if(city)doc.defaultView.addEventListener('pagehide',()=>owner.document.removeEventListener('mira-ui',refresh),{once:true})
  scan(doc.body)
  watch.observe(doc.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attrs})
- return {translate,stop:()=>watch.disconnect()}
+ return {translate,stop:()=>{watch.disconnect();owner.document.removeEventListener('mira-ui',refresh)}}
 }

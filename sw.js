@@ -1,6 +1,6 @@
-const V='rusyaz-5.2.0-r6'
+const V='rusyaz-6.0.0-r1'
 const root='./sdk/firebase-'
-const files=['ui/verbs.js','ui/verb-data.js','ui/path.js','locales/i18n.js','welcome/pin.js','welcome/email.js','welcome/lang.js','welcome/tour.js','welcome/tour.css','welcome/robot.svg','ui/course.js','messenger/check.js','messenger/brain.js','messenger/tools.js','messenger/words.js','messenger/dialog.js','messenger/dialog.css','messenger/people.webp','scenery/mira.js','scenery/mira.css','ui/ru.woff2','ui/en.woff2','ui/fa.woff2','ui/access.css','ui/activity.js','ui/studio.css','ui/integrate.js','scenery/portrait-day.webp','scenery/portrait-night.webp','scenery/scene.js','scenery/scene.css','scenery/rain.webp','scenery/snow.webp','./','index.html','account.js','merge.mjs','firebase-config.js','lessons.txt','manifest.webmanifest','favicon.png','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png',...['app','auth','firestore'].map(k=>root+k+'.js')]
+const files=['ui/six.css','ui/six.js','ui/russian.js','ui/verbs.js','ui/verb-data.js','ui/path.js','locales/i18n.js','welcome/pin.js','welcome/email.js','welcome/lang.js','welcome/tour.js','welcome/tour.css','welcome/robot.svg','ui/course.js','messenger/check.js','messenger/brain.js','messenger/tools.js','messenger/words.js','messenger/dialog.js','messenger/dialog.css','messenger/people.webp','scenery/mira.js','scenery/mira.css','ui/ru.woff2','ui/en.woff2','ui/fa.woff2','ui/access.css','ui/activity.js','ui/studio.css','ui/integrate.js','scenery/portrait-day.webp','scenery/portrait-night.webp','scenery/scene.js','scenery/scene.css','scenery/rain.webp','scenery/snow.webp','./','index.html','account.js','merge.mjs','firebase-config.js','lessons.txt','manifest.webmanifest','favicon.png','icon-192.png','icon-512.png','maskable-512.png','apple-touch-icon.png',...['app','auth','firestore'].map(k=>root+k+'.js')]
 const urls=new Set(files.map(x=>new URL(x,self.registration.scope).href))
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(files.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==V&&/^(ruyaz-v|rusyaz-)/.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
     return
   }
   const asset=new URL(r.url)
-  if(asset.search==='?m52'||asset.search==='?m51'||asset.search==='?m5'||(r.mode==='navigate'&&asset.searchParams.has('v')))asset.search=''
+  if(asset.search==='?m60'||asset.search==='?m52'||asset.search==='?m51'||asset.search==='?m5'||(r.mode==='navigate'&&asset.searchParams.has('v')))asset.search=''
   if(!urls.has(asset.href))return
   e.respondWith(caches.open(V).then(c=>c.match(asset.href)).then(res=>res||fetch(r)))
 })

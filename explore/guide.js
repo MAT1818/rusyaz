@@ -230,6 +230,40 @@ export async function openGuide(language,store){
  const ready=new Promise((yes,no)=>{sheet.onload=yes;sheet.onerror=no})
  document.body.append(host)
  try{await ready}catch{host.remove();throw Error('Travel stylesheet unavailable')}
+ if(document.getElementById("v6-help"))immersion(modal,w,l)
  modal.style.visibility='visible';document.documentElement.style.overflow='hidden';modal.showModal()
  await load()
+}
+
+// Translate the guide controls without rebuilding the gallery or discarding a query.
+function immersion(modal,w,l){
+ const labels='Путешествия|Места|Афиша|Сохранённое|Место, город или адрес…|Все города|Категория|Вход|Бесплатно|По билету|Уточнить цену|Выбор Миры|Высокий рейтинг|Много отзывов|Сбросить фильтры|Ничего не найдено|Сохранить|Убрать|Назад|Следующее фото|Предыдущее фото|отзывов|Яндекс Карты|Скопировать адрес|Скопировано|Рядом|км|Совет|Планируйте около|мин|Бюджет|Билеты и цены|Оценка по похожим местам. Точная цена неизвестна.|Официальная информация|Цены и скидки|Заранее уточните цены и документы для льгот.|Выставки и аттракционы могут быть платными.|Фото и отзывы|Рейтинг путешественников по пятибалльной шкале × 2|Показать ещё|Спортивные события|Афиша Москвы|Выбор Негар|Сезонные встречи. Уточните расписание в парке.|Бесплатно сегодня|Выставки|Музей транспорта Москвы|Хоккей|Футбол|Баскетбол|Волейбол|Актуальные даты, цены и наличие билетов смотрите по ссылкам.|Спросите по-русски|Послушать|Случайное место|Нажмите на сердце, чтобы сохранить место.|Пешком до|По прямой|Повторить|Проверьте подключение к интернету.|Все|До 1 000 ₽|Льготы по документу|Другие гражданства|Первый час парковки бесплатно, далее 500 ₽ в день'.split('|')
+ const lookup=new Map(Object.values(w).map((text,i)=>[text,labels[i]]))
+ const original=new WeakMap(),mainHelp=document.getElementById('v6-help')
+ const help=document.createElement('button')
+ help.textContent='⇄ '+l.toUpperCase()+' · 10s'
+ help.style.cssText='padding:5px 8px;font-size:12px;border-radius:14px;background:#112949;color:#fff;white-space:nowrap'
+ help.onclick=()=>mainHelp?.click()
+ modal.querySelector('header').append(help)
+ function apply(node){
+  if(node.nodeType===3){
+   const v=original.get(node),s=v?.out===node.data?v.text:node.data
+   const ru=lookup.get(s.trim()),out=window.miraRU&&ru?s.replace(s.trim(),ru):s
+   if(out!==node.data){original.set(node,{text:s,out});node.data=out}
+  }else if(node.nodeType===1){
+   for(const a of ['placeholder','aria-label','title']){
+    const attr=node.getAttributeNode(a)
+    if(!attr)continue
+    const s=original.get(attr)||attr.value,ru=lookup.get(s)
+    if(ru){original.set(attr,s);attr.value=window.miraRU?ru:s}
+   }
+   for(const child of node.childNodes)apply(child)
+  }
+ }
+ const refresh=()=>{help.hidden=!!mainHelp?.hidden;apply(modal)}
+ refresh()
+ const obs=new MutationObserver(changes=>{for(const r of changes)for(const n of r.addedNodes)apply(n)})
+ obs.observe(modal,{childList:true,subtree:true})
+ document.addEventListener('mira-ui',refresh)
+ modal.addEventListener('close',()=>{obs.disconnect();document.removeEventListener('mira-ui',refresh)},{once:true})
 }
