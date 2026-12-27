@@ -113,7 +113,7 @@ export async function openGuide(language,store,live=false){
   <h1 dir="auto">${esc(name(z))}</h1><div class="ru" lang="ru" dir="ltr">${esc(z.ru)}</div>
   <div class="where">${icon('pin',16)} ${esc(city(z))} · ${types[z.type]}</div>
   ${features[z.id]?'<p>'+esc(caption(z))+'</p>':''}
-  <div class="route"><bdi dir="ltr">${esc(address(z))}</bdi><div>${external(map(z),w.map,'primary')}<button data-do="copy">${icon('copy',16)} ${w.copy}</button></div></div>
+  <div class="route"><bdi dir="ltr">${esc(address(z))}</bdi><div>${external(map(z),w.map,'primary')}<button data-do="visited">${JSON.parse(store.getItem("miraSteps66")||"{}").places?.[z.id]?"✓ ":""}${language==="fa"?"رفته‌ام":language==="en"?"Visited":"Здесь был"}</button><button data-do="copy">${icon('copy',16)} ${w.copy}</button></div></div>
   <h3>${w.cost} · <bdi dir="auto">${price(z)}</bdi></h3>
   ${amount?`<p>${w.reduced} · <bdi>${esc(amount)}</bdi></p>`:''}
   ${z.id==='21167956'?'<p>'+w.parkFee+'</p>':''}
@@ -189,6 +189,7 @@ export async function openGuide(language,store,live=false){
   if(action==='save')return favorite(z)
   if(action==='detail'&&z)return detail(z)
   if(action==='random'&&filtered.length)return detail(filtered[Math.floor(Math.random()*filtered.length)])
+  if(action==='visited'&&place){window.P66?.visit(place.id);el.textContent='✓';return}
   if(action==='copy'&&place){
    try{await navigator.clipboard.writeText(address(place));el.textContent=w.ok}
    catch{const r=document.createRange();r.selectNodeContents($('.route bdi'));const s=window.getSelection();s.removeAllRanges();s.addRange(r)}

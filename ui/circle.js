@@ -27,13 +27,13 @@ export async function circle(root,t,F,db,id,score){
  function edit(){
   clear()
   add('p',t('فقط نام مستعار، آواتار و امتیازت برای اعضا نمایش داده می‌شه. نام واقعی یا اطلاعات تماس ننویس.','Members see your nickname, avatar and points. Leave out personal details.','Участники видят псевдоним, аватар и баллы. Не указывайте личные данные.'))
-  const name=add('input');name.placeholder=t('نام مستعار','Nickname','Псевдоним');name.maxLength=24;name.value=member?.alias||''
+  const name={value:member.alias};add('b',member.alias)
   const row=add('div') 
   let face=member?.face||0
   avatars.forEach((v,i)=>{const b=button(v,()=>{face=i;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b))},row);b.setAttribute('aria-pressed',String(i===face))})
   const msg=add('small')
   button(member?t('ذخیره','Save','Сохранить'):t('عضو می‌شوم','Join','Вступить'),async()=>{
-   if(!alias(name.value.trim())){msg.textContent=t('۲ تا ۲۴ حرف، عدد یا فاصله','2–24 letters, digits or spaces','2–24 буквы, цифры или пробелы');return}
+   if(!name.value){msg.textContent=t('۲ تا ۲۴ حرف، عدد یا فاصله','2–24 letters, digits or spaces','2–24 буквы, цифры или пробелы');return}
    const data={alias:name.value.trim(),score,face}
    await F.setDoc(me,data);member=data;await board()
   })
@@ -81,7 +81,7 @@ export async function circle(root,t,F,db,id,score){
   button('Отправить　➤',async()=>{
    const text=input.value.trim()
    if(!russian(text)){input.oninput();return}
-   await F.addDoc(lines,{text,by:id,at:F.serverTimestamp()})
+   await F.addDoc(lines,{text,by:id,at:F.serverTimestamp()});doc.defaultView.P66?.earn('chat',Date.now())
    if(input.value.trim()===text){input.value='';tip.replaceChildren()}
   })
   const picker=add('details')
@@ -124,7 +124,9 @@ export async function circle(root,t,F,db,id,score){
   root.replaceChildren()
   button('✎ '+avatars[member.face]+' '+member.alias+' · '+score,edit)
   button('↻ '+t('تازه‌سازی','Refresh','Обновить'),board)
-  add('p',t('هر درس کامل‌شده بدون تعیین سطح، ۱۰ امتیاز. امتیاز با باز کردن دایره به‌روز می‌شه.','10 points per completed lesson excluding placement. Open this page to update.','10 баллов за урок без зачёта тестом. Откройте круг для обновления.'))
+  add('small','Шаг · '+score)
+  const P=doc.defaultView.P66
+  if(P){const a=P.get();a.friends=[...rel.values()].filter(x=>x.data().accepted).length;P.save(a)}
   const sorted=[...people].sort((a,b)=>b[1].score-a[1].score)
   function person([uid,p],rank,group){
    const row=add('div','',root,'peer65')
@@ -141,8 +143,8 @@ export async function circle(root,t,F,db,id,score){
    }
   }
   if(rel.size){add('h4',t('دوستان و درخواست‌ها','Friends & requests','Друзья и заявки'));sorted.filter(([uid])=>rel.has(uid)).forEach(x=>person(x,0,true))}
-  add('h4',t('جدول رقابت','Leaderboard','Рейтинг'))
-  sorted.slice(0,40).forEach((x,i)=>person(x,i+1,false))
+  add('h4',t('پیشنهاد دوستی','Find friends','Знакомства'))
+  sorted.filter(([k])=>k!==id&&!rel.has(k)).slice(0,40).forEach(x=>person(x,0,false))
  }
  try{
   clear();add('p','…')

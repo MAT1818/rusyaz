@@ -15,7 +15,7 @@ export function release(html){
  patch("if(a==='chap'){window.__mqOpen=b.dataset.id;", "if(a==='chap'){if(!M63.canView(b.dataset.id)){document.querySelector('[data-catalog][aria-expanded=true]')?.click();homeView('map');return}window.__mqOpen=b.dataset.id;")
  patch("try{LPC.setDone(s.lid)}","try{LPC.setDone(s.lid);M63.lessonWin(s.lid)}")
  patch("const{know,soso,forgot}=LBX;","const{know,soso,forgot}=LBX;M63.win(new Set(LBX.q).size,new Set(LBX.q).size,M63.t('کارت مرورشده','Cards reviewed','Карточки повторены'),0);")
- patch("STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);","STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);if(STY.score>=2){const bid='book64-'+n;if(LPC.lesson(bid))LPC.setDone(bid,true);G62.record('stories',n,STY.score);M63.win(STY.score,3,M63.t('داستان','Story','Рассказ'))}")
+ patch("STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);","STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);if(STY.score>=2){const bid='book64-'+n;if(LPC.lesson(bid))LPC.setDone(bid,true);G62.record('stories',n,STY.score);if(LPC.lesson(bid))M63.lessonWin(bid);else M63.win(STY.score,3,M63.t('داستان','Story','Рассказ'))}")
  patch("styResult():styList()", "styResult():M63.storyList()+styList()")
  patch('if(q.say)h+=`<button type="button" class="fl-say"', 'if(q.say&&!fb)h+=`<button class="skip63" type="button" data-fl="visual63">${M63.t("امکان شنیدن ندارم · تمرین متنی","Can’t listen · Text exercise","Не могу слушать · Другой вопрос")}</button>`;if(q.say)h+=`<button type="button" class="fl-say"')
  patch("if(a=='say'){speak(b.dataset.t);return}",`if(a==='visual63'){
@@ -51,5 +51,9 @@ export function release(html){
  patch("((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season]))&&(P[k].words||[]).some(x=>x.ru===ru)", "((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season])||PLP.v3?.granted?.some(e=>e.id===k))&&(P[k].words||[]).some(x=>lbId(x.ru)===key)")
  patch("try{SFX.play('finish');if(s.sum.unlocked)setTimeout(()=>{try{SFX.play('unlock')}catch(e){}},1500)}catch(e){}", "")
  patch("function verbsPage(){const I=IX[lang],L=k=>VT[k][I],r=vrows();", `function verbsPage(){const I=IX[lang],rus={tit:'Спряжение глаголов',intro:'88 глаголов. Нажмите на русское слово, чтобы услышать его.',ph:'Найти глагол или форму…',inf:'Инфинитив',tr:'Значение',pres:'Настоящее',past:'Прошедшее',f_all:'Все',f1:'I спряжение',f2:'II спряжение',fp:'Совершенный вид',cnt:'глаголов',none:'Ничего не найдено'},L=k=>window.miraRU&&rus[k]||VT[k][I],r=vrows();`)
- return html.replace('o.ruleDue=sf(()=>EXM.dueN(),0)','o.ruleDue=0').replace(/ if\(due>0\)return .*?data-ex="daily".*?;/,'')
+ return html.replace("function setPage(){","function setPage(){return M6.settings()+originalSettings()}function originalSettings(){")
+ .replace("o.lbDue=ws.filter","o.mastered=Object.keys(LB.retired||{}).length;o.lbDue=ws.filter")
+ .replace("function sfx(ok,kind){try{window.SFX&&SFX.answer(!!ok,{kind:kind})}catch(e){}}","function sfx(ok,kind){P66.tone(!!ok)}")
+ .replace("function openNode(lid){","function openNode(lid){P66.prime();")
+ .replace('o.ruleDue=sf(()=>EXM.dueN(),0)','o.ruleDue=0').replace(/ if\(due>0\)return .*?data-ex="daily".*?;/,'')
 }

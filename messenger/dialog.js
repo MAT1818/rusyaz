@@ -64,13 +64,13 @@ const svg=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const photo=i=>'<i class="portrait" style="background-position:'+i%3*50+'% '+(i<3?0:100)+'%"></i>'
 const clock=t=>new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
-export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
- const t=(a,b)=>fa?a:b, lang=fa?1:2, key='miraDialog1.'
+export function open(root,{fa,say,store,partner=0,goal=partner,back,locale=fa?'fa':'en'}){
+ const t=(a,b)=>fa?a:b, lang=fa?1:2, key=partner===goal?'miraDialog1.':'miraTopic66.'+goal+'.'
  const drafts=[],busy=[],unread=new Set()
  let active=0,query=''
  const histories=people.map((p,i)=>{
   try{const a=JSON.parse(store.getItem(key+i));if(a?.length)return a}catch{}
-  return [{line:p.slice(5,8)}]
+  return [{line:people[goal].slice(5,8)}]
  })
  const find=q=>root.querySelector(q)
  const slot=['ru','fa','en','fr','ar','vi','zh','pt','es','tr'].indexOf(locale)
@@ -127,7 +127,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
  }
  function answer(i,missionReply){
   const log=histories[i],text=log.at(-1).line[0]
-  const fallback=reply(i,check(text).text,log.at(-2)?.line[0])
+  const fallback=reply(goal,check(text).text,log.at(-2)?.line[0])
   busy[i]=true
   const deliver=line=>{
    if(!root.isConnected)return
@@ -142,6 +142,8 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
  function send(){
   const text=input.value.trim()
   if(!text||busy[active])return
+  if(!/^[А-Яа-яЁё0-9 ,.!?«»():…—-]*[А-Яа-яЁё][А-Яа-яЁё0-9 ,.!?«»():…—-]*$/u.test(text)){find('.person small').textContent='Только по-русски';return}
+  window.P66?.earn('chat',Date.now())
   tools.clear()
   histories[active].push({line:[text],mine:true,time:Date.now()})
   input.value='';save(active);answer(active,window.G62?.respond(active,text));messages()
@@ -156,6 +158,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   const d=b.dataset
   if('stopquest' in d){window.G62.stop();messages()}
   if('user' in d)select(+d.user)
+  if('back' in d&&back)return back()
   if('back' in d){root.classList.remove('inside');list()}
   if('sound' in d)say(histories[active][+d.sound].line[0])
   if('trans' in d){
@@ -178,5 +181,46 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   const i=quest.person,line='◎ '+quest.prompt
   if(!busy[i]&&histories[i].at(-1)?.line?.[0]!==line){histories[i].push({line:[line],time:Date.now()});save(i)}
   select(i)
- }else select(0,false)
+ }else select(partner,true)
+}
+
+export function square(el,opts){
+ el.id='square66'
+ const t=(fa,en,ru)=>window.miraRU?ru:opts.fa?fa:en
+ const pages={league:t('لیگ','League','Лига'),friends:t('دوستان و پیام‌ها','Friends & chat','Друзья'),wall:t('دیوار','Wall','Стена'),practice:t('پارتنر تمرینی','Practice','Практика')}
+ let mode
+ el.innerHTML='<div class="top66"><button aria-label="Menu">☰</button><b></b><small>ПЛОЩАДЬ</small></div><div class="side66">'+Object.entries(pages).map(([k,v],i)=>'<button data-room="'+k+'">'+['♛','◎','✎','Я'][i]+'　'+v+'</button>').join('')+'</div><div class="stage66"></div>'
+ const main=el.querySelector('.stage66'),nav=el.querySelector('.side66')
+ el.querySelector('.top66 button').onclick=()=>nav.classList.toggle('show66')
+ nav.onclick=e=>{if(e.target.dataset.room)go(e.target.dataset.room)}
+ const train=(i,j)=>{
+  main.innerHTML='<div id="dialogs" class="solo66"></div>'
+  open(main.firstChild,{...opts,partner:i,goal:j,back:()=>go('practice')})
+ }
+ function go(k){
+  mode=k;nav.classList.remove('show66');el.querySelector('.top66 b').textContent=pages[k]
+  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.room===k))
+  if(k!=='practice'){
+   main.innerHTML='<div id="circle65"></div>'
+   parent.openField?.(main.firstChild,t,k);return
+  }
+  main.innerHTML='<div class="select66"><h3>'+t('با کی تمرین کنیم؟','Pick a partner','С кем поговорим?')+'</h3><div>'+people.map((p,i)=>'<button data-choose="'+i+'">'+photo(i)+p[0]+'</button>').join('')+'</div><h3>'+t('هدف مکالمه','Choose a topic','Тема')+'</h3><select>'+people.map(p=>'<option>'+p[opts.fa?3:4]+'</option>').join('')+'</select><button class="begin66">▶　'+t('شروع','Start','Начать')+'</button></div>'
+  let picked=0
+  const choose=i=>{picked=i;main.querySelectorAll('[data-choose]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+  main.querySelectorAll('[data-choose]').forEach((b,i)=>b.onclick=()=>choose(i))
+  choose(0)
+  main.querySelector('.begin66').onclick=()=>train(picked,main.querySelector('select').selectedIndex)
+ }
+ window.fieldBack=()=>{
+  if(!el.isConnected)return false
+  if(nav.classList.contains('show66'))nav.classList.remove('show66')
+  else if(main.querySelector('#dialogs'))go('practice')
+  else if(main.querySelector('.message65'))go('friends')
+  else if(mode!=='league')go('league')
+  else return false
+  return true
+ }
+ const quest=window.G62?.begin()
+ if(quest){mode='practice';train(quest.person,quest.person)}
+ else go('league')
 }

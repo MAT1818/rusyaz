@@ -7,6 +7,7 @@ function install(units,missions,matches){
  const key='miraProgress62',get=()=>JSON.parse(parent.lessonStore.getItem(key)||'{}')
  const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  function record(kind,id,score=1){
+  if(kind==='best'||kind==='quests')P66.earn(kind==='best'?'quiz':'quest',id)
   const p=get(),today=day(new Date())
   ;(p[kind]??={})[id]=Math.max(score,p[kind][id]||0)
   ;(p.activity??={})[today]=true
@@ -71,16 +72,15 @@ function install(units,missions,matches){
  function library(){
   return '<div class="twos">'+btn('move','⇄ '+t('move'))+btn('aspect','НСВ · СВ')+'</div>'+Shelf64.order.filter(i=>typeof i==='number').map(i=>{const u=units[i];return btn('unit:'+i,'<b>'+u[0]+'</b><small>'+u[1]+(get().best?.['unit'+i]?' · '+get().best['unit'+i]+'/5':'')+'</small>','item')}).join('')
  }
- const signs=['🚶','🚗','✈','🏃','🏊','📦','🤝','🚚','🥾','🛷','🐛','🧗','🐑','⚽']
  function route(i){
   if(i<300)return ''
-  const town='<svg viewBox="0 0 170 95" preserveAspectRatio="none"><circle cx="142" cy="21" r="13" fill="#ffda91"/><path fill="#d2fbff42" d="M0 75V37h17v24h7V46h14v14h5V33h7l4-16 4 16h6v27h5V47h21v14h18V36h14v23h16V45h26v27z"/><path fill="#10355a" d="M0 95V55l11-12 11 12v18h85V58h7l6-12 6 12h8v15h13V51l10-15 10 15v20h4v24z"/><path stroke="#ffcd75" stroke-width="4" stroke-dasharray="3 4" d="M4 57h16M150 55h15M150 63h15"/><path stroke="#87ffdb" stroke-width="2" d="M10 80h150"/><circle fill="#ffd47b" cx="10" cy="80" r="4"/><circle fill="#ffd47b" cx="160" cy="80" r="4"/></svg>'
-  return '<div class="paths62" dir="ltr" aria-hidden="true">'+[0,1].map(j=>'<div>'+town+'<span><b>'+signs[i-300]+'</b></span><i>'+(j?'↔':'→')+'</i></div>').join('')+'</div>'
+  const n=i-300
+  return '<div class="route66" aria-hidden="true" style="--x:'+n%4*100/3+'%;--y:'+Math.floor(n/4)*100/3+'%"><div dir="ltr"><i></i>→</div><div dir="ltr"><i></i>↔</div></div>'
  }
  const person=['я','ты','он / она','мы','вы','они','он','она','они']
  function verb(i){
   const [a,b,obj,en,fa,l,r,ex]=G62.rows[i]
-  return '<p>'+tr(fa,en,a+' · '+b)+'</p>'+route(i)+'<div class="twos" dir="ltr">'+[a,b].map((x,j)=>btn('say:'+j,'<small>'+(obj?['НСВ','СВ'][j]:['→ Сейчас','↔ Обычно / туда и обратно'][j])+'</small><b>'+x+' ▷</b>'+ex[j],'ex')).join('')+'</div><details open><summary>Спряжение</summary><table dir="ltr"><thead><tr><th></th><th>'+a+'</th><th>'+b+'</th></tr></thead>'+l.map((x,j)=>i>=230&&i<235&&[0,1,3,4].includes(j)?'':(j===6?'<tr><th colspan="3">Прошедшее время</th></tr>':'')+'<tr><th>'+person[j]+'</th><td>'+x+'</td><td>'+r[j]+'</td></tr>').join('')+'</table></details>'+btn('quiz',t('study')+' · 5','primary')+addWords([a,b])
+  return '<p>'+tr(fa,en,a+' · '+b)+'</p>'+route(i)+(i>=300?'<p>'+tr('یک مسیر مشخص در حال انجام را با فعل اول بگو. برای عادت، توانایی یا رفت‌وبرگشت، فعل دوم را انتخاب کن. هر دو ناقص‌اند.','Choose the first verb for one trip in progress and the second for a habit, ability or round trip. Both are imperfective.','Первый глагол — одно направление, второй — привычка, умение или путь туда и обратно. Оба НСВ.')+'</p>':formula(9))+'<div class="twos" dir="ltr">'+[a,b].map((x,j)=>btn('say:'+j,'<small>'+(obj?['НСВ','СВ'][j]:['→ Сейчас','↔ Обычно / туда и обратно'][j])+'</small><b>'+x+' ▷</b>'+ex[j],'ex')).join('')+'</div><details open><summary>Спряжение</summary><table dir="ltr"><thead><tr><th></th><th>'+a+'</th><th>'+b+'</th></tr></thead>'+l.map((x,j)=>i>=230&&i<235&&[0,1,3,4].includes(j)?'':(j===6?'<tr><th colspan="3">Прошедшее время</th></tr>':'')+'<tr><th>'+person[j]+'</th><td>'+x+'</td><td>'+r[j]+'</td></tr>').join('')+'</table></details>'+btn('quiz',t('study')+' · 5','primary')+addWords([a,b])
  }
  function pairs(motion){
   return (motion?'<p>'+tr('هر دو فعل از نوع НСВ هستند. سمت چپ یک حرکت در یک جهت است. سمت راست برای عادت، رفت‌وبرگشت، حرکت چندجهته یا توانایی به کار می‌رود.','Both verbs are imperfective. Left: one direction. Right: habit, round trip, multiple directions or ability.','Оба глагола несовершенного вида. Слева — одно направление, справа — привычка, путь туда и обратно, разные направления или умение.')+'</p>':'<input id="find62" type="search" placeholder="читать / прочитать" aria-label="НСВ / СВ">')+'<div class="rows '+(motion?'motion64':'')+'">'+G62.rows.map(([a,b,,en,fa],i)=>{
@@ -110,6 +110,39 @@ function install(units,missions,matches){
   if(!marked)chosen=Math.random()<.5?[a,b]:[b,a]
   return '<div class="panel"><progress value="'+(q+Number(!!marked))+'" max="5"></progress> '+(q+1)+'/5<h2 dir="ltr">'+line+'</h2><div class="twos">'+chosen.map((s,i)=>btn('pick:'+i,s,marked?s===a?'right':'miss':'')).join('')+'</div>'+(marked?'<p dir="ltr">'+(marked===a?'✓ ':'↻ ')+line.replace('___',a)+(line.includes('___')?'':' · '+a)+'</p>'+(marked===a?'':'<p>'+(topic==='unit'?tr(units[index][2],units[index][3],units[index][4]):G62.rows[index].slice(0,2).join(' · '))+'</p>')+btn('next',t('next'),'primary'):'')+'</div>'
  }
+ function formula(i){
+  const lessons=[
+   ['Род + число + падеж','нов- + ый / ая / ое / ые','дом → новый дом → в новом доме','дом → новая дом','صفت را همراه اسم تغییر بده. جای خالی را اول با سؤال какой یا какая بسنج، سپس نقش اسم را در جمله تعیین کن.','Choose the noun’s gender, number and case before the adjective ending.','Сначала определите род, число и падеж существительного.'],
+   ['Последние цифры → падеж','1 + И.п. | 2–4 + Р.п. ед. | 5–9, 0 + Р.п. мн.','21 билет → 22 билета → 25 билетов','12 билета','برای شمارش ساده، اول ۱۱ تا ۱۴ را جدا کن. این چهار عدد همیشه اینجا اضافی جمع می‌گیرند. بعد فقط رقم آخر را بررسی کن.','Check 11–14 first, then the units digit for nominative counting.','В именительном сначала исключите 11–14, затем проверьте последнюю цифру.'],
+   ['Глагол → вопрос → местоимение','ты → тебя / тебе / тобой','вижу тебя → помогаю тебе → горжусь тобой','помогаю тебя','اول ضمیر را با یک اسم عوض کن. اگر می‌گویی помогаю другу، ضمیر هم باید داتیو باشد.','Replace the pronoun with a noun to find the required case.','Подставьте существительное и определите нужный падеж.'],
+   ['Процесс ↔ результат','НСВ + сколько времени? | СВ + за сколько?','решал задачу час → решил задачу за час','буду решить','برای آینده، ناقص را با буду و کامل را با صرف خود فعل بساز. اگر نتیجه مهم است بگو решу.','Use буду with an imperfective infinitive. For a future result use решу.','Буду требует инфинитива НСВ. Результат в будущем — решу.'],
+   ['Глагол + (предлог) + падеж','зависеть + от + Р.п.','погода → от погоды → Всё зависит от погоды.','зависит от погода','حرف اضافه را همراه فعل یاد بگیر. بعد از от حتی در جمع اضافی لازم است.','Learn the preposition with the verb. От takes the genitive even in the plural.','Запоминайте предлог с глаголом. От требует родительного падежа.'],
+   ['Главное + союз + придаточное','хотя + факт | но + неожиданный итог','Хотя идёт дождь, мы гуляем. → Идёт дождь, но мы гуляем.','Хотя идёт дождь мы гуляем.','دو فعل صرف‌شده را پیدا کن. مرز دو بند به ویرگول نیاز دارد. хотя خلاف انتظار را نشان می‌دهد.','Find both finite verbs. Separate clauses with a comma. Хотя marks concession.','Найдите две основы, разделите их запятой. Хотя вводит уступку.'],
+   ['Основа + окончание','согласный → м. | -а/-я → ж. | -о/-е → ср.','стол → мой стол → мои столы','моя словарь','ابتدا حالت مفرد فاعلی را بازیابی کن. از روی پایان کلمهٔ جمع نمی‌توان جنس آن را مطمئن حدس زد.','Recover the singular nominative before identifying gender.','Восстановите именительный единственного числа до определения рода.'],
+   ['Основа настоящего + окончание','I: -ешь, -ет, -ем, -ете | II: -ишь, -ит, -им, -ите','работать → работаю → ты работаешь','ты работаишь','مصدر را به شکل я و ты تبدیل کن و الگو را پیدا کن. سپس شناسه را متناسب با شخص بگذار.','Learn я and ты, identify the pattern and choose the ending for your subject.','Сопоставьте я и ты, затем выберите личное окончание.'],
+   ['Основа + л + род / число','чита- + л / ла / ло / ли','читать → читала → Анна читала дома.','Анна читал','در افعال منظم -ть را حذف کن. اگر فاعل جمع است بدون توجه به جنسیت از ли استفاده کن.','Remove -ть in regular forms. Plural takes ли regardless of gender.','В регулярной модели уберите -ть. Во множественном числе добавьте -ли.'],
+   ['Будущее время','буду / будешь / будет / будем / будете / будут + НСВ','учить → буду учить | выучить → выучу','я буду выучу','نوع فعل را پیش از صرف انتخاب کن. به‌جای دو فعل صرف‌شده، یک فعل کمکی و یک مصدر یا یک فعل کامل صرف‌شده بیاور.','Only one finite verb. Use a helper and infinitive or a single perfective future.','Только один личный глагол. Выберите простую или составную форму.'],
+   ['Ни- + не + глагол','никто + не + 3-е лицо ед. ч.','Все знают → Никто не знает.','Никто знает.','فاعل никто مفرد است. در گذشته هم بگو Никто не пришёл.','Никто takes singular agreement. In the past use Никто не пришёл.','Никто требует единственного числа. В прошлом — Никто не пришёл.'],
+   ['Основа + й / и / ь + (те)','читают → читай | пишут → пиши | встанут → встань','читай → читайте → Читайте вслух, пожалуйста.','читайете','در الگوی معمول از سوم شخص جمع شروع کن. بعد از مصوت й و بعد از صامت بسته به تکیه و ساخت فعل и یا ь می‌آید.','Start with the third plural stem. A vowel usually takes й. After a consonant check stress and stem for и or ь.','Возьмите основу третьего лица множественного числа. После гласной обычно й, после согласной проверьте ударение и основу.']
+  ]
+  const v=lessons[i-6]
+  if(!v)return ''
+  return '<section class="formula66"><small>'+tr('فرمول ساخت','Build it','Формула')+'</small><h3 dir="ltr">'+v[0]+'</h3><div dir="ltr">'+v[1].split(' | ').map(x=>'<b>'+x+'</b>').join('')+'</div><p>'+tr(...v.slice(4))+'</p><div dir="ltr">'+v[2].split(' → ').map(x=>'<span>'+x+'</span>').join(' → ')+'</div><details><summary dir="ltr">✗　'+v[3]+'</summary><p dir="ltr">✓　'+['новый дом','12 билетов','помогаю тебе','решу','зависит от погоды','Хотя идёт дождь, мы гуляем.','мой словарь','ты работаешь','Анна читала','я выучу','Никто не знает.','читайте'][i-6]+'</p></details></section>'
+ }
+ function fold(b,a,i){
+  const open=document.querySelector('.fold66')
+  const same=open?.previousElementSibling===b
+  if(open){open.previousElementSibling?.setAttribute('aria-expanded','false');open.remove()}
+  if(same)return
+  b.setAttribute('aria-expanded','true')
+  topic=a;index=i
+  const wrap=document.createElement('div')
+  wrap.className='fold66 g62';wrap.setAttribute('translate','no')
+  const last=view;view=a;wrap.innerHTML=page();view=last
+  b.after(wrap)
+  b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ }
+
  function guide(n){
   const cards={
    6:[
@@ -176,7 +209,7 @@ function install(units,missions,matches){
    const [line,word]=x.split('|')
    return '<div dir="ltr">'+line.replace('___','<mark>'+word+'</mark>')+'</div>'
   }).join('')
-  return '<article class="panel lesson64">'+(window.miraRU?'':'<small>'+Shelf64.ui(Shelf64.topic[index])+'</small>')+'<h2 dir="ltr">'+u[0]+'</h2><b dir="ltr">'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p>'+guide(index)+'<section>'+examples+'</section></article>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
+  return '<article class="panel lesson64">'+(window.miraRU?'':'<small>'+Shelf64.ui(Shelf64.topic[index])+'</small>')+'<h2 dir="ltr">'+u[0]+'</h2><b dir="ltr">'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p>'+formula(index)+guide(index)+'<section>'+examples+'</section></article>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
  }
  function drawBox(reset=true){
   if(!box?.open)return
@@ -193,7 +226,7 @@ function install(units,missions,matches){
     trail=[]
     const origin=scrollY,el=box=document.createElement('section')
     el.className='g62 read65';el.id='growth62';el.open=true;el.setAttribute('open','');el.setAttribute('translate','no')
-    ref.after(el)
+    document.querySelector('.fold66')?.previousElementSibling?.click();ref.after(el)
     el.close=()=>{el.open=false;el.remove();trail=[];scrollTo(0,origin)}
    }else{
    box=document.createElement('dialog');box.className='g62';box.id='growth62';box.setAttribute('translate','no')
@@ -202,11 +235,16 @@ function install(units,missions,matches){
    el.onclose=()=>{el.remove();if(el===box&&document.querySelector('.journey'))draw()}
    }
    const el=box
-   el.oninput=e=>{if(e.target.id==='find62'){const s=e.target.value.trim().toLowerCase().replace(/ё/g,'е');el.querySelectorAll('.verbs').forEach(b=>b.hidden=!b.textContent.toLowerCase().replace(/ё/g,'е').includes(s))}}
+   el.oninput=e=>{if(e.target.id==='find62'){el.querySelector('.fold66')?.previousElementSibling?.click();const s=e.target.value.trim().toLowerCase().replace(/ё/g,'е');el.querySelectorAll('.verbs').forEach(b=>b.hidden=!b.textContent.toLowerCase().replace(/ё/g,'е').includes(s))}}
   }
   drawBox()
  }
  function up(){
+  const inline=document.querySelector('.fold66')
+  if(inline){
+   if(inline.querySelector('.quiz66')){inline.querySelector('.quiz66').remove();inline.querySelector('[data-grow=quiz]').hidden=false;return}
+   inline.previousElementSibling?.click();return
+  }
   if(box?.matches('.read65')){
    const prev=trail.pop()
    if(!prev)return box.close()
@@ -224,6 +262,21 @@ function install(units,missions,matches){
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-grow]');if(!b)return
   const [a,num]=b.dataset.grow.split(':'),i=+num
+  if((a==='unit'||a==='verb')&&document.querySelector('#rf-box')&&(b.closest('#rf-box')||b.closest('.read65')))return fold(b,a,i)
+  const folded=b.closest('.fold66')
+  if(folded&&['quiz','pick','next','up'].includes(a)){
+   if(a==='up')return up()
+   let part=folded.querySelector('.quiz66')
+   if(a==='quiz'){
+    quiz()
+    if(!part){part=document.createElement('section');part.className='quiz66';b.after(part);b.hidden=true}
+   }
+   if(a==='pick'&&!marked){marked=chosen[i];if(marked===items[q][1])score++}
+   if(a==='next'&&marked){q++;marked=false;if(q===5){record('best',topic+index,score);if(score>=4)M63.win(score,5,t('study'),0)}}
+   part.innerHTML=btn('up','×')+task()
+   if(a!=='pick')part.scrollIntoView({block:'center'})
+   return
+  }
   if(a==='up')return up()
   if(a==='close')return box.close()
   if(a==='mission'){job={n:i,step:0};box?.close();if(window.FLOW?.active()){FLOW.act('finish');FLOW.close(false)}navGo(9);return}
@@ -265,7 +318,7 @@ export function grow(html){
  patch('if(v&&v.v==\'h\')return hubCard()+h;', "if(v&&v.v=='h')return h;")
  patch("function hub(){award();return seg()+(SEG=='r'?report():SEG=='b'?badges():overview())}",'function hub(){award();return G62.cases()}')
  patch(" if(D.cur&&D.cur.id==def.id)D.cur=null;save();emit('change',def.id)", " if(v!==false)G62.record('lessons',def.id);if(D.cur&&D.cur.id==def.id)D.cur=null;save();emit('change',def.id)")
- patch('function lbGrade(id,g){const w=LB.w[id];if(!w)return;', "function lbGrade(id,g){const w=LB.w[id];if(!w)return;G62.record('reviews',G62.day(new Date())) ;")
+ patch('function lbGrade(id,g){const w=LB.w[id];if(!w)return;', "function lbGrade(id,g){const w=LB.w[id];if(!w)return;P66.earn('review',id);G62.record('reviews',G62.day(new Date())) ;")
  patch('o.all.forEach(x=>{if(x.lastOpened)days.add(ymd(x.lastOpened))});',`o.all.forEach(x=>{if(x.completedAt>1e11&&!x.placed)days.add(ymd(x.completedAt))});Object.keys(G62.get().activity||{}).forEach(k=>days.add(k));o.days62=[...days];`)
  patch("(m.words.length&&m.done?", "(m.done?G62.celebrate(SS.lid):'')+(m.words.length&&m.done?")
  patch('const P={},ORD=[];const verbs=', 'const P={},ORD=[];const verbs=G62.rows=')

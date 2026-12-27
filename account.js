@@ -57,7 +57,7 @@ let verified='',resetEmail='',attempt=0
 let member,registered=false
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
-const keys=new Set(('miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
+const keys=new Set(('miraSteps66 miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
 const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
 const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
@@ -375,7 +375,12 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.6.0',d:'2026-12-27',tabs:[],items:[
+ ['♛',['Meet friends in the Square. Earn Шаг for daily effort.','در میدان با دوستانت تمرین کن و با تلاش روزانه قدم بگیر.']],
+ ['✦',['Tap the chart on Home for your medals.','روی نمودار خانه بزن تا نشان‌ها و پیشرفتت رو ببینی.']],
+ ['Я',['Open formulas and verb pairs directly in the library.','فرمول‌ها و جفت فعل‌ها رو داخل کتابخانه باز کن.']]
+]}
+const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
  ['▶',['Moscow loads only when you choose Play.','بازی مسکو فقط با دکمهٔ ورود اجرا می‌شود.']]
 ]}
@@ -431,7 +436,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.5.0-r1')
+    cache=await caches.open('rusyaz-6.6.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -456,10 +461,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.5.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.6.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.5.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.6.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -541,24 +546,25 @@ window.guardRefresh=w=>w.addEventListener('keydown',e=>{
   if(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.code==='KeyR'))e.preventDefault()
 },true)
 guardRefresh(window)
-window.toggleScreen=async()=>{
-  try{
-    if(document.fullscreenElement)return await document.exitFullscreen()
-    if(document.fullscreenEnabled)return await document.documentElement.requestFullscreen()
-    if(document.webkitFullscreenElement)return document.webkitExitFullscreen()
-    if(document.documentElement.webkitRequestFullscreen)return document.documentElement.webkitRequestFullscreen()
-  }catch{}
-  alert(t('برای نمایش اپ بدون نوار مرورگر، از منوی مرورگر «افزودن به صفحهٔ اصلی» یا «نصب برنامه» رو انتخاب کن و از آیکن میرا وارد شو.','Install Mira or add it to your home screen, then open it from its icon.'))
-}
 
-window.openCircle=async(root,t)=>{
-  if(!user||auth.currentUser?.uid!==user.uid)return
-  const uid=user.uid
-  try{
-    const {circle}=await import('./ui/circle.js')
-    if(!root.isConnected||root.hidden||user?.uid!==uid)return
-    const lessons=root.ownerDocument.defaultView.HMG().all
-    const points=10*lessons.filter(x=>x.completed&&!x.placed&&x.sub!=='B').length
-    await circle(root,t,F,db,uid,points)
-  }catch{root.textContent=t('اتصال رو بررسی کن.','Check your connection.','Проверьте соединение.')}
+let arena
+window.openField=async(root,t,mode)=>{
+ if(!user||auth.currentUser?.uid!==user.uid)return
+ const uid=user.uid
+ try{
+  const {field}=await import('./ui/field.js')
+  if(!root.isConnected||user?.uid!==uid)return
+  arena??=field(F,db,uid,window.lessonStore,()=>auth.currentUser?.uid===uid)
+  await arena.load(root,t,mode)
+ }catch{root.textContent=t('اتصال رو بررسی کن.','Check your connection.','Проверьте соединение.')}
+}
+window.publishSteps=async pairs=>{
+ if(!user||auth.currentUser?.uid!==user.uid)return
+ const uid=user.uid
+ try{
+  const {field}=await import('./ui/field.js')
+  if(uid!==auth.currentUser?.uid)return
+  arena??=field(F,db,uid,window.lessonStore,()=>auth.currentUser?.uid===uid)
+  await arena.publish(pairs)
+ }catch{}
 }

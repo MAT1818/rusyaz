@@ -12,7 +12,7 @@ export function integrate(html){
     .replace('lang=t.dataset.v;if($(', 'lang=t.dataset.v;parent.miraLocale?.(lang);if($(')
     .replace('lang=c;draw()}ST.lang','lang=c;parent.miraLocale?.(lang);draw()}ST.lang')
     .replace('ST.lang=c;sv()', 'ST.lang=c;sv();parent.miraLocale?.(c)')
-    .replace('function mePage(){', 'function mePage(){return journey.page(true)}function oldMePage(){')
+    .replace('function mePage(){', 'function mePage(){return P66.me()}function oldMePage(){')
     .replace('function plHome(){', 'function plHome(){return journey.page(false)}function oldPlan(){')
     .replace("if(a==='rv'){const p=document.getElementById('nh-pop');nhPop(p&&p.hidden);","if(a==='rv'){window.jrOpen=false;navGo(80);")
     .replace('function cont(){goMap()}',"function cont(){if(HV==='map')goMap();else journey.next()}")
@@ -38,7 +38,7 @@ export function integrate(html){
         css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css?m5';document.head.append(css)
       }
       import(new URL('messenger/dialog.js',document.baseURI).href).then(m=>{
-        if(el.isConnected)m.open(el,{locale:lang,fa:lang==='fa',say,store:parent.lessonStore})
+        if(el.isConnected)m.square(el,{locale:lang,fa:lang==='fa',say,store:parent.lessonStore})
       }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
     }`)
     .replace('function bodyPage(){',()=>`function bodyPage(){
@@ -72,7 +72,7 @@ const navTitle=k=>k==='mall'?(lang==='fa'?'مسکو':'Moscow'):k==='admin'?(lang
 const NAVI=`)
     .replace("['chat','nChat'],['me','nMe']","['mall','mall'],['chat','nChat'],['me','nMe'],...(parent.showInsights?[['admin','admin']]:[])")
     .replace(/<button type="button" class="nh-gear"[^\n]*?<\/button>/,()=>'<button class="nh-gear" type="button" data-screen aria-label="'+
-      "${lang==='fa'?'تمام‌صفحه':'Full screen'}"+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>')
+      "${lang==='fa'?'گزارش پیشرفت':'Progress'}"+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M11 20V8M18 20V4M3 7l7-4 3 1 6-3"/></svg></button>')
     .replace("if(cur!==k){memSave();","if(cur!==k){memSave();if(k==='me'&&MEM.me?.tab===131)delete MEM.me;")
     .replace(/return .<div class="bn-in">[^\n]+/,s=>s.replaceAll('esc(t(l))','esc(navTitle(l))'))
     .replace('bar.innerHTML=barHtml();',`bar.innerHTML=barHtml();document.body.classList.toggle('reading-notes',['notes','chat'].includes(activeKey())||tab===80||tab===130);`)
@@ -100,7 +100,7 @@ const NAVI=`)
 }
 function bindings(){
   document.addEventListener('click',e=>{
-    if(e.target.closest('[data-screen]'))parent.toggleScreen()
+    if(e.target.closest('[data-screen]'))P66.panel()
   })
   parent.guardRefresh(window)
   const hooks=new Map()

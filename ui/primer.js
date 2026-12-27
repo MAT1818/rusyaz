@@ -101,8 +101,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
  function lessonWin(id){
   const x=LPC.state(id)
   if(!x)return
-  const a=LPC.all().filter(z=>z.chapter===x.chapter&&!['C','B'].includes(z.sub))
-  win(a.filter(z=>z.completed).length,a.length,t('پیشرفت فصل','Chapter progress','Прогресс главы'))
+  if(x.completed&&!x.placed)P66.finish(id)
  }
  let rec,stream,url,token=0
  function stop(){
@@ -193,6 +192,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
   }
  }
  function open(id,preview=false){
+  P66.prime()
   if(document.querySelector('#lesson63'))return
   const d=document.createElement('dialog'),[kind,num]=id.split('-'),n=+num
   d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
@@ -262,8 +262,8 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
     case 'example':example();break
     case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
     case 'practice':case 'alt':stop();quiz();break
-    case 'wrong':b.disabled=true;d.querySelector('.hint63').textContent=t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
-    case 'right':if(correct)return;correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓';d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'wrong':P66.tone(false);b.disabled=true;d.querySelector('.hint63').textContent=t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
+    case 'right':if(correct)return;P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓';d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
   }

@@ -1,3 +1,5 @@
+import {keys} from './keys.js'
+import {pulse} from './pulse.js'
 import {nextUI} from './next.js'
 import {gradePen} from './pen.js'
 import {shelf,normalizeSearch} from './shelf.js'
@@ -11,7 +13,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')()</script><link rel="stylesheet" href="ui/next.css"><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+pulse+')();('+keys+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='moscow'?M65.city():HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.city65'))return 'mall';if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")
@@ -50,7 +52,7 @@ function install(near){
  home:'Russian|زبان روسی|Russe|الروسية|Tiếng Nga|俄语|Russo|Ruso|Rusça',
  notes:'Library|کتابخانه|Bibliothèque|المكتبة|Thư viện|资料库|Biblioteca|Biblioteca|Kitaplık',
  tools:'Explore|امکانات|Explorer|استكشف|Khám phá|探索|Explorar|Explorar|Keşfet',
- chat:'Chat|گفت‌وگو|Discussion|محادثة|Trò chuyện|聊天|Conversa|Chat|Sohbet',
+ chat:'Square|میدان|Place|الميدان|Quảng trường|广场|Praça|Plaza|Meydan',
  me:'Me|من|Moi|أنا|Tôi|我|Eu|Yo|Ben',
  path:'Learning map|نقشهٔ یادگیری|Parcours|مسار التعلم|Lộ trình|学习路线|Percurso|Ruta|Öğrenme yolu',
  lb:'Leitner|لایتنر|Leitner|لايتنر|Leitner|莱特纳|Leitner|Leitner|Leitner',
@@ -74,7 +76,7 @@ function install(near){
  review:'Review|مرور|Révision|مراجعة|Ôn tập|复习|Revisão|Repasar|Tekrar'
  }
  const pref=()=>{try{return JSON.parse(parent.lessonStore.getItem('miraFocus6')||'{}')||{}}catch{return {}}}
- const label=k=>strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
+ const label=k=>window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+({map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',arrow:'M5 19 19 5M6 5h13v13'})[k]+'"/></svg>'
  const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'<svg class="trail64" viewBox="0 0 56 32" width="56" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 24C7 8 21 9 23 19S40 31 48 7" stroke-width="2.4" stroke-dasharray="3 4"/><circle cx="5" cy="24" r="3" fill="currentColor"/><circle cx="48" cy="7" r="5" stroke-width="2"/></svg></button>'
  const dest={engineering:3,med:4,arts:10,city:2,general:1}
@@ -163,14 +165,19 @@ function install(near){
   if(parent.history.state?.base61)parent.history.pushState({mira6:last},'')
   clearTimeout(exitTimer);document.getElementById("exit61")?.remove()
   last=key
-  if(!parent.history.state?.city)try{parent.history.pushState({mira6:key},'')}catch{}
+  if(!parent.history.state?.city)try{parent.history.replaceState({mira6:key},'')}catch{}
  }
  parent.addEventListener('popstate',e=>{
   if(!window.frameElement?.isConnected||document.getElementById('mall-ov'))return
   if(window.frameElement.hidden){parent.document.getElementById('back')?.click();parent.history.pushState({mira6:here()},'');return}
   going=true
   try{
-   if(document.querySelector('#growth62[open]')){G62.up();parent.history.pushState({mira6:here()},'');return}
+   const dismiss=()=>parent.history.pushState({mira6:here()},'')
+   if(document.getElementById('pad66')){keys66();dismiss();return}
+   if(document.getElementById('score66')){document.getElementById('score66').remove();dismiss();return}
+   if(tab===9&&window.fieldBack?.()){dismiss();return}
+   if(document.querySelector('.read65 .fold66:not(:has(.quiz66))'))document.querySelector('.read65 [aria-expanded=true][data-grow]')?.click()
+   if(document.querySelector('.fold66,#growth62[open]')){G62.up();parent.history.pushState({mira6:here()},'');return}
    const overlay=document.querySelector('#lesson63[open]')
    if(overlay||document.querySelector('#chapters61:not([inert])')){
     if(overlay)overlay.close();else toggleCatalog(false)
@@ -191,18 +198,18 @@ function install(near){
     else document.querySelector('[data-fl="pause"]')?.click()
     parent.history.pushState({mira6:here()},'');return
    }
-   if(e.state?.base61){
-    if(!document.querySelector('.nh')){homeView('home');last=here();parent.history.pushState({mira6:last},'');return}
-    const msg=document.createElement('div');msg.id='exit61';msg.role='status';msg.textContent=label('exit');document.body.append(msg)
-    clearTimeout(exitTimer);exitTimer=setTimeout(()=>{
-     msg.remove()
-     if(window.frameElement?.isConnected&&parent.history.state?.base61)parent.history.pushState({mira6:here()},'')
-    },2200)
-    return
+   if(!document.querySelector('.nh')||here()!=='hhome'){
+    if(tab===131)navGo(130)
+    else if(tab!==100&&tab!==130&&tab!==80&&tab!==9){RFX.root();homeView('ref')}
+    else homeView('home')
+    last=here();dismiss();return
    }
-   const k=e.state?.mira6||'hhome'
-   if(k.startsWith('h'))homeView(k.slice(1));else if(/^\d+$/.test(k))navGo(+k)
-   last=here()
+   if(!e.state?.base61){dismiss();return}
+   const msg=document.createElement('div');msg.id='exit61';msg.role='status';msg.textContent=label('exit');document.body.append(msg)
+   clearTimeout(exitTimer);exitTimer=setTimeout(()=>{
+    msg.remove()
+    if(window.frameElement?.isConnected&&parent.history.state?.base61)dismiss()
+   },2200)
   }finally{going=false}
  })
  window.M6={label,tools,shortcut,settings,map,update,sync:()=>{if(tab===130||tab===100)draw();else update()}}
