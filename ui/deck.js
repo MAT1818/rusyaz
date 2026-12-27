@@ -18,6 +18,24 @@ export function normalize(deck,lookup,meaning=()=>'',keyOf=s=>s.trim().toLowerCa
  deck.w=w
  return deck
 }
+// A successful retry never cancels the last scheduled check.
+export function review67(w,g,day,now){
+ if(!['know','forgot','soso'].includes(g))return false
+ if(g==='know'){
+  const pending=w.checks||[]
+  if(!pending.length&& !w.plan67&&(w.forgot||w.soso)){
+   w.checks=[day(w.forgot?3:7)]
+  }else{
+   w.checks=pending.filter(time=>time>now)
+   if(!w.checks.length)return true
+  }
+ }else{
+  w[g]=(w[g]||0)+1
+  w.checks=[day(1),day(g==='forgot'?3:7)]
+ }
+ w.plan67=true;w.due=w.checks[0];w.last=now;w.box=1;w.done=0
+ return false
+}
 export function deckPatch(html){
  const first=html.indexOf("const PLU="),end=html.indexOf("function plFinish3",first)
  const prefix=html.slice(0,first),tail=html.slice(end)
@@ -41,19 +59,23 @@ export function deckPatch(html){
  replace('rows.forEach(r=>{const id=lbId(r.ru);if(!id||LB.w[id])return;LB.w[id]={id,ru:r.ru,m:r.m', 'rows.forEach(r=>{const ru=lbBase(r.ru),id=lbId(ru);if(!id||LB.w[id]||LB.retired?.[id])return;LB.w[id]={id,ru,m:(ru!==r.ru&&lbDictOf(ru))||r.m')
  replace('LBBANKS.forEach(w=>{const id=lbId(w.ru);','LBBANKS.forEach(w=>{if(lbBase(w.ru)!==w.ru&&LBDICT[lbId(w.ru)])return;const id=lbId(w.ru);')
  replace(/  \(sp\.words\|\|\[\]\)\.forEach\(w=>\{const wid=lbId[^\n]*?gr\.push\(e\)/,'  gr.push(e)')
- replace(/ else\{w.know\+\+;[^\n]+/,` else if(g==='know'){(LB.retired??={})[id]=Date.now();delete LB.w[id];lbSave();return}`)
- replace("if(g=='forgot'&&!(LBX.re","if((g==='forgot'||g==='soso')&&!(LBX.re")
+ replace(/ if\(g=='forgot'\)\{w.box=1;[^]*?w.last=Date.now\(\);lbSave\(\)\}/,` if((${review67})(w,g,lbDayStart,Date.now())){(LB.retired??={})[id]=Date.now();delete LB.w[id]}lbSave()}`)
+ replace('data-pl="mine">⭐ ${plE(plS(\'goMine\'))}</button>${rem?', 'data-backdeck>${plE(M6.label("lb"))}</button>${rem?')
+ replace("if(tg.closest('[data-lb=\"more\"]'))",`if(tg.closest('[data-backdeck]')){e.stopPropagation();plClose();LBT.sec='lb';window.LBF='all';navGo(90);return}
+ if(tg.closest('[data-lb="more"]'))`)
  replace(/const steps=`<div class="fc-steps"[^\n]+\n const next=[^\n]+/,`const next=M6.label('policy'),steps='<div class="lb61">'+plE(next)+'</div>';`)
  replace(/plE\(lbT\('امروز قوی[^\n]+?\)\)/,"plE(M6.label('policy'))")
  replace(/ <div class="lb-boxes">[^\n]+/,' </div>`;')
  replace(/<span class="fc-tag dark">\$\{plE\(lbStage\(b\)\)\}<\/span>/,'')
  replace(/<span class="lb-box b\$\{w.box\}">[^<]+<\/span>/,'')
- replace("plE(b>=5?'🏆':lbStage(b+1))","plE(M6.label('remove'))")
- replace("plE(lbT('فردا دوباره','again tomorrow'))","plE(M6.label('retry'))")
- replace("plE(lbT('از اول','restart'))","plE(M6.label('retry'))")
- replace('مسلط بودم','مسلطم')
- replace('کم‌وبیش بلد بودم','کم‌وبیش مسلطم')
+ replace("plE(b>=5?'🏆':lbStage(b+1))","plE(w.checks?.some(d=>d>Date.now())||(!w.plan67&&(w.soso||w.forgot))?M6.label('retry'):M6.label('remove'))")
+ replace("plE(lbT('فردا دوباره','again tomorrow'))","'1 · 7'")
+ replace("plE(lbT('از اول','restart'))","'↻ · 1 · 3'")
+ html=html.replaceAll('مسلط بودم','مسلطم')
+ html=html.replaceAll('کم‌وبیش بلد بودم','کم‌وبیش مسلطم')
  html=prefix+html+tail
+ replace('${lbCatPicker()}${pills}',`\${LBT.sec==='bank'?'<button class="pl-ghost" data-plh="sec" data-s="lb">‹ '+plE(M6.label('lb'))+'</button>'+lbCatPicker():''}`)
+ replace('function lbnbHome(){', "function lbnbHome(){if(LBT.sec==='lb')window.LBF='all';")
  replace('<p class="ru">${m.words.map(esc).join(\' · \')}</p>',`<div class="lbo">\${m.words.map(w=>{const r=(LPC.state(SS.lid).words||[]).find(x=>x.ru===w),saved=lbHas(w);return '<button class="lbo-b" data-fl="lbadd" data-ru="'+esc(w)+'" data-m="'+esc(lbDictOf(w)||(typeof r?.m==='string'?S(r.m):''))+'" data-done="✓" '+(saved?'disabled':'')+'><i>'+(saved?'✓':'＋')+'</i><b class="ru">'+esc(w)+'</b><small>'+esc(M6.label('lb'))+'</small></button>'}).join('')}</div>`)
  return html
 }

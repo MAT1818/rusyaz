@@ -9,7 +9,7 @@ function reconcile(base,local,remote,key,parent,root=key){
   if(same(remote,base)||same(local,remote)) return local
   if(root==='madiLeitnerV1'&&parent==='w'&&map(local)&&map(remote)){
     // Concurrent reviews choose a coherent schedule. A later intentional reset still wins on its own.
-    const rank=w=>[+!!w.done,w.box||0,w.last||0,w.due||0]
+    const rank=w=>[+!!w.done,w.plan67?w.last||0:0,w.box||0,w.last||0,w.due||0]
     const a=rank(local),b=rank(remote),i=a.findIndex((v,j)=>v!==b[j])
     const [winner,other]=i<0||a[i]>=b[i]?[local,remote]:[remote,local]
     const card={...other,...winner,m:winner.m||other.m||'',done:winner.done||0}

@@ -43,7 +43,7 @@ export async function circle(root,t,F,db,id,score){
     if(!confirm(t('پروفایل اجتماعی و دوستی‌ها حذف شوند؟ سابقهٔ پیام‌ها از دسترس خارج می‌شود.','Remove social profile and friendships? Message history becomes inaccessible.','Удалить профиль и связи? Переписка станет недоступна.')))return
     const links=await bonds()
     await Promise.all(links.map(d=>F.deleteDoc(d.ref)))
-    await F.deleteDoc(me);member=null;edit()
+    await F.deleteDoc(me);window.lessonStore?.setItem('leftLeague67','1');member=null;off();root.textContent=t('از میدان خارج شدی.','You left the Square.','Вы вышли из сообщества.')
    })
   }
  }

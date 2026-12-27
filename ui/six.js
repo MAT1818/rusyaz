@@ -1,4 +1,5 @@
 import {keys} from './keys.js'
+import {scenes,crystal} from './crystal.js'
 import {pulse} from './pulse.js'
 import {nextUI} from './next.js'
 import {gradePen} from './pen.js'
@@ -13,7 +14,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+pulse+')();('+keys+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+crystal+')('+JSON.stringify(scenes)+');('+pulse+')();('+keys+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><link rel="stylesheet" href="ui/crystal.css"><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='moscow'?M65.city():HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.city65'))return 'mall';if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")
@@ -46,7 +47,7 @@ function install(near){
  abc:'Alphabet|حروف الفبا|Alphabet|الأبجدية|Bảng chữ cái|字母表|Alfabeto|Alfabeto|Alfabe',
  chapters:'Chapters|فصل‌ها|Chapitres|الفصول|Chương|章节|Capítulos|Capítulos|Bölümler',
  exit:'Press back again to exit|برای خروج دوباره برگشت رو بزن|Encore une fois pour quitter|اضغط مجددًا للخروج|Nhấn lại để thoát|再按一次退出|Toque de novo para sair|Pulsa de nuevo para salir|Çıkmak için tekrar basın',
- policy:'Mastered removes a card immediately, even on the first try. Unsure? Choose Kind of to review it again.|«مسلطم» حتی بار اول کارت رو از لایتنر حذف می‌کنه. اگه احتمال می‌دی یادت بره، «کم‌وبیش مسلطم» رو بزن تا دوباره ببینیش.|« Je savais » retire la carte immédiatement. En cas de doute, choisissez « Plus ou moins ».|الإتقان يحذف البطاقة فورًا. عند الشك اختر نوعًا ما.|Biết rõ sẽ xóa thẻ ngay. Chưa chắc thì chọn Hơi nhớ.|掌握后立即移除，不确定时请选一般。|Dominar remove o cartão de imediato. Na dúvida, escolha Mais ou menos.|Si la sabes, se elimina al instante. Si dudas, elige Más o menos.|Biliyorsan kart hemen silinir. Emin değilsen kısmen seç.',
+ policy:'Mastered on first try removes it. Unsure: tomorrow and day 7. Forgot: again now, tomorrow and day 3. Unsure or Forgot restarts the schedule.|«مسلطم» در بار اول کارت را حذف می‌کند. «کم‌وبیش» فردا و روز هفتم، «بلد نبودم» همین دور، فردا و روز سوم. تکرار هرکدام زمان‌بندی را از نو شروع می‌کند.|Acquis dès le début : retrait. Hésitation : J+1 et J+7. Oubli : maintenant, J+1 et J+3. Chaque doute relance le cycle.|الإتقان من أول مرة يحذف البطاقة. التردد بعد يوم و٧ أيام. النسيان الآن وبعد يوم و٣ أيام. الشك يعيد الجدول.|Biết ngay: bỏ thẻ. Chưa chắc: ngày 1 và 7. Quên: ngay, ngày 1 và 3. Chưa chắc hoặc quên sẽ đặt lại lịch.|首次掌握即移除。不确定：第1、7天。忘记：本轮、第1、3天。再次犹豫则重排。|Se acertar de início, sai. Dúvida: dias 1 e 7. Esqueci: agora, dias 1 e 3. A dúvida reinicia o ciclo.|Si la sabes al inicio, se retira. Duda: días 1 y 7. Olvido: ahora, días 1 y 3. La duda reinicia el ciclo.|İlk seferde biliyorsan çıkar. Kısmen: 1 ve 7 gün. Unuttum: şimdi, 1 ve 3 gün. Tereddüt süreyi yeniler.',
  retry:'Review again|مرور دوباره|Revoir|مراجعة|Ôn lại|再练习|Rever|Repasar|Tekrar',
  remove:'Remove|حذف کارت|Retirer|حذف|Xóa|移除|Remover|Quitar|Sil',
  home:'Russian|زبان روسی|Russe|الروسية|Tiếng Nga|俄语|Russo|Ruso|Rusça',
@@ -76,7 +77,7 @@ function install(near){
  review:'Review|مرور|Révision|مراجعة|Ôn tập|复习|Revisão|Repasar|Tekrar'
  }
  const pref=()=>{try{return JSON.parse(parent.lessonStore.getItem('miraFocus6')||'{}')||{}}catch{return {}}}
- const label=k=>window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
+ const label=k=>window.miraRU&&k==='policy'?'Знаю с первого раза — убрать. Не уверен — через 1 и 7 дней. Забыл — сейчас, через 1 и 3 дня. При сомнении отсчёт начинается заново.':window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+({map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',arrow:'M5 19 19 5M6 5h13v13'})[k]+'"/></svg>'
  const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'<svg class="trail64" viewBox="0 0 56 32" width="56" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 24C7 8 21 9 23 19S40 31 48 7" stroke-width="2.4" stroke-dasharray="3 4"/><circle cx="5" cy="24" r="3" fill="currentColor"/><circle cx="48" cy="7" r="5" stroke-width="2"/></svg></button>'
  const dest={engineering:3,med:4,arts:10,city:2,general:1}

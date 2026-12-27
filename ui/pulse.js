@@ -52,8 +52,9 @@ export function pulse(){
    ['А',t('آزمون گرامر','Grammar tests','Тесты'),quiz,quiz>=3],
    ['⚑',t('مأموریت','Missions','Задания'),quest,quest>0],
    ['Ш',t('قدم هفته','Weekly steps','Шаги'),step,step>=100]]
+  const targets=[0,10,1,1,1,1,3,3,1,3,1,100]
   const peak=Math.max(1,...vals.map(x=>x[1]))
-  return '<div class="report66"><div class="headline66"><strong dir="ltr">'+step+' Шаг</strong><span>'+t('تلاش این هفته','This week','За неделю')+'</span></div><div class="bars66" dir="ltr">'+vals.map(([d,x])=>'<div><b>'+x+'</b><i style="height:'+(3+72*x/peak)+'%"></i><small>'+d+'</small></div>').join('')+'</div><div class="ranks66">'+badges.map(([ic,l,v,on],i)=>'<section><i class="'+(on?'gold66':'')+'" style="--h:'+i*37+'">'+ic+'</i><b>'+HMX.esc(String(v))+'</b><small>'+l+'</small></section>').join('')+'</div>'+
+  return (compact?'':window.board67(g,p))+'<div class="report66"><div class="headline66"><strong dir="ltr">'+step+' Шаг</strong><span>'+t('تلاش این هفته','This week','За неделю')+'</span></div><div class="bars66" dir="ltr">'+vals.map(([d,x])=>'<div><b>'+x+'</b><i style="height:'+(3+72*x/peak)+'%"></i><small>'+d+'</small></div>').join('')+'</div><div class="ranks66">'+badges.map(([ic,l,v,on],i)=>'<section title="'+l+'" aria-label="'+l+'"><i style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*50+'%" class="'+(on?'gold66':'')+'"></i><b>'+HMX.esc(String(v))+'</b><small>'+l+'</small>'+(!compact&&targets[i]?'<progress dir="ltr" max="'+targets[i]+'" value="'+Math.min(v,targets[i])+'" aria-label="'+l+'"></progress>'+(!on?'<small dir="ltr">'+v+' / '+targets[i]+'</small>':''):'')+'</section>').join('')+'</div>'+
   (compact?'':'<div class="levels66">'+LPC.tree().levels.filter(x=>x.id.startsWith('pk.')).map(x=>'<div><b>'+x.def.cefr+'　'+x.agg.done+' / '+x.agg.n+'</b><progress max="'+Math.max(x.agg.n,1)+'" value="'+x.agg.done+'"></progress></div>').join('')+'</div>')+'</div>'
  }
  function me(){
@@ -75,15 +76,22 @@ export function pulse(){
   old?.remove()
   if(!id&&old)return
   const box=document.createElement('aside');box.id='score66';box.setAttribute('translate','no')
+  const anchor=document.querySelector('[data-screen]'),r=anchor?.getBoundingClientRect()
+  const d=r?.width||44
+  box.style.cssText='--size:'+d+'px;left:'+(r?.width?r.left:12)+'px;top:'+(r?.height?r.top:12)+'px'
   box.innerHTML='<button aria-label="Close">×</button>'+report(true)
+  if(anchor)box.querySelector('button').innerHTML=anchor.innerHTML
   box.querySelector('button').onclick=()=>box.remove()
   ;(document.querySelector('dialog[open]')||document.body).append(box)
+  const rail=box.querySelector('.ranks66')
+  rail.onclick=()=>{box.remove();document.querySelector('#bn [data-bn="me"]')?.click()}
   if(id){
    const current=stats(),was=previous||current
    const els=box.querySelectorAll('.ranks66 b')
    for(const [el,start,end] of [[box.querySelector('strong'),was.step,current.step],[els[2],was.n,current.n],[els[1],was.word,current.word],[els[11],was.step,current.step]]){
     if(start>=end)continue
     el.parentElement.classList.add('rise66')
+    if(el===els[2]||el===els[1])rail.prepend(el.parentElement)
     const at=performance.now()
     const frame=now=>{const f=Math.min(1,(now-at)/1800);el.textContent=Math.floor(start+(end-start)*f)+(el.tagName==='STRONG'?' Шаг':'');if(f<1&&box.isConnected)requestAnimationFrame(frame)}
     requestAnimationFrame(frame)
@@ -107,6 +115,10 @@ export function pulse(){
   const p=get()
   if(p.places?.[id])return
   ;(p.places??={})[id]=today();save(p);earn('visit',id)
+ }
+ if(parent.publishSteps){
+  const sync=()=>{if(window.frameElement?.isConnected)parent.publishSteps(scores())}
+  setTimeout(sync,1400);addEventListener('online',sync)
  }
  window.P66={me,report,panel,earn,finish,tone,get,save,scores,periods,past,visit,prime(){previous=stats();good=bad=0}}
 }

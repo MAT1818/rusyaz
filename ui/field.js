@@ -2,6 +2,20 @@ import {circle,russian} from './circle.js'
 const faces=['🦊','🐻','🐳','🐧','🦉','🐼','🐈','🐯']
 export function field(F,db,uid,store,still){
  const ref=(...parts)=>F.doc(db,...parts),coll=(...parts)=>F.collection(db,...parts),me=ref('circle65',uid)
+ let start
+ async function ensure(){
+  if(!start)start=(async()=>{
+   let member=(await F.getDoc(me)).data()
+   if(!member&&still()&&store.getItem('leftLeague67')!=='1'){
+    const num=crypto.getRandomValues(new Uint32Array(1))[0]
+    member={alias:'Мира '+(100000+num%900000),face:num%8,score:0}
+    await F.setDoc(me,member)
+   }
+   joined=!!member
+   return member
+  })().finally(()=>start=null)
+  return start
+ }
  let joined=null,cache=new Map(),session=0
  const name=()=>String(JSON.parse(store.getItem('profile')||'{}').name||'').replace(/[^a-zA-Zа-яА-ЯёЁ0-9آ-ی _-]/gu,'').trim().slice(0,60)||'Мира'
  const scoreRef=k=>ref('league66',k,'players',uid)
@@ -12,7 +26,7 @@ export function field(F,db,uid,store,still){
   await batch.commit()
  }
  async function publish(pairs){
-  try{if(joined===null)joined=!!(await F.getDoc(me)).data();if(joined)await update(pairs)}catch{}
+  try{if(!joined)await ensure();if(joined)await update(pairs)}catch{}
  }
  async function load(root,t,mode){
   const n=++session,doc=root.ownerDocument,win=doc.defaultView,P=win.P66,valid=()=>still()&&root.isConnected&&n===session
@@ -25,7 +39,7 @@ export function field(F,db,uid,store,still){
    b.onclick=async()=>{b.disabled=true;try{await fn()}catch{fail()}finally{b.disabled=false}}
    return b
   }
-  const title=p=>p?faces[p.face]+' '+p.alias:'—'
+  const title=p=>p?p.alias:'—'
   async function person(id){
    if(!cache.has(id))cache.set(id,Promise.resolve(F.getDoc(ref('circle65',id))).then(d=>d.data()))
    return cache.get(id)
@@ -35,20 +49,20 @@ export function field(F,db,uid,store,still){
   add('p','МИРА　·　…')
   let member
   try{
-   member=(await F.getDoc(me)).data()
+   member=await ensure()
    if(!valid())return
    root.replaceChildren();joined=!!member
-   const pairs=P.scores(),alias=name(),score=Math.min(50000,pairs[0][1])
-   if(!member||member.alias!==alias){
+   const pairs=P.scores(),alias=member?.alias||name(),score=Math.min(50000,pairs[0][1])
+   if(!member){
     joined=false
     add('h2','Шаг　·　'+pairs[0][1])
     add('p',t('با عضویت در میدان، نام ثبت‌نامی، آواتار، امتیازها و نوشته‌هات برای اعضا نمایش داده می‌شن.','Members see your registered name, avatar, scores and public posts.','Участники видят ваше имя, аватар, баллы и публикации.'))
-    btn(t('عضویت در میدان','Join the square','Вступить')+' · '+alias,async()=>{await F.setDoc(me,{alias,face:member?.face??Math.max(0,faces.indexOf(JSON.parse(store.getItem('profile')||'{}').avatar)),score});await reload()})
+    btn(t('عضویت در میدان','Join the square','Вступить')+' · '+alias,async()=>{store.setItem("leftLeague67","0");await F.setDoc(me,{alias,face:member?.face??Math.max(0,faces.indexOf(JSON.parse(store.getItem('profile')||'{}').avatar)),score});await reload()})
     return
    }
    if(member.score!==score)await F.updateDoc(me,{alias,score})
    cache.clear()
-   if(mode==='friends')return await circle(root,t,F,db,uid,score)
+   if(mode==='friends'){joined=null;return await circle(root,t,F,db,uid,score)}
    if(mode==='league'){
     const links=await Promise.all(['a','b'].map(key=>F.getDocs(F.query(coll('bonds65'),F.where(key,'==',uid)))))
     if(!valid())return
@@ -60,6 +74,10 @@ export function field(F,db,uid,store,still){
    await update(pairs)
    if(!valid())return
    const head=add('div','',root,'pod66')
+   if(/^Мира [0-9]{6}$/.test(alias)){
+    add('small',t('نام مستعار تو','Your alias','Ваш псевдоним')+' · '+alias,root)
+    btn(t('نمایش نام ثبت‌نامی','Show my profile name','Показывать моё имя')+' · '+name(),async()=>{await F.updateDoc(me,{alias:name()});await reload()})
+   }
    const buttons=add('div','',root,'switch66'),rows=add('div')
    const players=(k,count)=>F.getDocs(F.query(coll('league66',k,'players'),F.orderBy('score','desc'),F.limit(count)))
    let index=0,unsub=()=>{}

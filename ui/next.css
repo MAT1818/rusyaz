@@ -43,15 +43,15 @@ html body .hub65 h3{color:#ffdc94;font-size:1.04rem;margin:20px 0 10px}
 .grid64 button.glass65 img{border-radius:16px;mask-image:radial-gradient(ellipse,#000 47%,transparent 73%);scale:1.45}
 .grid64 button.glass65 i{overflow:visible}
 .grid64 button.deck65 i{scale:.82}
-body:has(#m .pl-tab .lbc){background:radial-gradient(ellipse at 75% 4%,#42b5ce30,transparent 58%),var(--p63)}
-body:has(#m .pl-tab .lbc) header:has(#t){background:radial-gradient(ellipse at 88% 110%,#186e85,transparent 66%),linear-gradient(120deg,#0e2446,#194771)!important;border:1px solid #fff4;border-radius:26px;box-shadow:0 12px 32px #0e24462a}
-body:has(#m .pl-tab .lbc) #nav{display:none!important}
-body:has(#m .pl-tab .lbc) #t{color:#ffe09e}
-#m .pl-tab:has(.lbc){max-width:900px;margin:auto;padding-bottom:102px}
-#m .pl-tab:has(.lbc) .card{border-radius:23px;background:linear-gradient(138deg,#3badd912,#f4c16111),var(--p63);color:var(--ink63);border:1px solid var(--border63);box-shadow:0 10px 24px #0b315513}
-#m .pl-tab:has(.lbc) .pl-pills{display:flex;padding:5px;border-radius:18px;background:#5787ac21}
-#m .pl-tab:has(.lbc) .pl-pill{flex:auto;border:none;background:none;color:var(--ink63);padding:11px 6px;border-radius:14px}
-#m .pl-tab:has(.lbc) :is(.pl-pill.on,.pl-go){background:linear-gradient(120deg,#143766,#147884);color:white;box-shadow:0 5px 15px #21426e29;border-radius:15px}
+body:has(#m .pl-tab :is(.lbc,.lb-head,.lb-empty)){background:radial-gradient(ellipse at 75% 4%,#42b5ce30,transparent 58%),var(--p63)}
+body:has(#m .pl-tab :is(.lbc,.lb-head,.lb-empty)) header:has(#t){background:radial-gradient(ellipse at 88% 110%,#186e85,transparent 66%),linear-gradient(120deg,#0e2446,#194771)!important;border:1px solid #fff4;border-radius:26px;box-shadow:0 12px 32px #0e24462a}
+body:has(#m .pl-tab :is(.lbc,.lb-head,.lb-empty)) #nav{display:none!important}
+body:has(#m .pl-tab :is(.lbc,.lb-head,.lb-empty)) #t{color:#ffe09e}
+#m .pl-tab:has(.lbc,.lb-head,.lb-empty){max-width:900px;margin:auto;padding-bottom:102px}
+#m .pl-tab:has(.lbc,.lb-head,.lb-empty) .card{border-radius:23px;background:linear-gradient(138deg,#3badd912,#f4c16111),var(--p63);color:var(--ink63);border:1px solid var(--border63);box-shadow:0 10px 24px #0b315513}
+#m .pl-tab:has(.lbc,.lb-head,.lb-empty) .pl-pills{display:flex;padding:5px;border-radius:18px;background:#5787ac21}
+#m .pl-tab:has(.lbc,.lb-head,.lb-empty) .pl-pill{flex:auto;border:none;background:none;color:var(--ink63);padding:11px 6px;border-radius:14px}
+#m .pl-tab:has(.lbc,.lb-head,.lb-empty) :is(.pl-pill.on,.pl-go){background:linear-gradient(120deg,#143766,#147884);color:white;box-shadow:0 5px 15px #21426e29;border-radius:15px}
 #m .lb-empty-i{font-size:0}
 #m .lb-empty-i:before{content:'Я';display:inline-grid;place-items:center;width:58px;height:76px;border-radius:14px;background:linear-gradient(140deg,#194877,#148499);color:#ffda90;font:700 36px Georgia;rotate:-9deg;margin:15px;box-shadow:6px 6px #ffd17a,12px 12px #658bb85c}
 #circle65{margin-top:12px}

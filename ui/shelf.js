@@ -109,9 +109,14 @@ export function shelf(norm){
   const rows=s?hits.filter(([,score])=>hits[0][1]!==100||score===100).map(([row])=>row):all.filter(x=>ro<0?x.main:x.k===ro&&!x.main&&!x.action.includes('verb:'))
   const f=fields.find(x=>x[0]===ro)
   const back=!s&&f?'<button class="back64" data-rf="-1">↩　'+esc(ui(f[2]))+'</button>':''
+  const photo=(x,j)=>{
+   const pool=({0:[0,2,3,1],1:[13,12,2,0,3],11:[4,15],12:[5,14],101:[6,15],13:[7,6],14:[8,7],2:[9],15:[11,10],4:[10,11]})[x.k]||[0,3]
+   const n=x.k===1?({12:3,8:0,6:2,13:12,16:3,7:6,14:12,9:1,aspect:0,15:12,move:13,17:2,10:1,11:3})[x.action.split('"')[1].split(':').pop()]??0:pool[j%pool.length]
+   return '<span class="photo67" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></span>'
+  }
   const picture=x=>art[({0:'cap',1:'book',5:'chat',3:'bot',9:'star',11:'gear',12:'steth',101:'calc',13:'atom',14:'atom',2:'lap',15:'temple',4:'temple'})[x.k]]
   if(!s&&ro<0)rows.sort((a,b)=>Number(b.k===9)-Number(a.k===9))
-  return back+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):String(j+1).padStart(2,'0'))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
+  return back+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
  }
  const badge=sub=>'<span class="mq-ic stamp64 '+sub+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(sub==='S'?'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .5M6 13l2 .5M16 9l2-.5M16 13l2-.5"/>':'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>')+'</svg></span>'
  const key='miraDiscovery64'

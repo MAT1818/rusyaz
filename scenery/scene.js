@@ -17,6 +17,33 @@ export function scene(html){
 }
 
 function atmosphere(){
+  let weather
+  const key='moscow67'
+  function apply(v){
+    weather=v&&Date.now()-v.ts<2*3600000?v:null
+    const code=weather?.weather_code??0
+    document.documentElement.dataset.sky=weather?(code>=71&&code<=77||code===85||code===86?'snow':code>=51?'rain':code>=45?'fog':code>=2?'cloud':'clear'):'offline'
+    const slot=document.querySelector('.nh-nm')
+    if(!slot)return
+    let a=document.getElementById('temp67')
+    if(!weather){a?.remove();return}
+    if(!a){a=document.createElement('a');a.id='temp67';a.dir='ltr';a.href='https://open-meteo.com/';a.rel='noopener noreferrer';a.target='_blank';slot.after(a)}
+    const text='Москва  '+Math.round(weather.temperature_2m)+'°'
+    if(a.textContent!==text)a.textContent=text
+    a.title='Open-Meteo · '+weather.time.replace('T',' ')+' MSK'
+  }
+  async function forecast(){
+    if(document.hidden)return
+    try{apply(JSON.parse(sessionStorage.getItem(key)))}catch{}
+    if(weather&&Date.now()-weather.ts<900000)return
+    try{
+     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.75&longitude=37.62&current=weather_code,temperature_2m,cloud_cover,wind_speed_10m&timezone=Europe%2FMoscow',{cache:'no-store',signal:AbortSignal.timeout(8500)})
+     const v=(await r.json()).current
+     if(!r.ok||!Number.isFinite(v?.temperature_2m)||!Number.isFinite(v.weather_code))return
+     apply({...v,ts:Date.now()});sessionStorage.setItem(key,JSON.stringify(weather))
+    }catch{apply(weather)}
+  }
+  setTimeout(forecast,900);setInterval(forecast,900000);document.addEventListener('visibilitychange',forecast)
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   // Small tileable cloud field, generated once. Only the sky is composited.
   let mist,canvas,ctx,raf,observer,last=0,flakes=[],rings=[],width,height
@@ -62,14 +89,15 @@ function atmosphere(){
     raf=requestAnimationFrame(frame)
     if(t-last<31||!width||!height)return
     const dt=Math.min(.05,(t-last)/1000);last=t
-    const snow=document.documentElement.dataset.mode==='dark',wind=.105+.055*Math.sin(t/5900)+.03*Math.sin(t/1800)
+    const sky=document.documentElement.dataset.sky,snow=sky==='snow',wind=.035+Math.min(.21,(weather?.wind_speed_10m||8)*.008)+.055*Math.sin(t/5900)+.03*Math.sin(t/1800)
     ctx.clearRect(0,0,width,height)
     const w=Math.max(width,height*1.06)
-    ctx.globalAlpha=snow?.49:.72
+    ctx.globalAlpha=.04+.007*(weather?.cloud_cover??30)
     for(let layer=0;layer<2;layer++){
       const x=t*(layer?.023:.009)%w
       for(const i of [x,x-w])ctx.drawImage(mist,i,-height*.04,w,height*(layer?.34:.24))
     }
+    if(!snow&&sky!=='rain'){rings=[];return}
     ctx.lineCap='round'
     const aspect=width/height
     const floor=height*(aspect<=.8?.64:aspect>2.2?.72+.11*aspect/1.777:.835)
@@ -116,6 +144,7 @@ function atmosphere(){
     ctx.globalAlpha=1
   }
   function init(){
+    apply(weather)
     const box=document.querySelector('.nh .hx-fx')
     if(!box||motion.matches||document.hidden||document.documentElement.classList.contains('mall-open')){
       cancelAnimationFrame(raf);raf=0;observer?.disconnect();canvas?.remove();canvas=null;return

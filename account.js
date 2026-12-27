@@ -57,7 +57,7 @@ let verified='',resetEmail='',attempt=0
 let member,registered=false
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
-const keys=new Set(('miraSteps66 miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
+const keys=new Set(('leftLeague67 miraSteps66 miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
 const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
 const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
@@ -367,15 +367,16 @@ function listen(){
   },()=>{online=false;status()})
 }
 const previous={v:'3.0.0',d:'2026-12-20',tabs:[],items:[
- ['☁️',['Sign in to sync your progress','ورود و همگام‌سازی پیشرفت','Connexion et synchronisation','تسجيل الدخول ومزامنة التقدم','Đăng nhập để đồng bộ','登录同步学习进度','Entre para sincronizar','Inicia sesión para sincronizar','İlerlemeni eşitlemek için giriş yap']],
- ['📲',['Import previous progress from your profile','انتقال پیشرفت قبلی در حساب کاربری','Importer les progrès dans le profil','استيراد التقدم من الملف الشخصي','Nhập tiến độ từ hồ sơ','从个人资料导入进度','Importe o progresso no perfil','Importa el progreso en tu perfil','Profilden ilerleme aktar']]
+ ['50',['Your conversation puzzle is in Me.','پازل ۵۰ موقعیت مکالمه را در بخش من ببین.']],
+ ['Я',['Review your cards on a new schedule.','مرور کارت‌ها با برنامهٔ یک، سه و هفت روزه.']],
+ ['Ш',['Automatic league entry with an alias.','ورود خودکار به لیگ با نام مستعار.']]
 ]}
 const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['🌨️',['Moscow at dusk and in snow','غروب بارانی و شب برفی مسکو','Moscou sous la pluie et la neige','موسكو تحت المطر والثلج','Mưa và tuyết ở Moskva','莫斯科的雨雪','Chuva e neve em Moscou','Lluvia y nieve en Moscú','Moskova’da yağmur ve kar']],
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.6.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.7.0',d:'2026-12-27',tabs:[],items:[
  ['♛',['Meet friends in the Square. Earn Шаг for daily effort.','در میدان با دوستانت تمرین کن و با تلاش روزانه قدم بگیر.']],
  ['✦',['Tap the chart on Home for your medals.','روی نمودار خانه بزن تا نشان‌ها و پیشرفتت رو ببینی.']],
  ['Я',['Open formulas and verb pairs directly in the library.','فرمول‌ها و جفت فعل‌ها رو داخل کتابخانه باز کن.']]
@@ -436,7 +437,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.6.0-r1')
+    cache=await caches.open('rusyaz-6.7.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -461,10 +462,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.6.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 6.7.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.6.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.7.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

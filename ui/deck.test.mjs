@@ -15,3 +15,25 @@ test('mastery beats an older offline duplicate in both directions, explicit re-a
  for(const [x,y] of [[a,b],[b,a]])assert.deepEqual(Object.keys(JSON.parse(merge('madiLeitnerV1',null,x,y)).w),['кот'])
  assert.equal(normalize({w:{парк:card('парк',9)},retired:{парк:8}},forms).w.парк.added,9)
 })
+import {review67} from './deck.js'
+test('mastery on first exposure retires immediately',()=>{
+ assert.equal(review67({},'know',n=>n,0),true)
+})
+test('uncertain schedules day 1 and day 7 and successful day 1 keeps day 7',()=>{
+ const w={}
+ review67(w,'soso',n=>n,0)
+ assert.deepEqual(w.checks,[1,7])
+ assert.equal(review67(w,'know',n=>1+n,1),false)
+ assert.equal(w.due,7)
+ assert.equal(review67(w,'know',n=>7+n,7),true)
+})
+test('a same-round retry preserves both checks and uncertainty resets the cycle',()=>{
+ const w={}
+ review67(w,'forgot',n=>n,0)
+ review67(w,'know',n=>n,0)
+ assert.deepEqual(w.checks,[1,3])
+ review67(w,'soso',n=>n+1,1)
+ assert.deepEqual(w.checks,[2,8])
+ review67(w,'forgot',n=>n+2,2)
+ assert.deepEqual(w.checks,[3,5])
+})
