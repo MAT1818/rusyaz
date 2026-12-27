@@ -2,11 +2,11 @@ const steps=[
  ['Дом','خانه','Home','هر بار از دکمهٔ اصلی خانه شروع کن. میرا از روی پیشرفتت فقط یک قدم بعدی پیشنهاد می‌ده.','Start with the main button at Home. Mira picks one next step based on your progress.'],
  ['Маршрут','مسیر یادگیری','Learning map','بعد از تعیین سطح، روی ایستگاه روشن نقشه بزن. هر درس، قدم بعدی رو برات باز می‌کنه.','After placement, open the highlighted stop. Finish each lesson to unlock the next.'],
  ['Урок','داخل درس','Lessons','اول صدا رو گوش بده، بعد با صدای بلند تکرار کن. وقتی آماده‌ای به سؤال‌ها جواب بده.','Listen first, repeat aloud, then try the questions.'],
- ['Повторение','مرور امروز','Daily review','میرا اول تمرین‌های موعددار رو میاره. بعد نوبت کلمه‌هاست و آخرش برمی‌گردی به ادامهٔ درس.','Review due exercises first, then your words. Continue your lesson when they’re done.'],
+ ['Повторение','مرور واژه‌ها','Word review','کلمه‌های موعددار لایتنر رو مرور کن و بعد به مسیر یادگیری برگرد.','Review due words in Leitner and continue learning.'],
  ['Слова','جعبهٔ لایتنر','Word cards','کلمهٔ تازه رو به جعبه اضافه کن. قبل از برگردوندن کارت، معنی رو حدس بزن و بگو چقدر یادت بود.','Save new words. Recall the meaning before flipping each card and rate how well you remembered it.'],
  ['Конспекты','جزوه‌ها','Notes','اگه قاعده‌ای یادت رفت، از دسته‌بندی جزوه‌ها پیداش کن. لازم نیست ترتیب مسیرت رو عوض کنی.','Use notes to look up a rule without changing your route.'],
  ['Диалоги','پیام‌ها','Messages','یک پارتنر انتخاب کن و مثلاً بنویس Привет! Как дела? چت اختیاریه و روی تکالیف روزانه‌ات اثر نداره.','Choose a partner and try Привет! Как дела? Chat is optional and separate from daily tasks.'],
- ['Помощь','هوش میرا','Mira AI','توی پیام‌ها اول جمله‌ات رو بنویس، بعد از هوش میرا بخواه توضیحش بده. مدل پیشرفته دانلود جداگانه داره.','Draft a sentence in Messages, then ask Mira AI to explain it. Pro is a separate optional download.'],
+ ['Помощь','تمرین گفتگو','Chat practice','توی پیام‌ها روسی بنویس و پیشنهادهای اصلاح جمله رو بررسی کن.','Write in Russian and check suggested corrections.'],
  ['Москва','مسکو','Moscow','وقتی برای مکالمه آماده‌ای، توی مسکو وارد یک مغازه شو و با فروشنده روسی تمرین کن.','When you’re ready, visit a shop in Moscow to practise with a seller.'],
  ['Профиль','من و تنظیمات','Me & settings','از «من» وضعیت امروز و حسابت رو ببین. روی دستگاه دیگه با همین ایمیل وارد شو، ثبت‌نام دوباره لازم نیست.','Find your day, settings and account under Me. Sign in with the same email on other devices.']
 ]

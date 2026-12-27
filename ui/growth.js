@@ -66,7 +66,7 @@ function install(units,missions,matches){
   return missions.map((m,i)=>'<div class="block"><small dir="ltr">'+String(i+1).padStart(2,'0')+'　·　'+chap[i].agg.done+' / '+chap[i].agg.n+'　'+(p.quests?.[i]?'✓':chap[i].agg.done===chap[i].agg.n?'★':'')+'</small>'+goal(i)+'</div>').join('')
  }
  function cases(){
-  return '<div class="g62 panel"><h2>'+t('lab')+'</h2><div class="twos">'+PD.cases.map((c,i)=>'<button data-pd="open" data-c="'+c.n+'">'+units[i][0]+'<small>'+units[i][1]+'</small></button>').join('')+'</div><button data-ex="daily">'+M6.label('review')+'</button> '+btn('lab',t('study'))+'</div>'
+  return '<div class="g62 panel"><h2>'+t('lab')+'</h2><div class="twos">'+PD.cases.map((c,i)=>'<button data-pd="open" data-c="'+c.n+'">'+units[i][0]+'<small>'+units[i][1]+'</small></button>').join('')+'</div>'+btn('lab',t('study'))+'</div>'
  }
  function library(){
   return '<div class="twos">'+btn('move','⇄ '+t('move'))+btn('aspect','НСВ · СВ')+'</div>'+Shelf64.order.filter(i=>typeof i==='number').map(i=>{const u=units[i];return btn('unit:'+i,'<b>'+u[0]+'</b><small>'+u[1]+(get().best?.['unit'+i]?' · '+get().best['unit'+i]+'/5':'')+'</small>','item')}).join('')
@@ -91,6 +91,7 @@ function install(units,missions,matches){
  function addWords(arr){
   return '<div class="savewords">'+arr.map((x,i)=>btn('save:'+i,(lbHas(x)?'✓':'＋')+' '+x)).join('')+'</div>'
  }
+ let trail=[]
  let box,view,topic,index,q,marked,score,items,chosen,job
  function quiz(){
   const v=G62.rows[index]
@@ -109,6 +110,60 @@ function install(units,missions,matches){
   if(!marked)chosen=Math.random()<.5?[a,b]:[b,a]
   return '<div class="panel"><progress value="'+(q+Number(!!marked))+'" max="5"></progress> '+(q+1)+'/5<h2 dir="ltr">'+line+'</h2><div class="twos">'+chosen.map((s,i)=>btn('pick:'+i,s,marked?s===a?'right':'miss':'')).join('')+'</div>'+(marked?'<p dir="ltr">'+(marked===a?'✓ ':'↻ ')+line.replace('___',a)+(line.includes('___')?'':' · '+a)+'</p>'+(marked===a?'':'<p>'+(topic==='unit'?tr(units[index][2],units[index][3],units[index][4]):G62.rows[index].slice(0,2).join(' · '))+'</p>')+btn('next',t('next'),'primary'):'')+'</div>'
  }
+ function guide(n){
+  const cards={
+   6:[
+    ['Какой? Какая? Какое? Какие?','новый дом · новая карта · новое окно · новые дома','اول اسم را پیدا کن. در مفرد جنسیت و در جمع فقط شمار را با صفت هماهنگ کن.','Match gender in the singular. Plural endings ignore gender.','В единственном числе учитываем род, во множественном род не различаем.'],
+    ['-ый / -ий / -ой','синий шарф → синяя сумка → синее море','صفت نرم با яя و ее می‌آید. در большой تکیه روی ой است. بعد از к، г، х به جای ы حرف и بنویس.','Soft stems take -яя and -ее. Stressed -ой occurs in большой. Write и after к, г, х.','Мягкая основа даёт -яя, -ее. Под ударением бывает -ой. После к, г, х пишем и.'],
+    ['Вижу кого? Что?','вижу новый стол ↔ вижу нового студента','در مفعولی مذکر مفرد، جاندار شکل اضافی و بی‌جان شکل فاعلی دارد. در جمع هم همین تفاوت هست.','Masculine singular and plural accusative follow the genitive for animate objects, nominative for inanimate ones.','В винительном падеже мужского рода и множественного числа важна одушевлённость.']],
+   7:[
+    ['1 · 21 · 31','один билет · одна книга · одно место','عدد یک با جنس اسم هماهنگ است. رقم آخر را نگاه کن مگر عدد به ۱۱ تا ۱۴ ختم شود.','One agrees with gender. Check the last digit except for endings 11–14.','Один согласуется в роде. Сначала проверьте, нет ли на конце 11–14.'],
+    ['2–4','два окна · две книги · 23 рубля','در حالت فاعلی پس از دو تا چهار، اسم را اضافی مفرد کن. برای مؤنث две بگو.','In the nominative, use genitive singular after 2–4. Feminine takes две.','После 2–4 в именительном нужен родительный единственного числа. С женским родом — две.'],
+    ['5–20 · 11–14','5 рублей · 12 рублей · 114 рублей','برای این پایان‌ها اضافی جمع می‌خواهیم. با حرف اضافه حالت می‌تواند عوض شود. با دو دوست می‌شود с двумя друзьями.','Use genitive plural here. Other cases change the numeral too, as in с двумя друзьями.','Нужен родительный множественного числа. В косвенных падежах меняется и число, например с двумя друзьями.']],
+   8:[
+    ['Я → меня → мне','Она видит меня. Она пишет мне.','نقش را از فعل بپرس. چه کسی را می‌بیند؟ به چه کسی می‌نویسد؟','The verb decides. See whom? Write to whom?','Видеть кого? Писать кому? Падеж зависит от глагола.'],
+    ['Он → его → него','Я знаю его. Я был у него.','در سوم شخص بعد از بسیاری از حروف اضافه н ظاهر می‌شود. در ملکیِ его در عبارت у его брата این اتفاق نمی‌افتد.','Many prepositions add н to third-person forms. Possessive его stays unchanged in у его брата.','После многих предлогов появляется н. Сравните с притяжательным у его брата.'],
+    ['Свой ↔ его','Антон взял свою книгу. Антон взял его книгу.','در اولی کتاب خود آنتون است و در دومی مال شخص دیگری. свой با چیزی که مالک آن هستیم هماهنگ می‌شود.','Свой points back to the subject and agrees with the item owned. Его here means another man’s.','Свой указывает на подлежащее и согласуется с предметом. Его здесь означает чужую книгу.']],
+   9:[
+    ['Как долго? ↔ За сколько?','Я читал час. Я прочитал рассказ за час.','در اولی مدت فعالیت مهم است و پایان معلوم نیست. در دومی داستان در یک ساعت تمام شده.','Duration leaves completion open. За час measures time to the result.','В первом случае важен процесс. Во втором за час достигнут результат.'],
+    ['Обычно ↔ Один результат','Я часто писал ей. Вчера я написал письмо.','برای عادت از ناقص استفاده کن. یک اتفاق هم اگر تمرکز روی روند باشد می‌تواند ناقص باشد.','Use imperfective for habit. A single event can also be imperfective when the focus is on process.','Для привычки нужен НСВ. Один процесс тоже можно описать НСВ.'],
+    ['Факт ↔ Результат','Ты смотрел фильм? Ты досмотрел фильм?','سؤال اول درباره تجربه است. دومی می‌پرسد تا آخر دیدی؟ پیشوند گاهی معنای تازه‌ای می‌آورد.','First ask about experience, then about reaching the end. Prefixes can add meaning.','Первый вопрос о факте, второй о конце просмотра. Приставка добавляет значение.']],
+   10:[
+    ['Помогать кому?','помогать другу · звонить маме','فعل را با سؤالش حفظ کن. هر دو فعل داتیو می‌خواهند و حرف اضافه ندارند.','Learn verbs with questions. Both take dative without a preposition.','Оба глагола требуют дательного падежа без предлога.'],
+    ['Интересоваться чем?','интересоваться музыкой · заниматься спортом','برای موضوع علاقه و فعالیت در این ساخت‌ها از ابزاری استفاده کن.','These verbs take instrumental for the interest or activity.','Эти глаголы управляют творительным падежом.'],
+    ['Думать о чём?','думать об экзамене ↔ готовиться к экзамену','یک اسم با دو فعل متفاوت دو حالت دارد. پیش از صدای مصوت، о در این مثال به об تبدیل می‌شود.','One noun changes case. Use об before the vowel sound here, but к plus dative for preparation.','Сравните предложный с об и дательный с к. Форма зависит от управления.']],
+   11:[
+    ['Почему?','Я дома, потому что заболел.','علت بعد از چون می‌آید. نتیجه را با поэтому بساز و ترتیب را عوض کن. Я заболел, поэтому я дома.','Give a reason with потому что. Reverse the order for the consequence with поэтому.','Потому что вводит причину, поэтому — следствие.'],
+    ['Зачем?','Я пришёл, чтобы учиться.','وقتی انجام‌دهنده یکی است بعد از чтобы مصدر می‌آید. برای دو فاعل بگو Я хочу, чтобы ты пришёл.','Use an infinitive for a shared subject. With two subjects use a past form, as in чтобы ты пришёл.','При общем субъекте возможен инфинитив. С другим субъектом — чтобы ты пришёл.'],
+    ['Если ↔ Когда','Если успею, позвоню. Когда приеду, напишу.','اگر برای شرط نامطمئن و وقتی برای زمان است. دو بخش جمله را با ویرگول جدا کن.','Если marks a condition and когда a time. Separate the clauses with a comma.','Если вводит условие, когда — время. Разделите части запятой.']],
+   12:[
+    ['-а / -я · -о / -е','моя неделя · моё море · мой папа','پایان اسم سرنخ است. اسم‌هایی مثل پدر با وجود а مذکرند.','Endings are clues. Папа is masculine despite -а.','Окончание даёт подсказку, но папа — мужского рода.'],
+    ['-ь','мой словарь ↔ моя тетрадь','علامت نرم به تنهایی جنس را مشخص نمی‌کند. این کلمات را همراه мой یا моя یاد بگیر.','A soft sign alone does not determine gender. Memorise it with мой or моя.','Мягкий знак не определяет род. Учите слово вместе с мой или моя.'],
+    ['Один → много предметов','книга → книги · окно → окна · город → города́','جمع فاعلی ممکن است ы، и، а یا я بگیرد. تکیه را هم یاد بگیر چون گاهی جابه‌جا می‌شود.','Nominative plural can take ы, и, а or я. Learn the stress too.','Запоминайте окончание множественного числа и место ударения.']],
+   13:[
+    ['I спряжение','читаю · читаешь · читает · читаем · читаете · читают','ریشهٔ حال را از شکل اول شخص پیدا کن. در گروه اول به е و در سوم جمع به ут یا ют توجه کن.','Look for е in the personal endings and -ут or -ют in the third plural.','Признаки первого спряжения — е и окончания -ут, -ют.'],
+    ['II спряжение','говорю · говоришь · говорит · говорим · говорите · говорят','در گروه دوم نشانه и است. فقط از روی مصدر حدس نزن. видеть هم گروه دوم است.','Look for и and -ат or -ят. Видеть belongs here despite the infinitive.','Признаки — и и окончания -ат, -ят. Видеть тоже относится сюда.'],
+    ['Чередование','писать → пишу → пишешь · любить → люблю → любишь','گاهی صامت عوض می‌شود یا л اضافه می‌شود. دو شکل я و ты را کنار مصدر حفظ کن.','Learn я and ты with the infinitive to catch stem alternations.','Чтобы заметить чередование, учите формы я и ты вместе с инфинитивом.']],
+   14:[
+    ['Он · она · оно · они','читал · читала · читало · читали','در گذشته شناسهٔ شخص نداریم. گوینده بسته به جنس خود می‌گوید я читал یا я читала.','Past forms track gender and number, not person. Choose я читал or я читала.','Прошедшее время меняется по родам и числам, но не по лицам.'],
+    ['Без -л','он нёс · она несла · они несли','در بعضی افعال لام در مذکر حذف می‌شود. идти هم شکل ویژه دارد. шёл، шла، шли.','Some masculine forms drop л. Compare шёл, шла, шли.','В мужском роде иногда нет л. Сравните шёл, шла, шли.'],
+    ['-ся / -сь','учился · училась · учились','پس از صامت ся و پس از مصوت در این شکل‌ها сь می‌آید. اول گذشته را بساز و بعد پسوند را اضافه کن.','Form the past first, then add ся after a consonant or сь after a vowel here.','Сначала образуйте прошедшее время, затем добавьте -ся или -сь.']],
+   15:[
+    ['Буду + НСВ','буду читать · будешь читать · будут читать','برای روند آینده فقط быть را صرف کن و فعل دوم را مصدر نگه دار.','For a future process conjugate only быть and keep the infinitive.','Для процесса изменяйте только быть, оставьте инфинитив.'],
+    ['СВ','прочитаю · прочитаешь · прочитают','کامل در این ساخت معنی آینده دارد. буду را به آن اضافه نکن.','A perfective personal form already points forward. Do not add буду.','Личная форма СВ уже выражает будущее. Буду не нужно.'],
+    ['План ↔ Цель','Вечером буду писать. К утру напишу отчёт.','در جمله اول فعالیت شب و در دومی هدف تا صبح مهم است. کلمهٔ فردا به تنهایی نوع فعل را تعیین نمی‌کند.','Contrast an evening activity with a deadline. Tomorrow alone does not decide aspect.','Сравните занятие вечером с результатом к утру. Слово завтра не определяет вид.']],
+   16:[
+    ['Не + глагол','Я не знаю. Я не был дома.','برای منفی کردن فعل معمولاً не جدا نوشته می‌شود. برای تأکید روی بخش دیگری آن را جابه‌جا کن. Не я звонил.','Write не separately with most verbs. Move it for contrast, as in Не я звонил.','С глаголами не обычно пишется отдельно. Не я звонил отрицает подлежащее.'],
+    ['Нет + родительный','Есть время → нет времени → не было времени','در نبودن چیزی اسم اضافی می‌شود. برای آینده بگو не будет времени.','Absence takes the genitive. In the future use не будет времени.','Отсутствие требует родительного. В будущем — не будет времени.'],
+    ['Никто · никогда','Никто ничего не сказал.','در روسی این واژه‌ها همراه فعل منفی می‌آیند. با حرف اضافه بنویس ни с кем.','Negative pronouns keep the negative verb. A preposition splits ни с кем.','После никто и ничего сохраняем не при глаголе. С предлогом пишем ни с кем.']],
+   17:[
+    ['Ты → Вы','читай → читайте · пиши → пишите · встань → встаньте','برای جمع یا احترام به شکل مفرد те اضافه کن. به پایان‌های й، и و ь دقت کن.','Add те for polite or plural commands. Notice й, и and ь.','Для вежливой просьбы или множества адресатов добавьте -те.'],
+    ['Просьба ↔ процесс','Откройте окно, пожалуйста. Читайте дальше.','برای نتیجه مشخص معمولاً کامل و برای ادامهٔ کار ناقص به کار می‌رود.','A result favours perfective. Continuing an activity favours imperfective.','Для результата часто выбирают СВ, для продолжения — НСВ.'],
+    ['Запрет ↔ предупреждение','Не открывай дверь! Не забудь ключи!','منع عمل معمولاً با ناقص است. برای هشدار دربارهٔ یک نتیجهٔ ناخواسته اغلب کامل می‌آید.','Use imperfective for a prohibition and often perfective to warn against an unwanted outcome.','Запрет обычно выражается НСВ, предупреждение о нежелательном результате — СВ.']]
+  }
+  return '<div class="guide65">'+(cards[n]||[]).map(([h,x,...a],j)=>'<details '+(!j?'open':'')+'><summary>0'+(j+1)+'　'+h+'</summary><b>'+x+'</b><p>'+tr(...a)+'</p></details>').join('')+'</div>'
+ }
+
  function page(){
   const u=units[index]
   if(view==='report')return progress()
@@ -121,27 +176,47 @@ function install(units,missions,matches){
    const [line,word]=x.split('|')
    return '<div dir="ltr">'+line.replace('___','<mark>'+word+'</mark>')+'</div>'
   }).join('')
-  return '<article class="panel lesson64">'+(window.miraRU?'':'<small>'+Shelf64.ui(Shelf64.topic[index])+'</small>')+'<h2 dir="ltr">'+u[0]+'</h2><b dir="ltr">'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p><section>'+examples+'</section></article>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
+  return '<article class="panel lesson64">'+(window.miraRU?'':'<small>'+Shelf64.ui(Shelf64.topic[index])+'</small>')+'<h2 dir="ltr">'+u[0]+'</h2><b dir="ltr">'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p>'+guide(index)+'<section>'+examples+'</section></article>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
  }
  function drawBox(reset=true){
   if(!box?.open)return
   const label=view==='unit'?'lab':view==='verb'?index<300?'aspect':'move':view==='quiz'?'study':view
   box.dir=window.miraRU?'ltr':document.documentElement.dir
   box.innerHTML='<div class="bar">'+btn('up','‹')+'<b>'+t(label)+'</b>'+btn('close','×')+'</div>'+page()
-  if(reset)box.scrollTop=0
+  if(reset){box.scrollTop=0;if(box.matches('.read65'))scrollTo(0,0)}
  }
  function show(name){
   view=name
-  if(!box?.open){
+  if(!box?.open||!box.isConnected){
+   const ref=document.getElementById('rf-box')
+   if(ref&&!['report','quests'].includes(name)){
+    trail=[]
+    const origin=scrollY,el=box=document.createElement('section')
+    el.className='g62 read65';el.id='growth62';el.open=true;el.setAttribute('open','');el.setAttribute('translate','no')
+    ref.after(el)
+    el.close=()=>{el.open=false;el.remove();trail=[];scrollTo(0,origin)}
+   }else{
    box=document.createElement('dialog');box.className='g62';box.id='growth62';box.setAttribute('translate','no')
    document.body.append(box);box.showModal()
    const el=box
    el.onclose=()=>{el.remove();if(el===box&&document.querySelector('.journey'))draw()}
+   }
+   const el=box
    el.oninput=e=>{if(e.target.id==='find62'){const s=e.target.value.trim().toLowerCase().replace(/ё/g,'е');el.querySelectorAll('.verbs').forEach(b=>b.hidden=!b.textContent.toLowerCase().replace(/ё/g,'е').includes(s))}}
   }
   drawBox()
  }
  function up(){
+  if(box?.matches('.read65')){
+   const prev=trail.pop()
+   if(!prev)return box.close()
+   ;({view,topic,index,q,marked,score,items,chosen}=prev)
+   box.innerHTML=prev.html
+   const field=box.querySelector('#find62')
+   if(field)field.value=prev.search
+   scrollTo(0,prev.y)
+   return
+  }
   const target={unit:'lab',verb:index>=300?'move':'aspect',move:'lab',aspect:'lab',quiz:topic,quests:'report'}[view]
   if(target==='lab'&&document.querySelector('#rf-box'))box.close();else if(target)show(target);else box.close()
  }
@@ -155,6 +230,8 @@ function install(units,missions,matches){
   if(a==='case'){box.close();navGo(8);PD.go({v:'c',c:index});return}
   if(a==='save'){const v=G62.rows[index];lbAdd(v[i],tr(v[4],v[3],v[3]));b.textContent='✓ '+v[i];return}
   if(a==='say'){const v=G62.rows[index];say(v[7][i]);return}
+  if(box?.isConnected&&box.matches('.read65')&&['unit','verb','quiz','move','aspect'].includes(a)&&a!==view)
+   trail.push({view,topic,index,q,marked,score,items,chosen,html:box.innerHTML,y:scrollY,search:box.querySelector('#find62')?.value})
   if(a==='unit'||a==='verb'){topic=a;index=i}
   if(a==='quiz')quiz()
   if(a==='pick'){

@@ -13,10 +13,10 @@ export function assistant(root,input,t,store,active){
  root.append(panel)
  const get=q=>panel.querySelector(q),output=get('output'),load=get('[data-load]')
  const life=new AbortController(),key='miraLocalAI'
- let worker,timer,seq=0,enabled=store.getItem(key)==='yes',loading=false,draft,loaded=false
+ let worker,timer,seq=0,enabled=false,loading=false,draft,loaded=false
  const picker=get('select')
  picker.value=store.getItem('miraTier')||'lite'
- const init=ai.select(picker.value==='pro').catch(()=>{picker.value=ai.isPro()?'pro':'lite'})
+ const init=Promise.resolve()
  picker.onchange=async()=>{
    picker.disabled=true;abandon();prefer(false)
    try{await ai.select(picker.value==='pro');store.setItem('miraTier',picker.value)}
@@ -124,7 +124,7 @@ export function assistant(root,input,t,store,active){
   if(d.job)edit(d.job)
  }
  root.addEventListener('click',e=>{
-  if(e.target.closest('[data-ai]')){refresh();panel.showModal()}
+  if(e.target.closest('[data-ai]'))return
   if(e.target.closest('[data-stop]'))tasks.get(active())?.abort()
  })
  const watch=new MutationObserver(()=>{

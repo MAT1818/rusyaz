@@ -375,7 +375,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.4.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
+ ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
+ ['▶',['Moscow loads only when you choose Play.','بازی مسکو فقط با دکمهٔ ورود اجرا می‌شود.']]
+]}
+const release640={v:'6.4.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Explore the new dock and Library','منوی تازه و جست‌وجوی چندزبانهٔ جزوه‌ها','Nouvelle barre et bibliothèque','التنقل والمكتبة','Thanh điều hướng và thư viện','导航和资料库','Navegação e biblioteca','Navegación y biblioteca','Yeni menü ve kitaplık']],
  ['✎',['Stroke-by-stroke writing, stories and speech on the map','تمرین دقیق دست‌خط، داستان و گفتار روی نقشه','Écriture, histoires et oral','الكتابة والقصص والمحادثة','Viết, truyện và nói','书写、故事和口语','Escrita, histórias e fala','Escritura, relatos y conversación','Yazı, hikâyeler ve konuşma']]
 ]}
@@ -427,7 +431,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.4.0-r1')
+    cache=await caches.open('rusyaz-6.5.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -452,10 +456,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.4.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.5.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.4.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.5.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -545,4 +549,16 @@ window.toggleScreen=async()=>{
     if(document.documentElement.webkitRequestFullscreen)return document.documentElement.webkitRequestFullscreen()
   }catch{}
   alert(t('برای نمایش اپ بدون نوار مرورگر، از منوی مرورگر «افزودن به صفحهٔ اصلی» یا «نصب برنامه» رو انتخاب کن و از آیکن میرا وارد شو.','Install Mira or add it to your home screen, then open it from its icon.'))
+}
+
+window.openCircle=async(root,t)=>{
+  if(!user||auth.currentUser?.uid!==user.uid)return
+  const uid=user.uid
+  try{
+    const {circle}=await import('./ui/circle.js')
+    if(!root.isConnected||root.hidden||user?.uid!==uid)return
+    const lessons=root.ownerDocument.defaultView.HMG().all
+    const points=10*lessons.filter(x=>x.completed&&!x.placed&&x.sub!=='B').length
+    await circle(root,t,F,db,uid,points)
+  }catch{root.textContent=t('اتصال رو بررسی کن.','Check your connection.','Проверьте соединение.')}
 }

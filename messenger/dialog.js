@@ -76,7 +76,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
  const slot=['ru','fa','en','fr','ar','vi','zh','pt','es','tr'].indexOf(locale)
  const meaning=line=>line[slot]||line[lang]
  root.dir=['fa','ar'].includes(locale)?'rtl':'ltr'
- root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><button type="button" class="brain" data-ai>✦ ${t('هوش میرا','Mira AI')}</button><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
+ root.innerHTML=`<aside><div class="sky"><small>МИРА　/　ЧАТ</small><button type="button" class="brain" data-ai disabled style="opacity:.45;cursor:default">✦ ${t('هوش میرا','Mira AI')}</button><strong>${t('پیام‌ها','Messages')}</strong><span>${t('۵ پارتنر تمرینی','5 practice partners')}</span></div>
  <label>${svg('search')}<input dir="auto" type="search" maxlength="64" placeholder="${t('جست‌وجوی مخاطب','Search contacts')}"></label>
  <div class="roster"></div></aside>
  <section><div class="person"></div><div class="stream" role="log" aria-live="polite"></div><div class="options"></div>
@@ -116,7 +116,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   root.classList.toggle('inside',show)
   unread.delete(i)
   const p=people[i]
-  find('.person').innerHTML=`<button data-back aria-label="${t('بازگشت','Back')}">${svg('back')}</button>${photo(i)}<span><b>${p[0]} <em>· ${p[lang]}</em></b><small></small></span><button class="brain" aria-label="Mira AI" data-ai>✦ ${t('هوش میرا','AI')}</button><div class="orb-slot" data-orb="chat"></div>`
+  find('.person').innerHTML=`<button data-back aria-label="${t('بازگشت','Back')}">${svg('back')}</button>${photo(i)}<span><b>${p[0]} <em>· ${p[lang]}</em></b><small></small></span><button class="brain" aria-label="Mira AI" data-ai disabled style="opacity:.45;cursor:default">✦ ${t('هوش میرا','AI')}</button><div class="orb-slot" data-orb="chat"></div>`
   tools.change()
   messages()
   window.MIRA_EYES?.mountAll?.()

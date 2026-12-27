@@ -1,6 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function joined65(id) {
+      return exists(/databases/$(database)/documents/circle65/$(id));
+    }
+    function social65() {
+      return request.auth != null && joined65(request.auth.uid);
+    }
+    match /circle65/{id} {
+      function own65() { return request.auth != null && request.auth.uid == id; }
+      function profile65(d) {
+        return d.keys().hasOnly(['alias','face','score'])
+          && d.alias is string && d.alias.matches('[a-zA-Zа-яА-ЯёЁ0-9آ-ی _-]{2,24}')
+          && d.face is int && d.face >= 0 && d.face < 8
+          && d.score is int && d.score >= 0 && d.score <= 50000;
+      }
+      allow get: if own65() || social65();
+      allow list: if social65() && request.query.limit <= 40;
+      allow create, update: if own65() && profile65(request.resource.data);
+      allow delete: if own65();
+    }
+    match /bonds65/{pair} {
+      function party65(d) {
+        return request.auth != null && (d.a == request.auth.uid || d.b == request.auth.uid);
+      }
+      function valid65(d) {
+        return d.keys().hasOnly(['a','b','accepted']) && d.a == request.auth.uid
+          && d.b is string && d.b.matches('[a-zA-Z0-9]{20,36}') && d.a != d.b
+          && pair == d.a + '_' + d.b && d.accepted == false && joined65(d.b);
+      }
+      allow read, delete: if party65(resource.data);
+      allow create: if social65() && valid65(request.resource.data);
+      allow update: if social65() && resource.data.b == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted'])
+        && request.resource.data.accepted == true && joined65(resource.data.a);
+      match /lines/{line} {
+        function canTalk65() {
+          let d = get(/databases/$(database)/documents/bonds65/$(pair)).data;
+          return party65(d) && d.accepted == true && joined65(d.a) && joined65(d.b);
+        }
+        function russian65(d) {
+          return d.keys().hasOnly(['by','text','at']) && d.by == request.auth.uid
+            && d.at == request.time && d.text is string && d.text.size() <= 320
+            && d.text.matches('[А-Яа-яЁё0-9 ,.!?«»():…—-]*[А-Яа-яЁё][А-Яа-яЁё0-9 ,.!?«»():…—-]*');
+        }
+        allow get: if canTalk65();
+        allow list: if canTalk65() && request.query.limit <= 50;
+        allow create: if canTalk65() && russian65(request.resource.data);
+      }
+    }
     match /users/{uid}/progress/{key} {
       function owner() {
         return request.auth != null && request.auth.uid == uid;

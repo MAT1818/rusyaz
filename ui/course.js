@@ -4,7 +4,6 @@ export function course(){
   const g=HMG()
   const rows=[
    [tr('تعیین سطح','Placement'),g.placed||g.skipped?0:1],
-   [tr('مرور تمرین‌ها','Review exercises'),g.ruleDue],
    [tr('مرور واژه‌ها','Review words'),g.lbDue],
    [tr('ادامهٔ مسیر','Continue learning'),1]
   ]
@@ -14,12 +13,7 @@ export function course(){
  function next(){
   switch(plan().at){
    case 0:plEnsure();plStart3(true);break
-   case 1:{
-    const btn=document.createElement('button')
-    btn.type='button';btn.hidden=true;btn.dataset.ex='daily'
-    document.body.append(btn);btn.click();btn.remove();break
-   }
-   case 2:lbStart();break
+   case 1:lbStart();break
    default:{const next=HMG().nx?.lesson;if(!next||!LPC.open(next.id,{restore:true}))homeView('map')}
   }
  }
@@ -37,9 +31,9 @@ export function course(){
    <h2>${label}</h2><span>${n(g.min)} / ${n(g.goal)} ${tr('دقیقه امروز','min today')}</span>
    <progress max="${g.goal||30}" value="${g.min}"></progress>
    <button data-journey="go">${tr('شروع کن','Start')}　▶</button></div>
-   <section>${rows.map(([title,count],i)=>`<div class="jr-line ${i===at?'jr-now':''}"><b>${i<at?'✓':n(i+1)}</b><span>${title}</span><small>${i<at?tr('انجام شد','Clear'):i===1||i===2?n(count):i===at?tr('الان','Now'):tr('بعدی','Later')}</small></div>`).join('')}</section>
-   ${me?`<div class="jr-pair"><button data-journey="profile">${tr('حساب کاربری','Account')}</button><button data-bn="set">${tr('تنظیمات','Settings')}</button></div><div class="jr-pair"><button data-bn="rep">${tr('گزارش تمرین‌ها','Exercises')}</button><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>`:
-   `<details ${window.jrOpen?'open':''} ontoggle="window.jrOpen=this.open"><summary>${tr('جزئیات مباحث و برنامه','Topic and plan details')}</summary><div class="jr-pair"><button data-bn="rep">${tr('گزارش تمرین‌ها','Exercises')}</button><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>${details}</details>`}
+   <section>${rows.map(([title,count],i)=>`<div class="jr-line ${i===at?'jr-now':''}"><b>${i<at?'✓':n(i+1)}</b><span>${title}</span><small>${i<at?tr('انجام شد','Clear'):i===1?n(count):i===at?tr('الان','Now'):tr('بعدی','Later')}</small></div>`).join('')}</section>
+   ${me?`<div class="jr-pair"><button data-journey="profile">${tr('حساب کاربری','Account')}</button><button data-bn="set">${tr('تنظیمات','Settings')}</button></div><div class="jr-pair"><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>`:
+   `<details ${window.jrOpen?'open':''} ontoggle="window.jrOpen=this.open"><summary>${tr('جزئیات مباحث و برنامه','Topic and plan details')}</summary><div class="jr-pair"><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>${details}</details>`}
   </div>`
  }
  window.journey={next,page,plan}
@@ -58,13 +52,5 @@ export function course(){
   if(job==='profile')parent.openAccount()
   if(job==='go')next()
   if(job==='more'){G62.show('report')}
-  if(job==='ai'){
-   navGo(9)
-   let ticks=0
-   const wait=setInterval(()=>{
-    const b=document.querySelector('#dialogs [data-ai]')
-    if(b||++ticks>50){clearInterval(wait);b?.click()}
-   },80)
-  }
  })
 }

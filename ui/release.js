@@ -41,7 +41,7 @@ export function release(html){
   return Shelf64.list(RO,RF,(k,c)=>{
    const old=lang
    try{lang=c;return famSpecs(k,U[c])}finally{lang=old}
-  })
+  },NA)
  }
  document.addEventListener('mira-ui',()=>{const el=document.getElementById('rf-box');if(el)el.innerHTML=rfList()})
  `+html.slice(end)
@@ -51,5 +51,5 @@ export function release(html){
  patch("((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season]))&&(P[k].words||[]).some(x=>x.ru===ru)", "((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season])||PLP.v3?.granted?.some(e=>e.id===k))&&(P[k].words||[]).some(x=>lbId(x.ru)===key)")
  patch("try{SFX.play('finish');if(s.sum.unlocked)setTimeout(()=>{try{SFX.play('unlock')}catch(e){}},1500)}catch(e){}", "")
  patch("function verbsPage(){const I=IX[lang],L=k=>VT[k][I],r=vrows();", `function verbsPage(){const I=IX[lang],rus={tit:'Спряжение глаголов',intro:'88 глаголов. Нажмите на русское слово, чтобы услышать его.',ph:'Найти глагол или форму…',inf:'Инфинитив',tr:'Значение',pres:'Настоящее',past:'Прошедшее',f_all:'Все',f1:'I спряжение',f2:'II спряжение',fp:'Совершенный вид',cnt:'глаголов',none:'Ничего не найдено'},L=k=>window.miraRU&&rus[k]||VT[k][I],r=vrows();`)
- return html
+ return html.replace('o.ruleDue=sf(()=>EXM.dueN(),0)','o.ruleDue=0').replace(/ if\(due>0\)return .*?data-ex="daily".*?;/,'')
 }

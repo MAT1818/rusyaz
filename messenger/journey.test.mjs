@@ -16,7 +16,7 @@ test('one recommended task at a time',()=>{
  const g={placed:false,ruleDue:2,lbDue:5}
  const w={}
  Function('window','document','HMG','lang','('+course.toString()+')()')(w,{addEventListener(){}},()=>g,'fa')
- for(const [index,patch] of [{},{placed:true},{ruleDue:0},{lbDue:0}].entries()){
+ for(const [index,patch] of [{},{placed:true},{lbDue:0}].entries()){
    Object.assign(g,patch)
    assert.equal(w.journey.plan().at,index)
  }

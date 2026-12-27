@@ -76,6 +76,91 @@ export function guide(){
   tip.setAttribute('role','status')
   tip.hidden=true
   function close(){clearTimeout(talk);root.classList.remove('speaking');tip.hidden=true;root.setAttribute('aria-expanded','false');clearTimeout(timeout)}
+  const repertoire={
+   home:[
+    'Поехали!|کمربندتو ببند، بریم!|Buckle up, let’s go!',
+    'Привет, пилот!|سلام خلبان، مسیر با تو!|Hello, pilot!',
+    'Я на связи!|آنتن‌هام روی موج روسی‌ان!|Tuned in to Russian!',
+    'Разминка?|یه گرم‌کردن کوچولو؟|Tiny warm-up?',
+    'Пять минут?|پنج دقیقه وقت داری؟ من پایه‌ام!|Got five minutes? I’m in!',
+    'Я готова!|باتری من پره، تو چطوری؟|I’m charged. How about you?',
+    'Давай вместе!|تو بخون، من تشویق می‌کنم!|You read, I cheer!',
+    'Твой ход!|نوبت توئه، استاد!|Your move, chief!',
+    'Снова вместе!|دلم برای تمرین دوتایی تنگ شده بود!|I missed our practice!',
+    'Маленький шаг!|یه قدم کوچیکم حسابه!|Small steps count!',
+    'Три, два, один…|شمارش معکوس رو شروع کردم!|Starting the countdown!',
+    'Без спешки!|امروز با ریتم خودت برو.|Go at your own pace.'
+   ],
+   win:[
+    'Точно!|وسط خال!|Bullseye!',
+    'Браво!|یه تعظیم رباتی برات!|Take a robot bow!',
+    'Красиво!|چه تمیز حلش کردی!|Nicely done!',
+    'Вот так!|همینه، گرفتی چی شد!|You got it!',
+    'Ура!|چراغام روشن شد!|You lit me up!',
+    'Пять!|بزن قدش!|High five!',
+    'Супер!|این یکی مزه داد!|That felt good!',
+    'Есть!|یه تیک طلایی!|Gold check!',
+    'Блестяще!|از چشمام برق پرید!|You made my eyes sparkle!',
+    'Молодец!|لبخندم جا نمی‌شه!|My grin won’t fit!',
+    'Верно!|آفرین به این دقت!|Nice precision!',
+    'Класс!|یه دور پیروزی بزنیم؟|Victory lap?'
+   ],
+   retry:[
+    'Ещё раз?|یه بار دیگه با هم؟|Another go together?',
+    'Бывает!|منم گاهی به دیوار می‌خورم!|I bump into walls too!',
+    'Не спеши.|این بار آروم‌تر بخون.|Read it slowly.',
+    'Внимание!|ته کلمه رو دوباره ببین.|Check the ending.',
+    'Попробуем?|بیا دو گزینه رو مقایسه کنیم.|Compare the choices.',
+    'Я рядом.|من کنارتم، ادامه بده.|Right here with you.',
+    'Пауза…|یه نفس، بعد دوباره.|Breathe, then retry.',
+    'Подсказка?|دنبال سرنخ توی جمله بگرد.|Look for a clue in the sentence.',
+    'Ничего!|اشتباه بخشی از تمرینه.|Mistakes are practice too.',
+    'Смотри!|جواب درست رو یه بار بلند بخون.|Read the correction aloud.'
+   ],
+   finish:[
+    'Победа!|پرچم رو بردم بالا!|Flag raised!',
+    'Готово!|یه قدم نزدیک‌تر به مسکو!|One step closer to Moscow!',
+    'Зачёт!|درست به خط پایان رسیدیم!|We crossed the line!',
+    'Празднуем!|رقص پیروزی با من!|Victory dance on me!',
+    'Отлично!|این لحظه رو یادت بمونه.|Remember this moment.',
+    'Так держать!|قدم‌های کوچیک جمع می‌شن!|Small steps add up!',
+    'Успех!|یه ستاره برای پشتکارت!|A star for persistence!',
+    'Получилось!|انجامش دادی!|You did it!',
+    'Финиш!|وقت یه کش‌وقوس کوچیکه.|Stretch break!',
+    'Есть результат!|تلاشت نتیجه داد!|Your work paid off!'
+   ],
+   chat:[
+    'Как дела?|از حالش بپرس.|Ask how they are.',
+    'А ты?|حالا سؤال رو برگردون!|Ask them back!',
+    'Почему?|دلیلش رو هم بپرس.|Ask why.',
+    'Серьёзно?|با تعجب جواب بده!|Sound surprised!',
+    'Расскажи ещё!|بگو بیشتر تعریف کنه.|Ask for more.',
+    'Понятно!|یعنی متوجه شدم.|That means I see.',
+    'А дальше?|بپرس بعدش چی شد؟|Ask what happened next.',
+    'Интересно!|نشون بده کنجکاوی.|Show some curiosity.',
+    'Например?|یه مثال بخواه.|Ask for an example.',
+    'А у тебя?|حالا از خودش بپرس.|How about you?'
+   ]
+  }
+  const cursor={}
+  let lastCue=-Infinity
+  function cue(group,display=true){
+    if(off||!root.isConnected)return ''
+    const list=repertoire[group],i=cursor[group]??Math.floor(Math.random()*list.length)
+    cursor[group]=(i+1)%list.length
+    const [ru,fa,en]=list[i].split('|'),phrase=window.miraRU?ru:ru+'  '+(lang==='fa'?fa:en)
+    const n=i%6
+    mood(group==='retry'?'peek':['wink','happy','star','wave','peek','happy'][n])
+    if(!reduced.matches){
+      const tilt=[-14,12,-7,15,-9,6][n],jump=[5,9,3,7,4,10][n]
+      root.querySelector('.orb-body').animate([{}, {rotate:tilt+'deg',translate:'0 -'+jump+'px',scale:'1.045'},{rotate:-tilt*.46+'deg',translate:'0 1px',scale:'.98'},{}],{duration:570+n*55,easing:'ease-in-out'})
+    }
+    if(display&&tip.hidden&&performance.now()-lastCue>8500){
+      lastCue=performance.now();speak(phrase);bubble(phrase,2200)
+    }
+    return phrase
+  }
+
   function show(){
     land()
     if(!tip.hidden){close();if(place==='home'){playCount=Math.max(1,playCount);fly()}return}
@@ -92,6 +177,8 @@ export function guide(){
     }else if(place==='chat')advice=document.querySelector('#chtip:not([hidden]) span')?.innerText||document.querySelector('.tgx-rp')?.innerText||chatLine||(fa?'وقتی پیامت آماده شد بفرست، با هم چکش می‌کنیم.':'Send your reply when ready. I’ll help you check it.')
     else if(place==='test'||place==='review')advice=document.querySelector('.pl-fb,.rcl-fb')?.innerText||(fa?'وقت داری، سؤال رو یک بار دیگه بخون.':'Take a moment to reread the question.')
     else advice=hint?.()||document.querySelector('.fl-fb')?.innerText||document.querySelector('.fl-bub')?.innerText
+    if(info)advice=cue('home',false)+' '+(advice||'')
+    if(place==='chat'&&!chatLine)advice=cue('chat',false)
     speak(advice||'')
     if(!advice){mood('wink',900);return}
     bubble(advice,8500)
@@ -101,7 +188,7 @@ export function guide(){
     tip.textContent=advice
     if(place==='home'&&window.journey){
       tip.style.pointerEvents='auto'
-      for(const [key,label] of [['go',journey.plan().label],['ai',lang==='fa'?'هوش میرا':'Mira AI']]){
+      for(const [key,label] of [['go',journey.plan().label]]){
         const b=document.createElement('button')
         b.type='button';b.dataset.journey=key;b.textContent=label;b.onclick=close
         b.style.cssText='display:block;width:100%;font:inherit;font-weight:800;border:0;border-radius:10px;color:#0d2441;background:#ffda87;padding:6px;margin-top:6px'
@@ -200,7 +287,7 @@ export function guide(){
     reset=setTimeout(()=>root.dataset.mood='neutral',ms)
   }
   function react(k){
-    mood(['finish','streak'].includes(k)?'star':['correct','recall-ok'].includes(k)?'happy':'oops',2100)
+    cue(['finish','streak'].includes(k)?'finish':['correct','recall-ok'].includes(k)?'win':'retry',place!=='inline')
   }
   function chat(k,msg){
     if(off||place!=='chat'||!root.isConnected)return
