@@ -77,7 +77,7 @@ function install(near){
  const dest={engineering:3,med:4,arts:10,city:2,general:1}
  function library(){
   const k=pref().field
-  return '<div class="v6-links"><button data-bn="lb">'+icon('book')+label('lb')+'</button><button data-rf="'+(dest[k]||1)+'">'+icon('star')+label(Object.hasOwn(dest,k)?k:'general')+'</button></div>'
+  return G62.nav()+'<div class="v6-links"><button data-bn="lb">'+icon('book')+label('lb')+'</button><button data-rf="'+(dest[k]||1)+'">'+icon('star')+label(Object.hasOwn(dest,k)?k:'general')+'</button></div>'
  }
  function tools(){
   return '<section class="v6-tools"><h1>'+label('tools')+'</h1><div>'+['travel','mall'].map((k,i)=>'<button '+(i?'data-mall="open"':'data-journey="travel"')+'><i>'+(i?'Москва':'Россия')+'</i><strong>'+label(k)+'</strong><span>'+label(i?'play':'places')+'</span>'+icon('arrow')+'</button>').join('')+'</div></section>'
@@ -169,6 +169,7 @@ function install(near){
   if(window.frameElement.hidden){parent.document.getElementById('back')?.click();parent.history.pushState({mira6:here()},'');return}
   going=true
   try{
+   if(document.querySelector('#growth62[open]')){G62.up();parent.history.pushState({mira6:here()},'');return}
    const overlay=document.querySelector('#a0[open]')
    if(overlay||document.querySelector('#chapters61:not([inert])')){
     if(overlay)overlay.close();else toggleCatalog(false)

@@ -25,7 +25,7 @@ export function primer(){
    const group=groups[n],letter=group[(q<0?i:q)%group.length],idx=letters.indexOf(letter),word=words[idx],name=names[idx].replace('-',' ')
    const header='<div class="a0head"><b>A0 · '+M6.label('abc')+'</b><button data-x aria-label="×">×</button></div><nav dir="ltr">'+groups.map((g,j)=>'<button data-unit="'+j+'" aria-pressed="'+(j===n)+'">'+(done()[j]?'✓ ': '')+(j+1)+'</button>').join('')+'</nav>'
    if(q===5){
-    const prefs=get();parent.lessonStore.setItem('miraFocus6',JSON.stringify({...prefs,alphabet:{...prefs.alphabet,[n]:true}}))
+    G62.record("alphabet",n);const prefs=get();parent.lessonStore.setItem('miraFocus6',JSON.stringify({...prefs,alphabet:{...prefs.alphabet,[n]:true}}))
     const link=document.querySelector('[data-abc]')
     if(link)link.lastChild.textContent=' '+M6.label('abc')+' · '+Object.keys(done()).length+'/7'
     d.innerHTML=header+'<h2>✓ 5 / 5</h2><p dir="ltr">'+[...group].map(l=>words[letters.indexOf(l)]).join(' · ')+'</p><button class="gold" data-unit="'+(n+1)+'">'+(n===6?M6.label('path'):txt('درس بعدی','Next lesson','Следующий урок'))+' →</button>'

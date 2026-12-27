@@ -63,7 +63,7 @@ function render(c){
  function startTableRow(v,i){
   if(c.impersonal&&[0,1,3,4].includes(i))return ''
   return (i===6?'<tr><th colspan="3">Прошедшее время</th></tr>':'')+'<tr><th>'+pronouns[i]+'</th><td>'+speak(v,v)+'</td><td>'+speak(r[i],r[i])+'</td></tr>'}
- return '<article class="vb"><small>'+(motion?'ДВИЖЕНИЕ':'ВИД ГЛАГОЛА · '+c.idx+' / '+c.total)+'</small><h2>'+esc(S(en+'|'+fa))+'</h2><p>'+esc(S(c.tip))+'</p><div dir="ltr" class="ru">'+line(a,0,l[2])+line(b,1,r[2])+
+ return '<article class="vb"><small>'+(motion?'ДВИЖЕНИЕ':'ВИД ГЛАГОЛА · '+c.idx+' / '+c.total)+'</small><h2>'+esc(S(en+'|'+fa))+'</h2><p>'+esc(S(c.tip))+'</p>'+(motion?G62.route(G62.rows.findIndex(x=>x[0]===a&&x[1]===b)): '')+'<div dir="ltr" class="ru">'+line(a,0,l[2])+line(b,1,r[2])+
  '<details><summary>Спряжение · '+esc(S('Forms|صرف فعل|Conjugaison|التصريف|Chia động từ|变位|Conjugação|Conjugación|Çekim'))+'</summary><table><thead><tr><th></th><th>'+a+'<br>сейчас</th><th>'+b+'<br>'+(motion?'сейчас':'будущее')+'</th></tr></thead><tbody>'+table+'</tbody></table></details></div></article>'
 }
 export function withVerbs(html){

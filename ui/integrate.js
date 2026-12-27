@@ -1,3 +1,4 @@
+import {grow} from './growth.js'
 import {deckPatch} from './deck.js'
 import {upgrade} from './six.js'
 import {withVerbs} from './verbs.js'
@@ -11,7 +12,7 @@ export function integrate(html){
     .replace('lang=c;draw()}ST.lang','lang=c;parent.miraLocale?.(lang);draw()}ST.lang')
     .replace('ST.lang=c;sv()', 'ST.lang=c;sv();parent.miraLocale?.(c)')
     .replace('function mePage(){', 'function mePage(){return journey.page(true)}function oldMePage(){')
-    .replace('function plHome(){', 'function plHome(){return journey.page(false,oldPlan())}function oldPlan(){')
+    .replace('function plHome(){', 'function plHome(){return journey.page(false)}function oldPlan(){')
     .replace("if(a==='rv'){const p=document.getElementById('nh-pop');nhPop(p&&p.hidden);","if(a==='rv'){window.jrOpen=false;navGo(80);")
     .replace('function cont(){goMap()}',"function cont(){if(HV==='map')goMap();else journey.next()}")
     .replace('<span class="nh-ct"><b>${c1}</b><small>${esc(hn)}</small>',()=>'<span class="nh-ct"><b>${journey.plan().label}</b><small>${esc(hn)}</small>')
@@ -35,7 +36,7 @@ export function integrate(html){
         const css=document.createElement('link')
         css.id='dialog-css';css.rel='stylesheet';css.href='messenger/dialog.css?m5';document.head.append(css)
       }
-      import(new URL('messenger/dialog.js?m5',document.baseURI).href).then(m=>{
+      import(new URL('messenger/dialog.js',document.baseURI).href).then(m=>{
         if(el.isConnected)m.open(el,{locale:lang,fa:lang==='fa',say,store:parent.lessonStore})
       }).catch(e=>{console.warn(e);el.innerHTML='<button class="btn">↻ МИРА</button>';el.firstChild.onclick=window.chInit})
     }`)
@@ -94,7 +95,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
-  return deckPatch(upgrade(result))
+  return grow(deckPatch(upgrade(result)))
 }
 function bindings(){
   document.addEventListener('click',e=>{

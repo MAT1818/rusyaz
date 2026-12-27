@@ -4,6 +4,7 @@ import {forms} from './ui/forms.js'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const map=x=>x && typeof x==='object' && !Array.isArray(x)
 function reconcile(base,local,remote,key,parent,root=key){
+  if(root==='miraProgress62'&&parent==='best'&&typeof local==='number'&&typeof remote==='number')return Math.max(local,remote)
   if(same(local,base)) return remote
   if(same(remote,base)||same(local,remote)) return local
   if(root==='madiLeitnerV1'&&parent==='w'&&map(local)&&map(remote)){

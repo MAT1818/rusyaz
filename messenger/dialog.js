@@ -107,6 +107,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
    (busy[active]?tools.enabled()?`<article class="typing writing"><span>…</span> <button data-stop>${t('توقف','Stop')}</button></article>`:'<article class="typing">•••</article>':'')
   find('.person small').textContent=busy[active]?'печатает…':p[lang+2]
   find('.options').innerHTML=histories[active].length===1?p[8].split('|').map(v=>'<button data-answer>'+v.trim()+'</button>').join(''):''
+  if(window.G62?.begin()?.person===active)find('.options').innerHTML='<button data-stopquest>✕　'+(window.miraRU?'Задание':fa?'پایان مأموریت':'End mission')+'</button>'
   stream.scrollTop=stream.scrollHeight
   find('form button').disabled=!!busy[active];list()
  }
@@ -124,7 +125,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   histories[i]=histories[i].slice(-100)
   try{store.setItem(key+i,JSON.stringify(histories[i]))}catch{find('.person small').textContent=t('ذخیره نشد','Not saved')}
  }
- function answer(i){
+ function answer(i,missionReply){
   const log=histories[i],text=log.at(-1).line[0]
   const fallback=reply(i,check(text).text,log.at(-2)?.line[0])
   busy[i]=true
@@ -134,6 +135,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
    if(i!==active||(!root.classList.contains('inside')&&innerWidth<=720)){unread.add(i);list();return}
    window.MIRA_EYES?.chat('reply');messages()
   }
+  if(missionReply){setTimeout(()=>deliver([missionReply]),400);return}
   if(tools.enabled())tools.reply(i,log).then(v=>deliver([v])).catch(()=>{tools.fail(i);deliver(fallback)})
   else setTimeout(()=>deliver(fallback),680+Math.min(1100,fallback[0].length*14))
  }
@@ -142,7 +144,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   if(!text||busy[active])return
   tools.clear()
   histories[active].push({line:[text],mine:true,time:Date.now()})
-  input.value='';save(active);answer(active);messages()
+  input.value='';save(active);answer(active,window.G62?.respond(active,text));messages()
   window.MIRA_EYES?.chat('wait')
   input.focus({preventScroll:true})
  }
@@ -152,6 +154,7 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
   const b=e.target.closest('button')
   if(!b)return
   const d=b.dataset
+  if('stopquest' in d){window.G62.stop();messages()}
   if('user' in d)select(+d.user)
   if('back' in d){root.classList.remove('inside');list()}
   if('sound' in d)say(histories[active][+d.sound].line[0])
@@ -170,5 +173,10 @@ export function open(root,{fa,say,store,locale=fa?'fa':'en'}){
 
  }
  histories.forEach((h,i)=>{if(h.at(-1).mine)answer(i)})
- select(0,false)
+ const quest=window.G62?.begin()
+ if(quest){
+  const i=quest.person,line='◎ '+quest.prompt
+  if(!busy[i]&&histories[i].at(-1)?.line?.[0]!==line){histories[i].push({line:[line],time:Date.now()});save(i)}
+  select(i)
+ }else select(0,false)
 }

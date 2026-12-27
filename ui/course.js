@@ -31,14 +31,14 @@ export function course(){
   return `<div class="journey" dir="${['fa','ar'].includes(lang)?'rtl':'ltr'}">
    <div class="jr-top"><strong ${me&&p.name?'translate="no"':''}>${me?esc(p.name||tr('من','Me')):tr('مرور امروز','Daily review')}</strong>
    <span dir="ltr">${esc(g.cefr||'МИРА')} · ${n(g.done)} / ${n(g.total)}</span></div>
-   ${me?M6.settings():''}
+   ${G62.summary()}${me?M6.settings():''}
    <div class="jr-hero"><img src="welcome/robot.svg" alt="Mira">
    <small>${tr('قدم بعدی تو','Your next step')}</small>
    <h2>${label}</h2><span>${n(g.min)} / ${n(g.goal)} ${tr('دقیقه امروز','min today')}</span>
    <progress max="${g.goal||30}" value="${g.min}"></progress>
    <button data-journey="go">${tr('شروع کن','Start')}　▶</button></div>
    <section>${rows.map(([title,count],i)=>`<div class="jr-line ${i===at?'jr-now':''}"><b>${i<at?'✓':n(i+1)}</b><span>${title}</span><small>${i<at?tr('انجام شد','Clear'):i===1||i===2?n(count):i===at?tr('الان','Now'):tr('بعدی','Later')}</small></div>`).join('')}</section>
-   ${me?`<div class="jr-pair"><button data-journey="profile">${tr('حساب کاربری','Account')}</button><button data-bn="set">${tr('تنظیمات','Settings')}</button></div><button data-journey="more">${tr('مباحث و گزارش پیشرفت','Topics & progress')}</button>`:
+   ${me?`<div class="jr-pair"><button data-journey="profile">${tr('حساب کاربری','Account')}</button><button data-bn="set">${tr('تنظیمات','Settings')}</button></div><div class="jr-pair"><button data-bn="rep">${tr('گزارش تمرین‌ها','Exercises')}</button><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>`:
    `<details ${window.jrOpen?'open':''} ontoggle="window.jrOpen=this.open"><summary>${tr('جزئیات مباحث و برنامه','Topic and plan details')}</summary><div class="jr-pair"><button data-bn="rep">${tr('گزارش تمرین‌ها','Exercises')}</button><button data-bn="test">${tr('آزمون تعیین سطح','Placement')}</button></div>${details}</details>`}
   </div>`
  }
@@ -57,7 +57,7 @@ export function course(){
   }
   if(job==='profile')parent.openAccount()
   if(job==='go')next()
-  if(job==='more'){window.jrOpen=true;navGo(80)}
+  if(job==='more'){G62.show('report')}
   if(job==='ai'){
    navGo(9)
    let ticks=0

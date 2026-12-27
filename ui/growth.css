@@ -1,0 +1,61 @@
+.g62{--sea:#84f7dc;--sun:#ffda8b;font-family:inherit;line-height:1.7;color:#f5fbff;text-align:start}
+dialog.g62,.g62.panel{background:radial-gradient(ellipse at 5% 0,#235472,transparent 380px),#091b34;box-sizing:border-box;padding:0 18px 22px;max-height:88dvh;max-width:95vw;width:520px;overflow:auto;overscroll-behavior:contain;border:1px solid #97cbd551;border-radius:28px;box-shadow:0 22px 65px #00132f57;margin:auto}
+.g62.panel{padding:20px;max-height:none}
+.g62::backdrop{background:#061731b8;backdrop-filter:blur(7px)}
+.g62 button,.journey .g62 button,.g62 input{font:inherit;font-weight:690;cursor:pointer;color:inherit;background:#183655;border:1px solid #a2dcff2e;border-radius:16px;padding:12px;line-height:1.55;transition:background .22s,transform .2s;overflow-wrap:anywhere;box-sizing:border-box}
+.g62 button:hover,.journey .g62 button:hover{background:#235075}
+.g62 button:active{transform:scale(.97)}
+.g62 button[hidden]{display:none}
+.g62 .bar,.g62 .pair,.journey .g62 .pair,.g62 .metric,.g62 .level{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.g62 .bar{position:sticky;z-index:2;top:0;padding:14px 0;background:#0c243fe8;backdrop-filter:blur(12px);box-shadow:0 0 0 20px #0c243fe8;margin:0 0 24px}
+.g62 .bar button{font:26px/1 system-ui;width:40px;height:40px;padding:0;border-radius:50%}
+.g62 :is(h2,h3,b,strong),.g62 .metric span{color:#fff}
+.g62 .metric strong{font:800 24px/1.6 system-ui}
+.g62 small,.g62 .ex b{display:block;color:var(--sea);font-size:.84rem}
+.g62 .ex b{font-size:1.05rem;margin:10px 0;color:var(--sun)}
+.g62 .panel,.g62 .block,.g62 details{padding:15px;margin:12px 0;background:#ffffff0b;border:1px solid #ffffff22;border-radius:20px}
+.g62 .block{padding:9px}
+.g62 .block>small{margin:0 8px 6px}
+.g62 .twos,.g62.shortcuts,.paths62,.g62 .medals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.g62.shortcuts button,.journey .g62.summary button{background:linear-gradient(124deg,#112643,#16516b);color:white;box-shadow:0 7px 18px #0111241c}
+.g62.shortcuts button:first-child,.journey .g62.summary span{color:#ffdc94}
+.g62 .medals span{font-size:.78rem;text-align:center;padding:8px;border-radius:15px;background:#ffffff0a;color:#a6bad2}
+.g62 .medals b{display:block;font:800 18px/1.6 system-ui}
+.g62 .medals .earned{background:linear-gradient(145deg,#ffe6ab,#eaaa4e);color:#152540}
+.g62 .earned b{color:#0a3652}
+.g62 .chart{display:flex;align-items:end;gap:5px;margin:15px 0}
+.g62 .chart div{text-align:center;flex:1}
+.g62 .chart i{display:block;margin:4px auto;width:65%;border-radius:8px;background:linear-gradient(#ffda85,#c98032)}
+.g62 .chart small{color:#98b2ca;font:11px system-ui}
+.g62 .lit small:after{content:"";display:block;width:6px;height:6px;border-radius:100%;margin:4px auto 0;background:var(--sea)}
+.g62 .chart div:not(.lit){padding-bottom:10px}
+.g62 .level{margin:8px 0}
+.g62 progress{flex:1;min-width:0;height:9px;accent-color:#58e6c6}
+.g62 input,.g62 .item,.g62 .primary,.g62 .verbs{display:block;width:100%;margin:8px 0;text-align:start}
+.g62 input{background:#fff;color:#103353}
+.g62 .primary{background:linear-gradient(115deg,#ffe0a6,#f3b452);color:#0b243e;text-align:center}
+.g62 .primary:hover{color:white}
+.g62 .verbs{display:grid;grid-template-columns:1fr auto 1fr;direction:ltr;text-align:center}
+.g62 summary{cursor:pointer;color:var(--sun)}
+.g62 table{width:100%;text-align:center;font-size:clamp(12px,3vw,16px);table-layout:fixed;overflow-wrap:anywhere}
+.g62 td,.g62 th{border-bottom:1px solid #ffffff26;padding:6px 0}
+.g62 .savewords{display:flex;gap:8px;flex-wrap:wrap}
+.g62 .right{background:#0d705c}.g62 .miss{background:#7d394d}
+.paths62>div{border:1px solid #a7deed44;position:relative;background:linear-gradient(160deg,#2c7ca0,#163554);height:85px;overflow:hidden;border-radius:18px}
+.paths62>div:after{content:"";position:absolute;inset:auto 10% 16px;border-bottom:2px dashed #bceffbaa}
+.paths62 span{position:absolute;bottom:15px;font:26px system-ui;animation:travel62 3s ease-in-out infinite}
+.paths62>div+div span{animation:travel62 2s ease-in-out alternate infinite}
+.paths62 i{color:#fff;font:24px/1 system-ui;position:absolute;left:45%;top:4px}
+@keyframes travel62{from{left:6%}to{left:calc(94% - 32px)}}
+@media(prefers-reduced-motion:reduce){.paths62 span{animation:none!important;left:40%}}
+@media(max-width:390px){dialog.g62{padding-inline:12px}.g62 button{padding:10px 7px}.g62 .panel{padding:10px}.g62 .chart small{font-size:10px}}
+.paths62 svg{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important}
+.paths62>div:after{display:none}
+.paths62 span{bottom:14px;z-index:1}.paths62 span b{display:block;filter:drop-shadow(0 3px 4px #071e4477);transform:scaleX(-1)}
+.paths62>div+div span b{animation:face62 4s steps(1) infinite}
+@keyframes face62{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(1)}}
+.paths62 i{font-weight:bold;top:3px;color:#fff;text-shadow:0 2px 6px #00234b}
+.g62.recap{background:linear-gradient(125deg,#0f294a,#164968);padding:16px;border-radius:20px;margin:12px auto;line-height:1.75;color:#fff;width:100%;box-sizing:border-box}
+.g62.recap p{color:#fff;font-size:1rem;margin:6px 0}
+.g62.recap progress{width:100%}
+@media(prefers-reduced-motion:reduce){.paths62 span b{animation:none!important}}
