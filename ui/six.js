@@ -1,4 +1,4 @@
-import {primer} from './primer.js'
+import {primer,material} from './primer.js'
 // The teaching language stays independent of the interface.
 export function nearB1(g){
  if(!g.placed)return false
@@ -8,7 +8,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><script>('+install+')('+nearB1+');('+primer+')()</script><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+')</script><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=IC.mall;const NAVI=[['home','home'],['notes','notes'],['tools','tools'],['chat','chat'],['me','me']];")
@@ -23,7 +23,7 @@ export function upgrade(html){
  replace('inner=`<i class="mq-fn">','inner=`<i aria-hidden="true" class="v6-art mq-${["b0","n0","m1","n1","m2","n2","m3","n3","n4","n5"][(no-1)%10]}"></i><i class="mq-fn">')
  replace('${tilesRow(g)}<div class="mq-fold">${beforeHtml}', '${M6.map(g,openSe,seList)}<details class="v6-more"><summary>${M6.label("stats")}</summary>${tilesRow(g)}</details><div class="mq-fold">${beforeHtml}')
  replace('const w=document.querySelector(\'.mq-fold\')',"const w=document.querySelector('.mq-fc.op')")
- replace("if(c&&!window.__hmMapSeen)","if(c&&!window.__hmMapSeen&&c.getBoundingClientRect().top>innerHeight*1.6&&!document.querySelector('.abc61'))")
+ replace("if(c&&!window.__hmMapSeen)","if(false)")
  replace("try{bnSync()}catch(e){console.error('bn',e)}","try{bnSync();M6.update()}catch(e){console.error('bn',e)}")
  replace("fold(seList.slice(0,iOpen),null)+","")
  replace("const afterHtml=!seList.length?'':fold(after,zOf(openSe).lv);","const afterHtml='';")
@@ -77,7 +77,7 @@ function install(near){
  const dest={engineering:3,med:4,arts:10,city:2,general:1}
  function library(){
   const k=pref().field
-  return G62.nav()+'<div class="v6-links"><button data-bn="lb">'+icon('book')+label('lb')+'</button><button data-rf="'+(dest[k]||1)+'">'+icon('star')+label(Object.hasOwn(dest,k)?k:'general')+'</button></div>'
+  return M63.shortcuts()+'<div class="v6-links"><button data-bn="lb">'+icon('book')+label('lb')+'</button><button data-rf="'+(dest[k]||1)+'">'+icon('star')+label(Object.hasOwn(dest,k)?k:'general')+'</button></div>'
  }
  function tools(){
   return '<section class="v6-tools"><h1>'+label('tools')+'</h1><div>'+['travel','mall'].map((k,i)=>'<button '+(i?'data-mall="open"':'data-journey="travel"')+'><i>'+(i?'Москва':'Россия')+'</i><strong>'+label(k)+'</strong><span>'+label(i?'play':'places')+'</span>'+icon('arrow')+'</button>').join('')+'</div></section>'
@@ -87,10 +87,9 @@ function install(near){
   return '<div class="v6-settings"><label>'+label('goals')+'<select id="focus-six">'+Object.keys(dest).map(k=>'<option value="'+k+'" '+(k===p.field?'selected':'')+'>'+label(k)+'</option>').join('')+'</select></label><label>'+label('immersion')+'<select id="lang-six">'+['auto','ru','native'].map(k=>'<option value="'+k+'" '+(k===p.mode?'selected':'')+'>'+(k==='ru'?'Русский':label(k))+'</option>').join('')+'</select></label>'+(parent.showInsights?'<button data-bn="admin">'+label('admin')+'</button>':'')+'</div>'
  }
  function map(g,se,list){
-  const idx=list.indexOf(se)
-  const intro='<button class="abc61" data-abc><b>A0</b> '+label('abc')+' · '+Object.keys(pref().alphabet||{}).length+'/7</button>'
-  const buttons=list.map((x,i)=>'<button data-hm="chap" data-id="'+HMX.esc(x.id)+'" style="--seq:'+i+'" '+(i===idx?'aria-current="step"':'')+'><i>'+String(i+1).padStart(2,'0')+'</i><span>'+HMX.esc(HMX.S(x.def.t||''))+'</span></button>').join('')
-  return '<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><button data-catalog aria-controls="chapters61" aria-expanded="false">'+label('chapters')+' ⌄</button><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div id="chapters61" inert><div class="v6-chapters">'+buttons+'</div></div></div>'+intro
+  const idx=list.indexOf(se),active=LPC.chapter(g.nx?.lesson?.chapter)?.season,limit=active?list.findIndex(x=>x.id===active):list.length
+  const buttons=list.map((x,i)=>'<button data-hm="chap" data-id="'+HMX.esc(x.id)+'" style="--seq:'+i+'" '+(i===idx?'aria-current="step"':'')+'><i>'+String(i+1).padStart(2,'0')+'</i><span>'+(i>limit?'🔒 ':'')+HMX.esc(HMX.S(x.def.t||''))+'</span></button>').join('')
+  return '<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><button data-catalog aria-controls="chapters61" aria-expanded="false">'+label('chapters')+' ⌄</button><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div id="chapters61" inert><div class="v6-chapters">'+buttons+'</div></div></div>'
  }
  function toggleCatalog(show){
   const el=document.getElementById('chapters61')
@@ -170,7 +169,7 @@ function install(near){
   going=true
   try{
    if(document.querySelector('#growth62[open]')){G62.up();parent.history.pushState({mira6:here()},'');return}
-   const overlay=document.querySelector('#a0[open]')
+   const overlay=document.querySelector('#lesson63[open]')
    if(overlay||document.querySelector('#chapters61:not([inert])')){
     if(overlay)overlay.close();else toggleCatalog(false)
     parent.history.pushState({mira6:here()},'');return

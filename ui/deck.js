@@ -26,12 +26,21 @@ export function deckPatch(html){
  replace(/const lbId=s=>[^\n]+/, `const lbForms=${JSON.stringify(forms)},lbRaw=s=>String(s||'').trim().toLowerCase().replace(/́/g,'').replace(/ё/g,'е'),lbBase=s=>Object.hasOwn(lbForms,lbRaw(s))?lbForms[lbRaw(s)]:s,lbId=s=>lbRaw(lbBase(s));`)
  replace('const k=lbId(w.ru);if(k&&!d[k])','const k=lbRaw(w.ru);if(k&&!d[k])')
  replace('const k=lbId(ru);if(k&&!d[k])','const k=lbRaw(ru);if(k&&!d[k])')
- replace('function lbAdd(ru,meaning){',`window.cleanDeck=d=>(${normalize})(d,lbForms,lbDictOf,lbRaw);
+ replace('function lbAdd(ru,meaning){',`window.cleanDeck=d=>{
+  const history=PLP.v3?.granted||[]
+  for(const entry of history)for(const [raw,ts] of entry.w||[]){
+   const key=d.w?.[raw]?raw:lbId(raw),card=d.w?.[key]
+   if(card&&card.added===ts&&card.box===2&&card.know===1&&!card.last&&!card.soso&&!card.forgot){
+    delete d.w[key]
+   }
+  }
+  return (${normalize})(d,lbForms,lbDictOf,lbRaw)
+ };
  {const prev=JSON.stringify(LB);cleanDeck(LB);if(prev!==JSON.stringify(LB))lbSave()}
  function lbAdd(ru,meaning){if(lbBase(ru)!==ru){ru=lbBase(ru);meaning=lbDictOf(ru)||meaning}`)
  replace('rows.forEach(r=>{const id=lbId(r.ru);if(!id||LB.w[id])return;LB.w[id]={id,ru:r.ru,m:r.m', 'rows.forEach(r=>{const ru=lbBase(r.ru),id=lbId(ru);if(!id||LB.w[id]||LB.retired?.[id])return;LB.w[id]={id,ru,m:(ru!==r.ru&&lbDictOf(ru))||r.m')
  replace('LBBANKS.forEach(w=>{const id=lbId(w.ru);','LBBANKS.forEach(w=>{if(lbBase(w.ru)!==w.ru&&LBDICT[lbId(w.ru)])return;const id=lbId(w.ru);')
- replace('if(!wid||LB.w[wid])','if(!wid||LB.w[wid]||LB.retired?.[wid])')
+ replace(/  \(sp\.words\|\|\[\]\)\.forEach\(w=>\{const wid=lbId[^\n]*?gr\.push\(e\)/,'  gr.push(e)')
  replace(/ else\{w.know\+\+;[^\n]+/,` else if(g==='know'){(LB.retired??={})[id]=Date.now();delete LB.w[id];lbSave();return}`)
  replace("if(g=='forgot'&&!(LBX.re","if((g==='forgot'||g==='soso')&&!(LBX.re")
  replace(/const steps=`<div class="fc-steps"[^\n]+\n const next=[^\n]+/,`const next=M6.label('policy'),steps='<div class="lb61">'+plE(next)+'</div>';`)

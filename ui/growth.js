@@ -155,7 +155,7 @@ function install(units,missions,matches){
    marked=chosen[i];if(marked===items[q][1])score++
    drawBox(false);return
   }
-  if(a==='next'){if(!marked)return;q++;marked=false;if(q===5)record('best',topic+index,score);drawBox();return}
+  if(a==='next'){if(!marked)return;q++;marked=false;if(q===5)record('best',topic+index,score);drawBox();if(q===5&&score>=4)M63.win(score,5,tr('تمرین','Practice','Практика'),0);return}
   show(a)
  })
  function begin(){
@@ -170,7 +170,7 @@ function install(units,missions,matches){
   const pos=job.step?8:5
   if(!matches(text,m[pos+1]))return '↻ '+tr('این الگو رو تشخیص ندادم. یک نمونه','I couldn’t match that pattern. Try','Попробуйте по образцу')+' — '+m[pos]
   if(!job.step++){window.MIRA_EYES?.react?.('correct');return '✓ '+m[7]}
-  record('quests',job.n);job=null;window.MIRA_EYES?.react?.('correct')
+  record('quests',job.n);M63.win(1,1,tr('مأموریت','Mission','Задание'));job=null;window.MIRA_EYES?.react?.('correct')
   return m[10]+' ★ '+tr('هر دو بخش مأموریت رو انجام دادی!','Both goals completed!','Оба задания выполнены!')
  }
  window.G62={celebrate,nav,summary,cases,record,route,show,begin,respond,stop:()=>{job=null},up,get,day,goal,suggestion,core}

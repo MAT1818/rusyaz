@@ -1,68 +1,247 @@
-export function primer(){
- const letters='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'
- const names='а бэ вэ гэ дэ е ё жэ зэ и и-краткое ка эль эм эн о пэ эр эс тэ у эф ха цэ че ша ща твёрдый-знак ы мягкий-знак э ю я'.split(' ')
- const words='арбуз банк вода город дом еда ёлка жук зонт игра йогурт кот лампа мама нос окно парк рыба сок торт утро фото хлеб цвет чай школа щука подъезд сыр день экран юг яблоко'.split(' ')
- const groups=['АОМКТ','ВНСРХ','БГДЛП','ЗИУФЫЭ','ЕЁЙЮЯ','ЖЦЧШЩ','ЪЬ']
- function open(){
-  if(document.getElementById('a0'))return
-  const d=document.createElement('dialog')
-  d.id='a0';document.body.append(d)
-  const get=()=>JSON.parse(parent.lessonStore.getItem('miraFocus6')||'{}')
-  const done=()=>get().alphabet||{}
-  let n=Math.max(0,groups.findIndex((g,i)=>!done()[i])),i=0,q=-1
-  const extra={
-   'Next lesson':'Leçon suivante|الدرس التالي|Bài tiếp|下一课|Próxima aula|Lección siguiente|Sonraki ders',
-   'Choose the match':'Choisissez la paire|اختر المطابق|Chọn cặp đúng|选择配对|Escolha o par|Elige la pareja|Eşini seç',
-   'Listen':'Écouter|استمع|Nghe|听|Ouvir|Escuchar|Dinle',
-   'Trace the letter and listen':'Tracez la lettre et écoutez|تتبع الحرف واستمع|Tô chữ và nghe|描写字母并听发音|Trace a letra e ouça|Traza la letra y escucha|Harfi çiz ve dinle',
-   '5 exercises':'5 exercices|٥ تمارين|5 bài tập|5 道练习|5 exercícios|5 ejercicios|5 alıştırma',
-   'Next letter':'Lettre suivante|الحرف التالي|Chữ tiếp|下个字母|Próxima letra|Letra siguiente|Sonraki harf',
-   'Try again':'Réessayez|حاول مجددًا|Thử lại|再试一次|Tente novamente|Otra vez|Tekrar dene'
+import * as data from './foundations.js'
+export const material=JSON.stringify(data)
+export function primer({groups,basics,readings,samples,meanings,script}){
+ const ru=()=>!!window.miraRU
+ const t=(fa,en,r)=>ru()?r:lang==='fa'?fa:en
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+ const plain=s=>s.toLowerCase().replace(/́/g,'').trim()
+ const letters='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
+ const action=(a,s,c='')=>'<button type="button" class="'+c+'" data-step63="'+a+'">'+s+'</button>'
+ const media=[
+ ['1A-S1','Меня зовут Анна.'],['1A-S2','Где ближайшее метро?'],['1A-S3','Позвоните мне завтра.'],
+ ['2A-S1','У меня есть свободное время.'],['2A-S2','Мы купили два билета.'],['2A-S3','Сколько стоит поездка?'],
+ ['1B-S1','Обычно я езжу на метро, а сегодня иду пешком.'],['1B-S2','Я интересуюсь историей города.'],
+ ['1B-S3','Я хотел бы записаться на приём.'],['1B-S4','Давайте встретимся через полчаса.'],
+ ['1B-S5','Мне кажется, что так удобнее.'],['2B-S1','Если бы я знал об этом раньше, я бы пришёл.']]
+ const ids=[]
+ const abc=i=>'base63-'+i
+ function expand(lvs,ses,chs,sgs,les){
+  const front=[],s0=[],c0=[],g0=[]
+  lvs.unshift({id:'base63',cefr:'A0',ru:'Старт',t:'Start|شروع'})
+  for(let n=0;n<2;n++){
+   const sid='base63.s'+n,ttl=n?'Первые слова':'Алфавит и письмо'
+   s0.push({id:sid,level:'base63',t:n?'First words and pronunciation|واژه‌های اول و تلفظ':'Alphabet and handwriting|الفبا و دست‌نویسی'})
+   c0.push({id:sid+'.c',season:sid,ru:ttl});g0.push({id:sid+'.g',chapter:sid+'.c',theme:'use',n:1})
+   ;(n?basics:groups).forEach((a,i)=>{
+    const id=abc(front.length)
+    front.push({id,stage:sid+'.g',sub:'Z',min:5,ru:n?a[0]:[...a].map(x=>x.toUpperCase()+x).join(' · '),t:n?a[2]+'|'+a[1]:'Handwriting|دست‌نویسی',open:()=>open(id)})
+   })
   }
-  const txt=(a,b,c)=>window.miraRU?c:lang==='fa'?a:extra[b]?.split('|')[['fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||b
-  const say=t=>{if(typeof speechSynthesis==='undefined')return;const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
-  function show(){
-   const group=groups[n],letter=group[(q<0?i:q)%group.length],idx=letters.indexOf(letter),word=words[idx],name=names[idx].replace('-',' ')
-   const header='<div class="a0head"><b>A0 · '+M6.label('abc')+'</b><button data-x aria-label="×">×</button></div><nav dir="ltr">'+groups.map((g,j)=>'<button data-unit="'+j+'" aria-pressed="'+(j===n)+'">'+(done()[j]?'✓ ': '')+(j+1)+'</button>').join('')+'</nav>'
-   if(q===5){
-    G62.record("alphabet",n);const prefs=get();parent.lessonStore.setItem('miraFocus6',JSON.stringify({...prefs,alphabet:{...prefs.alphabet,[n]:true}}))
-    const link=document.querySelector('[data-abc]')
-    if(link)link.lastChild.textContent=' '+M6.label('abc')+' · '+Object.keys(done()).length+'/7'
-    d.innerHTML=header+'<h2>✓ 5 / 5</h2><p dir="ltr">'+[...group].map(l=>words[letters.indexOf(l)]).join(' · ')+'</p><button class="gold" data-unit="'+(n+1)+'">'+(n===6?M6.label('path'):txt('درس بعدی','Next lesson','Следующий урок'))+' →</button>'
-    return
-   }
-   if(q>=0){
-    const options=[letter,...[1,6].map(k=>letters[(idx+k)%33])].sort(()=>Math.random()-.5)
-    const prompt=[letter,word.replace(letter.toLowerCase(),'＿'),letter.toLowerCase(),name,word][q]
-    const choices=options.map(l=>q===0?l.toLowerCase():q===4?words[letters.indexOf(l)].replace(l.toLowerCase(),'＿'):l)
-    d.innerHTML=header+'<p>'+txt('گزینهٔ درست رو انتخاب کن','Choose the match','Найдите пару')+' · '+(q+1)+'/5</p><h2 lang="ru">'+prompt+'</h2><button data-audio>▷ '+txt('شنیدن','Listen','Слушать')+'</button><section dir="ltr">'+choices.map((l,j)=>'<button data-match="'+(options[j]===letter)+'">'+l+'</button>').join('')+'</section><p role="status"></p>'
-    d.querySelector('[data-audio]').onclick=()=>say(q===1||q===4?word:name)
-    return
-   }
-   d.innerHTML=header+'<section dir="ltr">'+[...group].map((l,j)=>'<button data-letter="'+j+'" aria-pressed="'+(j===i)+'">'+l+'</button>').join('')+'</section><p>'+txt('روی حرف بنویس و تلفظ رو بشنو','Trace the letter and listen','Обведите букву и послушайте')+'</p><div class="trace" dir="ltr"><b>'+letter+letter.toLowerCase()+'</b><canvas width="840" height="360"></canvas></div><section><button data-audio lang="ru">▷ '+name+'</button><button data-word lang="ru">▷ '+word+'</button><button data-clear>↺</button></section><button class="gold" data-next>'+ (i===group.length-1?txt('۵ تمرین','5 exercises','5 заданий'):txt('حرف بعدی','Next letter','Следующая буква'))+' →</button>'
-   d.querySelector('[data-audio]').onclick=()=>say(name)
-   d.querySelector('[data-word]').onclick=()=>say(word)
-   const canvas=d.querySelector('canvas'),ctx=canvas.getContext('2d')
-   ctx.strokeStyle='#ffcb6b';ctx.lineWidth=13;ctx.lineCap='round'
-   d.querySelector('[data-clear]').onclick=()=>ctx.clearRect(0,0,840,360)
-   function point(e){return [e.offsetX*840/canvas.clientWidth,e.offsetY*360/canvas.clientHeight]}
-   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e))}
-   canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){ctx.lineTo(...point(e));ctx.stroke()}}
+  ses.unshift(...s0);chs.unshift(...c0);sgs.unshift(...g0)
+  function insert(prefix,id,sub,ru,title){
+   const stage=sgs[2+media.findIndex(x=>x[0]===prefix)]?.id;let i=les.findIndex(z=>z.stage===stage&&z.sub==='E')
+   if(i<0)i=les.findLastIndex(z=>z.stage===stage&&z.sub!=='B')
+   if(i<0)throw Error('Missing season '+prefix)
+   les.splice(i,0,{id,stage:les[i].stage,ru,t:title,sub,min:4,open:()=>open(id)})
   }
-  d.onclick=e=>{
-   const b=e.target.closest('button')?.dataset
-   if(!b)return
-   if('x' in b||+b.unit===7)return d.close()
-   if('unit' in b){n=+b.unit;i=0;q=-1}
-   else if('letter' in b)i=+b.letter
-   else if('next' in b){if(++i===groups[n].length)q=0}
-   else if('match' in b){if(b.match==='false'){d.querySelector('[role=status]').textContent=txt('یک بار دیگه امتحان کن','Try again','Ещё раз');return}q++}
-   else return
-   show()
-  }
-  d.onclose=()=>{d.remove();const link=document.querySelector('[data-abc]');if(link)link.lastChild.textContent=' '+M6.label('abc')+' · '+Object.keys(done()).length+'/7';document.removeEventListener('mira-ui',show)}
-  document.addEventListener('mira-ui',show)
-  show();d.showModal()
+  media.forEach(([prefix,line],i)=>insert(prefix,'voice63-'+i,'V','Диалог · '+line,'Speak or practise visually|گفتار یا تمرین دیداری'))
+  readings.forEach(([prefix,title,fa,en],i)=>insert(prefix,'read63-'+i,'S',title,en+'|'+fa))
+  les.unshift(...front)
+  for(const z of les)if(!['B','C'].includes(z.sub))ids.push(z.id)
  }
- document.addEventListener('click',e=>{if(e.target.closest('[data-abc]'))open()})
+ function credited(id){
+  if(!id.startsWith('base63-'))return false
+  return !!PLP.last&&PLP.done&&(/^[ABC][12]$/.test(PLP.last.cefr||'')||PLP.last.lvl>0)
+ }
+ function first(L){
+  const by=new Map(L.map(x=>[x.id,x]))
+  for(const id of ids){const x=by.get(id);if(x&&!x.completed&&x.status!=='planned')return x}
+  return L.find(x=>x.status==='open'&&!['C','B'].includes(x.sub))||null
+ }
+ function canView(sid){
+  const next=first(LPC.all()),seasons=LPC.order().seasons
+  if(!next)return true
+  const stop=LPC.chapter(next.chapter)?.season
+  return seasons.indexOf(sid)<=seasons.indexOf(stop)
+ }
+ function allowed(id){
+  if(!ids.includes(id))return true
+  const x=LPC.state(id)
+  if(x?.completed)return true
+  if(first(LPC.all())?.id===id)return true
+  homeView('map');return false
+ }
+ let focusTimer
+ function focus(){
+  clearTimeout(focusTimer)
+  focusTimer=setTimeout(()=>{
+   const el=document.querySelector('.hm-mp .mq-nd.cu')
+   if(el&&!document.querySelector('#fl-root,dialog[open],#chapters61:not([inert])')){
+    el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    el.classList.add('target63')
+   }
+  },280)
+ }
+ let music,timer,variant=0
+ function win(value,total,subtitle,from=value-1){
+  if(!document.body)return
+  document.getElementById('win63')?.remove();clearTimeout(timer)
+  const w=document.createElement('aside');w.id='win63';w.role='status';w.setAttribute('translate','no')
+  const count=Math.max(0,Math.min(value,total)),pct=count*100/Math.max(1,total)
+  w.innerHTML='<div class="sparks63">'+Array.from({length:26},(_,i)=>'<i style="--i:'+i+';--x:'+Math.round(Math.cos(i*2.4)*(80+i*3))+'px;--y:'+Math.round(Math.sin(i*2.4)*105-20)+'px"></i>').join('')+'</div><strong>✦ '+t('آفرین!','Great work!','Отлично!')+'</strong><span>'+esc(subtitle)+' · <bdi dir="ltr">'+count+' / '+total+'</bdi></span><div class="track63"><i style="width:'+Math.max(0,100*from/Math.max(total,1))+'%"></i></div>'
+  ;(document.querySelector('dialog[open]')||document.body).append(w)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>w.querySelector('.track63 i').style.width=pct+'%'))
+  timer=setTimeout(()=>w.remove(),2600)
+  music?.pause()
+  if(window.SFX?.muted()||window.BN_SND?.('finish')===false)return
+  music=new Audio('ui/win'+(variant++%3)+'.mp3');music.volume=Math.min(1,window.SFX?.volume()??.65);music.play().catch(()=>{})
+ }
+ function lessonWin(id){
+  const x=LPC.state(id)
+  if(!x)return
+  const a=LPC.all().filter(z=>z.chapter===x.chapter&&!['C','B'].includes(z.sub))
+  win(a.filter(z=>z.completed).length,a.length,t('پیشرفت فصل','Chapter progress','Прогресс главы'))
+ }
+ let rec,stream,url,token=0
+ function stop(){
+  token++
+  if(rec?.state==='recording')rec.stop()
+  stream?.getTracks().forEach(x=>x.stop());stream=null
+  if(url)URL.revokeObjectURL(url);url=null
+ }
+ async function record(d,b){
+  if(rec?.state==='recording'){rec.stop();return}
+  stop();const current=token
+  try{
+   if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
+   b.disabled=true
+   const s=await navigator.mediaDevices.getUserMedia({audio:true})
+   if(!d.open||token!==current){s.getTracks().forEach(x=>x.stop());return}
+   stream=s;const recorder=rec=new MediaRecorder(s),parts=[]
+   recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+   recorder.onstop=()=>{
+    s.getTracks().forEach(x=>x.stop())
+    if(!d.open||token!==current)return
+    b.textContent=t('ضبط دوباره','Record again','Ещё раз')
+    if(!parts.length)return
+    const a=d.querySelector('audio');a.src=url=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType}));a.hidden=false
+    d.querySelector('[data-step63=practice]').hidden=false
+   }
+   recorder.start();b.textContent='■ '+t('توقف','Stop','Стоп')
+   setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},12000)
+  }catch{if(token===current){stop();b.textContent=t('میکروفون در دسترس نیست','Microphone unavailable','Нет доступа к микрофону');d.querySelector('[data-step63=alt]')?.click()}}
+  finally{b.disabled=false}
+ }
+ function trace(d,ch){
+  const target=d.querySelector('.ink63'),pen=d.querySelector('.tip63'),sample=d.querySelector('.sample63')
+  const start=d.querySelector('[data-step63=draw]'),go=d.querySelector('[data-step63=example]')
+  const template=d.querySelector('.line63'),length=template.getTotalLength(),pts=Array.from({length:100},(_,i)=>template.getPointAtLength(i*length/100))
+  let writing=false,down=false,hit=new Set(),total=0,good=0,stamp,strokes=[]
+  const note=d.querySelector('.hint63')
+  function animate(ts){
+   if(!d.open||!target.isConnected||writing)return
+   stamp??=ts
+   const p=Math.min(1,(ts-stamp)/1900)
+   sample.style.strokeDashoffset=1-p
+   const pos=template.getPointAtLength(p*length);pen.setAttribute('cx',pos.x);pen.setAttribute('cy',pos.y)
+   if(p<1)requestAnimationFrame(animate)
+   else {start.disabled=false;pen.style.opacity=0;note.textContent=t('حالا نوبت توست','Your turn','Теперь вы')}
+  }
+  requestAnimationFrame(animate)
+  start.onclick=()=>{
+   writing=true;sample.style.opacity=0;pen.style.opacity=0;hit.clear();total=good=0;target.removeAttribute("d");strokes=[]
+   go.disabled=true;start.textContent=t('از نو','Clear','Очистить')
+   note.textContent=t('روی خط راهنما بنویس','Trace the guide','Обведите по образцу')
+  }
+  const pad=d.querySelector('.pad63')
+  function point(e){
+   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse())
+   if(!Number.isFinite(p.x+p.y))return
+   let near=false
+   pts.forEach((v,j)=>{if(Math.hypot(p.x-v.x,p.y-v.y)<9){hit.add(j);near=true}})
+   total++;if(near)good++
+   strokes.push((down===1?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1));down=2
+   target.setAttribute('d',strokes.join(' '))
+  }
+  pad.onpointerdown=e=>{if(!writing||down)return;pad.setPointerCapture(e.pointerId);down=1;point(e)}
+  pad.onpointermove=e=>{if(down&&pad.hasPointerCapture(e.pointerId))point(e)}
+  pad.onpointerup=pad.onpointercancel=()=>{
+   if(!down)return
+   down=false
+   const ok=hit.size>=74&&good/total>.62
+   go.disabled=!ok
+   note.textContent=ok?'✓ '+t('خوب نوشتی','Good tracing','Хорошо!'):hit.size+'% · '+t('خط راهنما رو کامل کن','Finish the outline','Продолжите по контуру')
+  }
+ }
+ function open(id,preview=false){
+  if(document.querySelector('#lesson63'))return
+  const d=document.createElement('dialog'),[kind,num]=id.split('-'),n=+num
+  d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
+  const lesson=kind==='base63'&&n>=groups.length?basics[n-groups.length]:null
+  const story=kind==='read63'?readings[n]:null,voice=kind==='voice63'?media[n][1]:''
+  const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
+  const next=()=>t('ادامه','Continue','Дальше')
+  let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
+  function page(html){
+   d.innerHTML='<div class="head63"><b dir="ltr">'+esc(title)+'</b>'+action('close','×')+'</div><progress max="100" value="'+progress+'"></progress>'+html
+   d.scrollTop=0
+  }
+  function letter(){
+   const ch=groups[n][pos],path=script[ch];stage='letter';progress=pos*25
+   page('<div class="ab63"><span><small>'+t('تایپی','Print','Печатные')+'</small><b dir="ltr">'+ch.toUpperCase()+ch+'</b></span><span><small>'+t('دست‌نویس','Cursive','Прописная')+'</small>'+action('again','↻')+'</span></div><svg class="pad63" viewBox="0 0 120 140"><path class="line63" d="'+path+'"/><path class="sample63" pathLength="1" d="'+path+'"/><path class="ink63"/><circle class="tip63" r="4" fill="#ffb331"/></svg><p class="hint63">'+t('حرکت قلم رو ببین','Follow the pen','Следите за пером')+'</p><div class="two63">'+action('draw',t('خودم می‌نویسم','Let me write','Написать'))+action('example',next(),'gold63')+'</div>')
+   d.querySelector('[data-step63=draw]').disabled=d.querySelector('[data-step63=example]').disabled=true
+   trace(d,ch)
+  }
+  function example(){
+   const ch=groups[n][pos],i=letters.indexOf(ch)
+   line=samples[i]
+   page('<h2 dir="ltr">'+line.replace(ch,'<mark>'+ch+'</mark>')+'</h2><p>'+meanings[i].split('|')[lang==='fa'?1:0]+'</p>'+action('listen','▷ '+line)+action('letter',next(),'gold63'))
+  }
+  function intro(){
+   if(story){
+    qs=story.slice(5);line=story[4]
+    page('<h3>'+story[lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+   }else if(voice){
+    line=voice
+    const parts=voice.replace(/[.?!]/g,'').split(' ')
+    qs=[0,parts.length-1].map((k,j)=>parts.map((w,i)=>i===k?'…':w).join(' ')+'|'+parts[k]+'|'+parts[j?0:parts.length-1])
+    page('<h2 dir="ltr">'+voice+'</h2><p>'+t('جمله رو بگو، ضبطت رو گوش کن و با نمونه مقایسه کن. صدا روی دستگاه می‌مونه.','Say it and compare with the sample. Audio stays on this device.','Повторите и сравните с образцом. Запись остаётся на устройстве.')+'</p><div class="two63">'+action('listen','▷ '+t('نمونه','Sample','Образец'))+action('record','● '+t('ضبط','Record','Записать'))+'</div><audio controls hidden></audio>'+action('practice',next(),'gold63')+action('alt',t('نمی‌تونم حرف بزنم یا گوش کنم · تمرین متنی','Can’t speak or listen? Switch to text','Не могу говорить или слушать · Текст')))
+    d.querySelector('[data-step63=practice]').hidden=true
+   }else if(lesson){
+    qs=lesson.slice(6);line=lesson[5]
+    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
+   }else letter()
+  }
+  function quiz(){
+   stage='quiz';correct=false
+   if(qi===qs.length){
+    const firstTime=!LPC.state(id)?.completed
+    if(!preview||allowedPreview()){LPC.setDone(id,true);if(kind==='base63')G62.record('alphabet',n)}
+    d.close()
+    if(!preview)homeView('map')
+    if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
+    else win(qi,qs.length,t('تمرین داستان','Story practice','Чтение'))
+    return
+   }
+   progress=(kind==='base63'&&!lesson?75:0)+(kind==='base63'&&!lesson?25:100)*qi/qs.length
+   const [q,a,b]=qs[qi].split('|')
+   page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
+   d.querySelector('[data-step63=continue]').disabled=true
+  }
+  function allowedPreview(){return first(LPC.all())?.id===id||LPC.state(id).completed}
+  d.onclick=e=>{
+   const b=e.target.closest('[data-step63]');if(!b)return
+   switch(b.dataset.step63){
+    case 'close':d.close();break
+    case 'listen':say(line);break
+    case 'record':record(d,b);break
+    case 'again':letter();break
+    case 'example':example();break
+    case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
+    case 'practice':case 'alt':stop();quiz();break
+    case 'wrong':b.disabled=true;d.querySelector('.hint63').textContent=t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
+    case 'right':if(correct)return;correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓';d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'continue':if(correct){qi++;quiz()}break
+   }
+  }
+  d.onclose=()=>{stop();window.speechSynthesis?.cancel();d.remove()}
+  d.showModal();intro()
+ }
+ function storyList(){return '<div class="advanced63"><h2>'+t('داستان‌های مسیر','Path stories','Рассказы курса')+'</h2>'+readings.map(([prefix,name],i)=>action('story:'+i,name+'　'+(LPC.state('read63-'+i)?.completed?'✓':'↗'))).join('')+'</div>'}
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-step63]')?.dataset.step63;if(a?.startsWith('story:'))open('read63-'+a.split(':')[1],true)})
+ function shortcuts(){
+  return '<div class="short63"><button data-rf="1">Аа　'+t('گرامرهای دیگر','Other grammar','Другие темы грамматики')+'</button><button data-hm="go" data-t="50">☺　'+t('صفت‌های انسان','Human traits','Внешность и характер')+'</button></div>'
+ }
+ document.addEventListener('mira-ui',()=>{for(const n of document.querySelectorAll('.short63'))n.outerHTML=shortcuts()})
+ window.M63={shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
 }

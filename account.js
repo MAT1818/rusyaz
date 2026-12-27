@@ -42,7 +42,7 @@ async function selectLocale(code){
     dict={};translate=x=>x;labels()
   }
   let data
-  try{data=await pack(code)}catch{return}
+  try{data=await pack(code)}catch{data={}}
   if(locale!==code)return
   dict=data;translate=lookup(dict,locale)
   shell?.stop();courseView?.stop()
@@ -375,7 +375,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.2.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.3.0',d:'2026-12-27',tabs:[],items:[
+ ['✦',['Two A0 chapters with handwriting','دو فصل سطح صفر با دست‌نویسی','Deux chapitres A0','فصلان للمستوى A0','Hai chương A0','两个 A0 章节','Dois capítulos A0','Dos capítulos A0','İki A0 bölümü']],
+ ['◎',['Stories, speaking and text alternatives','داستان، گفتار و تمرین متنی جایگزین','Histoires et oral','قصص ومحادثة','Truyện và hội thoại','故事与口语','Histórias e fala','Cuentos y habla','Öyküler ve konuşma']]
+]}
+const release620={v:'6.2.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Grammar and motion verbs in Library','گرامر و افعال حرکتی در کتابخانه','Grammaire et verbes de mouvement','القواعد وأفعال الحركة','Ngữ pháp và động từ chuyển động','语法与运动动词','Gramática e verbos de movimento','Gramática y verbos de movimiento','Dil bilgisi ve hareket fiilleri']],
  ['◎',['My progress and 12 missions','پیشرفت من و ۱۲ مأموریت','Mes progrès et 12 missions','تقدمي و١٢ مهمة','Tiến độ và 12 nhiệm vụ','进度与12个任务','Progresso e 12 missões','Progreso y 12 misiones','İlerleme ve 12 görev']]
 ]}
@@ -416,10 +420,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_6_2_0_r1',location.href)
+  const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.2.0-r1')
+    cache=await caches.open('rusyaz-6.3.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -444,10 +448,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.2.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.3.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.2.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.3.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

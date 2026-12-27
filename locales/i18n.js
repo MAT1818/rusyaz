@@ -74,8 +74,10 @@ export function mount(doc,code,data,city=false){
    if(owner.miraRU){
      const el=node.nodeType===3?node.parentElement:node
      if(el&&!el.closest('[translate=no],.ru,.vb,.mine,.lb-mean,.lb-m,.fl-qt,.fl-o,.fl-card:not(button),.nb-article,.fc-word,.message-text')&&
-       (city||el.closest('button,select,option,summary,header,nav,h1,h2,h3,[role=button],input,textarea,#bn,.nh,.hm-mp,.v6-tools,.v6-links,.journey,.bs,[class^="nb-"],.fl-top,.study-trail,.fl-fab,#dialogs small,#dialogs .sky,[class^="lb-"],[class^="lbc-"],[class^="pl-"],.fc-top,.fc-foot,.fc-box,#t,#s,#exit61,.fl-fin,.fl-ft,.fl-prz,.mp-top,#a0'))){
+       (city||el.closest('button,select,option,summary,header,nav,h1,h2,h3,[role=button],input,textarea,#bn,.nh,.hm-mp,.v6-tools,.v6-links,.journey,.bs,[class^="nb-"],.fl-top,.study-trail,.fl-fab,#dialogs small,#dialogs .sky,[class^="lb-"],[class^="lbc-"],[class^="pl-"],.fc-top,.fc-foot,.fc-box,#t,#s,#exit61,.fl-fin,.fl-ft,.fl-prz,.mp-top,#a0,#rf-box,.short63,.v6-index,.hm,.mq-hd,.mq-lb,.advanced63,.jr-pair,.st-load,.st-stage,.st-lab h4,.st-lab h3'))){
        let x=source.trim(),counter=x.match(/^([▶📖📚 ]*)(.*?)([ ·()۰-۹0-9]+)$/u),y=russian[x]||russian[native.trim()]
+       if(!y&&/^[۰-۹0-9]+ (دقیقه|min|minutes)$/.test(x))y=x.split(' ')[0]+' мин'
+       if(!y&&/^(سطح فعلی|Current level):/.test(x))y='Текущий уровень · '+(x.match(/[ABC][0-2]/)?.[0]||'—')
        if(!y)y=russian[x.replace(/^[^\p{L}]+/u,'').trim()]
        if(typeof y==='string'&&y)t=source.replace(x,()=>y)
        else if(counter&&russian[counter[2]])t=counter[1]+russian[counter[2]]+counter[3]
