@@ -219,6 +219,8 @@ export async function openGuide(language,store,live=false){
    const r=await fetch(new URL('places.json',import.meta.url))
    if(!r.ok)throw Error()
    rows=await r.json()
+   const square=rows.find(z=>z.id==='300366'),gum=rows.find(z=>z.n==='GUM')
+   if(square&&gum)square.p=[gum.p[0],...square.p,gum.p[2]]
    setRanges()
    for(const z of rows){
     z.search=norm([z.n,z.ru,z.city,z.fa,z.cf,z.addr,city(z),types[z.type],...(Object.values(z.i||{})),z.id==='21167956'?'Главный храм Вооруженных сил РФ':z.id==='300367'?'Василия Блаженного واسیلی مقدس سنت بازیل':z.id==='300366'?'رد اسکوئر':''].join(' '))

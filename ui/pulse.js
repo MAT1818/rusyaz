@@ -52,9 +52,26 @@ export function pulse(){
    ['А',t('آزمون گرامر','Grammar tests','Тесты'),quiz,quiz>=3],
    ['⚑',t('مأموریت','Missions','Задания'),quest,quest>0],
    ['Ш',t('قدم هفته','Weekly steps','Шаги'),step,step>=100]]
-  const targets=[0,10,1,1,1,1,3,3,1,3,1,100]
+  const solved=g.all.filter(x=>x.completed&&!x.placed)
+  const count=fn=>solved.filter(fn).length
+  const days=Object.values(p.days||{}),sum=k=>days.reduce((a,d)=>a+size(d[k]),0)
+  const extra=[
+   [t('موسیقی','Music','Музыка'),Number(!!p.song68),1],
+   [t('داستان‌خوان','Reader','Читатель'),count(x=>x.sub==='S'),5],
+   [t('راوی','Storyteller','Рассказчик'),count(x=>x.id.startsWith('scene68-')),25],
+   [t('پازل کامل','Full puzzle','Вся мозаика'),count(x=>x.id.startsWith('scene68-')),50],
+   [t('الفبا','Alphabet','Алфавит'),count(x=>/^base63-([0-9]|10)$/.test(x.id)),11],
+   [t('نویسنده','Writer','Письмо'),count(x=>x.id.startsWith('base63-')),20],
+   [t('کاوشگر','Explorer','Исследователь'),vis,10],
+   [t('صد واژه','100 words','Сто слов'),word,100],
+   [t('روزهای فعال','Active days','Активные дни'),days.length,14],
+   [t('زمان تمرین','Minutes','Минуты'),sum('minute'),300],
+   [t('گفتار','Speaking','Речь'),count(x=>x.sub==='V'),5],
+   [t('صد مرحله','100 stages','Сто этапов'),n,100]]
+  for(const [name,v,goal] of extra)badges.push(['',name,v,v>=goal])
+  const targets=[0,10,1,1,1,1,3,3,1,3,1,100,...extra.map(x=>x[2])]
   const peak=Math.max(1,...vals.map(x=>x[1]))
-  return (compact?'':window.board67(g,p))+'<div class="report66"><div class="headline66"><strong dir="ltr">'+step+' Шаг</strong><span>'+t('تلاش این هفته','This week','За неделю')+'</span></div><div class="bars66" dir="ltr">'+vals.map(([d,x])=>'<div><b>'+x+'</b><i style="height:'+(3+72*x/peak)+'%"></i><small>'+d+'</small></div>').join('')+'</div><div class="ranks66">'+badges.map(([ic,l,v,on],i)=>'<section title="'+l+'" aria-label="'+l+'"><i style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*50+'%" class="'+(on?'gold66':'')+'"></i><b>'+HMX.esc(String(v))+'</b><small>'+l+'</small>'+(!compact&&targets[i]?'<progress dir="ltr" max="'+targets[i]+'" value="'+Math.min(v,targets[i])+'" aria-label="'+l+'"></progress>'+(!on?'<small dir="ltr">'+v+' / '+targets[i]+'</small>':''):'')+'</section>').join('')+'</div>'+
+  return (compact?'':window.board67(g,p))+'<div class="report66"><div class="headline66"><strong dir="ltr">'+step+' Шаг</strong><span>'+t('تلاش این هفته','This week','За неделю')+'</span></div><div class="bars66" dir="ltr">'+vals.map(([d,x])=>'<div><b>'+x+'</b><i style="height:'+(3+72*x/peak)+'%"></i><small>'+d+'</small></div>').join('')+'</div><div class="ranks66">'+badges.map(([ic,l,v,on],i)=>'<section title="'+l+'" aria-label="'+l+'"><i style="background-position:'+i%4*100/3+'% '+Math.floor(i%12/4)*50+'%" class="'+(i>=12?'gem68 ':'')+(on?'gold66':'')+'"></i><b>'+HMX.esc(String(v))+'</b><small>'+l+'</small>'+(!compact&&targets[i]?'<progress dir="ltr" max="'+targets[i]+'" value="'+Math.min(v,targets[i])+'" aria-label="'+l+'"></progress>'+(!on?'<small dir="ltr">'+v+' / '+targets[i]+'</small>':''):'')+'</section>').join('')+'</div>'+
   (compact?'':'<div class="levels66">'+LPC.tree().levels.filter(x=>x.id.startsWith('pk.')).map(x=>'<div><b>'+x.def.cefr+'　'+x.agg.done+' / '+x.agg.n+'</b><progress max="'+Math.max(x.agg.n,1)+'" value="'+x.agg.done+'"></progress></div>').join('')+'</div>')+'</div>'
  }
  function me(){

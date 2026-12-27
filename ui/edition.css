@@ -1,0 +1,25 @@
+html body #temp67{position:fixed;left:50%;top:19px;translate:-50% 0;z-index:18;padding:8px 14px;border:1px solid #d5faff77;backdrop-filter:blur(14px);background:#102549b8;box-shadow:0 6px 22px #09193240;font-size:12px;font-weight:600;line-height:1.4}
+@media(max-width:550px){html body #temp67{top:12px;padding:5px 8px;max-width:34vw;white-space:normal;text-align:center;line-height:1.35;left:42%}}
+html.offline68 body:after{content:'×  OFFLINE';position:fixed;right:9px;top:3px;z-index:2147483647;font:bold 10px system-ui;color:#fff;background:#bd1d3c;border-radius:18px;padding:4px 7px;pointer-events:none}
+.offline68 :is(#bn [data-bn]:not([data-bn=notes]),[data-t="90"]){opacity:.42}
+html body .song68{display:flex;position:relative;align-items:start;flex-direction:column;justify-content:center;gap:8px;box-sizing:border-box;width:100%;text-align:start;font:inherit;padding:clamp(20px,4vw,48px);background:linear-gradient(90deg,#02163399,#0a1a3788),url(soundtrack.webp) center/cover;border:1px solid #e4faff73;box-shadow:inset 0 1px 3px #fff3,0 13px 34px #0116274a;color:white;border-radius:26px;margin:0 auto 16px;min-height:clamp(165px,26vw,310px);text-shadow:0 1px 5px #000;cursor:pointer}
+.song68 b{font-size:clamp(1.6rem,4vw,3rem)}
+.song68 small,.song68 span{color:#ffe0a2;letter-spacing:1px}
+html body .edition68{width:min(92vw,580px);box-sizing:border-box;max-height:85dvh;margin:auto;background:linear-gradient(145deg,#133f65ed,#061831f5);backdrop-filter:blur(24px);color:white;padding:18px;border:1px solid #d2f4ff59;border-radius:26px;box-shadow:0 30px 90px #02133380;font:inherit;overflow:auto}
+.edition68::backdrop{background:#02132888;backdrop-filter:blur(7px)}
+html body .edition68 .top68{display:flex;position:static;align-items:center;gap:14px;background:none;color:white;padding:0 0 12px}
+.edition68 button,.lock68 button{font:inherit;border:1px solid #ffffff44;background:#fff2;color:white;border-radius:15px;cursor:pointer;padding:9px 14px}
+.edition68 :is(article,section){background:#ffffff0d;border:1px solid #fff3;border-radius:17px;padding:14px;margin-bottom:12px}
+.edition68 :is(h2,h3){color:#ffe0a3;margin:4px auto 10px}
+.edition68 section span{display:inline-block;margin:4px;padding:5px 10px;border-radius:12px;background:#d1f6ff1a}
+.edition68 audio,.edition68 progress{width:100%;accent-color:#5ce8cf}
+.lines68 button{display:grid;gap:5px;width:100%;margin-bottom:8px}
+.lines68 button.on68,.lines68 .quiz68{color:#132342;background:#ffdb97}
+.lock68{position:sticky;z-index:30;top:10px;border-radius:20px;background:#0d2746ef;color:white;border:1px solid #ffe4ab80;backdrop-filter:blur(16px);padding:12px;text-align:center;max-width:490px;margin:auto}
+.lock68 p{margin:5px}
+.pin68{outline:4px solid #ffcc6d!important;box-shadow:0 0 26px #ffae26!important;border-radius:50%}
+.storyPic68{width:min(170px,38vw);aspect-ratio:1;background-size:510% 510%;margin:12px auto;border-radius:25px;box-shadow:0 10px 24px #082a4933}
+.learn63 blockquote{margin:8px auto;padding:10px;border-radius:13px;background:#448dc92b}
+.ranks66 section i.gem68{background-image:url(gems2.webp)}
+html body :is(.mp-lv,.song68,[data-screen],[data-room=league])[data-new68]:after,.tiles67 button[data-new68]:first-child:after,.mq-nd[data-new68]:after{content:'';position:absolute;top:3px;right:5px;width:9px;height:9px;border-radius:50%;background:#ff2748;box-shadow:0 0 9px #ff113f;animation:notify68 1.8s ease-in-out infinite;z-index:5}
+@keyframes notify68{50%{opacity:.55;scale:.84}}

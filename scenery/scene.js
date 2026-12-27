@@ -28,22 +28,27 @@ function atmosphere(){
     let a=document.getElementById('temp67')
     if(!weather){a?.remove();return}
     if(!a){a=document.createElement('a');a.id='temp67';a.dir='ltr';a.href='https://open-meteo.com/';a.rel='noopener noreferrer';a.target='_blank';slot.after(a)}
-    const text='Москва  '+Math.round(weather.temperature_2m)+'°'
+    const windy=weather.wind_speed_10m>=20
+    const sky=document.documentElement.dataset.sky
+    document.documentElement.dataset.wind=windy?'yes':'no'
+    const names={clear:weather.is_day===1?['آفتابی','Sunny','Ясно']:['صاف','Clear','Ясно'],cloud:['ابری','Cloudy','Облачно'],rain:['باران','Rain','Дождь'],snow:['برف','Snow','Снег'],fog:['مه','Fog','Туман']}
+    const k=window.miraRU?2:typeof lang!=='undefined'&&lang==='fa'?0:1
+    const text='Москва · '+Math.round(weather.temperature_2m)+'° · '+names[sky][k]+(windy?' · '+Math.round(weather.wind_speed_10m)+' km/h':'')
     if(a.textContent!==text)a.textContent=text
     a.title='Open-Meteo · '+weather.time.replace('T',' ')+' MSK'
   }
-  async function forecast(){
+  async function forecast(force=false){
     if(document.hidden)return
     try{apply(JSON.parse(sessionStorage.getItem(key)))}catch{}
-    if(weather&&Date.now()-weather.ts<900000)return
+    if(force!==true&&weather&&Date.now()-weather.ts<900000)return
     try{
-     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.75&longitude=37.62&current=weather_code,temperature_2m,cloud_cover,wind_speed_10m&timezone=Europe%2FMoscow',{cache:'no-store',signal:AbortSignal.timeout(8500)})
+     const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=55.75&longitude=37.62&current=is_day,weather_code,temperature_2m,cloud_cover,wind_speed_10m&timezone=Europe%2FMoscow',{cache:'no-store',signal:AbortSignal.timeout(8500)})
      const v=(await r.json()).current
      if(!r.ok||!Number.isFinite(v?.temperature_2m)||!Number.isFinite(v.weather_code))return
      apply({...v,ts:Date.now()});sessionStorage.setItem(key,JSON.stringify(weather))
     }catch{apply(weather)}
   }
-  setTimeout(forecast,900);setInterval(forecast,900000);document.addEventListener('visibilitychange',forecast)
+  addEventListener('online',()=>forecast(true));setTimeout(forecast,900);setInterval(forecast,900000);document.addEventListener('visibilitychange',forecast)
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   // Small tileable cloud field, generated once. Only the sky is composited.
   let mist,canvas,ctx,raf,observer,last=0,flakes=[],rings=[],width,height
@@ -94,8 +99,20 @@ function atmosphere(){
     const w=Math.max(width,height*1.06)
     ctx.globalAlpha=.04+.007*(weather?.cloud_cover??30)
     for(let layer=0;layer<2;layer++){
-      const x=t*(layer?.023:.009)%w
+      const x=t*(layer?.023:.009)*(1+Math.min(3,(weather?.wind_speed_10m||0)/18))%w
       for(const i of [x,x-w])ctx.drawImage(mist,i,-height*.04,w,height*(layer?.34:.24))
+    }
+    if(sky==='clear'&&weather?.is_day===1){
+     const glow=ctx.createRadialGradient(width*.7,height*.19,0,width*.7,height*.19,width*.38)
+     glow.addColorStop(0,'#fff9c5cc');glow.addColorStop(1,'#ffb15600')
+     ctx.globalAlpha=.6;ctx.fillStyle=glow;ctx.fillRect(0,0,width,height*.68)
+    }
+    if(weather?.wind_speed_10m>=20){
+     ctx.globalAlpha=.22;ctx.strokeStyle='#e3f9ff';ctx.lineWidth=1.5
+     for(let i=0;i<8;i++){
+      const x=(t*.22+i*217)%(width+220)-180,y=height*(.18+i*.068)+12*Math.sin(t*.002+i)
+      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+65,y-15,x+135,y);ctx.stroke()
+     }
     }
     if(!snow&&sky!=='rain'){rings=[];return}
     ctx.lineCap='round'

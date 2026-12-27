@@ -1,6 +1,7 @@
 import * as data from './foundations.js'
-export const material=JSON.stringify(data)
-export function primer({groups,basics,readings,samples,meanings,script},gradePen){
+import {stories} from './stories.js'
+export const material=JSON.stringify({...data,stories})
+export function primer({groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:lang==='fa'?fa:en
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -47,6 +48,16 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
     STY.n=book.id;navGo(60);styGo('words')
    }})
   })
+  for(let season=1;season<=12;season++){
+   const stage=sgs[season+1].id
+   const anchors=les.filter(l=>l.stage===stage&&!['B','C','E','G','S','V'].includes(l.sub))
+   const episodes=stories.map((row,i)=>({row,i})).filter(x=>x.row[0]===season)
+   episodes.forEach(({row,i},j)=>{
+    const anchor=anchors[Math.floor((j+1)*anchors.length/(episodes.length+1))]
+    const id='scene68-'+i
+    les.splice(les.indexOf(anchor)+1,0,{id,stage,sub:'S',min:4,ru:row[1],t:row[3]+'|'+row[2],open:()=>open(id)})
+   })
+  }
   les.unshift(...front)
   for(const z of les)if(!['B','C'].includes(z.sub))ids.push(z.id)
  }
@@ -77,6 +88,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
  function focus(){
   clearTimeout(focusTimer)
   focusTimer=setTimeout(()=>{
+   if(window.target68)return
    const el=document.querySelector('.hm-mp .mq-nd.cu')
    if(el&&!document.querySelector('#fl-root,dialog[open],#chapters61:not([inert])')){
     el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
@@ -142,7 +154,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
   function animate(ts){
    if(!d.open||!target.isConnected||writing)return
    stamp??=ts
-   const p=Math.min(1,(ts-stamp)/1900)
+   const p=Math.min(1,(ts-stamp)/Math.min(8500,4400+length*12))
    sample.style.strokeDashoffset=1-p
    const pos=template.getPointAtLength(p*length);pen.setAttribute('cx',pos.x);pen.setAttribute('cy',pos.y)
    if(p<1)requestAnimationFrame(animate)
@@ -197,7 +209,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
   const d=document.createElement('dialog'),[kind,num]=id.split('-'),n=+num
   d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
   const lesson=kind==='base63'&&n>=groups.length?basics[n-groups.length]:null
-  const story=kind==='read63'?readings[n]:null,voice=kind==='voice63'?media[n][1]:''
+  const story=kind==='scene68'?stories[n]:kind==='read63'?readings[n]:null,voice=kind==='voice63'?media[n][1]:''
   const bank=voice?speechBank64():[]
   const lines=voice?[voice,...bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat().map(x=>x.ru)]:[]
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
@@ -221,7 +233,8 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
   function intro(){
    if(story){
     qs=story.slice(5);line=story[4]
-    page('<h3>'+story[lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    const hero=kind==='scene68'?'<div class="storyPic68" style="background-image:url(ui/'+(n<25?'north':'south')+'.webp);background-position:'+n%5*25+'% '+Math.floor(n%25/5)*25+'%"></div>':''
+    page(hero+'<h3>'+story[ru()?1:lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+(hero?'<blockquote dir="ltr">'+esc(qs[2].split('|')[1])+'</blockquote>':'')+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -232,7 +245,7 @@ export function primer({groups,basics,readings,samples,meanings,script},gradePen
     d.querySelector('[data-step63=practice]').hidden=true
    }else if(lesson){
     qs=lesson.slice(6);line=lesson[5]
-    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
+    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+(hero?'<blockquote dir="ltr">'+esc(qs[2].split('|')[1])+'</blockquote>':'')+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
    }else letter()
   }
   function quiz(){

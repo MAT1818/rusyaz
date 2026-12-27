@@ -79,6 +79,33 @@ export function field(F,db,uid,store,still){
     btn(t('نمایش نام ثبت‌نامی','Show my profile name','Показывать моё имя')+' · '+name(),async()=>{await F.updateDoc(me,{alias:name()});await reload()})
    }
    const buttons=add('div','',root,'switch66'),rows=add('div')
+   const roster=async()=>{
+    const docs=async path=>{
+     const list=[]
+     let cursor
+     do{
+      const page=(await F.getDocs(F.query(coll(path),...(cursor?[F.startAfter(cursor)]:[]),F.limit(40)))).docs
+      list.push(...page);cursor=page.length===40?page.at(-1):null
+     }while(cursor&&still())
+     return list
+    }
+    const [seeds,active]=await Promise.all([docs('roster68'),docs('circle65')])
+    const all=new Map(active.map(d=>[d.id,d.data()]))
+    const add=id=>{if(!all.has(id))all.set(id,{alias:'Мира · '+id.slice(-5)})}
+    for(const d of seeds)add(d.id)
+    if(uid==='qxRZgXEy4tT2hNTiCRqxeWXlgmY2'&&still()){
+     const registered=(await F.getDocs(coll('members'))).docs
+     const missing=registered.filter(d=>!all.has(d.id))
+     for(let i=0;i<missing.length&&still();i+=8){
+      const b=F.writeBatch(db)
+      for(const d of missing.slice(i,i+8))b.set(ref('roster68',d.id),{score:0})
+      await b.commit()
+      for(const d of missing.slice(i,i+8))add(d.id)
+     }
+    }
+    return all
+   }
+   const pool=roster().catch(()=>{if(valid())fail();return new Map()})
    const players=(k,count)=>F.getDocs(F.query(coll('league66',k,'players'),F.orderBy('score','desc'),F.limit(count)))
    let index=0,unsub=()=>{}
    async function ranks(i){
@@ -89,20 +116,28 @@ export function field(F,db,uid,store,still){
     const q=F.query(coll('league66',key,'players'),F.orderBy('score','desc'),F.limit(40))
     unsub=F.onSnapshot(q,async snap=>{
      try{
-      const data=(await Promise.all(snap.docs.map(async d=>[d.id,d.data().score,await person(d.id)]))).filter(x=>x[2])
+      let ranked=snap.docs
+      while(ranked.length&&ranked.length%40===0&&valid()){
+       const page=(await F.getDocs(F.query(coll('league66',key,'players'),F.orderBy('score','desc'),F.startAfter(ranked.at(-1)),F.limit(40)))).docs
+       if(!page.length)break
+       ranked=ranked.concat(page)
+      }
+      const data=(await Promise.all(ranked.map(async d=>[d.id,d.data().score,await person(d.id)]))).filter(x=>x[2])
+      const seen=new Set(data.map(x=>x[0]))
+      for(const [id,p] of await pool)if(!seen.has(id))data.push([id,0,p])
       if(!valid()||index!==i)return
-      head.replaceChildren();rows.replaceChildren()
+      head.replaceChildren();rows.replaceChildren();add('small',t('شرکت‌کنندگان','Players','Участники')+' · '+data.length,head)
       const mine=data.findIndex(x=>x[0]===uid)
-      add('small',t('رتبهٔ من','My rank','Место')+'　'+(mine<0?'40+':mine+1)+'　·　'+(data[mine]?.[1]??points)+' Шаг',head)
+      add('small',t('رتبهٔ من','My rank','Место')+'　'+(mine<0||!data[mine][1]?'—':mine+1)+'　·　'+(data[mine]?.[1]??points)+' Шаг',head)
       const podium=add('div','',head)
       for(const j of [1,0,2]){
-       if(!data[j])continue
+       if(!data[j]||!data[j][1])continue
        const [,v,p]=data[j],slot=add('div','',podium,'slot'+j)
        add('strong',['♛','Ⅱ','Ⅲ'][j],slot);add('b',title(p),slot);add('span',v,slot)
       }
       data.forEach(([id,v,p],j)=>{
        const row=add('article','',rows,'line66'+(id===uid?' self66':''))
-       add('small','# '+(j+1),row);add('b',title(p),row);add('strong',v+' Шаг',row)
+       add('small',v?'# '+(j+1):'—',row);add('b',title(p),row);add('strong',v+' Шаг',row)
       })
      }catch{fail()}
     },fail)

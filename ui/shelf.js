@@ -109,10 +109,12 @@ export function shelf(norm){
   const rows=s?hits.filter(([,score])=>hits[0][1]!==100||score===100).map(([row])=>row):all.filter(x=>ro<0?x.main:x.k===ro&&!x.main&&!x.action.includes('verb:'))
   const f=fields.find(x=>x[0]===ro)
   const back=!s&&f?'<button class="back64" data-rf="-1">↩　'+esc(ui(f[2]))+'</button>':''
-  const photo=(x,j)=>{
-   const pool=({0:[0,2,3,1],1:[13,12,2,0,3],11:[4,15],12:[5,14],101:[6,15],13:[7,6],14:[8,7],2:[9],15:[11,10],4:[10,11]})[x.k]||[0,3]
-   const n=x.k===1?({12:3,8:0,6:2,13:12,16:3,7:6,14:12,9:1,aspect:0,15:12,move:13,17:2,10:1,11:3})[x.action.split('"')[1].split(':').pop()]??0:pool[j%pool.length]
-   return '<span class="photo67" style="background-position:'+n%4*100/3+'% '+Math.floor(n/4)*100/3+'%"></span>'
+  const atlas=["0", "1", "2", "3", "4", "5", "6", "7", "u12", "u8", "u6", "u13", "u16", "u7", "u14", "u9", "uaspect", "u15", "umove", "u17", "u10", "u11", "110", "111", "112", "119", "115", "116", "117", "118", "113", "114", "125", "126", "120", "121", "122", "123", "124", "127", "128", "140", "141", "142", "143", "144", "145", "146", "147", "148", "19", "10", "11", "12", "13", "14", "15", "16", "17", "18", "400", "401", "402", "403", "404", "405", "406", "407", "408", "409", "410", "411", "412", "413", "414", "415", "416", "417", "418", "419", "420", "421", "422", "423", "424", "425", "426", "427", "428", "429", "430", "431", "432", "433", "434", "435", "436", "437", "438", "439", "440", "450", "451", "452", "453", "500", "590", "591", "501", "502", "503", "504", "505", "506", "507", "508", "509", "510", "511", "512", "513", "514", "515", "516", "517", "518", "519", "520", "521", "522", "523", "524", "525", "526", "527", "528", "529", "530", "531", "532", "533", "534", "535", "536", "537", "538", "539", "540", "541", "542", "543", "544", "545", "20", "21", "22", "23", "26", "27", "24", "25", "40", "41", "42", "43", "600", "601", "602", "603", "604", "605", "606", "607", "608", "609", "44", "45", "701", "702", "46", "703", "704", "48", "705", "706", "49", "707", "708", "52", "47"]
+  const photo=x=>{
+   const [,attr,key]=x.action.match(/data-(t|grow)="([^"]+)"/)||[]
+   const i=atlas.indexOf(attr==='grow'?'u'+key.split(':').pop():key)
+   if(i<0)return glyph(x.idx)
+   return '<span class="photo67" style="background-image:url(ui/atlas'+Math.floor(i/25)+'.webp);background-size:509% 509%;background-position:'+i%5*25+'% '+Math.floor(i%25/5)*25+'%"></span>'
   }
   const picture=x=>art[({0:'cap',1:'book',5:'chat',3:'bot',9:'star',11:'gear',12:'steth',101:'calc',13:'atom',14:'atom',2:'lap',15:'temple',4:'temple'})[x.k]]
   if(!s&&ro<0)rows.sort((a,b)=>Number(b.k===9)-Number(a.k===9))
@@ -122,20 +124,31 @@ export function shelf(norm){
  const key='miraDiscovery64'
  let viewed={}
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
- const watch='[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
+ const watch='[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  function code(b){
+  const k=item(b)
+  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.8.0')+'/'+k:''
+ }
+ function item(b){
+  if(b.matches('[data-song68]'))return 'song'
+  if(b.matches('[data-screen]'))return 'badges'
+  if(b.matches('.mp-lv'))return 'overview'
+  if(b.matches('[data-piece]'))return 'puzzle'
+  if(b.matches('[data-story68]'))return 'stories'
+  if(b.matches('[data-room=league]'))return 'league'
+  if(b.matches('.sub67'))return ''
   const d=b.dataset
-  if(d.bn)return d.bn==='home'?'':d.bn
-  if(d.journey)return ['travel','events'].includes(d.journey)?d.journey:''
+  if(d.bn)return ['me','notes','chat','tools'].includes(d.bn)?d.bn:''
+  if(d.journey)return ['travel'].includes(d.journey)?d.journey:''
   if(d.grow)return d.grow==='report'?'report':''
   if(d.rf!==undefined)return d.rf==='-1'?'':'section'+d.rf
-  if(d.t)return ['30','50','90'].includes(d.t)?'go'+d.t:''
+  if(d.t)return ''
   return b.matches('.nh-cta')?'path':''
  }
  function paint(){
   for(const b of document.querySelectorAll(watch)){
    const id=code(b)
-   b.toggleAttribute('data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled'))
+   b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled'))
   }
  }
  document.addEventListener('click',e=>{

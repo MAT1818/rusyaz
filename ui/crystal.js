@@ -432,14 +432,14 @@ export function crystal(scenes){
   function add(w){if(w&&/^[а-яё́-]+$/iu.test(w)&&!active.has(lbId(w)))known.add(lbId(w))}
   Object.keys(LB.retired||{}).forEach(add)
   g.all.filter(passed).forEach(x=>x.words?.forEach(w=>add(w.ru)))
-  const done=scenes.map(([ids])=>ids.every(id=>passed(lessons.get(id))))
+  const done=scenes.map((_,i)=>passed(lessons.get('scene68-'+i)))
   const days=Object.values(p.days||{}),sum=k=>days.reduce((a,d)=>a+Object.keys(d[k]||{}).length,0)
   const metrics=[['≈ '+known.size,t('واژهٔ تخمینی','Estimated words','Оценка словаря')],[days.length,t('روز فعال','Active days','Дней активности')],[sum('review'),t('مرور واژه','Reviews','Повторения')],[sum('minute'),t('دقیقه فعالیت','Active minutes','Минут занятий')]]
   const cells=scenes.map((s,i)=>{
    const x=i%5,y=Math.floor(i%25/5)
    return '<button data-piece="'+i+'" title="'+esc(label(s))+'" aria-label="'+esc(label(s))+'" aria-pressed="false" class="'+(done[i]?'lit67':'')+'" style="--art:url('+ (i<25?'north':'south')+'.webp);--px:'+25*x+'%;--py:'+25*y+'%"></button>'
   })
-  return '<div class="facts67">'+metrics.map(([v,k])=>'<div><b dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div><section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی درس‌های مرتبط را گذرانده‌ای. روی تصویر بزن و جمله را تمرین کن.','Colour means related lessons passed. Tap to practise.','Цвет — уроки пройдены. Нажмите для практики.')+'</p><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('مبنای تخمین','About estimates','Как считаем')+'</summary>'+t('واژه‌های یکتای درس‌های گذرانده و کارت‌های مسلط، بدون کارت‌های فعال. رنگ‌ها و تعداد واژه‌ها تخمینی‌اند و تسلط گفتاری را ثابت نمی‌کنند. فعالیت از شروع ثبت آمار محاسبه می‌شود.','Unique words from completed lessons and mastered cards, excluding active cards. This estimates exposure, not fluency. Activity since tracking began.','Слова из пройденных уроков и освоенных карточек без активных карточек. Это оценка, а не проверка речи. Активность с начала учёта.')+'</details></section>'
+  return '<div class="facts67">'+metrics.map(([v,k])=>'<div><b dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div><section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی داستان را گذرانده‌ای. روی تصویر بزن و جمله را تمرین کن.','Colour means story passed. Tap to practise.','Цвет — рассказ пройден. Нажмите для практики.')+'</p><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('مبنای تخمین','About estimates','Как считаем')+'</summary>'+t('واژه‌های یکتای درس‌های گذرانده و کارت‌های مسلط، بدون کارت‌های فعال. رنگ‌ها و تعداد واژه‌ها تخمینی‌اند و تسلط گفتاری را ثابت نمی‌کنند. فعالیت از شروع ثبت آمار محاسبه می‌شود.','Unique words from completed lessons and mastered cards, excluding active cards. This estimates exposure, not fluency. Activity since tracking began.','Слова из пройденных уроков и освоенных карточек без активных карточек. Это оценка, а не проверка речи. Активность с начала учёта.')+'</details></section>'
  }
  document.addEventListener('click',e=>{
   const piece=e.target.closest('[data-piece]'),open=e.target.closest('[data-route67]')
@@ -447,17 +447,11 @@ export function crystal(scenes){
   if(!piece)return
   document.querySelectorAll('[data-piece]').forEach(x=>x.setAttribute('aria-pressed',String(x===piece)))
   const s=scenes[+piece.dataset.piece],slot=document.getElementById('focus67')
-  const rows=s[0].map(id=>LPC.state(id)).filter(Boolean)
-  const next=HMG().nx?.lesson
-  slot.innerHTML='<div><b>'+esc(label(s))+'</b><p lang="ru" dir="ltr">'+esc(s[3])+'</p>'+rows.map(r=>{
-   const locked=['locked','planned'].includes(r.status)
-   return '<button data-route67="'+esc(locked?next?.id||'':r.id)+'">'+esc(r.title.ru)+' · '+(locked?t('ادامه تا این درس','Continue toward lesson','К этому уроку'):t('باز کردن','Open','Открыть'))+'</button>'
-  }).join('')+'</div>'
-  slot.scrollIntoView({block:'nearest',behavior:'smooth'})
+  window.route68('scene68-'+piece.dataset.piece)
  })
  window.board67=board
  // Preserve user input, chat and teaching material. Clean decorative labels only.
- const glyph=/[\p{Emoji_Presentation}\u2600-\u263f\u2641-\u26ff\u2700-\u27bf](?:\ufe0f|\u200d[\p{Emoji_Presentation}])*/gu
+ const glyph=/[\p{Extended_Pictographic}\p{Emoji_Presentation}\u2600-\u263f\u2641-\u26ff\u2700-\u27bf](?:\ufe0f|\u200d[\p{Emoji_Presentation}])*/gu
  const clean=el=>{
   if(!el||el.nodeType!==1||el.closest('#square66,#dialogs,textarea,input,[contenteditable],script,style,svg'))return
   const sel='button,summary,h1,h2,h3,h4,label,.lb-done-i,.fc-foot,.pl-pills,.pl-brand,.lb-head,.tile64,.bn-in,.nh-brand,.nh-pa,.nh-stat,.lb-sess,.pl-hero,.lb-row,.lb-empty,.lb-bank2'

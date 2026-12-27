@@ -1,6 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /roster68/{uid} {
+      allow list: if social65() && request.query.limit <= 40;
+      allow create: if request.auth != null && request.auth.uid == 'qxRZgXEy4tT2hNTiCRqxeWXlgmY2'
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/members/$(uid))
+        && request.resource.data.keys().hasOnly(['score']) && request.resource.data.score == 0;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
     match /league66/{period}/players/{uid} {
       allow get: if social65();
       allow list: if social65() && request.query.limit <= 40;

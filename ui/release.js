@@ -3,6 +3,8 @@ export function release(html){
   if(!html.includes(mark))throw Error('Missing 6.3 anchor '+mark.slice(0,55))
   html=html.replace(mark,()=>value)
  }
+ patch('class="hm-nd mq-nd ', 'data-node68="${esc(x.id)}" ${x.id.startsWith("scene68-")?"data-story68":""} class="hm-nd mq-nd ')
+ patch('class="hm-lvb hm-lvs mp-lv" data-hm="${g.placed?\'path\':\'test\'}"', 'class="hm-lvb hm-lvs mp-lv" data-summary68="${esc(openSe.id)}"')
  patch('const r=LPC.register({front:true','M63.expand(lvs,ses,chs,sgs,les);const r=LPC.register({front:true')
  patch("const doneOf=def=>{const p=", "const doneOf=def=>{if(M63.credited(def.id))return true;const p=")
  patch("const open=L.filter(x=>x.status=='open'&&x.sub!=='C'&&x.sub!=='B'),nx=open.find(x=>!x.softMissing.length)||open[0]||null;", "const nx=M63.first(L);if(nx)return {resume:res?.id===nx.id?nx:null,next:nx,lesson:nx,kind:res?.id===nx.id?'resume':'next'};")

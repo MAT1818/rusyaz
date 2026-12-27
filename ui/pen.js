@@ -10,7 +10,7 @@ export function gradePen(ref,raw){
   path.push(p);lengths.push(len+=d)
  }
  if(ref.length<6)return len<10&&path.every(p=>dist(p,ref[0])<6)
- if(len<(ref.length-1)*.86||len>ref.length*1.25||dist(path[0],ref[0])>7||dist(path.at(-1),ref.at(-1))>7)return false
+ if(len<(ref.length-1)*.72||len>ref.length*1.52||dist(path[0],ref[0])>12||dist(path.at(-1),ref.at(-1))>12)return false
  let error=0,j=1,bad=0
  for(let i=0;i<ref.length;i++){
   const s=i*len/(ref.length-1)
@@ -20,9 +20,9 @@ export function gradePen(ref,raw){
   let best=Infinity
   for(let k=Math.max(0,i-8);k<=Math.min(ref.length-1,i+8);k++)
    best=Math.min(best,dist(p,ref[k])+.15*Math.abs(i-k))
-  if(best>10)return false
+  if(best>15)return false
   error+=best
-  if(best>6)bad++
+  if(best>9)bad++
  }
- return error/ref.length<=4.2&&bad/ref.length<=.10
+ return error/ref.length<=7.3&&bad/ref.length<=.22
 }

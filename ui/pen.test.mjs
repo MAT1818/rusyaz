@@ -6,8 +6,8 @@ import {extra} from './units.js'
 const line=Array.from({length:61},(_,x)=>({x,y:32}))
 test('strict tracing respects direction, trajectory and shape regardless of speed',()=>{
  assert.ok(gradePen(line,[line[0],line[4],line[60]]))
- assert.ok(gradePen(line,line.map(p=>({...p,y:p.y+2}))))
- for(const trail of [line.slice(0,49),line.slice().reverse(),[...line,...line.slice().reverse(),...line],line.map((p,i)=>({...p,y:p.y+i%3*8})),line.map(p=>({...p,y:p.y+5})),[line[1]]])assert.equal(gradePen(line,trail),false)
+ assert.ok(gradePen(line,line.map(p=>({...p,y:p.y+5}))))
+ for(const trail of [line.slice(0,36),line.slice().reverse(),[...line,...line.slice().reverse(),...line],line.map((p,i)=>({...p,y:p.y+i%3*8})),line.map(p=>({...p,y:p.y+13})),[line[1]]])assert.equal(gradePen(line,trail),false)
  assert.ok(gradePen(line.slice(0,3),[line[1]]))
  assert.equal(gradePen(line.slice(0,3),[line[10]]),false)
 })

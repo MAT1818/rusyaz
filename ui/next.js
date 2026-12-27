@@ -6,7 +6,7 @@ export function nextUI(){
  function tools(events,music,soon){
   let i=2
   const card=(icon,name,desc)=>'<details style="--x:'+i%3*50+'%;--y:'+Math.floor(i++/3)*50+'%"><summary><b>'+icon+'</b>'+name+'<small>'+soon+'</small></summary><p>'+desc+'</p></details>'
-  return '<section class="v6-tools hub65"><h1>'+M6.label('tools')+'</h1><article><button data-journey="travel">'+M6.label('travel')+'</button><button data-journey="events">'+events+'</button></article><h3>'+t('زندگی روزمره','Everyday life','Каждый день')+'</h3><article>'+
+  return '<section class="v6-tools hub65"><h1>'+M6.label('tools')+'</h1><button class="song68" data-song68><small>МИРА　/　01</small><b>'+t('فیلم و موسیقی','Film & music','Кино и музыка')+'</b><span>Утро в Москве　▷</span></button><article><button data-journey="travel">'+M6.label('travel')+'</button><button data-journey="events">'+events+'</button></article><h3>'+t('زندگی روزمره','Everyday life','Каждый день')+'</h3><article>'+
   card('✧',t('روسیه‌یار','Russia guide','Гид по России'),t('سیم‌کارت، بانک، خوابگاه و مدارک','SIM, bank, housing and documents','Связь, банк, жильё и документы'))+
   card('⌖',t('اطراف من','Nearby','Рядом'),t('دیدنی‌ها و خدمات نزدیک','Local sights and services','Места и услуги поблизости'))+
   card('◷',t('تقویم مهاجر','Key dates','Календарь'),t('یادآوری موعدها و تمدید مدارک','Renewal reminders','Напоминания о продлении документов'))+
@@ -14,7 +14,7 @@ export function nextUI(){
   '</article><h3>'+t('دانشگاه و زبان','Campus & language','Учёба и язык')+'</h3><article>'+
   card('✎',t('دانشجوپلاس','Student perks','Студентам'),t('تخفیف‌ها و خدمات دانشجویی','Student discounts and services','Скидки и услуги'))+
   card('Я',t('روسی در موقعیت','Real-life Russian','Русский в жизни'),t('از داروخانه تا مترو، جمله‌های مخصوص هر مکان','Phrases for each place','Фразы для разных ситуаций'))+
-  card('♫',t('فیلم و موسیقی','Film & music','Кино и музыка'),music+' · '+t('کلیپ‌های کوتاه','Short clips','Короткие видео'))+'</article></section>'
+  '</article></section>'
  }
  window.M65={tools,city}
 }
