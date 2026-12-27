@@ -1,4 +1,4 @@
-import {units,missions} from './units.js'
+import {units,extra,missions} from './units.js'
 export function matches(text,pattern){
  const clean=text.toLowerCase().replace(/[^а-яё0-9-]+/g,' ').trim()
  return !/(^| )не( |$)/.test(clean)&&new RegExp('(?:^| )(?:'+pattern+')(?: |$)','u').test(clean)
@@ -69,7 +69,7 @@ function install(units,missions,matches){
   return '<div class="g62 panel"><h2>'+t('lab')+'</h2><div class="twos">'+PD.cases.map((c,i)=>'<button data-pd="open" data-c="'+c.n+'">'+units[i][0]+'<small>'+units[i][1]+'</small></button>').join('')+'</div><button data-ex="daily">'+M6.label('review')+'</button> '+btn('lab',t('study'))+'</div>'
  }
  function library(){
-  return '<div class="twos">'+btn('move','⇄ '+t('move'))+btn('aspect','НСВ · СВ')+'</div>'+units.map((u,i)=>btn('unit:'+i,'<b>'+u[0]+'</b><small>'+u[1]+(get().best?.['unit'+i]?' · '+get().best['unit'+i]+'/5':'')+'</small>','item')).join('')
+  return '<div class="twos">'+btn('move','⇄ '+t('move'))+btn('aspect','НСВ · СВ')+'</div>'+Shelf64.order.filter(i=>typeof i==='number').map(i=>{const u=units[i];return btn('unit:'+i,'<b>'+u[0]+'</b><small>'+u[1]+(get().best?.['unit'+i]?' · '+get().best['unit'+i]+'/5':'')+'</small>','item')}).join('')
  }
  const signs=['🚶','🚗','✈','🏃','🏊','📦','🤝','🚚','🥾','🛷','🐛','🧗','🐑','⚽']
  function route(i){
@@ -80,10 +80,13 @@ function install(units,missions,matches){
  const person=['я','ты','он / она','мы','вы','они','он','она','они']
  function verb(i){
   const [a,b,obj,en,fa,l,r,ex]=G62.rows[i]
-  return '<p>'+tr(fa,en,a+' · '+b)+'</p>'+route(i)+'<div class="twos" dir="ltr">'+[a,b].map((x,j)=>btn('say:'+j,'<small>'+(obj?['НСВ','СВ'][j]:['→ Сейчас','↔ Обычно / туда и обратно'][j])+'</small><b>'+x+' ▷</b>'+ex[j],'ex')).join('')+'</div><details><summary>Спряжение</summary><table dir="ltr">'+l.map((x,j)=>i>=230&&i<235&&[0,1,3,4].includes(j)?'':(j===6?'<tr><th colspan="3">Прошедшее время</th></tr>':'')+'<tr><th>'+person[j]+'</th><td>'+x+'</td><td>'+r[j]+'</td></tr>').join('')+'</table></details>'+btn('quiz',t('study')+' · 5','primary')+addWords([a,b])
+  return '<p>'+tr(fa,en,a+' · '+b)+'</p>'+route(i)+'<div class="twos" dir="ltr">'+[a,b].map((x,j)=>btn('say:'+j,'<small>'+(obj?['НСВ','СВ'][j]:['→ Сейчас','↔ Обычно / туда и обратно'][j])+'</small><b>'+x+' ▷</b>'+ex[j],'ex')).join('')+'</div><details open><summary>Спряжение</summary><table dir="ltr"><thead><tr><th></th><th>'+a+'</th><th>'+b+'</th></tr></thead>'+l.map((x,j)=>i>=230&&i<235&&[0,1,3,4].includes(j)?'':(j===6?'<tr><th colspan="3">Прошедшее время</th></tr>':'')+'<tr><th>'+person[j]+'</th><td>'+x+'</td><td>'+r[j]+'</td></tr>').join('')+'</table></details>'+btn('quiz',t('study')+' · 5','primary')+addWords([a,b])
  }
  function pairs(motion){
-  return (motion?'<p>'+tr('هر دو فعل از نوع НСВ هستند. سمت چپ یک حرکت در یک جهت است. سمت راست برای عادت، رفت‌وبرگشت، حرکت چندجهته یا توانایی به کار می‌رود.','Both verbs are imperfective. Left: one direction. Right: habit, round trip, multiple directions or ability.','Оба глагола несовершенного вида. Слева — одно направление, справа — привычка, путь туда и обратно, разные направления или умение.')+'</p>':'<input id="find62" type="search" placeholder="читать / прочитать" aria-label="НСВ / СВ">')+'<div class="rows">'+G62.rows.map(([a,b],i)=>motion===(i>=300)?btn('verb:'+i,'<span>'+a+'</span><small>'+(get().best?.['verb'+i]===5?'✓':motion?'⇄':'→')+'</small><span>'+b+'</span>','pair verbs'):'').join('')+'</div>'
+  return (motion?'<p>'+tr('هر دو فعل از نوع НСВ هستند. سمت چپ یک حرکت در یک جهت است. سمت راست برای عادت، رفت‌وبرگشت، حرکت چندجهته یا توانایی به کار می‌رود.','Both verbs are imperfective. Left: one direction. Right: habit, round trip, multiple directions or ability.','Оба глагола несовершенного вида. Слева — одно направление, справа — привычка, путь туда и обратно, разные направления или умение.')+'</p>':'<input id="find62" type="search" placeholder="читать / прочитать" aria-label="НСВ / СВ">')+'<div class="rows '+(motion?'motion64':'')+'">'+G62.rows.map(([a,b,,en,fa],i)=>{
+    if(motion!==(i>=300))return ''
+    return btn('verb:'+i,(motion?route(i):'')+'<span>'+a+'</span><small>'+(get().best?.['verb'+i]===5?'✓':motion?'⇄':'→')+'</small><span>'+b+'</span>'+(motion?'<small dir="auto">'+tr(fa,en,'Спряжение')+'　↗</small>':''),'pair verbs')
+   }).join('')+'</div>'
  }
  function addWords(arr){
   return '<div class="savewords">'+arr.map((x,i)=>btn('save:'+i,(lbHas(x)?'✓':'＋')+' '+x)).join('')+'</div>'
@@ -114,7 +117,11 @@ function install(units,missions,matches){
   if(view==='move'||view==='aspect')return pairs(view==='move')
   if(view==='verb')return verb(index)
   if(view==='quiz')return task()
-  return '<div class="panel"><h2>'+u[0]+'</h2><b>'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p><p dir="ltr">'+u[5].split('|')[0].replace('___','<mark>'+u[5].split('|')[1]+'</mark>')+'.</p></div>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
+  const examples=u.slice(5,8).map(x=>{
+   const [line,word]=x.split('|')
+   return '<div dir="ltr">'+line.replace('___','<mark>'+word+'</mark>')+'</div>'
+  }).join('')
+  return '<article class="panel lesson64">'+(window.miraRU?'':'<small>'+Shelf64.ui(Shelf64.topic[index])+'</small>')+'<h2 dir="ltr">'+u[0]+'</h2><b dir="ltr">'+u[1]+'</b><p>'+tr(u[2],u[3],u[4])+'</p><section>'+examples+'</section></article>'+btn('quiz',t('study')+' · 5','primary')+(index<6?btn('case',u[0]+' ↗'):'')
  }
  function drawBox(reset=true){
   if(!box?.open)return
@@ -136,7 +143,7 @@ function install(units,missions,matches){
  }
  function up(){
   const target={unit:'lab',verb:index>=300?'move':'aspect',move:'lab',aspect:'lab',quiz:topic,quests:'report'}[view]
-  if(target)show(target);else box.close()
+  if(target==='lab'&&document.querySelector('#rf-box'))box.close();else if(target)show(target);else box.close()
  }
  document.addEventListener('mira-ui',()=>{drawBox(false);for(const n of document.querySelectorAll('.g62.shortcuts,.g62.summary'))n.outerHTML=n.classList.contains('summary')?summary():nav()})
  document.addEventListener('click',e=>{
@@ -173,11 +180,11 @@ function install(units,missions,matches){
   record('quests',job.n);M63.win(1,1,tr('مأموریت','Mission','Задание'));job=null;window.MIRA_EYES?.react?.('correct')
   return m[10]+' ★ '+tr('هر دو بخش مأموریت رو انجام دادی!','Both goals completed!','Оба задания выполнены!')
  }
- window.G62={celebrate,nav,summary,cases,record,route,show,begin,respond,stop:()=>{job=null},up,get,day,goal,suggestion,core}
+ window.G62={units,celebrate,nav,summary,cases,record,route,show,begin,respond,stop:()=>{job=null},up,get,day,goal,suggestion,core}
 }
 export function grow(html){
  const patch=(mark,value)=>{if(!html.includes(mark))throw Error('Missing 6.2 anchor '+mark.slice(0,50));html=html.replace(mark,()=>value)}
- patch('<script id="app-changelog">','<link rel="stylesheet" href="ui/growth.css"><script>('+install+')('+JSON.stringify(units)+','+JSON.stringify(missions)+','+matches+')</script><script id="app-changelog">')
+ patch('<script id="app-changelog">','<link rel="stylesheet" href="ui/growth.css"><script>('+install+')('+JSON.stringify([...units,...extra])+','+JSON.stringify(missions)+','+matches+')</script><script id="app-changelog">')
  patch('if(v&&v.v==\'h\')return hubCard()+h;', "if(v&&v.v=='h')return h;")
  patch("function hub(){award();return seg()+(SEG=='r'?report():SEG=='b'?badges():overview())}",'function hub(){award();return G62.cases()}')
  patch(" if(D.cur&&D.cur.id==def.id)D.cur=null;save();emit('change',def.id)", " if(v!==false)G62.record('lessons',def.id);if(D.cur&&D.cur.id==def.id)D.cur=null;save();emit('change',def.id)")

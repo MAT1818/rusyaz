@@ -57,7 +57,7 @@ let verified='',resetEmail='',attempt=0
 let member,registered=false
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
 let loading=false,online=false,busy=false,ready=false,failed=false
-const keys=new Set(('miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
+const keys=new Set(('miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
 const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
 const dirty=()=>[...keys].filter(k=>{const r=read(k);return r.value!==r.base})
@@ -375,7 +375,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.3.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.4.0',d:'2026-12-27',tabs:[],items:[
+ ['✦',['Explore the new dock and Library','منوی تازه و جست‌وجوی چندزبانهٔ جزوه‌ها','Nouvelle barre et bibliothèque','التنقل والمكتبة','Thanh điều hướng và thư viện','导航和资料库','Navegação e biblioteca','Navegación y biblioteca','Yeni menü ve kitaplık']],
+ ['✎',['Stroke-by-stroke writing, stories and speech on the map','تمرین دقیق دست‌خط، داستان و گفتار روی نقشه','Écriture, histoires et oral','الكتابة والقصص والمحادثة','Viết, truyện và nói','书写、故事和口语','Escrita, histórias e fala','Escritura, relatos y conversación','Yazı, hikâyeler ve konuşma']]
+]}
+const release630={v:'6.3.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Two A0 chapters with handwriting','دو فصل سطح صفر با دست‌نویسی','Deux chapitres A0','فصلان للمستوى A0','Hai chương A0','两个 A0 章节','Dois capítulos A0','Dos capítulos A0','İki A0 bölümü']],
  ['◎',['Stories, speaking and text alternatives','داستان، گفتار و تمرین متنی جایگزین','Histoires et oral','قصص ومحادثة','Truyện và hội thoại','故事与口语','Histórias e fala','Cuentos y habla','Öyküler ve konuşma']]
 ]}
@@ -423,7 +427,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.3.0-r1')
+    cache=await caches.open('rusyaz-6.4.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -448,10 +452,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.3.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.4.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.3.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.4.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

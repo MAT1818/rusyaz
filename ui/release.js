@@ -15,7 +15,7 @@ export function release(html){
  patch("if(a==='chap'){window.__mqOpen=b.dataset.id;", "if(a==='chap'){if(!M63.canView(b.dataset.id)){document.querySelector('[data-catalog][aria-expanded=true]')?.click();homeView('map');return}window.__mqOpen=b.dataset.id;")
  patch("try{LPC.setDone(s.lid)}","try{LPC.setDone(s.lid);M63.lessonWin(s.lid)}")
  patch("const{know,soso,forgot}=LBX;","const{know,soso,forgot}=LBX;M63.win(new Set(LBX.q).size,new Set(LBX.q).size,M63.t('کارت مرورشده','Cards reviewed','Карточки повторены'),0);")
- patch("STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);","STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);if(STY.score>=2){G62.record('stories',n,STY.score);M63.win(STY.score,3,M63.t('داستان','Story','Рассказ'))}")
+ patch("STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);","STYP.done[n]=Math.max(STYP.done[n]||0,STY.score);if(STY.score>=2){const bid='book64-'+n;if(LPC.lesson(bid))LPC.setDone(bid,true);G62.record('stories',n,STY.score);M63.win(STY.score,3,M63.t('داستان','Story','Рассказ'))}")
  patch("styResult():styList()", "styResult():M63.storyList()+styList()")
  patch('if(q.say)h+=`<button type="button" class="fl-say"', 'if(q.say&&!fb)h+=`<button class="skip63" type="button" data-fl="visual63">${M63.t("امکان شنیدن ندارم · تمرین متنی","Can’t listen · Text exercise","Не могу слушать · Другой вопрос")}</button>`;if(q.say)h+=`<button type="button" class="fl-say"')
  patch("if(a=='say'){speak(b.dataset.t);return}",`if(a==='visual63'){
@@ -28,11 +28,28 @@ export function release(html){
    q.ty='choose';q.say='';persist();redraw();return
   }
   if(a=='say'){speak(b.dataset.t);return}`)
- patch("d.fams.length==1?FD[d.fams[0]]:d,items=[];d.fams.forEach", "k===1?{...d,ru:'Другие темы грамматики',nm:['Other grammar','گرامرهای دیگر','Autres notions','قواعد أخرى','Ngữ pháp khác','其他语法','Outros tópicos','Otra gramática','Diğer dil bilgisi']}:d.fams.length==1?FD[d.fams[0]]:d,items=[];(k===1?[6]:d.fams).forEach")
- patch("+items(f.items,f.m,NS('Topics','موضوعات'))", "+(f.k===1?G62.nav():'')+items(f.items,f.m,NS('Topics','موضوعات'))")
- patch("fs.filter(f=>RG==='all'||f.g==RG)","fs.filter(f=>f.k!==1&&(RG==='all'||f.g==RG))")
+ patch("window.prStop=()=>", "window.speechBank64=()=>PL.map((_,i)=>lvItems(i+1).items);window.prStop=()=>")
+ patch("bar.innerHTML=barHtml();", "const oldDock=bar.querySelector('.on')?.getBoundingClientRect();bar.innerHTML=barHtml();Shelf64.glide(oldDock,bar);")
+ html=html.replace(/if\(ok&&n<20\)h\+=`[^`]+`;/,'')
+ patch("function styGo(v){","function styGo(v){if(v==='list'){styStop();homeView('map');return}")
+ html=html.replaceAll("${styEsc(styS('backList'))}",'${M6.label("path")}')
+ patch('${(k2=>k2?', '${["S","V"].includes(x.sub)?Shelf64.badge(x.sub):(k2=>k2?')
+ html=html.replace(/if\(q\)q.oninput=e=>\{RF=e.target.value;.*?homeInit\(\)\}/,"if(q)q.oninput=e=>{RF=e.target.value;RO=-1;document.getElementById('rf-box').innerHTML=rfList()}")
+ const begin=html.indexOf('function rfList(){'),end=html.indexOf('function refPage()',begin)
+ if(begin<0||end<0)throw Error('Missing shelf')
+ html=html.slice(0,begin)+`function rfList(){
+  return Shelf64.list(RO,RF,(k,c)=>{
+   const old=lang
+   try{lang=c;return famSpecs(k,U[c])}finally{lang=old}
+  })
+ }
+ document.addEventListener('mira-ui',()=>{const el=document.getElementById('rf-box');if(el)el.innerHTML=rfList()})
+ `+html.slice(end)
+ patch('<label class="nb-q"><span>🔍</span>', '<label class="nb-q"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></span>')
+ html=html.replace(/<select id="nb-f".*?<\/select>/,'').replace('id="hm-q" type="search"','id="hm-q" dir="auto" type="search"')
  patch("const secure=ru=>{try{const w=Object.values(LB.w||{}).find(z=>strip(z.ru||'')===ru||z.id===ru);if(!w)return ORD.some(k=>", "const secure=ru=>{try{const key=lbId(ru),w=LB.w[key];if(!w&&LB.retired?.[key])return true;if(!w)return ORD.some(k=>")
  patch("((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season]))&&(P[k].words||[]).some(x=>x.ru===ru)", "((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season])||PLP.v3?.granted?.some(e=>e.id===k))&&(P[k].words||[]).some(x=>lbId(x.ru)===key)")
  patch("try{SFX.play('finish');if(s.sum.unlocked)setTimeout(()=>{try{SFX.play('unlock')}catch(e){}},1500)}catch(e){}", "")
+ patch("function verbsPage(){const I=IX[lang],L=k=>VT[k][I],r=vrows();", `function verbsPage(){const I=IX[lang],rus={tit:'Спряжение глаголов',intro:'88 глаголов. Нажмите на русское слово, чтобы услышать его.',ph:'Найти глагол или форму…',inf:'Инфинитив',tr:'Значение',pres:'Настоящее',past:'Прошедшее',f_all:'Все',f1:'I спряжение',f2:'II спряжение',fp:'Совершенный вид',cnt:'глаголов',none:'Ничего не найдено'},L=k=>window.miraRU&&rus[k]||VT[k][I],r=vrows();`)
  return html
 }

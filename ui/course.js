@@ -45,11 +45,11 @@ export function course(){
  window.journey={next,page,plan}
  document.addEventListener('click',e=>{
   const job=e.target.closest('[data-journey]')?.dataset.journey
-  if(job==='travel'){
+  if(job==='travel'||job==='events'){
    const button=e.target.closest('button')
    if(button.disabled)return
    button.disabled=true
-   import(new URL('explore/guide.js',document.baseURI).href).then(m=>m.openGuide(lang,parent.lessonStore)).catch(()=>{
+   import(new URL('explore/guide.js',document.baseURI).href).then(m=>m.openGuide(lang,parent.lessonStore,job==='events')).catch(()=>{
     const title=button.querySelector('strong')
     title.textContent='↻ '+M6.label('travel')
    }).finally(()=>{button.disabled=false})

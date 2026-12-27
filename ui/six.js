@@ -1,3 +1,5 @@
+import {gradePen} from './pen.js'
+import {shelf,normalizeSearch} from './shelf.js'
 import {primer,material} from './primer.js'
 // The teaching language stays independent of the interface.
 export function nearB1(g){
@@ -8,16 +10,16 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+')</script><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+')</script><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
- html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=IC.mall;const NAVI=[['home','home'],['notes','notes'],['tools','tools'],['chat','chat'],['me','me']];")
+ html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")
  replace('const a=activeKey(),n=lbDue();',"const key=activeKey(),a=key==='path'?'home':key==='lb'?'notes':key,n=lbDue();")
  replace('const GO={admin:',"const GO={tools:()=>homeView('tools'),admin:")
  replace('if(MEM[k]&&k!==\'set\')','if(MEM[k]&&!NAVI.some(([id])=>id===k)&&k!=="set")')
  replace('delete MEM[k];GO[k]();',"delete MEM[k];if(k==='notes')window.RFX?.root();GO[k]();")
  replace('const navTitle=k=>','const navTitle=k=>M6.label(k)||oldTitle(k);const oldTitle=k=>')
- replace('<div class="nb-bar">','${M6.library()}<div class="nb-bar">')
+
  replace('${lv}\n   <button type="button" class="nh-cta"', '${M6.shortcut()}\n   <button type="button" class="nh-cta"')
  replace('class="mq-fc${op?', 'style="--hue:${[182,213,268,345,29,152][(no-1)%6]}" class="mq-fc${op?')
  replace('inner=`<i class="mq-fn">','inner=`<i aria-hidden="true" class="v6-art mq-${["b0","n0","m1","n1","m2","n2","m3","n3","n4","n5"][(no-1)%10]}"></i><i class="mq-fn">')
@@ -55,7 +57,7 @@ function install(near){
  travel:'Explore Russia|روسیه‌گردی|Explorer la Russie|اكتشف روسيا|Khám phá Nga|探索俄罗斯|Explorar a Rússia|Explorar Rusia|Rusya’yı keşfet',
  mall:'Moscow|مسکو|Moscou|موسكو|Moskva|莫斯科|Moscou|Moscú|Moskova',
  play:'3D city · Practise real situations|شهر سه‌بعدی و تمرین موقعیت‌های روزمره|Ville 3D · Vie quotidienne|مدينة ثلاثية الأبعاد|Thành phố 3D|三维城市|Cidade 3D|Ciudad 3D|3B şehir',
- places:'500 places · Maps and events|۵۰۰ مقصد، نقشه و رویدادها|500 lieux et événements|٥٠٠ وجهة وفعاليات|500 địa điểm|500 个地点|500 destinos|500 destinos|500 yer',
+ places:'500 places · Maps and tickets|۵۰۰ مقصد، نقشه و بلیت|500 lieux et billets|٥٠٠ وجهة وتذاكر|500 địa điểm|500 个地点|500 destinos|500 destinos|500 yer',
  admin:'Admin|مدیریت',goals:'Your study focus|هدف و رشتهٔ تحصیلی|Objectif|هدف الدراسة|Mục tiêu|学习目标|Objetivo|Objetivo|Hedef',
  general:'General Russian|روسی عمومی|Russe général|الروسية العامة|Tiếng Nga cơ bản|通用俄语|Russo geral|Ruso general|Genel Rusça',
  engineering:'Engineering|مهندسی|Ingénierie|الهندسة|Kỹ thuật|工程|Engenharia|Ingeniería|Mühendislik',
@@ -73,14 +75,13 @@ function install(near){
  const pref=()=>{try{return JSON.parse(parent.lessonStore.getItem('miraFocus6')||'{}')||{}}catch{return {}}}
  const label=k=>strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+({map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',arrow:'M5 19 19 5M6 5h13v13'})[k]+'"/></svg>'
- const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'</button>'
+ const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'<svg class="trail64" viewBox="0 0 56 32" width="56" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 24C7 8 21 9 23 19S40 31 48 7" stroke-width="2.4" stroke-dasharray="3 4"/><circle cx="5" cy="24" r="3" fill="currentColor"/><circle cx="48" cy="7" r="5" stroke-width="2"/></svg></button>'
  const dest={engineering:3,med:4,arts:10,city:2,general:1}
- function library(){
-  const k=pref().field
-  return M63.shortcuts()+'<div class="v6-links"><button data-bn="lb">'+icon('book')+label('lb')+'</button><button data-rf="'+(dest[k]||1)+'">'+icon('star')+label(Object.hasOwn(dest,k)?k:'general')+'</button></div>'
- }
  function tools(){
-  return '<section class="v6-tools"><h1>'+label('tools')+'</h1><div>'+['travel','mall'].map((k,i)=>'<button '+(i?'data-mall="open"':'data-journey="travel"')+'><i>'+(i?'Москва':'Россия')+'</i><strong>'+label(k)+'</strong><span>'+label(i?'play':'places')+'</span>'+icon('arrow')+'</button>').join('')+'</div></section>'
+  const events=Shelf64.ui('Events & sport|رویدادها و مسابقات|Sorties et sports|فعاليات ورياضة|Sự kiện và thể thao|活动与体育|Eventos e esportes|Eventos y deportes|Etkinlik ve spor|События и спорт')
+  const music=Shelf64.ui('Russian songs|آهنگ‌های روسی|Chansons russes|أغانٍ روسية|Bài hát Nga|俄语歌曲|Canções russas|Canciones rusas|Rusça şarkılar|Русские песни')
+  const soon=Shelf64.ui('Coming soon|به‌زودی|Bientôt|قريباً|Sắp ra mắt|即将推出|Em breve|Próximamente|Yakında|Скоро')
+  return '<section class="v6-tools"><h1>'+label('tools')+'</h1><div><button data-journey="travel"><i>Россия</i><strong>'+label('travel')+'</strong><span>'+label('places')+'</span>'+icon('arrow')+'</button><button data-journey="events"><i>Афиша</i><strong>'+events+'</strong><span>Хоккей　·　Футбол　·　Выставки</span>'+icon('arrow')+'</button><button class="music64" disabled><i>♫　'+soon+'</i><strong>'+music+'</strong><b aria-hidden="true">'+Array.from({length:54},(_,i)=>'<u style="height:'+Math.round(9+52*Math.sin(i*3.8)**2*Math.cos(i/6)**2)+'px"></u>').join('')+'</b></button></div></section>'
  }
  function settings(){
   const p=pref()
@@ -203,7 +204,7 @@ function install(near){
    last=here()
   }finally{going=false}
  })
- window.M6={label,tools,shortcut,library,settings,map,update,sync:()=>{if(tab===130||tab===100)draw();else update()}}
+ window.M6={label,tools,shortcut,settings,map,update,sync:()=>{if(tab===130||tab===100)draw();else update()}}
  window.addEventListener('load',()=>{
   update()
   const watch=new MutationObserver(changes=>{

@@ -1,6 +1,6 @@
 import * as data from './foundations.js'
 export const material=JSON.stringify(data)
-export function primer({groups,basics,readings,samples,meanings,script}){
+export function primer({groups,basics,readings,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:lang==='fa'?fa:en
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -36,10 +36,22 @@ export function primer({groups,basics,readings,samples,meanings,script}){
   }
   media.forEach(([prefix,line],i)=>insert(prefix,'voice63-'+i,'V','Диалог · '+line,'Speak or practise visually|گفتار یا تمرین دیداری'))
   readings.forEach(([prefix,title,fa,en],i)=>insert(prefix,'read63-'+i,'S',title,en+'|'+fa))
+  // Put the existing graded readings inside their chapters, preserving stable IDs.
+  STYD.forEach((book,n)=>{
+   const stage=sgs[2+Math.floor(n*12/STYD.length)].id
+   const candidates=les.filter(z=>z.stage===stage&&['W','T'].includes(z.sub))
+   const before=candidates[Math.floor(candidates.length*(n%2?.78:.4))]
+   const id='book64-'+book.id
+   const at=before?les.indexOf(before):les.findIndex(z=>z.stage===stage)
+   les.splice(at,0,{id,stage,sub:'S',min:6,ru:book.t[0],t:book.t.slice(1).join('|'),open:()=>{
+    STY.n=book.id;navGo(60);styGo('words')
+   }})
+  })
   les.unshift(...front)
   for(const z of les)if(!['B','C'].includes(z.sub))ids.push(z.id)
  }
  function credited(id){
+  if(id.startsWith('book64-'))return (STYP.done[+id.split('-')[1]]||0)>=2
   if(!id.startsWith('base63-'))return false
   return !!PLP.last&&PLP.done&&(/^[ABC][12]$/.test(PLP.last.cefr||'')||PLP.last.lvl>0)
  }
@@ -125,8 +137,8 @@ export function primer({groups,basics,readings,samples,meanings,script}){
  function trace(d,ch){
   const target=d.querySelector('.ink63'),pen=d.querySelector('.tip63'),sample=d.querySelector('.sample63')
   const start=d.querySelector('[data-step63=draw]'),go=d.querySelector('[data-step63=example]')
-  const template=d.querySelector('.line63'),length=template.getTotalLength(),pts=Array.from({length:100},(_,i)=>template.getPointAtLength(i*length/100))
-  let writing=false,down=false,hit=new Set(),total=0,good=0,stamp,strokes=[]
+  const template=d.querySelector('.line63'),length=template.getTotalLength()
+  let writing=false,stamp
   const note=d.querySelector('.hint63')
   function animate(ts){
    if(!d.open||!target.isConnected||writing)return
@@ -138,29 +150,46 @@ export function primer({groups,basics,readings,samples,meanings,script}){
    else {start.disabled=false;pen.style.opacity=0;note.textContent=t('حالا نوبت توست','Your turn','Теперь вы')}
   }
   requestAnimationFrame(animate)
-  start.onclick=()=>{
-   writing=true;sample.style.opacity=0;pen.style.opacity=0;hit.clear();total=good=0;target.removeAttribute("d");strokes=[]
-   go.disabled=true;start.textContent=t('از نو','Clear','Очистить')
-   note.textContent=t('روی خط راهنما بنویس','Trace the guide','Обведите по образцу')
-  }
   const pad=d.querySelector('.pad63')
+  const refs=script[ch].split(/(?=M)/).map(s=>{
+   const part=template.cloneNode();part.setAttribute('d',s)
+   const len=part.getTotalLength(),n=Math.ceil(len)
+   return Array.from({length:n+1},(_,i)=>part.getPointAtLength(i*len/n))
+  })
+  let idx=0,id=null,raw=[],ink='',done=''
+  const mark=()=>{
+   const p=refs[idx][0]
+   pen.setAttribute('cx',p.x);pen.setAttribute('cy',p.y);pen.style.opacity=1
+   note.textContent=t('از نقطهٔ طلایی شروع کن','Start at the gold dot','Начните с золотой точки')+' · '+(idx+1)+' / '+refs.length
+  }
+  start.onclick=()=>{
+   writing=true;sample.style.opacity=0;idx=0;id=null;done='';target.removeAttribute('d')
+   go.disabled=true;start.textContent=t('از نو','Clear','Очистить');mark()
+  }
   function point(e){
    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse())
-   if(!Number.isFinite(p.x+p.y))return
-   let near=false
-   pts.forEach((v,j)=>{if(Math.hypot(p.x-v.x,p.y-v.y)<9){hit.add(j);near=true}})
-   total++;if(near)good++
-   strokes.push((down===1?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1));down=2
-   target.setAttribute('d',strokes.join(' '))
+   if(!Number.isFinite(p.x+p.y)||raw.length>4096)return
+   ink+=(raw.length?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)
+   raw.push(p);target.setAttribute('d',done+ink)
   }
-  pad.onpointerdown=e=>{if(!writing||down)return;pad.setPointerCapture(e.pointerId);down=1;point(e)}
-  pad.onpointermove=e=>{if(down&&pad.hasPointerCapture(e.pointerId))point(e)}
-  pad.onpointerup=pad.onpointercancel=()=>{
-   if(!down)return
-   down=false
-   const ok=hit.size>=74&&good/total>.62
-   go.disabled=!ok
-   note.textContent=ok?'✓ '+t('خوب نوشتی','Good tracing','Хорошо!'):hit.size+'% · '+t('خط راهنما رو کامل کن','Finish the outline','Продолжите по контуру')
+  pad.onpointerdown=e=>{
+   if(!writing||id!==null||idx>=refs.length)return
+   pad.setPointerCapture(e.pointerId);id=e.pointerId;raw=[];ink='';point(e)
+  }
+  pad.onpointermove=e=>{if(id===e.pointerId)point(e)}
+  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+   if(id!==e.pointerId)return
+   id=null
+   if(e.type==='pointerup')point(e)
+   if(e.type!=='pointerup'||!gradePen(refs[idx],raw)){
+    target.setAttribute('d',done)
+    note.textContent=t('همین حرکت را در جهت نمونه تکرار کن','Repeat this stroke in the direction shown','Повторите штрих по направлению образца')
+    return
+   }
+   done+=ink+(raw.length===1?'l.1 .1':'')
+   target.setAttribute('d',done)
+   if(++idx<refs.length){mark();return}
+   pen.style.opacity=0;go.disabled=false;note.textContent='✓ '+t('خوب نوشتی','Good tracing','Хорошо!')
   }
  }
  function open(id,preview=false){
@@ -169,6 +198,8 @@ export function primer({groups,basics,readings,samples,meanings,script}){
   d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
   const lesson=kind==='base63'&&n>=groups.length?basics[n-groups.length]:null
   const story=kind==='read63'?readings[n]:null,voice=kind==='voice63'?media[n][1]:''
+  const bank=voice?speechBank64():[]
+  const lines=voice?[voice,...bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat().map(x=>x.ru)]:[]
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
   const next=()=>t('ادامه','Continue','Дальше')
   let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
@@ -192,10 +223,12 @@ export function primer({groups,basics,readings,samples,meanings,script}){
     qs=story.slice(5);line=story[4]
     page('<h3>'+story[lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
-    line=voice
-    const parts=voice.replace(/[.?!]/g,'').split(' ')
-    qs=[0,parts.length-1].map((k,j)=>parts.map((w,i)=>i===k?'…':w).join(' ')+'|'+parts[k]+'|'+parts[j?0:parts.length-1])
-    page('<h2 dir="ltr">'+voice+'</h2><p>'+t('جمله رو بگو، ضبطت رو گوش کن و با نمونه مقایسه کن. صدا روی دستگاه می‌مونه.','Say it and compare with the sample. Audio stays on this device.','Повторите и сравните с образцом. Запись остаётся на устройстве.')+'</p><div class="two63">'+action('listen','▷ '+t('نمونه','Sample','Образец'))+action('record','● '+t('ضبط','Record','Записать'))+'</div><audio controls hidden></audio>'+action('practice',next(),'gold63')+action('alt',t('نمی‌تونم حرف بزنم یا گوش کنم · تمرین متنی','Can’t speak or listen? Switch to text','Не могу говорить или слушать · Текст')))
+    line=lines[pos]
+    const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
+    const single=parts.length<2||parts[0]===parts.at(-1)
+    qs=single?[...new Set([0,parts[0].length-1])].map(k=>parts[0].slice(0,k)+'…'+parts[0].slice(k+1)+'|'+parts[0][k]+'|'+(parts[0][k]==='а'?'о':'а')):[0,parts.length-1].map((k,j)=>parts.map((w,i)=>i===k?'…':w).join(' ')+'|'+parts[k]+'|'+parts[j?0:parts.length-1])
+    page('<select class="speaking64" dir="ltr" aria-label="Практика">'+lines.map((l,i)=>'<option value="'+i+'" '+(pos===i?'selected':'')+'>'+(i+1)+' · '+esc(l)+'</option>').join('')+'</select><h2 dir="ltr">'+esc(line)+'</h2><p>'+t('جمله رو بگو، ضبطت رو گوش کن و با نمونه مقایسه کن. صدا روی دستگاه می‌مونه.','Say it and compare with the sample. Audio stays on this device.','Повторите и сравните с образцом. Запись остаётся на устройстве.')+'</p><div class="two63">'+action('listen','▷ '+t('نمونه','Sample','Образец'))+action('record','● '+t('ضبط','Record','Записать'))+'</div><audio controls hidden></audio>'+action('practice',next(),'gold63')+action('alt',t('نمی‌تونم حرف بزنم یا گوش کنم · تمرین متنی','Can’t speak or listen? Switch to text','Не могу говорить или слушать · Текст')))
+    d.querySelector('.speaking64').onchange=e=>{stop();pos=+e.target.value;intro()}
     d.querySelector('[data-step63=practice]').hidden=true
    }else if(lesson){
     qs=lesson.slice(6);line=lesson[5]

@@ -11,7 +11,7 @@ const dist=(a,b)=>{const r=Math.PI/180;return 12742*Math.asin(Math.min(1,Math.sq
 const major={'Москва':'Moscow|موسكو|Moscou|Moscú|Moskova|Moscou|Moskva|莫斯科','Санкт-Петербург':'Saint Petersburg|سانت بطرسبرغ|Saint-Pétersbourg|San Petersburgo|Sankt Petersburg|São Petersburgo|Saint Petersburg|圣彼得堡','Казань':'Kazan|قازان|Kazan|Kazán|Kazan|Kazan|Kazan|喀山','Сочи':'Sochi|سوتشي|Sotchi|Sochi|Soçi|Sochi|Sochi|索契','Кубинка':'Kubinka|كوبينكا|Koubinka|Kubinka|Kubinka|Kubinka|Kubinka|库宾卡'}
 const external=(href,title,cl='link')=>`<a class="${cl}" target="_blank" rel="noopener noreferrer" href="${esc(href)}">${title}${icon('external',16)}</a>`
 let active
-export async function openGuide(language,store){
+export async function openGuide(language,store,live=false){
  if(active?.isConnected)return
  const l=languages.includes(language)?language:'en',ix=languages.indexOf(l),rtl=['fa','ar'].includes(l)
  const w=words(l),[types,tips]=labels(l)
@@ -19,10 +19,10 @@ export async function openGuide(language,store){
  host.setAttribute('translate','no')
  host.id='mira-travel';active=host
  const root=host.attachShadow({mode:'open'})
- root.innerHTML=`<link rel="stylesheet" href="${new URL('guide.css',import.meta.url)}"><dialog aria-label="${w.title}" lang="${l}" dir="${rtl?'rtl':'ltr'}" style="visibility:hidden"><div class="scroll"><header><button class="round exit" data-do="exit" aria-label="${w.back}">${icon('back',21)}</button><strong>${w.title}</strong><button class="random" data-do="random" aria-label="${w.random}" title="${w.random}">${icon('shuffle',19)}</button></header><main><div class="loading">${w.title} …</div></main></div></dialog>`
+ root.innerHTML=`<link rel="stylesheet" href="${new URL('guide.css',import.meta.url)}"><dialog aria-label="${live?w.live:w.title}" lang="${l}" dir="${rtl?'rtl':'ltr'}" style="visibility:hidden"><div class="scroll"><header><button class="round exit" data-do="exit" aria-label="${w.back}">${icon('back',21)}</button><strong>${live?w.live:w.title}</strong><button class="random" data-do="random" aria-label="${w.random}" title="${w.random}">${icon('shuffle',19)}</button></header><main><div class="loading">${live?w.live:w.title} …</div></main></div></dialog>`
  const $=sel=>root.querySelector(sel),$$=sel=>[...root.querySelectorAll(sel)]
  const modal=$('dialog'),sc=$('.scroll'),main=$('main')
- let saved={},tab='discover',query='',town='',type='',fee='',order='',max=16,deck=[],place=null,scroll=0,photos=new Map(),history=[],rows=[],filtered=[],dict=new Map()
+ let saved={},tab=live?'live':'discover',query='',town='',type='',fee='',order='',max=16,deck=[],place=null,scroll=0,photos=new Map(),history=[],rows=[],filtered=[],dict=new Map()
  try{saved=JSON.parse(store.getItem('miraExploreV1')||'{}')||{}}catch{}
  const lock=document.documentElement.style.overflow
  const previous=document.activeElement
@@ -95,8 +95,8 @@ export async function openGuide(language,store){
  }
  function browse(){
   place=null;history=[]
-  const tabs=['discover','live','saved']
-  main.innerHTML=`<nav>${tabs.map((k,j)=>`<button data-do="${k}" aria-pressed="${k===tab}">${icon(['compass','ticket','heart'][j],17)}${w[k]}</button>`).join('')}</nav>${tab==='live'?events():`<div class="tools"><label class="search">${icon('search',21)}<input type="search" aria-label="${w.search}" placeholder="${w.search}" value="${esc(query)}" dir="auto"></label><div class="pickers">${filters()}</div></div><div class="sum"><span class="count" dir="ltr"></span><button data-do="reset" class="reset">${w.reset}</button></div><div class="results"></div><button class="more" data-do="more">${w.more}</button>`}`
+  const tabs=live?[]:['discover','saved']
+  main.innerHTML=`<nav style="grid-template-columns:repeat(2,1fr);${live?'display:none':''}">${tabs.map((k,j)=>`<button data-do="${k}" aria-pressed="${k===tab}">${icon(['compass','heart'][j],17)}${w[k]}</button>`).join('')}</nav>${tab==='live'?events():`<div class="tools"><label class="search">${icon('search',21)}<input type="search" aria-label="${w.search}" placeholder="${w.search}" value="${esc(query)}" dir="auto"></label><div class="pickers">${filters()}</div></div><div class="sum"><span class="count" dir="ltr"></span><button data-do="reset" class="reset">${w.reset}</button></div><div class="results"></div><button class="more" data-do="more">${w.more}</button>`}`
   if(tab!=='live')drawResults()
   if(tab==='live')$('.random').hidden=true
  }

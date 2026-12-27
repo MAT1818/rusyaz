@@ -1,5 +1,5 @@
 /* Mira 6 • keep the original weather compositor and lesson hit areas */
-html body #bn .bn-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;overflow:visible}
+html body #bn .bn-in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:760px;overflow:visible}
 html body #bn .bn-in button{min-width:0;width:100%;max-width:none;flex:none;gap:4px;padding-inline:1px}
 html body #bn .bn-in button span{font-size:clamp(10px,2.4vw,14px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
 .v6-road,.v6-links button,.v6-settings button,.v6-tools button,.v6-chapters button,#v6-help,#v6-note button{font:inherit;cursor:pointer;border:none;transition:box-shadow .22s,transform .22s}

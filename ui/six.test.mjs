@@ -16,5 +16,5 @@ test('immersion follows placement or completed core A2 without resetting the lea
 })
 test('new shell retains existing navigation actions and chapter engine',()=>{
  const page=integrate(readFileSync(new URL('../lessons.txt',import.meta.url),'utf8'))
- for(const token of ['IC.tools=IC.mall','M6.map(g,openSe,seList)','M6.library()', 'data-mall="open"', 'miraFocus6','madiPathV1','madiLeitnerV1'])assert.ok(page.includes(token),token)
+ for(const token of ["['mall','mall']",'M6.map(g,openSe,seList)','Shelf64.list(', 'data-mall="open"', 'miraFocus6','madiPathV1','madiLeitnerV1'])assert.ok(page.includes(token),token)
 })
