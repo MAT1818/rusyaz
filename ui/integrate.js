@@ -1,3 +1,4 @@
+import {deckPatch} from './deck.js'
 import {upgrade} from './six.js'
 import {withVerbs} from './verbs.js'
 import {expandPath} from "./path.js"
@@ -93,7 +94,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
-  return upgrade(result)
+  return deckPatch(upgrade(result))
 }
 function bindings(){
   document.addEventListener('click',e=>{
@@ -118,6 +119,7 @@ function bindings(){
     const target=hooks.get(k)(),data=JSON.parse(value)
     if(!target||!data||typeof data!=='object')return false
     if(k==='madiFlowV1')data.ss=target.ss
+    if(k==='madiLeitnerV1')window.cleanDeck(data)
     patch(target,data)
     clearTimeout(timer)
     timer=setTimeout(()=>{

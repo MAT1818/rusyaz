@@ -73,10 +73,15 @@ export function mount(doc,code,data,city=false){
    let t=native
    if(owner.miraRU){
      const el=node.nodeType===3?node.parentElement:node
-     if((city||el?.closest('#bn,.nh,.hm-mp,.v6-tools,.v6-links,.journey,.bs,.nb-top,.nb-bar,.nb-grid,.nb-h,.nb-ct,.fl-top,.study-trail,.fl-fab,[data-fl=next],#dialogs .sky,#dialogs button,#dialogs header,#dialogs input,#dialogs h1,#dialogs small,[data-bn],button[title],.lb-tabs,#t,#s,.lb-tabs,.lb-bank,.nb-back,.nb-n,.nb-h,.bs-rows,.fl-fab,button[data-fl],.mp-top,.journey,.pl-tools'))&&el&&!el.closest('[translate=no],.ru,.vb,.fl-card,.fl-q,.mine')){
-       let x=source.trim(),y=russian[x]||russian[native.trim()]
+     if(el&&!el.closest('[translate=no],.ru,.vb,.mine,.lb-mean,.lb-m,.fl-qt,.fl-o,.fl-card:not(button),.nb-article,.fc-word,.message-text')&&
+       (city||el.closest('button,select,option,summary,header,nav,h1,h2,h3,[role=button],input,textarea,#bn,.nh,.hm-mp,.v6-tools,.v6-links,.journey,.bs,[class^="nb-"],.fl-top,.study-trail,.fl-fab,#dialogs small,#dialogs .sky,[class^="lb-"],[class^="lbc-"],[class^="pl-"],.fc-top,.fc-foot,.fc-box,#t,#s,#exit61,.fl-fin,.fl-ft,.fl-prz,.mp-top,#a0'))){
+       let x=source.trim(),counter=x.match(/^([▶📖📚 ]*)(.*?)([ ·()۰-۹0-9]+)$/u),y=russian[x]||russian[native.trim()]
+       if(!y)y=russian[x.replace(/^[^\p{L}]+/u,'').trim()]
        if(typeof y==='string'&&y)t=source.replace(x,()=>y)
+       else if(counter&&russian[counter[2]])t=counter[1]+russian[counter[2]]+counter[3]
+       else if(/^فصل [0-9]/.test(x))t=x.replace('فصل','Глава')
        else if(/^([0-9۰-۹]+) \/ ([0-9۰-۹]+) (min today|دقیقه امروز)$/.test(x))t=x.replace(/min today|دقیقه امروز/,'мин сегодня')
+       else if(/^اول «.+» را بگذران/.test(x))t=x.replace(/^اول (.+) را بگذران.*$/,'Сначала пройдите $1')
        else if(/^Pass «.+» first$/.test(x))t='Сначала пройдите '+x.slice(5,-6)
      }
    }
@@ -106,9 +111,15 @@ export function mount(doc,code,data,city=false){
    for(const n of added)if(n.isConnected&&!added.has(n.parentNode))scan(n)
  })
  const refresh=()=>scan(doc.body)
+ let pending=false
+ const redraw=()=>{if(!pending&&owner.miraRU){
+  pending=true
+  queueMicrotask(()=>{pending=false;if(owner.miraRU)for(const e of doc.querySelectorAll('#bn,#m,.mp-top,#plin'))scan(e)})
+ }}
+ if(!city)owner.document.addEventListener('mira-redraw',redraw)
  owner.document.addEventListener('mira-ui',refresh)
  if(city)doc.defaultView.addEventListener('pagehide',()=>owner.document.removeEventListener('mira-ui',refresh),{once:true})
  scan(doc.body)
  watch.observe(doc.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attrs})
- return {translate,stop:()=>{watch.disconnect();owner.document.removeEventListener('mira-ui',refresh)}}
+ return {translate,stop:()=>{watch.disconnect();owner.document.removeEventListener("mira-redraw",redraw);owner.document.removeEventListener('mira-ui',refresh)}}
 }

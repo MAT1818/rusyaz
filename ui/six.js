@@ -1,3 +1,4 @@
+import {primer} from './primer.js'
 // The teaching language stays independent of the interface.
 export function nearB1(g){
  if(!g.placed)return false
@@ -7,7 +8,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><script>('+install+')('+nearB1+')</script><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><script>('+install+')('+nearB1+');('+primer+')()</script><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=IC.mall;const NAVI=[['home','home'],['notes','notes'],['tools','tools'],['chat','chat'],['me','me']];")
@@ -22,12 +23,27 @@ export function upgrade(html){
  replace('inner=`<i class="mq-fn">','inner=`<i aria-hidden="true" class="v6-art mq-${["b0","n0","m1","n1","m2","n2","m3","n3","n4","n5"][(no-1)%10]}"></i><i class="mq-fn">')
  replace('${tilesRow(g)}<div class="mq-fold">${beforeHtml}', '${M6.map(g,openSe,seList)}<details class="v6-more"><summary>${M6.label("stats")}</summary>${tilesRow(g)}</details><div class="mq-fold">${beforeHtml}')
  replace('const w=document.querySelector(\'.mq-fold\')',"const w=document.querySelector('.mq-fc.op')")
- replace("if(c&&!window.__hmMapSeen)","if(c&&!window.__hmMapSeen&&c.getBoundingClientRect().top>innerHeight*.83)")
+ replace("if(c&&!window.__hmMapSeen)","if(c&&!window.__hmMapSeen&&c.getBoundingClientRect().top>innerHeight*1.6&&!document.querySelector('.abc61'))")
  replace("try{bnSync()}catch(e){console.error('bn',e)}","try{bnSync();M6.update()}catch(e){console.error('bn',e)}")
+ replace("fold(seList.slice(0,iOpen),null)+","")
+ replace("const afterHtml=!seList.length?'':fold(after,zOf(openSe).lv);","const afterHtml='';")
+ replace('data-hm="path" aria-label="${esc(S(T.mapO))}" title="${esc(S(T.mapO))}"','data-catalog aria-expanded="false" aria-controls="chapters61" aria-label="${M6.label("chapters")}" title="${M6.label("chapters")}"')
+ replace("const w=document.querySelector('.mq-fc.op')","const w=document.querySelector('.mp-top')")
+ replace(`data-hm="continue" aria-label="\${esc(c1+' — '+hn)}"`, 'data-hm="continue" aria-label="${esc(journey.plan().label)}"')
+ replace('const l1=by(1),l2=by(2),l3=by(3);take(l1,2);',`const l1=by(1),l2=by(2),l3=by(3);
+ const types=new Set()
+ for(const it of [...l1,...l2,...l3])if(!types.has(it.k||it.t)&&pick.length<Math.min(n,5)){pick.push(it);types.add(it.k||it.t)}
+ take(l1,2);`)
  return html
 }
 function install(near){
  const strings={
+ abc:'Alphabet|حروف الفبا|Alphabet|الأبجدية|Bảng chữ cái|字母表|Alfabeto|Alfabeto|Alfabe',
+ chapters:'Chapters|فصل‌ها|Chapitres|الفصول|Chương|章节|Capítulos|Capítulos|Bölümler',
+ exit:'Press back again to exit|برای خروج دوباره برگشت رو بزن|Encore une fois pour quitter|اضغط مجددًا للخروج|Nhấn lại để thoát|再按一次退出|Toque de novo para sair|Pulsa de nuevo para salir|Çıkmak için tekrar basın',
+ policy:'Mastered removes a card immediately, even on the first try. Unsure? Choose Kind of to review it again.|«مسلطم» حتی بار اول کارت رو از لایتنر حذف می‌کنه. اگه احتمال می‌دی یادت بره، «کم‌وبیش مسلطم» رو بزن تا دوباره ببینیش.|« Je savais » retire la carte immédiatement. En cas de doute, choisissez « Plus ou moins ».|الإتقان يحذف البطاقة فورًا. عند الشك اختر نوعًا ما.|Biết rõ sẽ xóa thẻ ngay. Chưa chắc thì chọn Hơi nhớ.|掌握后立即移除，不确定时请选一般。|Dominar remove o cartão de imediato. Na dúvida, escolha Mais ou menos.|Si la sabes, se elimina al instante. Si dudas, elige Más o menos.|Biliyorsan kart hemen silinir. Emin değilsen kısmen seç.',
+ retry:'Review again|مرور دوباره|Revoir|مراجعة|Ôn lại|再练习|Rever|Repasar|Tekrar',
+ remove:'Remove|حذف کارت|Retirer|حذف|Xóa|移除|Remover|Quitar|Sil',
  home:'Russian|زبان روسی|Russe|الروسية|Tiếng Nga|俄语|Russo|Ruso|Rusça',
  notes:'Library|کتابخانه|Bibliothèque|المكتبة|Thư viện|资料库|Biblioteca|Biblioteca|Kitaplık',
  tools:'Explore|امکانات|Explorer|استكشف|Khám phá|探索|Explorar|Explorar|Keşfet',
@@ -72,8 +88,18 @@ function install(near){
  }
  function map(g,se,list){
   const idx=list.indexOf(se)
-  return '<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div class="v6-chapters" dir="ltr">'+list.map((x,i)=>'<button data-hm="chap" data-id="'+HMX.esc(x.id)+'" '+(i===idx?'aria-current="step"':'')+' title="'+HMX.esc(HMX.S(x.def.t||''))+'">'+(i<12?String(i+1).padStart(2,'0'):'✦'+(i-11))+'</button>').join('')+'</div></div>'
+  const intro='<button class="abc61" data-abc><b>A0</b> '+label('abc')+' · '+Object.keys(pref().alphabet||{}).length+'/7</button>'
+  const buttons=list.map((x,i)=>'<button data-hm="chap" data-id="'+HMX.esc(x.id)+'" style="--seq:'+i+'" '+(i===idx?'aria-current="step"':'')+'><i>'+String(i+1).padStart(2,'0')+'</i><span>'+HMX.esc(HMX.S(x.def.t||''))+'</span></button>').join('')
+  return '<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><button data-catalog aria-controls="chapters61" aria-expanded="false">'+label('chapters')+' ⌄</button><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div id="chapters61" inert><div class="v6-chapters">'+buttons+'</div></div></div>'+intro
  }
+ function toggleCatalog(show){
+  const el=document.getElementById('chapters61')
+  if(!el)return
+  el.inert=!show
+  document.querySelectorAll('[data-catalog]').forEach(b=>b.setAttribute('aria-expanded',show))
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('[data-catalog]'))toggleCatalog(document.getElementById('chapters61').inert)})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleCatalog(false)})
  let auto=false,until=0,timer,checking=false,last='',russian=false
  const store=data=>parent.lessonStore.setItem('miraFocus6',JSON.stringify({...pref(),...data}))
  function refresh(){
@@ -108,8 +134,7 @@ function install(near){
     n.querySelector('button').onclick=()=>{store({notice:true});n.remove()};document.body.append(n)
    }
    if(!russian)document.querySelector('#v6-note')?.remove()
-   const row=document.querySelector('.v6-chapters [aria-current]')
-   if(row)row.parentElement.scrollLeft=row.offsetLeft-row.parentElement.offsetLeft-row.parentElement.clientWidth/2+20
+   if(russian)document.dispatchEvent(new Event('mira-redraw'))
    if(!going)queueMicrotask(remember)
   }finally{checking=false}
  }
@@ -123,20 +148,32 @@ function install(near){
   if(typeof tab==='undefined')return ''
   return tab===100?'h'+(window.RFX?.get()?.hv||'home'):String(tab)
  }
- let going=false
+ let going=false,exitTimer
  function remember(){
   if(going||!window.frameElement?.isConnected||!window.RFX||typeof tab==='undefined')return
   const key=here()
   if(key===last)return
-  if(!last){last=key;return}
+  if(!last){last=key
+   if(!parent.history.state?.mira6&&!parent.history.state?.city){
+    parent.history.replaceState({...parent.history.state,base61:true},'')
+    parent.history.pushState({mira6:key},'')
+   }
+   return}
+  if(parent.history.state?.base61)parent.history.pushState({mira6:last},'')
+  clearTimeout(exitTimer);document.getElementById("exit61")?.remove()
   last=key
   if(!parent.history.state?.city)try{parent.history.pushState({mira6:key},'')}catch{}
  }
  parent.addEventListener('popstate',e=>{
   if(!window.frameElement?.isConnected||document.getElementById('mall-ov'))return
-  if(window.frameElement.hidden){parent.document.getElementById('back')?.click();return}
+  if(window.frameElement.hidden){parent.document.getElementById('back')?.click();parent.history.pushState({mira6:here()},'');return}
   going=true
   try{
+   const overlay=document.querySelector('#a0[open]')
+   if(overlay||document.querySelector('#chapters61:not([inert])')){
+    if(overlay)overlay.close();else toggleCatalog(false)
+    parent.history.pushState({mira6:here()},'');return
+   }
    const detail=document.getElementById('mira-travel')?.shadowRoot?.querySelector('dialog[open]')
    const chat=document.querySelector('#dialogs.inside [data-back]')
    if(chat&&innerWidth<760){chat.click();parent.history.pushState({mira6:here()},'');return}
@@ -151,6 +188,15 @@ function install(near){
     else if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close()
     else document.querySelector('[data-fl="pause"]')?.click()
     parent.history.pushState({mira6:here()},'');return
+   }
+   if(e.state?.base61){
+    if(!document.querySelector('.nh')){homeView('home');last=here();parent.history.pushState({mira6:last},'');return}
+    const msg=document.createElement('div');msg.id='exit61';msg.role='status';msg.textContent=label('exit');document.body.append(msg)
+    clearTimeout(exitTimer);exitTimer=setTimeout(()=>{
+     msg.remove()
+     if(window.frameElement?.isConnected&&parent.history.state?.base61)parent.history.pushState({mira6:here()},'')
+    },2200)
+    return
    }
    const k=e.state?.mira6||'hhome'
    if(k.startsWith('h'))homeView(k.slice(1));else if(/^\d+$/.test(k))navGo(+k)

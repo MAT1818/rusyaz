@@ -375,7 +375,11 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.0.0',d:'2026-12-27',tabs:[],items:[
+const update={v:'6.1.0',d:'2026-12-27',tabs:[],items:[
+ ['А',['Alphabet • seven short lessons with tracing and practice','الفبا در هفت درس همراه با نوشتن و تمرین','Alphabet en sept leçons','الحروف في سبعة دروس','Bảy bài chữ cái','七节字母课','Alfabeto em sete lições','Alfabeto en siete lecciones','Yedi alfabe dersi']],
+ ['✓',['Mastered removes a card. Other answers repeat once.','مسلطم کارت را حذف می‌کند. جواب‌های دیگر یک بار تکرار می‌شوند.','Maîtrisé retire la carte.','الإتقان يحذف البطاقة.','Đã thuộc sẽ xóa thẻ.','掌握后移除卡片。','Dominar remove o cartão.','Dominar elimina la tarjeta.','Öğrenilen kart kaldırılır.']]
+]}
+const release600={v:'6.0.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Russian, Library, Explore, Chat and Me','زبان روسی، کتابخانه، امکانات، گفت‌وگو و من','Russe, Bibliothèque, Explorer, Discussion et Moi','الروسية والمكتبة والاستكشاف والدردشة وحسابي','Tiếng Nga, Thư viện, Khám phá, Trò chuyện và Tôi','俄语、资料库、探索、聊天和我','Russo, Biblioteca, Explorar, Conversa e Eu','Ruso, Biblioteca, Explorar, Chat y Yo','Rusça, Kitaplık, Keşfet, Sohbet ve Ben']],
  ['◎',['Choose your focus and Russian interface in Me. Tap the language shortcut for 10 seconds of help.','از «من» رشته و رابط روسی رو انتخاب کن. دکمهٔ زبان ۱۰ ثانیه ترجمه رو نشون می‌ده.','Moi · Interface russe et traduction pendant 10 s','حسابي · واجهة روسية مع ترجمة لعشر ثوانٍ','Tôi · Giao diện tiếng Nga, dịch 10 giây','我 · 俄语界面与10秒翻译','Eu · Interface em russo e tradução por 10 s','Yo · Interfaz rusa y traducción durante 10 s','Ben · Rusça arayüz ve 10 saniye çeviri']]
 ]}
@@ -408,10 +412,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_6_0_0_r1',location.href)
+  const url=new URL('./__mira_template_6_1_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.0.0-r1')
+    cache=await caches.open('rusyaz-6.1.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -436,10 +440,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.0.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">☁️ '+label+' · 6.1.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.0.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.1.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

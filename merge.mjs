@@ -1,3 +1,5 @@
+import {normalize} from './ui/deck.js'
+import {forms} from './ui/forms.js'
 // Reconcile independent lesson fields against the last acknowledged cloud copy.
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const map=x=>x && typeof x==='object' && !Array.isArray(x)
@@ -43,6 +45,6 @@ export function merge(key,base,local,remote){
   if(local===base) return remote
   if(remote===base||local===remote) return local
   if(remote==null) return local
-  try{return JSON.stringify(reconcile(JSON.parse(base),JSON.parse(local),JSON.parse(remote),key))}
+  try{const result=reconcile(JSON.parse(base),JSON.parse(local),JSON.parse(remote),key);return JSON.stringify(key==="madiLeitnerV1"?normalize(result,forms):result)}
   catch{return local}
 }

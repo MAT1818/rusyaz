@@ -77,3 +77,37 @@ html.immersion body :is(.v6-tools,.v6-settings,.v6-index,.journey,.nh-ct,#bn .bn
 html.immersion .hm-mp .mq-fc:before{transform:none}
 html.immersion .v6-settings,html.immersion .nh-ct{font-family:inherit;text-align:start}
 html .hm-mp .mq-fc .v6-art{background-size:cover!important;background-position:center 50%!important}
+/* 6.1 • single chapter view */
+html .nh .nh-hero .nh-bot .v6-road{order:5;width:min(100%,372px);min-height:64px;border-radius:34px;background:linear-gradient(115deg,#fff1bc,#ffc665 70%,#e7a036);color:#08284c;font-size:1.13rem;box-shadow:0 10px 24px #121f3a55,inset 0 1px #fff9}
+.nh .v6-road svg{color:#143153;width:28px;height:28px}
+html .nh .nh-hero .nh-bot .nh-cta{order:6;background:#0a1c39e8;color:white;border:1px solid #fff4;min-height:40px;width:auto;max-width:96%;padding:5px 16px!important;font-size:.88rem}
+html .nh .nh-hero .nh-cta .nh-ct b{font-size:.91rem;color:white}
+html .nh .nh-hero .nh-cta .nh-ct small{display:none}
+html .nh .nh-hero .nh-cta .nh-pl2{height:28px;width:28px;background:#1f5378;color:#ffc874}
+.v6-tools button[data-journey=travel]{background:linear-gradient(180deg,#07193252,transparent 36%,#09213af5 100%),url(flag.svg) center/cover}
+#chapters61{display:grid;grid-template-rows:1fr;transition:grid-template-rows .48s cubic-bezier(.2,.8,.2,1)}
+#chapters61[inert]{grid-template-rows:0fr}
+#chapters61 .v6-chapters{min-height:0;display:grid;gap:6px;overflow:hidden;padding:0;scroll-snap-type:none}
+#chapters61 button{display:flex;align-items:center;text-align:start;padding:9px 14px;gap:14px;width:100%;height:auto;color:#edfaff;font-size:.94rem;border-radius:14px;background:#08203c80;opacity:0;transform:translateY(-8px);transition:opacity .27s,transform .33s}
+#chapters61 button:first-child{margin-top:12px}
+#chapters61:not([inert]) button{opacity:1;transform:none;transition-delay:calc(42ms * var(--seq))}
+#chapters61 button:is(:hover,[aria-current]){background:#1e6076;color:#ffdf92}
+#chapters61 button i{font:700 14px system-ui;color:#8ff6df}
+.v6-index [data-catalog]{font:inherit;font-weight:bold;color:white;border:1px solid #8cdfef65;background:#124568;border-radius:22px;padding:7px 16px;cursor:pointer}
+.lb61{border-inline-start:3px solid #03a997;padding:6px 12px;font-size:.85rem;line-height:1.7;margin-bottom:8px}
+#exit61{position:fixed;inset:auto 0 110px;margin:auto;width:max-content;max-width:90%;background:#102844;color:white;border-radius:22px;padding:12px 20px;box-shadow:0 6px 30px #0004;z-index:2147483646}
+html.immersion :is(.lb-sess,.lb-list,.lb-head,.lb-feat,.lbc-grid,.bs,.nb-bar,.fl-ft,.mp-top,#chapters61){direction:ltr}
+@media(prefers-reduced-motion:reduce){#chapters61,#chapters61 button{transition:none!important}}
+.abc61,#a0 button{font:inherit;font-weight:700;color:#e5f6ff;background:#183c5a;border:1px solid #a6efff36;cursor:pointer;border-radius:16px;padding:10px 13px}
+.abc61{margin-top:10px;font-size:.88rem}.abc61 b{color:#7ff2dc}
+#a0{box-sizing:border-box;width:min(94vw,480px);max-height:92dvh;border:1px solid #c8efff33;background:radial-gradient(circle at 12% 0,#235474,#0a1e38 65%);color:white;box-shadow:0 25px 100px #0007;padding:20px;border-radius:32px;text-align:center}
+#a0::backdrop{background:#020c20be;backdrop-filter:blur(6px)}
+html body #a0 :is(.a0head,nav,section){position:static!important;display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;background:none;color:white;width:100%;height:auto}
+html body #a0 .a0head{justify-content:space-between;margin-top:0}
+#a0 nav button{padding:7px;min-width:30px;font-size:13px}
+#a0 [aria-pressed=true]{background:#86f1df;color:#09334b}
+#a0 .gold{background:linear-gradient(120deg,#ffeaaf,#ffbd59);color:#082543;width:100%;margin-top:14px}
+#a0 h2{color:#ffdc93;font-size:clamp(24px,6vw,42px)}
+#a0 .trace{position:relative;display:grid;place-items:center;aspect-ratio:7/3;background:repeating-linear-gradient(#07182c 0 24%,#204055 24% 25%);border-radius:20px;color:#99dfff65;container-type:inline-size}
+#a0 .trace b{font:700 33cqw/1 system-ui;user-select:none}
+#a0 canvas{touch-action:none;width:100%;height:100%;inset:0;position:absolute}
