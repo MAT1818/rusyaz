@@ -69,7 +69,22 @@ export function edition(){
    const first=$('.song68')
    first.insertAdjacentHTML('beforeend','<button class="snow70">▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')+'</button><input type="file" class="pack70" accept=".json" hidden><output role="status"></output>')
    const pick=$('.pack70'),snow=$('.snow70')
-   snow.onclick=()=>pick.click()
+   const extra=document.createElement('button')
+   extra.type='button';extra.textContent=snow.textContent;extra.onclick=()=>pick.click()
+   $('details summary').after(extra)
+   snow.textContent='▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')
+   snow.onclick=async()=>{
+    snow.disabled=true
+    const note=first.querySelector('output')
+    note.textContent='…'
+    try{
+     const response=await fetch('ui/snow70.json')
+     if(!response.ok)throw Error()
+     const cues=await response.json()
+     if(first.isConnected&&d.open)play(cues,'ui/snow-vocal.mp3','ui/snow-karaoke.mp3',false,cues)
+    }catch{note.textContent=t('اتصال را بررسی کن','Check your connection','Проверь соединение')}
+    finally{snow.disabled=false}
+   }
    pick.onchange=async()=>{
     const pack=pick.files[0]
     if(!pack)return

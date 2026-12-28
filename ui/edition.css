@@ -68,7 +68,7 @@ dialog.learn63.story69{background:radial-gradient(ellipse at 10% 0%,#225083,tran
 html body .grid64 .tile64.glass65:not(.deck65){flex-direction:column;justify-content:flex-start;align-items:stretch;gap:10px;padding:13px}
 html body .grid64 .tile64.glass65:not(.deck65) em{display:none}
 html body .grid64 .tile64.glass65>span{display:block;width:max-content;max-width:100%;min-width:0;align-self:center}
-html body .grid64 .tile64.glass65>span :is(b,small){text-align:center;line-height:1.55;white-space:nowrap;overflow:visible}
+html body .grid64 .tile64.glass65>span :is(b,small){text-align:center;line-height:1.55;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;touch-action:pan-x pan-y}
 html body .grid64 .tile64.glass65>span small:empty{display:none}
 html body .grid64 .tile64.glass65:not(.deck65)>i{align-self:center}
 html body .grid64 .tile64.sub67>i{width:100%;height:clamp(92px,12vw,144px);overflow:hidden}
