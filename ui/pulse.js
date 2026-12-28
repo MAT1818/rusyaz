@@ -36,7 +36,7 @@ export function pulse(){
   const vals=Array.from({length:7},(_,i)=>{const d=new Date(today());d.setUTCDate(d.getUTCDate()+i-6);const k=d.toISOString().slice(0,10);return [k.slice(5),total(days[k])]})
   return {g,p,vals,n:a.length,word:g.mastered||0,step:scores()[0][1],vis:size(p.places),friends:p.friends||0,streak:g.streak||0,quiz:size(G62.get().best),quest:size(G62.get().quests)}
  }
- function report(compact=false){
+ function report(compact=false,summary=false){
   const {g,p,vals,n,word,step,vis,friends,streak,quiz,quest}=stats()
   const rank=i=>Object.keys(p.wins||{}).filter(x=>x[0]===i).length
   const badges=[
@@ -69,6 +69,7 @@ export function pulse(){
    [t('گفتار','Speaking','Речь'),count(x=>x.sub==='V'),5],
    [t('صد مرحله','100 stages','Сто этапов'),n,100]]
   for(const [name,v,goal] of extra)badges.push(['',name,v,v>=goal])
+  if(summary)return badges.map(b=>[b[1],b[3]])
   const targets=[0,10,1,1,1,1,3,3,1,3,1,100,...extra.map(x=>x[2])]
   const peak=Math.max(1,...vals.map(x=>x[1]))
   return (compact?'':window.board67(g,p))+'<div class="report66"><div class="headline66"><strong dir="ltr">'+step+' Шаг</strong><span>'+t('تلاش این هفته','This week','За неделю')+'</span></div><div class="bars66" dir="ltr">'+vals.map(([d,x])=>'<div><b>'+x+'</b><i style="height:'+(3+72*x/peak)+'%"></i><small>'+d+'</small></div>').join('')+'</div><div class="ranks66">'+badges.map(([ic,l,v,on],i)=>'<section title="'+l+'" aria-label="'+l+'"><i style="background-position:'+i%4*100/3+'% '+Math.floor(i%12/4)*50+'%" class="'+(i>=12?'gem68 ':'')+(on?'gold66':'')+'"></i><b>'+HMX.esc(String(v))+'</b><small>'+l+'</small>'+(!compact&&targets[i]?'<progress dir="ltr" max="'+targets[i]+'" value="'+Math.min(v,targets[i])+'" aria-label="'+l+'"></progress>'+(!on?'<small dir="ltr">'+v+' / '+targets[i]+'</small>':''):'')+'</section>').join('')+'</div>'+
@@ -137,5 +138,5 @@ export function pulse(){
   const sync=()=>{if(window.frameElement?.isConnected)parent.publishSteps(scores())}
   setTimeout(sync,1400);addEventListener('online',sync)
  }
- window.P66={me,report,panel,earn,finish,tone,get,save,scores,periods,past,visit,prime(){previous=stats();good=bad=0}}
+ window.P66={medals:()=>report(true,true),me,report,panel,earn,finish,tone,get,save,scores,periods,past,visit,prime(){previous=stats();good=bad=0}}
 }

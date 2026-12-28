@@ -1,7 +1,8 @@
+import {pairs69} from './words69.js'
 import * as data from './foundations.js'
 import {stories} from './stories.js'
-export const material=JSON.stringify({...data,stories})
-export function primer({groups,basics,readings,stories,samples,meanings,script},gradePen){
+export const material=JSON.stringify({...data,pairs69,stories})
+export function primer({pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:lang==='fa'?fa:en
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -217,6 +218,11 @@ export function primer({groups,basics,readings,stories,samples,meanings,script},
   let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
   function page(html){
    d.innerHTML='<div class="head63"><b dir="ltr">'+esc(title)+'</b>'+action('close','×')+'</div><progress max="100" value="'+progress+'"></progress>'+html
+   if(story){
+    const sheet=document.createElement('section');sheet.className='fl-sheet'
+    while(d.children.length>2)sheet.append(d.children[2])
+    d.append(sheet)
+   }
    d.scrollTop=0
   }
   function letter(){
@@ -230,11 +236,36 @@ export function primer({groups,basics,readings,stories,samples,meanings,script},
    line=samples[i]
    page('<h2 dir="ltr">'+line.replace(ch,'<mark>'+ch+'</mark>')+'</h2><p>'+meanings[i].split('|')[lang==='fa'?1:0]+'</p>'+action('listen','▷ '+line)+action('letter',next(),'gold63'))
   }
+  let words,phrase,translation,review=false
+  function vocabulary(){
+   d.classList.add('flx','story69')
+   const [src,fa,en]=pairs69[kind==='scene68'?n:n+50],v=src.split(' ')
+   words=[0,3].map(i=>[v[i],v[i+(lang==='fa'?1:2)].replaceAll('_',' ')])
+   phrase=story[4].split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w))).trim()
+   translation=lang==='fa'?fa:en
+   qs=words.map(([w],i)=>[w,words[i][1],words[1-i][1]].join('|'))
+   review=true
+   page('<small>01 / 04</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+words.map(([w,m],i)=>action('hear'+i,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')).join('')+action('practice',next(),'gold63'))
+  }
+  function blank(i){
+   const answer=words[i][0]
+   page('<small>04 / 04　·　'+(i+1)+' / 2</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>x===answer?'_____':x).join(''))+'.</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="Напиши слово"><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
+   const form=d.querySelector('form'),input=form.querySelector('input')
+   form.onsubmit=e=>{
+    e.preventDefault()
+    if(correct){qi++;quiz();return}
+    const norm=x=>plain(x).replaceAll('ё','е')
+    correct=norm(input.value)===norm(answer)
+    P66.tone(correct)
+    form.querySelector('p').textContent=correct?'✓ '+answer:t('دوباره تلاش کن','Try again','Ещё раз')+' · '+answer[0]+'…'
+    if(correct){input.disabled=true;form.querySelector('button').textContent=next();form.querySelector('button').className='gold63'}
+   }
+  }
   function intro(){
    if(story){
     qs=story.slice(5);line=story[4]
     const hero=kind==='scene68'?'<div class="storyPic68" style="background-image:url(ui/'+(n<25?'north':'south')+'.webp);background-position:'+n%5*25+'% '+Math.floor(n%25/5)*25+'%"></div>':''
-    page(hero+'<h3>'+story[ru()?1:lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+(hero?'<blockquote dir="ltr">'+esc(qs[2].split('|')[1])+'</blockquote>':'')+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    page('<small>02 / 04</small>'+hero+'<h3>'+story[ru()?1:lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -245,21 +276,24 @@ export function primer({groups,basics,readings,stories,samples,meanings,script},
     d.querySelector('[data-step63=practice]').hidden=true
    }else if(lesson){
     qs=lesson.slice(6);line=lesson[5]
-    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+(hero?'<blockquote dir="ltr">'+esc(qs[2].split('|')[1])+'</blockquote>':'')+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
+    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
    }else letter()
   }
   function quiz(){
    stage='quiz';correct=false
-   if(qi===qs.length){
+   if(review&&qi===qs.length){review=false;qi=0;progress=32;intro();return}
+   if(story&&!review&&qi>=qs.length&&qi<qs.length+2){progress=80+(qi-qs.length)*10;blank(qi-qs.length);return}
+   if(qi===qs.length+(story?2:0)){
     const firstTime=!LPC.state(id)?.completed
     if(!preview||allowedPreview()){LPC.setDone(id,true);if(kind==='base63')G62.record('alphabet',n)}
     d.close()
     if(!preview)homeView('map')
     if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
-    else win(qi,qs.length,t('تمرین داستان','Story practice','Чтение'))
+    else win(qi,qi,t('تمرین داستان','Story practice','Чтение'))
     return
    }
    progress=(kind==='base63'&&!lesson?75:0)+(kind==='base63'&&!lesson?25:100)*qi/qs.length
+   if(story)progress=review?10+10*qi:40+40*qi/qs.length
    const [q,a,b]=qs[qi].split('|')
    page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
    d.querySelector('[data-step63=continue]').disabled=true
@@ -269,6 +303,7 @@ export function primer({groups,basics,readings,stories,samples,meanings,script},
    const b=e.target.closest('[data-step63]');if(!b)return
    switch(b.dataset.step63){
     case 'close':d.close();break
+    case 'hear0':case 'hear1':say(words[+b.dataset.step63.at(-1)][0]);break
     case 'listen':say(line);break
     case 'record':record(d,b);break
     case 'again':letter();break
@@ -281,7 +316,7 @@ export function primer({groups,basics,readings,stories,samples,meanings,script},
    }
   }
   d.onclose=()=>{stop();window.speechSynthesis?.cancel();d.remove()}
-  d.showModal();intro()
+  d.showModal();if(story)vocabulary();else intro()
  }
  function storyList(){return '<div class="advanced63"><h2>'+t('داستان‌های مسیر','Path stories','Рассказы курса')+'</h2>'+readings.map(([prefix,name],i)=>action('story:'+i,name+'　'+(LPC.state('read63-'+i)?.completed?'✓':'↗'))).join('')+'</div>'}
  document.addEventListener('click',e=>{const a=e.target.closest('[data-step63]')?.dataset.step63;if(a?.startsWith('story:'))open('read63-'+a.split(':')[1],true)})

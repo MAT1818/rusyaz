@@ -127,7 +127,7 @@ export function shelf(norm){
  const watch='[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  function code(b){
   const k=item(b)
-  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.8.0')+'/'+k:''
+  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.9.0')+'/'+k:''
  }
  function item(b){
   if(b.matches('[data-song68]'))return 'song'

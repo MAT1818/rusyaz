@@ -1,6 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /profiles69/{uid} {
+      function summary69(d) {
+        return d.keys().hasOnly(['native','medals','friends','days'])
+          && d.native in ['','fa','ru','en','ar','fr','es','tr','pt','vi','zh']
+          && d.medals is int && d.medals >= 0 && d.medals < 16777216
+          && d.friends is int && d.friends >= 0 && d.friends <= 1000000
+          && d.days is int && d.days >= 0 && d.days <= 50000;
+      }
+      allow get: if social65() && joined65(uid);
+      allow create, update: if social65() && request.auth.uid == uid && summary69(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
     match /roster68/{uid} {
       allow list: if social65() && request.query.limit <= 40;
       allow create: if request.auth != null && request.auth.uid == 'qxRZgXEy4tT2hNTiCRqxeWXlgmY2'

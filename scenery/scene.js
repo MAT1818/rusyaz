@@ -27,7 +27,7 @@ function atmosphere(){
     if(!slot)return
     let a=document.getElementById('temp67')
     if(!weather){a?.remove();return}
-    if(!a){a=document.createElement('a');a.id='temp67';a.dir='ltr';a.href='https://open-meteo.com/';a.rel='noopener noreferrer';a.target='_blank';slot.after(a)}
+    if(!a){a=document.createElement('a');a.id='temp67';a.dir='ltr';a.href='https://open-meteo.com/';a.rel='noopener noreferrer';a.target='_blank';slot.closest('.nh-bar').after(a)}
     const windy=weather.wind_speed_10m>=20
     const sky=document.documentElement.dataset.sky
     document.documentElement.dataset.wind=windy?'yes':'no'

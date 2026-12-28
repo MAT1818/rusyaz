@@ -3,7 +3,7 @@ const avatars=['🦊','🐻','🐳','🐧','🦉','🐼','🐈','🐯']
 export const russian=s=>/^[А-Яа-яЁё0-9 ,.!?«»():…—-]{1,320}$/u.test(s)&&/[А-Яа-яЁё]/u.test(s)
 export const alias=s=>/^[a-zA-Zа-яА-ЯёЁ0-9آ-ی _-]{2,24}$/u.test(s)
 let stop=()=>{}
-export async function circle(root,t,F,db,id,score){
+export async function circle(root,t,F,db,id,score,focus){
  stop()
  let alive=true,off=()=>{},generation=0,member
  const doc=root.ownerDocument
@@ -127,6 +127,7 @@ export async function circle(root,t,F,db,id,score){
   add('small','Шаг · '+score)
   const P=doc.defaultView.P66
   if(P){const a=P.get();a.friends=[...rel.values()].filter(x=>x.data().accepted).length;P.save(a)}
+  if(focus&&rel.get(focus)?.data().accepted&&people.has(focus)){const k=focus;focus=null;return chat(rel.get(k),people.get(k))}
   const sorted=[...people].sort((a,b)=>b[1].score-a[1].score)
   function person([uid,p],rank,group){
    const row=add('div','',root,'peer65')

@@ -1,6 +1,6 @@
-@font-face{font-family:Mira;src:url(fa.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 900;font-display:swap}
-@font-face{font-family:Mira;src:url(ru.woff2);unicode-range:U+0400-052F;font-weight:200 1000;font-display:swap}
-@font-face{font-family:Mira;src:url(en.woff2);unicode-range:U+0000-00FF;font-weight:200 1000;font-display:swap}
+@font-face{font-family:Mira;src:local("Morabba"),local("Morabba-Regular"),url(../ui/fa.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 900;font-display:swap}
+@font-face{font-family:Mira;src:url(../ui/ru.woff2);unicode-range:U+0400-052F;font-weight:200 1000;font-display:swap}
+@font-face{font-family:Mira;src:url(../ui/en.woff2);unicode-range:U+0000-00FF;font-weight:200 1000;font-display:swap}
 :host{all:initial}
 *{box-sizing:border-box}
 dialog{--ink:#122e51;--teal:#007b73;--line:#dce6ee;--bg:#f4f7fb;--paper:#fff;--mute:#526980;--accent:#ffce77;position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;border:0;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 Mira,system-ui,sans-serif;overflow:hidden;color-scheme:light}
@@ -123,12 +123,12 @@ footer{font-size:.76rem;padding-top:22px}
 .buy{display:inline-flex;gap:10px;justify-content:center;min-height:44px;background:linear-gradient(115deg,#113762,#14645f)}
 .detail p.estimate{border-inline-start:3px solid #ce8d2d;background:#fff6e3;border-radius:10px;padding:10px 12px;color:#764a13}
 .price bdi{overflow-wrap:anywhere}
-dialog{background:radial-gradient(ellipse at 10% 12%,#36b4c648,transparent 58%),linear-gradient(145deg,#0c2046eb,#10395dec),url(../scenery/portrait-night.webp) center/cover;color:#effaff;border:1px solid #d5faff66;box-shadow:0 25px 85px #0007}
+dialog[open]{color-scheme:light;--ink:#112b49;--mute:#395574;--bg:#edf6ff;--paper:#ffffffed;color:var(--ink);background:radial-gradient(ellipse at 12% 18%,#abebec,transparent 52%),radial-gradient(ellipse at 90% 78%,#c9ceff,transparent 58%),linear-gradient(145deg,#fff9ee,#d7eaff)}
 dialog .scroll{background:transparent}
-dialog article,dialog .detail section,dialog .picker,dialog .event{background:linear-gradient(125deg,#ddf9ff30,#8aabde19);backdrop-filter:blur(16px);border:1px solid #d3f5ff50;color:#f7fdff;box-shadow:inset 0 1px 2px #fff3,0 12px 26px #01162750;border-radius:24px;overflow:hidden}
-dialog .info,dialog .detail section,dialog .info :is(b,h2,h3),dialog h1,dialog h3{color:#f4fbff}
-dialog :is(.info,.detail) :is(small,p,.where,.ru){color:#c6e8fa}
+dialog article,dialog .detail section,dialog .picker,dialog .event{background:radial-gradient(ellipse at 95% 0%,#fff 0%,transparent 36%),linear-gradient(125deg,#fffffff5,#f4fbffd9 60%,#ffffffa8);border:1px solid #fff;box-shadow:inset 0 2px 3px #fff,inset 0 -2px 4px #aed3ff52,0 8px 26px #29569c19,0 1px 3px #16406526;backdrop-filter:blur(16px);transition:box-shadow .3s}
+dialog .info,dialog .detail section{color:var(--ink);line-height:1.55}
+dialog .info :is(.where,.ru,p){color:#344e69}
+dialog .info h3{line-height:1.4;font-weight:850}
 dialog .gallery img{object-fit:cover;transition:scale .55s}
-@media(hover:hover){dialog article:hover .gallery img{scale:1.04}}
-dialog article:hover{border-color:#a6f2ecab}
+@media(hover:hover){dialog article:hover .gallery img{scale:1.04}dialog article:hover{box-shadow:0 12px 30px #22769938,inset 0 0 18px white}}
 dialog .detail section{padding:18px}

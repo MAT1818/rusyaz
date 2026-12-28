@@ -47,28 +47,193 @@ export function edition(){
  ['Ка́ждый день я учу́','هر روز یاد می‌گیرم','Every day I learn','день','год'],
  ['Сло́во, что я люблю́.','واژه‌ای را که دوست دارم.','A word I love.','люблю́','пишу́']]
  function song(){
-  const d=modal(t('فیلم و موسیقی','Film & music','Кино и музыка'),'<article class="song68"><small>A1 · МИРА</small><h2>Утро в Москве</h2></article><audio controls preload="metadata" src="ui/song.mp3"></audio><p>'+t('همراه قطعهٔ بی‌کلام بخوان. روی هر سطر بزن تا تلفظش را بشنوی.','Sing over the instrumental. Tap a line to hear it spoken.','Пой под музыку. Нажми на строку, чтобы услышать произношение.')+'</p><div class="lines68"></div>')
-  const el=d.querySelector('.lines68'),a=d.querySelector('audio')
-  el.innerHTML=lyrics.map(([line,fa,en],i)=>'<button data-line="'+i+'"><b dir="ltr">'+line+'</b><small>'+t(fa,en,'')+'</small></button>').join('')+'<button class="quiz68">'+t('تمرین حفظ متن','Recall lyrics','Запомнить текст')+'</button>'
-  a.ontimeupdate=()=>el.querySelectorAll('[data-line]').forEach((b,i)=>b.classList.toggle('on68',Math.floor((a.currentTime-5)/2.5)===i))
-  let i=0
-  function ask(){
-   if(i===lyrics.length){
-    const p=P66.get();p.song68=true;P66.save(p);P66.earn('quest','song68')
-    el.innerHTML='<h2>8 / 8 · Отлично!</h2>';return
+  const d=modal(t('استودیوی میرا','Mira Studio','Студия Мира'),'<div class="stage69"></div>')
+  const box=d.lastChild,urls=[],R=window.SpeechRecognition||window.webkitSpeechRecognition
+  let a,frame,rec,sound,seq=0
+  const stop=()=>{seq++;cancelAnimationFrame(frame);a?.pause();rec?.abort();rec=null;window.speechSynthesis?.cancel()}
+  d.addEventListener('close',()=>{stop();urls.forEach(s=>URL.revokeObjectURL(s));sound?.close()})
+  function fx(i){
+   try{
+    sound??=new AudioContext()
+    const o=sound.createOscillator(),g=sound.createGain(),now=sound.currentTime
+    o.frequency.value=400+i*115;g.gain.setValueAtTime(.055,now);g.gain.exponentialRampToValueAtTime(.0001,now+.32)
+    o.connect(g).connect(sound.destination);o.start();o.stop(now+.33)
+   }catch{}
+  }
+  const $=s=>box.querySelector(s)
+  const file=f=>{const u=URL.createObjectURL(f);urls.push(u);return u}
+  function library(){
+   stop()
+   box.innerHTML='<article class="song68"><small>01 · КАРАОКЕ</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">02　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
+   const form=$('form')
+   for(const [i,label] of [t('با کلام','Vocals','С голосом'),t('بی‌کلام هم‌زمان','Aligned backing track','Синхронный минус'),t('متن زمان‌دار','Timed lyrics','Текст с метками')].entries()){
+    const l=document.createElement('label');l.textContent=label
+    const f=document.createElement('input');f.type='file';f.accept=i===2?'.lrc,.txt':'audio/*';f.required=true;l.append(f);form.append(l)
    }
-   const [line,,,v,w]=lyrics[i]
-   el.innerHTML='<p>'+(i+1)+' / 8</p><h2 dir="ltr">'+line.replace(v,'___')+'</h2>'+[v,w].sort(()=>Math.random()-.5).map(x=>'<button data-answer>'+x+'</button>').join('')
+   form.insertAdjacentHTML('beforeend','<small>'+t('زمان شروع هر سطر و هر گروه را مثل نمونه بده. واژه‌های پیوسته زیر یک زمان می‌آیند.','Set a time per group. Keep joined words under one timestamp.','Одна метка на группу слов.')+'</small><code dir="ltr">[00:05.00]Доброе &lt;00:05.70&gt;утро</code><button>▷ '+t('شروع','Start','Начать')+'</button><output></output>')
+   form.onsubmit=async e=>{
+    e.preventDefault()
+    const [voice,back,text]=Array.from(form.querySelectorAll('input'),x=>x.files[0])
+    try{
+     if(text.size>300000)throw Error()
+     const lines=[];let last=-1
+     for(const row of (await text.text()).split(/\r?\n/)){
+      const parts=[...row.matchAll(/[<\[](\d+):(\d{1,2}(?:\.\d+)?)[>\]]([^<\[]*)/g)]
+      const groups=[]
+      for(const [,m,s,w] of parts){
+       if(!w.trim())continue
+       const at=Number(m)*60+Number(s)
+       if(at<=last||Number(s)>=60)throw Error()
+       groups.push({at,w:w.trim()});last=at
+      }
+      if(groups.length)lines.push({groups,meaning:''})
+     }
+     if(!lines.length||lines.length>500)throw Error()
+     if(d.open&&form.isConnected)play(lines,file(voice),file(back),false)
+    }catch{form.querySelector('output').textContent=t('زمان‌ها و قالب متن را بررسی کن','Check timing and format','Проверь метки времени')}
+   }
+   $('.demo69').onclick=()=>{
+    const lines=lyrics.map(([line,fa,en],i)=>{
+     const chunks=line.replace(/ (в|из|за|со) /g,' $1~').split(' ')
+     return {groups:chunks.map((w,j)=>({w:w.replace('~',' '),at:5+2.5*(i+j/chunks.length)})),meaning:t(fa,en,'')}
+    })
+    const button=$('.demo69')
+    button.disabled=true
+    fetch('ui/song.mp3').then(r=>r.blob()).then(blob=>{
+     if(button.isConnected&&d.open){const url=file(blob);play(lines,url,url,true)}
+    }).catch(()=>{button.disabled=false;button.textContent=t('تلاش دوباره','Retry','Повторить')})
+   }
   }
-  el.onclick=e=>{
-   const b=e.target.closest('button');if(!b)return
-   a.pause()
-   if(b.hasAttribute('data-line')){
-    if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(lyrics[+b.dataset.line][0].replace(/́/g,''));u.lang='ru-RU';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)
-   }else if(b.hasAttribute('data-answer')){
-    if(b.textContent===lyrics[i][3]){i++;ask()}else{b.disabled=true;b.style.opacity=.4}
-   }else ask()
+  function play(lines,voice,back,demo){
+   stop()
+   let phase=0,index=0,current=-1,step=0,passed=false,live=null
+   const session=seq
+   box.innerHTML='<div class="orb69"><b>М</b></div><b class="phase69"></b><progress max="3"></progress><audio></audio><div class="controls69"><button type="button">▷</button><input type="range" min=".55" max="1.25" step=".05" value="1" aria-label="Темп"><output>1×</output><input aria-label="Цвет" type="color" value="#ffad49"></div><progress class="track69" max="1"></progress><section dir="ltr"></section><div class="status69" role="status"></div><button class="next69"></button><button class="back69">'+t('فهرست','Tracks','Треки')+'</button>'
+   a=$('audio');a.preload='auto'
+   const msg=$('.status69'),next=$('.next69'),toggle=$('.controls69 button'),speed=$('input'),stage=$('section')
+   $('.back69').onclick=library
+   speed.oninput=()=>{a.playbackRate=+speed.value;$('output').textContent=speed.value+'×'}
+   $('input[type=color]').oninput=e=>box.style.setProperty('--beam',e.target.value)
+   const start=()=>{speed.oninput();a.play().catch(()=>{if(session===seq)msg.textContent=t('پخش را بزن','Press play','Нажми воспроизведение')})}
+   toggle.onclick=()=>a.paused?start():a.pause()
+   a.onerror=()=>{if(session===seq)msg.textContent=t('فایل صدا پخش نمی‌شود','Audio unavailable','Ошибка аудио')}
+   a.onplay=()=>{toggle.textContent='Ⅱ';box.classList.add('playing69')}
+   a.onpause=()=>{toggle.textContent='▷';box.classList.remove('playing69')}
+   const norm=x=>x.toLowerCase().replace(/ё/g,'е').replace(/[^а-я]/g,'')
+   function show(i){
+    current=i;step=-1
+    const line=k=>esc(lines[k]?.groups.map(g=>g.w).join(' ')||'')
+    stage.innerHTML='<small>'+line(i-1)+'</small><h2>'+lines[i].groups.map(g=>'<span>'+esc(g.w)+'</span>').join(' ')+'</h2><div dir="auto">'+esc(lines[i].meaning)+'</div><small>'+line(i+1)+'</small>'
+   }
+   function tick(){
+    if(session!==seq)return
+    const time=a.currentTime
+    if(a.duration)$('.track69').value=time/a.duration
+    if(!a.paused){
+     if(phase===2&&time>=(lines[index+1]?.groups[0].at??a.duration)){a.pause();finishLine();return}
+     const i=phase===2?index:Math.max(0,lines.findLastIndex(l=>l.groups[0].at<=time))
+     if(i!==current)show(i)
+     const k=lines[i].groups.findLastIndex(g=>g.at<=time)
+     if(k!==step){
+      step=k;stage.querySelectorAll('span').forEach((el,j)=>el.classList.toggle('beam69',j===k))
+     }
+    }
+    frame=requestAnimationFrame(tick)
+   }
+   function check(heard){
+    const words=norm(heard),missing=[]
+    let cursor=0
+    stage.querySelectorAll('span').forEach((el,j)=>{
+     const val=norm(lines[index].groups[j].w),pos=words.indexOf(val,cursor)
+     el.className=pos<0?'miss69':'beam69'
+     if(pos<0)missing.push(el.textContent);else cursor=pos+val.length
+    })
+    passed=!missing.length&&words===norm(lines[index].groups.map(g=>g.w).join(' '))
+    msg.textContent=passed?'✓ '+heard:t('تکرار کن','Repeat','Повтори')+' · '+(missing.join(' / ')||heard)
+    fx(passed?3:0)
+    if(passed){next.textContent=t('سطر بعد','Continue','Дальше');next.onclick=advance}
+   }
+   function sing(){
+    if(!R||!$('.mic69')?.checked)return
+    try{
+     const r=rec=live=new R()
+     let text=''
+     r.lang='ru-RU';r.continuous=true
+     r.onresult=e=>{text=Array.from(e.results,x=>x[0].transcript).join(' ')}
+     r.onerror=()=>{text=''}
+     r.onend=()=>{
+      if(session!==seq||live!==r)return
+      live=null;next.disabled=false
+      if(text&&a.paused&&!next.hidden)check(text)
+     }
+     r.start()
+    }catch{live=null}
+   }
+   function run(){
+    cancelAnimationFrame(frame);next.hidden=true;toggle.disabled=false
+    const labels=[t('گوش کن','Listen','Слушай'),t('همراهی کن','Sing along','Подпевай'),t('نوبت تو','Your turn','Твоя очередь')]
+    $('.phase69').textContent=(phase+1)+' / 3　·　'+labels[phase]
+    $('progress').value=phase+(phase===2?index/lines.length:0)
+    msg.textContent=phase===2?t('با رنگ بخوان، سپس با میکروفون تکرار کن','Sing on cue, then repeat into the mic','Пой по цвету, затем повтори в микрофон'):demo?t('همراهی با ساز','Instrumental','Без вокала'):''
+    if(phase===0||phase===2&&index===0)a.src=phase===2?back:voice
+    a.onloadedmetadata=()=>{
+     if(lines.at(-1).groups.at(-1).at>=a.duration){a.pause();toggle.disabled=true;msg.textContent=t('زمان متن از آهنگ بلندتر است','Lyrics exceed track length','Текст длиннее трека');return}
+     if(phase===2)a.currentTime=Math.max(0,lines[index].groups[0].at-.65)
+    }
+    a.currentTime=phase===2?Math.max(0,lines[index].groups[0].at-.65):0
+    show(phase===2?index:0)
+    if(phase===2){const opt=$('.mic69');if(opt)opt.parentElement.hidden=true;sing()}
+    start();tick()
+   }
+   function advance(){
+    if(++index<lines.length){fx(2);run();return}
+    fx(4);$('progress').value=3;msg.textContent=t('تمرین تمام شد','Practice finished','Готово!')
+    next.hidden=true
+    if(demo){const p=P66.get();p.song68=true;P66.save(p);P66.earn('quest','song68')}
+   }
+   function finishLine(){
+    cancelAnimationFrame(frame);toggle.disabled=true
+    next.hidden=false;passed=false
+    if(live){
+     const listening=live
+     next.disabled=true
+     try{live.stop()}catch{live=null;next.disabled=false}
+     setTimeout(()=>{if(session===seq&&live===listening){live=null;listening.abort();next.disabled=false}},2300)
+    }
+    const retry=t('با میکروفون تکرار کن','Repeat with mic','Повтори в микрофон')
+    const fallback=()=>{msg.textContent=t('تشخیص صدا در دسترس نیست. خودت مقایسه کن.','Speech unavailable. Self-check.','Нет распознавания. Самопроверка.');next.textContent=t('خودم بررسی کردم','Self-checked','Проверено');next.onclick=advance}
+    if(!R){fallback();return}
+    msg.textContent=t('تشخیص مرورگر ممکن است صدا را آنلاین پردازش کند.','Browser speech recognition may process audio online.','Распознавание голоса может работать онлайн.')
+    next.textContent=retry
+    next.onclick=()=>{
+     if(passed){advance();return}
+     try{
+      const r=rec=new R();r.lang='ru-RU';next.disabled=true;msg.textContent='●　'+retry
+      r.onerror=e=>{if(session!==seq)return;if(e.error==='no-speech')msg.textContent=retry;else fallback()}
+      r.onend=()=>{next.disabled=false}
+      r.onresult=e=>{
+       if(session!==seq)return
+       check(e.results[0][0].transcript)
+      }
+      r.start()
+     }catch{next.disabled=false;fallback()}
+    }
+   }
+   a.onended=()=>{
+    if(session!==seq)return
+    if(phase===2){finishLine();return}
+    toggle.disabled=true;next.hidden=false;fx(phase+1)
+    next.textContent=phase===0?t('همراه ترانه بخوان','Sing along','Подпевай'):t('شروع بی‌کلام','Start karaoke','Петь под минус')
+    if(phase===1&&R){
+     const opt=document.createElement('label')
+     opt.innerHTML='<input class="mic69" type="checkbox"> '+t('هنگام خواندن با میکروفون بررسی کن. پردازش صدا ممکن است آنلاین باشد.','Check as I sing. Voice may be processed online.','Проверять пение с микрофоном. Возможна онлайн-обработка.')
+     next.before(opt)
+    }
+    next.onclick=()=>{phase++;run()}
+   }
+   run()
   }
+  library()
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-summary68],[data-song68]')

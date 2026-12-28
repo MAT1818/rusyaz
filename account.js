@@ -376,10 +376,10 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'6.8.0',d:'2026-12-28',tabs:[],items:[
- ['♛',['Meet friends in the Square. Earn Шаг for daily effort.','در میدان با دوستانت تمرین کن و با تلاش روزانه قدم بگیر.']],
- ['✦',['Tap the chart on Home for your medals.','روی نمودار خانه بزن تا نشان‌ها و پیشرفتت رو ببینی.']],
- ['Я',['Open formulas and verb pairs directly in the library.','فرمول‌ها و جفت فعل‌ها رو داخل کتابخانه باز کن.']]
+const update={v:'6.9.0',d:'2026-12-28',tabs:[],items:[
+ ["✦",["Open a league profile or send a friend request.","پروفایل اعضای لیگ و درخواست دوستی"]],
+ ["Я",["Learn story words, read and fill the gaps.","یادگیری واژه‌های داستان و تمرین جای خالی"]],
+ ["▷",["Try the karaoke studio and the new travel cards.","استودیوی کارائوکه و کارت‌های تازهٔ روسیه‌گردی"]]
 ]}
 const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
@@ -437,7 +437,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-6.8.0-r1')
+    cache=await caches.open('rusyaz-6.9.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -462,10 +462,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 6.8.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 6.9.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.8.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="6.9.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

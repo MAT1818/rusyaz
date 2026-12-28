@@ -63,12 +63,67 @@ export function field(F,db,uid,store,still){
    if(member.score!==score)await F.updateDoc(me,{alias,score})
    cache.clear()
    if(mode==='friends'){joined=null;return await circle(root,t,F,db,uid,score)}
+   let mine69,relations=[]
+   const nativeNames={fa:'فارسی',ru:'Русский',en:'English',ar:'العربية',fr:'Français',es:'Español',tr:'Türkçe',pt:'Português',vi:'Tiếng Việt',zh:'中文'}
+   function attach(row,[id,points,p]){
+    row.tabIndex=0;row.setAttribute('role','button')
+    row.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();row.click()}}
+    row.onclick=async()=>{
+     if(!valid())return
+     const d=add('dialog','',doc.body,'edition68 member69')
+     d.onclose=()=>d.remove()
+     const head=add('div','',d,'top68')
+     btn('×',()=>d.close(),head);add('b','МИРА · Шаг',head)
+     add('strong',faces[p.face]||'◇',d);add('h2',p.alias,d)
+     add('b',points+' Шаг',d)
+     const stats=add('section','',d),icons=add('aside','',d),actions=add('div','',d)
+     d.showModal()
+     const active=Number.isInteger(p.face)
+     if(!active)add('p',t('هنوز وارد میدان نشده','Has not visited the Square yet','Ещё не в сообществе'),d)
+     if(id!==uid){
+      const rel=relations.filter(r=>[r.data().a,r.data().b].includes(id)),link=rel.find(x=>x.data().accepted)||rel[0]
+      if(!link)btn(t('درخواست دوستی','Add friend','Добавить в друзья'),async()=>{
+       await F.setDoc(ref('bonds65',uid+'_'+id),{a:uid,b:id,accepted:false})
+       d.close();await reload()
+      },actions).disabled=!active
+      else if(!link.data().accepted){
+       if(link.data().b===uid)btn(t('پذیرفتن درخواست','Accept','Принять'),async()=>{await F.updateDoc(link.ref,{accepted:true});d.close();await reload()},actions)
+       else add('small',t('در انتظار پذیرش','Request pending','Заявка отправлена'),actions)
+      }
+      btn(t('پیام','Message','Сообщение'),async()=>{
+       d.close();joined=null;session++;await circle(root,t,F,db,uid,score,id)
+      },actions).disabled=!link?.data().accepted
+     }
+     let v
+     try{if(active)v=id===uid?mine69:(await F.getDoc(ref('profiles69',id))).data()}catch{add('small',t('خطای دریافت','Unavailable','Нет связи'),d)}
+     if(!valid()||!d.open)return
+     const medals=P.medals()
+     for(const [label,value] of [[t('زبان مادری','Native language','Родной язык'),nativeNames[v?.native]],[t('دوستان','Friends','Друзья'),v?.friends],[t('روزهای فعال','Active days','Активные дни'),v?.days],[t('مدال‌ها','Medals','Медали'),v&&medals.filter((_,i)=>v.medals&(1<<i)).length]]){
+      const a=add('article','',stats);add('small',label,a);add('b',value??'—',a)
+     }
+     medals.forEach(([label],i)=>{
+      if(!(v?.medals&(1<<i)))return
+      const icon=add('i','',icons);icon.title=label;icon.setAttribute('aria-label',label)
+      icon.style.backgroundImage='url(ui/gems'+(i>=12?'2':'')+'.webp)'
+      icon.style.backgroundPosition=i%4*100/3+'% '+Math.floor(i%12/4)*50+'%'
+     })
+    }
+   }
    if(mode==='league'){
     const links=await Promise.all(['a','b'].map(key=>F.getDocs(F.query(coll('bonds65'),F.where(key,'==',uid)))))
     if(!valid())return
     const state=P.get()
     state.friends=new Set(links.flatMap(x=>x.docs.map(d=>d.data()).filter(v=>v.accepted).map(v=>v.a===uid?v.b:v.a))).size
     P.save(state)
+    relations=links.flatMap(x=>x.docs)
+    let native=''
+    try{const k=JSON.parse(store.getItem('welcomeV1')||'{}').lang;if(Object.hasOwn(nativeNames,k))native=k}catch{}
+    mine69={native,days:Object.keys(state.days||{}).length,friends:state.friends,medals:P.medals().reduce((a,[,on],i)=>on?a|(1<<i):a,0)}
+    try{
+     const r=ref('profiles69',uid),prev=(await F.getDoc(r)).data()
+     if(!native&&prev?.native)mine69.native=prev.native
+     if(still()&&Object.keys(mine69).some(k=>prev?.[k]!==mine69[k]))await F.setDoc(r,mine69)
+    }catch{fail()}
    }
    if(mode==='wall')return await wall()
    await update(pairs)
@@ -133,11 +188,11 @@ export function field(F,db,uid,store,still){
       for(const j of [1,0,2]){
        if(!data[j]||!data[j][1])continue
        const [,v,p]=data[j],slot=add('div','',podium,'slot'+j)
-       add('strong',['♛','Ⅱ','Ⅲ'][j],slot);add('b',title(p),slot);add('span',v,slot)
+       attach(slot,data[j]);add('strong',['♛','Ⅱ','Ⅲ'][j],slot);add('b',title(p),slot);add('span',v,slot)
       }
       data.forEach(([id,v,p],j)=>{
        const row=add('article','',rows,'line66'+(id===uid?' self66':''))
-       add('small',v?'# '+(j+1):'—',row);add('b',title(p),row);add('strong',v+' Шаг',row)
+       attach(row,data[j]);add('small',v?'# '+(j+1):'—',row);add('b',title(p),row);add('strong',v+' Шаг',row)
       })
      }catch{fail()}
     },fail)
