@@ -14,7 +14,7 @@ function buildUnits(plan,anchors){
 }
 function teach(node){
  const {id,start,type,anchor}=node, motion=start>=300
- const list=verbs.slice(start,start+(motion?1:5))
+ const list=[verbs[start]]
  const labels=motion?['→','↔']:['НСВ','СВ']
  const hint=motion?'Both verbs are imperfective. Choose one direction or repeated and multidirectional movement.|هر دو فعل НСВ هستند. حرکت در یک جهت را از عادت یا حرکت چندجهته جدا کن.|Deux imperfectifs : une direction ou des déplacements répétés ou variés.|كلاهما غير تام. ميّز بين اتجاه واحد والحركة المعتادة أو المتعددة الاتجاهات.|Cả hai đều chưa hoàn thành. Phân biệt đi một hướng với đi thường xuyên hoặc nhiều hướng.|两者都是未完成体。区分单向运动和习惯性或多向运动。|Ambos são imperfectivos. Compare uma direção com movimento habitual ou em várias direções.|Ambos son imperfectivos. Compara una dirección con movimiento habitual o en varias direcciones.|İkisi de bitmemiş görünüşte. Tek yönü, alışkanlık veya çok yönlü hareketten ayır.':
  'НСВ describes a process or habit. СВ presents one bounded action. Its simple non-past form refers to the future.|НСВ برای روند یا عادت است. СВ یک رویداد را به صورت یک کل نشان می‌دهد. صورت سادهٔ غیرگذشتهٔ آن معنی آینده دارد.|НСВ : processus ou habitude. СВ : action vue comme un tout, futur simple.|НСВ عملية أو عادة. СВ فعل يُنظر إليه ككل، وصيغته البسيطة لغير الماضي تدل على المستقبل.|НСВ là quá trình hoặc thói quen. СВ xem hành động như một tổng thể, dạng phi quá khứ chỉ tương lai.|НСВ 表示过程或习惯。СВ 把动作看作整体，非过去时形式表示将来。|НСВ indica processo ou hábito. СВ vê a ação como um todo, com futuro simples.|НСВ indica proceso o hábito. СВ presenta la acción como un todo, con futuro simple.|НСВ süreç veya alışkanlık anlatır. СВ eylemi bir bütün olarak ele alır, geçmiş dışı biçimi gelecek bildirir.'
@@ -30,28 +30,28 @@ function teach(node){
    const why=key+' · '+ex[side]+'|'+key+' · '+ex[side]
    words.push(W(inf,inf,'',key+' · '+en,key+' · '+fa))
    const make=(k,lv,p,ru,answer,wrong,say='')=>bank.push({...mc({k,lv,p,ru,a:answer,w:wrong.map(x=>[x,why,'E2']),say}),pair:j})
-   make('inf',1,key+' · '+en+'|'+key+' · '+fa,'',inf,[other])
-   make('form',2,gl,ex[side].replace(set[2],'____'),set[2],[forms[1-side][2],set[4]])
-   make('listen',2,T.lt,'',inf,[other,set[2]],inf)
+   const focus=motion?(side?'Habit / several directions|عادت یا چند جهت':'One direction|یک جهت'):(side?'One finished result|نتیجهٔ مشخص':'Habit or process|عادت یا روند')
+   make('inf',1,focus,ex[side].replace(set[2],'…'),inf,[other])
+   make('form',2,focus,ex[side].replace(set[2],'____'),set[2],[forms[1-side][2],set[4]])
+   make('listen',2,T.lt,'',inf,[other],ex[side])
    const person=(start>=230&&start<235)?5:shuf([0,1,3,4,5])[0]
    const who=['я','ты','он','мы','вы','они'][person]
    make('person',2,key+' · '+gl,who+' · '+inf,set[person],[set[2],start===230?forms[1-side][5]:set[person===0?1:0]])
    bank.push({k:'spell',t:'typed',lv:3,p:gl,ru:(start===230?'они':'она')+' · вчера · '+inf+' → ____',a:[set[start===230?8:7]],show:set[start===230?8:7],pair:j})
   }
  })
- const ru=motion?list[0][0]+' · '+list[0][1]:'НСВ / СВ  ·  '+(start/5+1)
- const t=motion?list[0][3]+'|'+list[0][4]:list[0][0]+' · '+list[1][0]+' · '+list[2][0]
+ const ru=list[0][0]+' · '+list[0][1]
+ const t=list[0][3]+'|'+list[0][4]
  define({id,type,anchor,concept:'verb.'+start,title:{ru,t},words,hint,ownx,verbCards:cards,_b:bank,
   card:{rule:hint,ex:[{ru:list[0][0]+' · '+list[0][1],tr:list[0][3]+'|'+list[0][4]}]}})
 }
 function practice(sp,n){
- const kinds=sp.type==='T'?['inf','form','listen','person','form','spell']:shuf(['form','person','inf','listen','spell'])
- const chosen=[]
- kinds.forEach((k,i)=>{
-  const pool=sp._b.filter(x=>x.k===k&&x.pair===(sp.type==='T'?0:i)&&!chosen.includes(x))
-  chosen.push(shuf(pool)[0])
- })
- return chosen.slice(0,n)
+ // Draw both contexts and alternate the target side instead of sampling other lessons.
+ const side=shuf([0,1])[0]
+ return ['inf','form','listen','form','person','spell'].map((k,i)=>{
+  const candidates=sp._b.filter(x=>x.k===k)
+  return candidates[[side,1-side,side,side,1-side,1-side][i]]
+ }).slice(0,n)
 }
 function render(c){
  const [a,b,obj,en,fa,l,r,ex]=c.v, motion=!obj
@@ -78,9 +78,21 @@ export function withVerbs(html){
  patch("function cardBody(c){","function cardBody(c){if(c.k==='verbPair')return ("+render+")(c);")
  patch('function cards(id){const sp=P[id];','function cards(id){const sp=P[id];if(sp?.verbCards)return sp.verbCards;')
  patch('function pickOwn(sp,n){',`function pickOwn(sp,n){if(sp.verbCards)return (${practice})(sp,n);`)
+ // Keep ordinary sessions on topic. Cross-lesson sampling belongs in review and exams.
+ patch('if(sp.exam)return examQs(sp);',`if(sp.exam)return examQs(sp);
+ if(sp.verbCards||sp.contrast||sp.focused||Number(sp.season)>=4||!id.startsWith('1A-')||/^1A-S[4-9]/.test(id)){
+  const bank=bankOf(sp)
+  const own=pickOwn(sp,6)
+  const chosen=[...new Set(own.concat(shuf(bank)))].slice(0,6)
+  if(chosen.length>=4)return chosen.map(it=>toQ(sp,it,'a'+bank.indexOf(it))).filter(Boolean).map(q=>({...q,own:1}))
+ }`)
+ patch('sp._b=b;return b}',`const late=!sp.id.startsWith('1A-')||/^1A-S[4-9]/.test(sp.id)
+ sp._b=late?b.filter(it=>!/which gender|gender of this noun|what is the gender|which ending|این اسم چه جنسیتی/i.test(it.p||'')):b
+ return sp._b}`)
+ patch("SS=D.ss[I.lid]||null;", "SS=D.ss[I.lid]||null;if(SS&&I.pack&&SS.tc?.filter(c=>c.k==='verbPair').length>1)SS=null;")
  // The examples and their inflections appear explicitly on each card.
  patch("const bank=bankOf(sp),kn=known(id),own=sp.words||[];",'const bank=bankOf(sp),kn=known(id),own=sp.words||[];if(sp.verbCards)sp.ownx.forEach(x=>kn.add(x));')
- patch('if(sp?.verbCards)return sp.verbCards;',`if(sp?.verbCards)return sp.type==='T'?[...sp.verbCards,{k:'rule',text:sp.hint,scene:'place',est:12}]:sp.verbCards;`)
+ patch('if(sp?.verbCards)return sp.verbCards;',`if(sp?.verbCards)return sp.verbCards;`)
  // Do not re-lock an old lesson if its original prerequisite is already completed.
  patch('const r=LPC.register({front:true',`for(let j=1;j<les.length;j++){
   const p=P[les[j-1].id],next=les[j]

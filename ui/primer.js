@@ -1,3 +1,4 @@
+import {translations,questionsFA} from './translations.js'
 import {pairs69} from './words69.js'
 import * as data from './foundations.js'
 import {stories} from './stories.js'
@@ -21,8 +22,8 @@ const bookPrompts=`зовут студент приятно|Как зовут с
 гостеприимные занимается свободно|Как часто Омар занимается?|Каждый день|Раз в неделю|Когда он рассчитывает заговорить свободно?|Через год|Через неделю
 непросто летом ответа|Что Али думает об учёбе?|Учиться непросто|Учиться очень легко|Когда он зовёт друга в гости?|Летом|Зимой
 инженером повторял сильнее|Кем мечтает стать Али?|Инженером|Врачом|Что помогло Али стать сильнее?|Преодоление трудностей|Отказ от мечты`.split('\n').map(row=>row.split('|'))
-export const material=JSON.stringify({...data,bookPrompts,pairs69,stories})
-export function primer({bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
+export const material=JSON.stringify({...data,translations,questionsFA,bookPrompts,pairs69,stories})
+export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const lessonText=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
@@ -80,9 +81,9 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
   }
   // Keep the map order stable by anchoring each studio visit to a named lesson.
   for(const [anchor,route,ru] of [
-   ['book64-5','film0','Кино · Пропажа'],['book64-8','film1','Кино · Звонок'],
-   ['book64-10','film2','Кино · Встреча'],['book64-12','winter','Кабы не было зимы'],
-   ['book64-15','dub','Дубляж · В кафе'],['book64-18','snow','Снежинку']
+   ['book64-5','film0','Метро · Станция'],['book64-8','film1','Метро · Двери'],
+   ['book64-10','film2','Метро · Платформа'],['book64-12','winter','Кабы не было зимы'],
+   ['book64-15','dub','Дубляж · Метро'],['book64-18','snow','Снежинку']
   ]){
    const at=les.findIndex(z=>z.id===anchor)
    if(at<0)continue
@@ -243,8 +244,9 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
  function open(id,preview=false){
   P66.prime()
   if(document.querySelector('#lesson63'))return
-  const d=document.createElement('dialog'),[kind,num]=id.split('-'),n=+num
-  d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
+  const [kind,num]=id.split('-'),n=+num,isStory=['book64','scene68','read63'].includes(kind)
+  const d=document.createElement(isStory?'div':'dialog')
+  d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');if(!isStory)document.body.append(d)
   const lesson=kind==='base63'&&n>=groups.length?basics[n-groups.length]:null
   const book=kind==='book64'?STYD.find(b=>b.id===n):null
   const local=row=>lang==='tr'?lessonText(row[2],row[1]):styT(row)
@@ -256,13 +258,21 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
   const next=()=>t('ادامه','Continue','Дальше')
   let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
+  let failed=0,reported=false
+  const translated=!story?'':book?book.s.map(local).join(' '):lessonText(...translations[kind==='scene68'?n:50+n])
+  const meaning75=()=>'<details class="tr75"><summary>'+t('ترجمهٔ داستان','Story translation','Перевод рассказа')+'</summary><p dir="auto">'+esc(translated)+'</p></details>'
+  const help75=()=>'<details class="tr75"><summary>'+t('دیدن متن و ترجمه','Text and translation','Текст и перевод')+'</summary><p dir="ltr" lang="ru">'+esc(story[4])+'</p><p dir="auto">'+esc(translated)+'</p></details>'
   function page(html){
-   d.innerHTML='<div class="head63"><b dir="ltr">'+esc(title)+'</b>'+action('close','×')+'</div><progress max="100" value="'+progress+'"></progress>'+html
    if(story){
-    const sheet=document.createElement('section');sheet.className='fl-sheet'
-    while(d.children.length>2)sheet.append(d.children[2])
-    d.append(sheet)
+    const pct=Math.max(4,Math.round(progress))
+    d.innerHTML='<div id="fl-root" class="flx fl-q">'+window.lessonSky75()+'<div class="fl-wrap"><div class="fl-top fl-tp">'+action('close','×','fl-ib')+'<div class="fl-bar" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><b class="fl-cnt" dir="ltr">'+esc(title)+'</b></div><section class="fl-sheet"><div class="fl-card">'+html+'</div></section></div></div>'
+    const steps=[t('واژه','Words','Слова'),t('داستان','Story','Текст'),t('پرسش','Quiz','Тест'),t('نوشتن','Write','Письмо')]
+    const active=progress<32?0:progress<40?1:progress<80?2:3
+    d.querySelector('.fl-top').insertAdjacentHTML('afterend','<div class="rail75">'+steps.map((x,i)=>'<span class="'+(i===active?'now':'')+'">'+(i<active?'✓ ':'')+esc(x)+'</span>').join('')+'</div>')
+    window.scrollTo(0,0)
+    return
    }
+   d.innerHTML='<div class="head63"><b dir="ltr">'+esc(title)+'</b>'+action('close','×')+'</div><progress max="100" value="'+progress+'"></progress>'+html
    d.scrollTop=0
   }
   function letter(){
@@ -278,7 +288,7 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
   }
   let words,blanks,review=false
   function vocabulary(){
-   d.classList.add('flx','story69')
+   d.className='story75'
    if(book){
     words=book.v.map(row=>[row[0],local(row)])
     const targets=prompts[0].split(' ')
@@ -296,23 +306,33 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
   function blank(i){
    const [answer,phrase,translation]=blanks[i]
    page('<small>04 / 04　·　'+(i+1)+' / '+blanks.length+'</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>plain(x)===plain(answer)?'_____':x).join(''))+'</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="'+esc(t('واژه','Word','Напиши слово'))+'" ><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
+   let misses=0,resolved=false
    const form=d.querySelector('form'),input=form.querySelector('input')
    form.onsubmit=e=>{
     e.preventDefault()
-    if(correct){qi++;quiz();return}
+    if(correct||resolved){qi++;quiz();return}
+    if(!input.value.trim())return
     const norm=x=>plain(x).replaceAll('ё','е')
     correct=norm(input.value)===norm(answer)
     P66.tone(correct)
     form.querySelector('p').textContent=correct?'✓ '+answer:t('دوباره تلاش کن','Try again','Ещё раз')+' · '+answer[0]+'…'
-    if(correct){input.disabled=true;form.querySelector('button').textContent=next();form.querySelector('button').className='gold63'}
+    if(!correct&&++misses===2){
+     resolved=true;failed++
+     form.querySelector('p').textContent='✕ '+input.value.trim()+'　→　'+answer
+     form.querySelector('p').classList.add('retry75')
+     input.value=answer
+    }
+    if(correct||resolved){input.disabled=true;form.querySelector('button').textContent=next();form.querySelector('button').className='gold63'}
    }
   }
   function intro(){
    if(story){
-    qs=story.slice(5);line=story[4]
+    qs=story.slice(5).map(q=>q.replace('Какая реплика подходит к этой истории?','Что можно сказать?'))
+    if(!book&&kind==='scene68'&&story[0]<=4)qs=qs.slice(0,2)
+    line=story[4]
     const pic=book?[0,3,7,6,18,10,16,29,31,45,24,47,39,43,37,35,14,20,49,23][n-1]:kind==='read63'?[10,39,30,7,12,31][n]:n
     const hero='<div class="storyPic68" style="background-image:url(ui/'+(pic<25?'north':'south')+'.webp);background-position:'+pic%5*25+'% '+Math.floor(pic%25/5)*25+'%"></div>'
-    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+esc(line)+'</p>'+meaning75()+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -331,13 +351,19 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
    if(review&&qi===qs.length){review=false;qi=0;progress=32;intro();return}
    if(story&&!review&&qi>=qs.length&&qi<qs.length+blanks.length){progress=80+(qi-qs.length)*20/blanks.length;blank(qi-qs.length);return}
    if(qi===qs.length+(story?blanks.length:0)){
+    if(story&&failed&&!reported){
+     reported=true
+     page('<h2>'+t('پایان داستان','Story complete','Рассказ прочитан')+'</h2><p>'+t('جای خالی اشتباه','Incorrect gaps','Ошибки в пропусках')+' · '+failed+' / '+blanks.length+'</p>'+action('result',next(),'gold63'))
+     return
+    }
     const firstTime=!LPC.state(id)?.completed
     if(!preview||allowedPreview()){LPC.setDone(id,true)
-     if(book){STYP.done[n]=Math.max(STYP.done[n]||0,3);styKeep();if(firstTime)G62.record('stories',n,3)}
+     if(book){STYP.done[n]=Math.max(STYP.done[n]||0,3-failed);styKeep();if(firstTime)G62.record('stories',n,3-failed)}
      if(kind==='base63')G62.record('alphabet',n)
     }
     d.close()
-    if(!preview)homeView('map')
+    if(!preview&&!story)homeView('map')
+    if(failed)return
     if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
     else win(qi,qi,t('تمرین داستان','Story practice','Чтение'))
     return
@@ -346,6 +372,13 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
    if(story)progress=review?10+20*qi/qs.length:40+40*qi/qs.length
    const [q,a,b]=qs[qi].split('|')
    page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
+   if(story&&!review){
+    if(lang==='fa'&&kind==='scene68'){
+     const question=qi===2?'کدام جمله به داستان می‌خورد؟':questionsFA[n]?.[qi]
+     if(question)d.querySelector('h2').insertAdjacentHTML('afterend','<p dir="rtl">'+esc(question)+'</p>')
+    }
+    d.querySelector('.fl-card').insertAdjacentHTML('beforeend',help75())
+   }
    d.querySelector('[data-step63=continue]').disabled=true
   }
   function allowedPreview(){return first(LPC.all())?.id===id||LPC.state(id).completed}
@@ -353,6 +386,7 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
    const b=e.target.closest('[data-step63]');if(!b)return
    if(/^hear\d+$/.test(b.dataset.step63))return say(words[+b.dataset.step63.slice(4)][0])
    switch(b.dataset.step63){
+    case 'result':quiz();break
     case 'close':d.close();break
     case 'listen':say(line);break
     case 'record':record(d,b);break
@@ -366,7 +400,13 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
    }
   }
   d.onclose=()=>{stop();window.speechSynthesis?.cancel();d.remove()}
-  d.showModal();if(story)vocabulary();else intro()
+  if(story){
+   document.body.classList.add('fl-on','hm-clean')
+   document.getElementById('m').replaceChildren(d)
+   d.setAttribute('open','')
+   d.close=()=>{if(!d.isConnected)return;d.onclose();document.body.classList.remove('fl-on');homeView('map');d.dispatchEvent(new Event('close'))}
+   vocabulary()
+  }else{d.showModal();intro()}
  }
  function storyList(){return '<div class="advanced63"><h2>'+t('داستان‌های مسیر','Path stories','Рассказы курса')+'</h2>'+readings.map(([prefix,name],i)=>action('story:'+i,name+'　'+(LPC.state('read63-'+i)?.completed?'✓':'↗'))).join('')+'</div>'}
  document.addEventListener('click',e=>{const a=e.target.closest('[data-step63]')?.dataset.step63;if(a?.startsWith('story:'))open('read63-'+a.split(':')[1],true)})

@@ -53,6 +53,15 @@ export function release(html){
  patch("((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season]))&&(P[k].words||[]).some(x=>x.ru===ru)", "((D.res[k]&&D.res[k].done)||(D.tested&&D.tested[P[k].season])||PLP.v3?.granted?.some(e=>e.id===k))&&(P[k].words||[]).some(x=>lbId(x.ru)===key)")
  patch("try{SFX.play('finish');if(s.sum.unlocked)setTimeout(()=>{try{SFX.play('unlock')}catch(e){}},1500)}catch(e){}", "")
  patch("function verbsPage(){const I=IX[lang],L=k=>VT[k][I],r=vrows();", `function verbsPage(){const I=IX[lang],rus={tit:'Спряжение глаголов',intro:'88 глаголов. Нажмите на русское слово, чтобы услышать его.',ph:'Найти глагол или форму…',inf:'Инфинитив',tr:'Значение',pres:'Настоящее',past:'Прошедшее',f_all:'Все',f1:'I спряжение',f2:'II спряжение',fp:'Совершенный вид',cnt:'глаголов',none:'Ничего не найдено'},L=k=>window.miraRU&&rus[k]||VT[k][I],r=vrows();`)
+ patch("const g=grade(q,a);if(!g)return null;tick();",`const g=grade(q,a);if(!g)return null;tick();
+ if(q.mode==='typed'&&!g.ok&&!q.attempt75){
+  q.attempt75=true;P66.tone(false);persist();return null
+ }`)
+ patch("else if(q.mode=='typed')h+=", "else if(q.mode=='typed')h+=(q.attempt75&&!fb?'<p role=status class=retry75>'+esc(M63.t('دوباره امتحان کن · یک فرصت دیگر','Try again · one more attempt','Попробуйте ещё раз'))+'</p>':'')+")
+ patch("E.mood('happy');try{SFX.play('hint')}catch(e){}", "E.mood('thinking')")
+ const sky=html.match(/const A=ART\(\),sky=.+?;<*$/m)?.[0]
+ if(!sky)throw Error('Missing lesson scenery')
+ patch("function html(){const v=viewData();", "window.lessonSky75=()=>{"+sky+"return sky};function html(){const v=viewData();")
  return html.replace("function setPage(){","function setPage(){return M6.settings()+originalSettings()}function originalSettings(){")
  .replace("o.lbDue=ws.filter","o.mastered=Object.keys(LB.retired||{}).length;o.lbDue=ws.filter")
  .replace("function sfx(ok,kind){try{window.SFX&&SFX.answer(!!ok,{kind:kind})}catch(e){}}","function sfx(ok,kind){P66.tone(!!ok)}")

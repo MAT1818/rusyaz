@@ -161,3 +161,33 @@ html body #mall-ov[hidden]{display:none!important}
 #fl-root .vb table{border-collapse:collapse;font-size:13px;width:100%;margin-top:8px}
 #fl-root .vb :is(th,td){text-align:left;padding:4px;border-top:1px solid #ffffff24}
 #fl-root .vb td button{font-size:14px;overflow-wrap:normal}
+.story75 .fl-card{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:100%;text-align:center;line-height:1.75;color:var(--ntx)}
+.story75 .fl-cnt{white-space:normal;max-width:45%;text-align:center}
+.story75 .fl-card :is(h2,h3,p){margin:0;color:inherit;line-height:1.65}
+.story75 .fl-card p[lang=ru]{font-size:clamp(18px,2.4vw,23px);text-align:left}
+.story75 .fl-card button,.story75 .fl-card input{width:100%;font:inherit;color:inherit;background:var(--cd);border:1px solid var(--bd);padding:13px;border-radius:17px;cursor:pointer;box-sizing:border-box}
+.story75 .fl-card button:disabled{opacity:.55}
+.story75 .word69{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.story75 .fl-card .gold63{background:linear-gradient(115deg,#ffd888,#f4b24f);color:#142d4e;font-weight:800}
+.story75 .fl-card .right63{background:#12776b;color:white}
+.story75 .tr75{border:1px solid var(--bd);border-radius:16px;background:#48acaf14;padding:12px 16px;text-align:start}
+.tr75 summary{cursor:pointer;font-weight:700}
+.story75 .hint63{margin:10px 0}
+.retry75{color:#c33f45!important;font-weight:700}
+html[data-mode=dark] .retry75{color:#ffac9f!important}
+html:not([data-mode=dark]) #fl-root .vb{color:#152f4c}
+html:not([data-mode=dark]) #fl-root .vb .vb-sample{background:linear-gradient(110deg,#e1f7f0,#f6fffe);--ink:#00695d;border:1px solid #9edbd0}
+html:not([data-mode=dark]) #fl-root .vb .vb-sample+.vb-sample{background:linear-gradient(110deg,#fff1ce,#fffaf0);--ink:#98500c;border-color:#efcc8d}
+html:not([data-mode=dark]) #fl-root .vb :is(button,h2,p,details,summary){color:#173758}
+html:not([data-mode=dark]) #fl-root .vb details{background:#e8eff9}
+html:not([data-mode=dark]) #fl-root .vb :is(th,td){border-color:#16386821}
+html:not([data-mode=dark]) body.fl-on #fl-root.flx{background:radial-gradient(ellipse at 90% 5%,#fff7dd,transparent 58%),linear-gradient(150deg,#b7def4,#dce8ff 55%,#c7e4ea)}
+html:not([data-mode=dark]) body.fl-on #fl-root .fl-top :is(.fl-cnt,.fl-ib){color:#173758;background:#fffc;border-radius:16px;padding:8px}
+.story75 #fl-root .fl-card>*{opacity:1!important;animation:none!important;transform:none!important}
+.story75 #fl-root .fl-card small{direction:ltr}
+.story75 #fl-root .fl-sheet{overflow:auto}
+html:not([data-mode=dark]) .story75 #fl-root .fl-card :is(h3,p,summary,small){color:#152f4c}
+.story75 .rail75{display:flex;align-items:center;margin:auto auto 0;flex:0 0 auto;background:#102942dc;color:#e3efff;border-radius:26px;padding:4px;max-width:100%;font-size:.87em;flex-wrap:wrap;justify-content:center}
+.story75 .rail75 span{padding:7px 10px}
+.story75 .rail75 .now{border-radius:24px;color:#0a233d;background:#ffd68b;font-weight:800}
+.story75 #fl-root .rail75{margin:0 auto}

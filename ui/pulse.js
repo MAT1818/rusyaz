@@ -86,7 +86,7 @@ export function pulse(){
  }
  function tone(ok){
   if(ok){bad=0;good=Math.min(good+1,9);audio('ding',.88+good*.115,.54+good*.06)}
-  else{good=0;if(++bad%3===0)audio('oops');else window.SFX?.answer(false)}
+  else{good=0;bad++;sound?.pause()}
  }
  function panel(id){
   clearTimeout(timer)

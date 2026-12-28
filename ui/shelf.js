@@ -125,9 +125,13 @@ export function shelf(norm){
  let viewed={}
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
  const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
+ // A feature revision changes only when that feature has something new to see.
+ const revisions={song:2,stories:2,path:2}
+ const seenBefore=new Set(Object.keys(viewed).filter(k=>viewed[k]&&/^\d+\.\d+\.\d+\//.test(k)).map(k=>k.split('/').pop()))
  function code(b){
   const k=item(b)
-  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'7.0.0')+'/'+k:''
+  if(!k||(!revisions[k]&&seenBefore.has(k)))return ''
+  return 'feature/'+k+'/'+(revisions[k]||1)
  }
  function item(b){
   if(b.matches('[data-song68],[data-node68^=studio74-]'))return 'song'
@@ -187,7 +191,7 @@ export function shelf(norm){
   observeGrid()
   for(const b of document.querySelectorAll(watch)){
    const id=code(b)
-   b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled'))
+   b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled,[aria-disabled=true]'))
   }
  }
  document.addEventListener('click',e=>{
