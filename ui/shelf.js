@@ -118,7 +118,7 @@ export function shelf(norm){
   }
   const picture=x=>art[({0:'cap',1:'book',5:'chat',3:'bot',9:'star',11:'gear',12:'steth',101:'calc',13:'atom',14:'atom',2:'lap',15:'temple',4:'temple'})[x.k]]
   if(!s&&ro<0)rows.sort((a,b)=>Number(b.k===9)-Number(a.k===9))
-  return back+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
+  return back+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" title="'+esc(x.label)+'" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
  }
  const badge=sub=>'<span class="mq-ic stamp64 '+sub+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(sub==='S'?'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .5M6 13l2 .5M16 9l2-.5M16 13l2-.5"/>':'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>')+'</svg></span>'
  const key='miraDiscovery64'
@@ -127,7 +127,7 @@ export function shelf(norm){
  const watch='[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  function code(b){
   const k=item(b)
-  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.9.0')+'/'+k:''
+  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.9.1')+'/'+k:''
  }
  function item(b){
   if(b.matches('[data-song68]'))return 'song'
@@ -145,7 +145,46 @@ export function shelf(norm){
   if(d.t)return ''
   return b.matches('.nh-cta')?'path':''
  }
+ let currentGrid,layoutFrame
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(scheduleFit):null
+ function scheduleFit(){
+  if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{
+   layoutFrame=0
+   const grid=currentGrid
+   if(!grid?.isConnected||!grid.clientWidth)return
+   const width=grid.clientWidth,gap=parseFloat(getComputedStyle(grid).columnGap)||12
+   const tiles=[...grid.querySelectorAll('.tile64:not(.deck65)')]
+   if(!tiles.length)return
+   const texts=tiles.map(b=>b.querySelector(':scope > span'))
+   grid.classList.add('measure70')
+   const widths=texts.map(s=>s.scrollWidth)
+   grid.classList.remove('measure70')
+   const target=Math.max(154,Math.min(310,Math.max(...widths)+36))
+   const columns=Math.max(1,Math.min(4,Math.floor((width+gap)/(target+gap))))
+   grid.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))'
+   const room=(width+gap)/columns-gap
+   tiles.forEach((b,i)=>{
+    const wide=widths[i]>room-30
+    b.style.gridColumn=wide?'1/-1':''
+    b.classList.toggle('row70',(wide||columns===1)&&width>=widths[i]+116)
+    b.classList.toggle('room70',widths[i]>width-30)
+   })
+  })
+ }
+ function observeGrid(){
+  const grid=document.querySelector('.grid64')
+  if(currentGrid===grid)return
+  resize?.disconnect();currentGrid=grid
+  if(grid){
+   resize?.observe(grid)
+   for(const el of grid.querySelectorAll('.tile64>span'))resize?.observe(el)
+   scheduleFit()
+  }
+ }
+ document.fonts?.addEventListener('loadingdone',scheduleFit)
+ window.addEventListener('resize',scheduleFit)
  function paint(){
+  observeGrid()
   for(const b of document.querySelectorAll(watch)){
    const id=code(b)
    b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled'))

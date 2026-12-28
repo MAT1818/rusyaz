@@ -49,8 +49,8 @@ export function edition(){
  function song(){
   const d=modal(t('استودیوی میرا','Mira Studio','Студия Мира'),'<div class="stage69"></div>')
   const box=d.lastChild,urls=[],R=window.SpeechRecognition||window.webkitSpeechRecognition
-  let a,frame,rec,sound,seq=0
-  const stop=()=>{seq++;cancelAnimationFrame(frame);a?.pause();rec?.abort();rec=null;window.speechSynthesis?.cancel()}
+  let activeAudio,frame,rec,sound,seq=0
+  const stop=()=>{seq++;cancelAnimationFrame(frame);activeAudio?.pause();rec?.abort();rec=null;window.speechSynthesis?.cancel()}
   d.addEventListener('close',()=>{stop();urls.forEach(s=>URL.revokeObjectURL(s));sound?.close()})
   function fx(i){
    try{
@@ -64,7 +64,25 @@ export function edition(){
   const file=f=>{const u=URL.createObjectURL(f);urls.push(u);return u}
   function library(){
    stop()
+   urls.splice(0).forEach(s=>URL.revokeObjectURL(s))
    box.innerHTML='<article class="song68"><small>01 · КАРАОКЕ</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">02　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
+   const first=$('.song68')
+   first.insertAdjacentHTML('beforeend','<button class="snow70">▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')+'</button><input type="file" class="pack70" accept=".json" hidden><output role="status"></output>')
+   const pick=$('.pack70'),snow=$('.snow70')
+   snow.onclick=()=>pick.click()
+   pick.onchange=async()=>{
+    const pack=pick.files[0]
+    if(!pack)return
+    snow.disabled=true
+    try{
+     if(pack.size>24000000)throw Error()
+     const {voice,back,cues}=JSON.parse(await pack.text())
+     if(!Array.isArray(cues)||cues.length!==32||!cues.every((line,i)=>line.groups?.length&&line.groups.length<=20&&line.groups.every(g=>typeof g.w==='string'&&g.w.length<100&&Number.isFinite(g.at)&&Number.isFinite(g.minus)&&g.at>=0&&g.minus>=0&&g.at<line.end&&g.minus<line.stop)&&Number.isFinite(line.end)&&Number.isFinite(line.stop)&&(!i||line.groups[0].at>=cues[i-1].end)))throw Error()
+     const mp3=src=>file(new Blob([Uint8Array.from(atob(src),s=>s.charCodeAt(0))],{type:'audio/mpeg'}))
+     if(d.open&&first.isConnected)play(cues,mp3(voice),mp3(back),false,cues)
+    }catch{first.querySelector('output').textContent=t('بستهٔ تمرین معتبر نیست','Invalid practice pack','Ошибка файла')}
+    finally{pick.value='';snow.disabled=false}
+   }
    const form=$('form')
    for(const [i,label] of [t('با کلام','Vocals','С голосом'),t('بی‌کلام هم‌زمان','Aligned backing track','Синхронный минус'),t('متن زمان‌دار','Timed lyrics','Текст с метками')].entries()){
     const l=document.createElement('label');l.textContent=label
@@ -104,12 +122,14 @@ export function edition(){
     }).catch(()=>{button.disabled=false;button.textContent=t('تلاش دوباره','Retry','Повторить')})
    }
   }
-  function play(lines,voice,back,demo){
+  function play(lines,voice,back,demo,cues=null){
+   const vocal=lines
+   const backing=cues?.map(l=>({...l,end:l.stop,groups:l.groups.map(g=>({...g,at:g.minus}))}))
    stop()
-   let phase=0,index=0,current=-1,step=0,passed=false,live=null
+   let phase=0,index=0,current=-1,step=0,passed=false,live=null,finished=false
    const session=seq
-   box.innerHTML='<div class="orb69"><b>М</b></div><b class="phase69"></b><progress max="3"></progress><audio></audio><div class="controls69"><button type="button">▷</button><input type="range" min=".55" max="1.25" step=".05" value="1" aria-label="Темп"><output>1×</output><input aria-label="Цвет" type="color" value="#ffad49"></div><progress class="track69" max="1"></progress><section dir="ltr"></section><div class="status69" role="status"></div><button class="next69"></button><button class="back69">'+t('فهرست','Tracks','Треки')+'</button>'
-   a=$('audio');a.preload='auto'
+   box.innerHTML='<div class="orb69"><b>М</b></div><div class="cue70" dir="ltr"></div><b class="phase69"></b><progress max="3"></progress><audio></audio><div class="controls69"><button type="button">▷</button><input type="range" min=".55" max="1.25" step=".05" value="1" aria-label="Темп"><output>1×</output><input aria-label="Цвет" type="color" value="#ffad49"></div><progress class="track69" max="1"></progress><section dir="ltr"></section><div class="status69" role="status"></div><button class="next69"></button><button class="back69">'+t('فهرست','Tracks','Треки')+'</button>'
+   const a=box.querySelector('audio');a.preload='auto';activeAudio=a
    const msg=$('.status69'),next=$('.next69'),toggle=$('.controls69 button'),speed=$('input'),stage=$('section')
    $('.back69').onclick=library
    speed.oninput=()=>{a.playbackRate=+speed.value;$('output').textContent=speed.value+'×'}
@@ -119,21 +139,26 @@ export function edition(){
    a.onerror=()=>{if(session===seq)msg.textContent=t('فایل صدا پخش نمی‌شود','Audio unavailable','Ошибка аудио')}
    a.onplay=()=>{toggle.textContent='Ⅱ';box.classList.add('playing69')}
    a.onpause=()=>{toggle.textContent='▷';box.classList.remove('playing69')}
-   const norm=x=>x.toLowerCase().replace(/ё/g,'е').replace(/[^а-я]/g,'')
+   const norm=x=>x.toLowerCase().replace(/12/g,'двенадцать').replace(/ё/g,'е').replace(/[^а-я]/g,'')
    function show(i){
     current=i;step=-1
     const line=k=>esc(lines[k]?.groups.map(g=>g.w).join(' ')||'')
-    stage.innerHTML='<small>'+line(i-1)+'</small><h2>'+lines[i].groups.map(g=>'<span>'+esc(g.w)+'</span>').join(' ')+'</h2><div dir="auto">'+esc(lines[i].meaning)+'</div><small>'+line(i+1)+'</small>'
+    stage.innerHTML='<small>'+line(i-1)+'</small><h2>'+lines[i].groups.map(g=>'<span>'+esc(g.w)+'</span>').join(' ')+'</h2><div dir="auto">'+esc(lines[i].meaning??t(lines[i].fa||'',lines[i].en||'',''))+'</div><small>'+line(i+1)+'</small>'
    }
    function tick(){
     if(session!==seq)return
     const time=a.currentTime
     if(a.duration)$('.track69').value=time/a.duration
     if(!a.paused){
-     if(phase===2&&time>=(lines[index+1]?.groups[0].at??a.duration)){a.pause();finishLine();return}
+     if(phase===2&&time>=(lines[index].end??lines[index+1]?.groups[0].at??a.duration)){a.pause();finishLine();return}
      const i=phase===2?index:Math.max(0,lines.findLastIndex(l=>l.groups[0].at<=time))
      if(i!==current)show(i)
-     const k=lines[i].groups.findLastIndex(g=>g.at<=time)
+     const k=time>=lines[i].end?-1:lines[i].groups.findLastIndex(g=>g.at<=time)
+     const upcoming=lines[time>=lines[i].end?i+1:i]?.groups[0].at
+     const cue=$('.cue70')
+     const wait=k<0&&upcoming>time?Math.ceil(upcoming-time):0
+     const label=wait?('◷　'+wait+' s'):((i+1)+' / '+lines.length)
+     if(cue.textContent!==label)cue.textContent=label
      if(k!==step){
       step=k;stage.querySelectorAll('span').forEach((el,j)=>el.classList.toggle('beam69',j===k))
      }
@@ -170,12 +195,17 @@ export function edition(){
     }catch{live=null}
    }
    function run(){
+    finished=false
+    lines=phase===2&&backing?backing:vocal
     cancelAnimationFrame(frame);next.hidden=true;toggle.disabled=false
     const labels=[t('گوش کن','Listen','Слушай'),t('همراهی کن','Sing along','Подпевай'),t('نوبت تو','Your turn','Твоя очередь')]
     $('.phase69').textContent=(phase+1)+' / 3　·　'+labels[phase]
     $('progress').value=phase+(phase===2?index/lines.length:0)
     msg.textContent=phase===2?t('با رنگ بخوان، سپس با میکروفون تکرار کن','Sing on cue, then repeat into the mic','Пой по цвету, затем повтори в микрофон'):demo?t('همراهی با ساز','Instrumental','Без вокала'):''
-    if(phase===0||phase===2&&index===0)a.src=phase===2?back:voice
+    if(phase===0||phase===2&&index===0){
+     a.src=phase===2?back:voice
+     a.defaultPlaybackRate=+speed.value
+    }
     a.onloadedmetadata=()=>{
      if(lines.at(-1).groups.at(-1).at>=a.duration){a.pause();toggle.disabled=true;msg.textContent=t('زمان متن از آهنگ بلندتر است','Lyrics exceed track length','Текст длиннее трека');return}
      if(phase===2)a.currentTime=Math.max(0,lines[index].groups[0].at-.65)
@@ -189,9 +219,11 @@ export function edition(){
     if(++index<lines.length){fx(2);run();return}
     fx(4);$('progress').value=3;msg.textContent=t('تمرین تمام شد','Practice finished','Готово!')
     next.hidden=true
-    if(demo){const p=P66.get();p.song68=true;P66.save(p);P66.earn('quest','song68')}
+    if(demo||cues){const p=P66.get(),key=cues?'snow70':'song68';p[key]=true;P66.save(p);P66.earn('quest',key)}
    }
    function finishLine(){
+    if(finished)return
+    finished=true
     cancelAnimationFrame(frame);toggle.disabled=true
     next.hidden=false;passed=false
     if(live){
@@ -202,7 +234,7 @@ export function edition(){
     }
     const retry=t('با میکروفون تکرار کن','Repeat with mic','Повтори в микрофон')
     const fallback=()=>{msg.textContent=t('تشخیص صدا در دسترس نیست. خودت مقایسه کن.','Speech unavailable. Self-check.','Нет распознавания. Самопроверка.');next.textContent=t('خودم بررسی کردم','Self-checked','Проверено');next.onclick=advance}
-    if(!R){fallback();return}
+    if(!R||$('.mic69')&&!$('.mic69').checked){fallback();if(R)msg.textContent=t('خودت با متن مقایسه کن','Compare with the lyrics','Сравни с текстом');return}
     msg.textContent=t('تشخیص مرورگر ممکن است صدا را آنلاین پردازش کند.','Browser speech recognition may process audio online.','Распознавание голоса может работать онлайн.')
     next.textContent=retry
     next.onclick=()=>{

@@ -65,3 +65,27 @@ dialog.learn63.story69{background:radial-gradient(ellipse at 10% 0%,#225083,tran
 .stage69 .track69{accent-color:var(--beam)}
 @media(prefers-reduced-motion:reduce){.playing69 .orb69:before{animation:none}}
 .stage69 [hidden]{display:none!important}.stage69 label:has(.mic69){font-size:.88em;color:#d4eefc}
+html body .grid64 .tile64.glass65:not(.deck65){flex-direction:column;justify-content:flex-start;align-items:stretch;gap:10px;padding:13px}
+html body .grid64 .tile64.glass65:not(.deck65) em{display:none}
+html body .grid64 .tile64.glass65>span{display:block;width:max-content;max-width:100%;min-width:0;align-self:center}
+html body .grid64 .tile64.glass65>span :is(b,small){text-align:center;line-height:1.55;white-space:nowrap;overflow:visible}
+html body .grid64 .tile64.glass65>span small:empty{display:none}
+html body .grid64 .tile64.glass65:not(.deck65)>i{align-self:center}
+html body .grid64 .tile64.sub67>i{width:100%;height:clamp(92px,12vw,144px);overflow:hidden}
+html body .grid64 .tile64.glass65.row70:not(.deck65){flex-direction:row;align-items:center;padding:11px;gap:14px}
+html body .grid64 .tile64.glass65.row70:not(.deck65)>i{width:68px;height:68px}
+html body .grid64 .tile64.glass65.row70>span :is(b,small){text-align:start}
+html body .grid64 .tile64.glass65.room70>span :is(b,small),html body .grid64 button.deck65>span :is(b,small){white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+html body .grid64 .tile64.glass65.room70>span{width:100%}
+html body .grid64 .deck65>span{flex:1}
+@media(max-width:360px){html body .grid64 .deck65 em{display:none}}
+html body .grid64.measure70 .tile64.glass65>span{width:max-content!important;max-width:none!important;flex-shrink:0}
+html body .grid64.measure70 .tile64.glass65>span :is(b,small){white-space:nowrap!important}
+html body .grid64 .tile64.glass65.room70>span :is(b,small){white-space:nowrap;text-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;touch-action:pan-x pan-y;text-align:start}
+html body .grid64 .tile64.glass65.room70>span{position:relative}
+html body .grid64 .tile64.glass65.room70>span:after{content:"↔";display:block;color:var(--mint63);font-size:14px;line-height:1;text-align:center}
+.stage69 .song68 .snow70{background:linear-gradient(120deg,#ffdfa4,#ffae59);color:#082345;font-weight:850;margin-top:8px;align-self:stretch}
+.stage69 .cue70{color:#8bf9eb;letter-spacing:1px;font-weight:800;font-variant-numeric:tabular-nums}
+.stage69 .song68 a{color:white;font-size:.88em;text-shadow:0 1px 5px #061832}
+.stage69 .song68 h2{color:#fff;font-size:1.75rem;text-shadow:0 1px 6px #091a31}
+.stage69 section span{margin:2px;padding:3px 6px}
