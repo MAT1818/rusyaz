@@ -33,7 +33,7 @@ function atmosphere(){
     document.documentElement.dataset.wind=windy?'yes':'no'
     const names={clear:weather.is_day===1?['آفتابی','Sunny','Ясно']:['صاف','Clear','Ясно'],cloud:['ابری','Cloudy','Облачно'],rain:['باران','Rain','Дождь'],snow:['برف','Snow','Снег'],fog:['مه','Fog','Туман']}
     const k=window.miraRU?2:typeof lang!=='undefined'&&lang==='fa'?0:1
-    const text='Москва · '+Math.round(weather.temperature_2m)+'° · '+names[sky][k]+(windy?' · '+Math.round(weather.wind_speed_10m)+' km/h':'')
+    const text='Москва · '+Math.round(weather.temperature_2m)+'° · '+(k===1?(window.miraText?.(names[sky][1]==='Clear'?'Clear sky':names[sky][1],names[sky][1])??names[sky][1]):names[sky][k])+(windy?' · '+Math.round(weather.wind_speed_10m)+' km/h':'')
     if(a.textContent!==text)a.textContent=text
     a.title='Open-Meteo · '+weather.time.replace('T',' ')+' MSK'
   }

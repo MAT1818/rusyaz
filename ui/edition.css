@@ -130,3 +130,8 @@ html body .deck71 nav button[data-phase][aria-pressed=true]{background:linear-gr
 html body .deck71 .loop71 button{color:#eaf6ff}
 html body .deck71 .loop71.on71 button:nth-child(-n+2){color:#09294a}
 .deck71 .blind71 del{margin:0 6px}
+.deck71 .rate71 .reset72{flex:none;padding:7px 10px;color:#b1f5ff;border:1px solid #8aeeff66;border-radius:20px;background:#67d3ff19;font:700 14px/1.5 system-ui;min-height:40px}
+.deck71 .rate71 .reset72:is(:hover,:focus-visible){background:#b4f2ff;color:#11385f}
+.deck71 .rate71 .reset72:active{transform:scale(.94)}
+.deck71 .lex71,.deck71 section [dir=auto]{overflow-wrap:anywhere}
+@media(max-width:390px){.deck71 .rate71{gap:6px}.deck71 .rate71 .reset72{padding-inline:7px}.deck71 .loop71{grid-template-columns:1fr 1fr 1.25fr .6fr}}

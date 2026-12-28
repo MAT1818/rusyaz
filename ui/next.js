@@ -1,12 +1,12 @@
 export function nextUI(){
- const t=(fa,en,ru)=>window.miraRU?ru:lang==='fa'?fa:en
+ const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  function city(){
   return '<section class="v6-tools city65"><article><small>МИРА　/　55°45′ N　37°37′ E</small><h1>Москва</h1><p>'+t('با میرا بین مغازه‌ها بگرد و خرید کردن به روسی رو تمرین کن.','Explore the shops and practise shopping in Russian.','Загляни в магазины и потренируй русский с Мирой.')+'</p><button data-mall="open">▶　'+Shelf64.ui('Enter the game|ورود به بازی|Jouer|ابدأ اللعب|Vào trò chơi|开始游戏|Jogar|Jugar|Oyuna gir|Войти в игру')+'</button></article></section>'
  }
  function tools(events,music,soon){
   let i=2
   const card=(icon,name,desc)=>'<details style="--x:'+i%3*50+'%;--y:'+Math.floor(i++/3)*50+'%"><summary><b>'+icon+'</b>'+name+'<small>'+soon+'</small></summary><p>'+desc+'</p></details>'
-  return '<section class="v6-tools hub65"><h1>'+M6.label('tools')+'</h1><button class="song68" data-song68><small>МИРА　/　01</small><b>'+t('فیلم و موسیقی','Film & music','Кино и музыка')+'</b><span>Караоке · 02　▷</span></button><article><button data-journey="travel">'+M6.label('travel')+'</button><button data-journey="events">'+events+'</button></article><h3>'+t('زندگی روزمره','Everyday life','Каждый день')+'</h3><article>'+
+  return '<section class="v6-tools hub65"><h1>'+M6.label('tools')+'</h1><button class="song68" data-song68><small>МИРА　/　01</small><b>'+t('فیلم و موسیقی','Film & music','Кино и музыка')+'</b><span>'+t('کارائوکه','Karaoke','Караоке')+' · 02　▷</span></button><article><button data-journey="travel">'+M6.label('travel')+'</button><button data-journey="events">'+events+'</button></article><h3>'+t('زندگی روزمره','Everyday life','Каждый день')+'</h3><article>'+
   card('✧',t('روسیه‌یار','Russia guide','Гид по России'),t('سیم‌کارت، بانک، خوابگاه و مدارک','SIM, bank, housing and documents','Связь, банк, жильё и документы'))+
   card('⌖',t('اطراف من','Nearby','Рядом'),t('دیدنی‌ها و خدمات نزدیک','Local sights and services','Места и услуги поблизости'))+
   card('◷',t('تقویم مهاجر','Key dates','Календарь'),t('یادآوری موعدها و تمدید مدارک','Renewal reminders','Напоминания о продлении документов'))+

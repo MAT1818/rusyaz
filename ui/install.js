@@ -1,6 +1,6 @@
 let prompt
 const installed=()=>navigator.standalone||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)
-const t=(fa,en,ru)=>document.documentElement.lang==='fa'?fa:document.documentElement.lang==='ru'?ru:en
+const t=(fa,en,ru)=>document.documentElement.lang==='fa'?fa:document.documentElement.lang==='ru'?ru:(window.miraText?.(en)??en)
 const banner=document.createElement('aside')
 banner.id='install68'
 banner.style.cssText='position:fixed;inset:auto 10px calc(88px + env(safe-area-inset-bottom)) 10px;z-index:2147483645;margin:auto;max-width:435px;padding:13px 15px;border-radius:22px;border:1px solid #e8fbff77;color:white;background:linear-gradient(130deg,#163963ed,#0c2042e8);backdrop-filter:blur(20px);box-shadow:0 12px 42px #0005;font-size:14px;line-height:1.7'

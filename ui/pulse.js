@@ -1,5 +1,5 @@
 export function pulse(){
- const t=(fa,en,ru)=>window.miraRU?ru:lang==='fa'?fa:en
+ const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const key='miraSteps66',get=()=>JSON.parse(parent.lessonStore.getItem(key)||'{}'),save=p=>parent.lessonStore.setItem(key,JSON.stringify(p))
  const today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10),size=x=>Object.keys(x||{}).length
  const weights={lesson:15,review:2,quiz:5,chat:2,visit:4,quest:10,minute:1}

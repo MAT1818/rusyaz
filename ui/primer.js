@@ -4,7 +4,8 @@ import {stories} from './stories.js'
 export const material=JSON.stringify({...data,pairs69,stories})
 export function primer({pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
- const t=(fa,en,r)=>ru()?r:lang==='fa'?fa:en
+ const t=(fa,en,r)=>ru()?r:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
+ const lessonText=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const plain=s=>s.toLowerCase().replace(/́/g,'').trim()
  const letters='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
@@ -240,16 +241,16 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
   function vocabulary(){
    d.classList.add('flx','story69')
    const [src,fa,en]=pairs69[kind==='scene68'?n:n+50],v=src.split(' ')
-   words=[0,3].map(i=>[v[i],v[i+(lang==='fa'?1:2)].replaceAll('_',' ')])
+   words=[0,3].map(i=>[v[i],lessonText(v[i+1],v[i+2].replaceAll('_',' '))])
    phrase=story[4].split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w))).trim()
-   translation=lang==='fa'?fa:en
+   translation=lessonText(fa,en)
    qs=words.map(([w],i)=>[w,words[i][1],words[1-i][1]].join('|'))
    review=true
    page('<small>01 / 04</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+words.map(([w,m],i)=>action('hear'+i,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')).join('')+action('practice',next(),'gold63'))
   }
   function blank(i){
    const answer=words[i][0]
-   page('<small>04 / 04　·　'+(i+1)+' / 2</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>x===answer?'_____':x).join(''))+'.</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="Напиши слово"><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
+   page('<small>04 / 04　·　'+(i+1)+' / 2</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>x===answer?'_____':x).join(''))+'.</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="'+esc(t('واژه','Word','Напиши слово'))+'" ><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
    const form=d.querySelector('form'),input=form.querySelector('input')
    form.onsubmit=e=>{
     e.preventDefault()
@@ -265,7 +266,7 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
    if(story){
     qs=story.slice(5);line=story[4]
     const hero=kind==='scene68'?'<div class="storyPic68" style="background-image:url(ui/'+(n<25?'north':'south')+'.webp);background-position:'+n%5*25+'% '+Math.floor(n%25/5)*25+'%"></div>':''
-    page('<small>02 / 04</small>'+hero+'<h3>'+story[ru()?1:lang==='fa'?2:3]+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -276,7 +277,7 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
     d.querySelector('[data-step63=practice]').hidden=true
    }else if(lesson){
     qs=lesson.slice(6);line=lesson[5]
-    page('<h2>'+lesson[lang==='fa'?1:2]+'</h2><p dir="auto">'+lesson[lang==='fa'?3:4]+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
+    page('<h2>'+lessonText(lesson[1],lesson[2])+'</h2><p dir="auto">'+lessonText(lesson[3],lesson[4])+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
    }else letter()
   }
   function quiz(){

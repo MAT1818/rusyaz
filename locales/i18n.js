@@ -1,3 +1,4 @@
+import {localized} from './mira72.js'
 import {russian} from '../ui/russian.js'
 export const languages={fa:'فارسی',en:'English',ar:'العربية',fr:'Français',es:'Español',tr:'Türkçe',pt:'Português',vi:'Tiếng Việt',zh:'中文'}
 export const valid=k=>Object.hasOwn(languages,k)
@@ -27,7 +28,7 @@ export function pack(code,area='app'){
 }
 export function lookup(data,code){
  const map=new Map(Object.entries({...data,...editorial[code]}))
- const find=s=>map.get(s)??map.get(s[0]?.toUpperCase()+s.slice(1))
+ const find=s=>localized(code,s,map.get(s)??map.get(s[0]?.toUpperCase()+s.slice(1)))
  const part=s=>{
    const plain=s.trim().replace(/\s+/gu,' ')
    if(!plain)return s
@@ -57,6 +58,10 @@ export function mount(doc,code,data,city=false){
  const translate=lookup(data,code),root=doc.documentElement
  const dir=direction(code)
  const owner=city&&doc.defaultView.frameElement?.closest('#mall-ov')?doc.defaultView.parent:doc.defaultView
+ if(!city){
+  doc.defaultView.miraText=(key,fallback=key)=>localized(code,key,fallback)
+  doc.defaultView.miraLesson=(fa,en)=>code==='fa'?fa:localized(code,en,translate(en))
+ }
  root.lang=code
  if(!city)root.dir=dir
  else for(const e of doc.querySelectorAll('[lang=fa],#location-modal,.title-subtitle,.title-footer,.hud-actions')){

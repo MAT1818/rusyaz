@@ -186,7 +186,7 @@ export function open(root,{fa,say,store,partner=0,goal=partner,back,locale=fa?'f
 
 export function square(el,opts){
  el.id='square66'
- const t=(fa,en,ru)=>window.miraRU?ru:opts.fa?fa:en
+ const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,opts.fa?fa:en)??(opts.fa?fa:en)
  const pages={league:t('لیگ','League','Лига'),friends:t('دوستان و پیام‌ها','Friends & chat','Друзья'),wall:t('میرا ایکس','Mira X','Мира X'),practice:t('پارتنر تمرینی','Practice','Практика')}
  let mode
  el.innerHTML='<div class="top66"><button aria-label="Menu">☰</button><b></b><small>ПЛОЩАДЬ</small></div><div class="side66">'+Object.entries(pages).map(([k,v],i)=>'<button data-room="'+k+'">'+['♛','◎','✎','Я'][i]+'　'+v+'</button>').join('')+'</div><div class="stage66"></div>'

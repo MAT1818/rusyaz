@@ -1,11 +1,13 @@
 export function edition(){
- const t=(fa,en,ru)=>window.miraRU?ru:lang==='fa'?fa:en
+ const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
+ const teaching=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
  const esc=s=>HMX.esc(String(s))
  const season=x=>LPC.chapter(x.chapter)?.season
  function modal(title,html){
   const d=document.createElement('dialog')
   d.className='edition68';d.setAttribute('translate','no')
   d.innerHTML='<div class="top68"><button aria-label="Close">×</button><b>'+esc(title)+'</b></div>'+html
+  d.querySelector('button').setAttribute('aria-label',t('بستن','Close','Закрыть'))
   d.querySelector('button').onclick=()=>d.close()
   d.onclose=()=>{d.querySelector('audio')?.pause();d.remove()}
   document.body.append(d);d.showModal();return d
@@ -65,12 +67,22 @@ export function edition(){
   function library(){
    stop()
    urls.splice(0).forEach(s=>URL.revokeObjectURL(s))
-   box.innerHTML='<article class="song68"><small>01 · КАРАОКЕ</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">03　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
+   box.innerHTML='<article class="song68"><small>01 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">03　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
    const first=$('.song68')
-   first.insertAdjacentHTML('afterend','<article class="song68 winter71"><small>02 · КАРАОКЕ</small><h2>Кабы не было зимы</h2><button class="snow70">▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')+'</button><output role="status"></output></article>')
+   first.insertAdjacentHTML('afterend','<article class="song68 winter71"><small>02 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Кабы не было зимы</h2><button class="snow70">▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')+'</button><output role="status"></output></article>')
    const winter=$('.winter71 button')
-   winter.textContent='▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')
-   winter.onclick=()=>pick.click()
+   winter.onclick=async()=>{
+    winter.disabled=true
+    const note=$('.winter71 output')
+    note.textContent='…'
+    try{
+     const response=await fetch('ui/winter71.json')
+     if(!response.ok)throw Error()
+     const cues=await response.json()
+     if(winter.isConnected&&d.open)play(cues,'ui/winter71.mp3','ui/winter71-minus.mp3',false,cues)
+    }catch{note.textContent=t('اتصال را بررسی کن','Check your connection','Проверь соединение')}
+    finally{winter.disabled=false}
+   }
    first.insertAdjacentHTML('beforeend','<button class="snow70">▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')+'</button><input type="file" class="pack70" accept=".json" hidden><output role="status"></output>')
    const pick=$('.pack70'),snow=$('.snow70')
    const extra=document.createElement('button')
@@ -132,7 +144,7 @@ export function edition(){
    $('.demo69').onclick=()=>{
     const lines=lyrics.map(([line,fa,en],i)=>{
      const chunks=line.replace(/ (в|из|за|со) /g,' $1~').split(' ')
-     return {groups:chunks.map((w,j)=>({w:w.replace('~',' '),at:5+2.5*(i+j/chunks.length)})),meaning:t(fa,en,'')}
+     return {groups:chunks.map((w,j)=>({w:w.replace('~',' '),at:5+2.5*(i+j/chunks.length)})),meaning:teaching(fa,en)}
     })
     const button=$('.demo69')
     button.disabled=true
@@ -144,7 +156,14 @@ export function edition(){
   function play(raw,voice,back,demo,cues=null){
    stop()
    const vocal=raw.filter(l=>Number.isFinite(l.groups[0].at))
-   const minus=cues?raw.map(l=>({...l,end:l.stop,groups:l.groups.map(g=>({...g,at:g.minus}))})):raw
+   // The vocal outro repeats two lines absent from the backing track. Older packs reuse their timestamps.
+   const starts=new Set()
+   const minus=cues?raw.filter(l=>{
+    const at=l.groups[0].minus
+    if(!Number.isFinite(at)||starts.has(at))return false
+    starts.add(at)
+    return true
+   }).map(l=>({...l,end:l.stop,groups:l.groups.map(g=>({...g,at:g.minus}))})):raw
    const words=s=>s.toLowerCase().replace(/́/g,'').replace(/12/g,'двенадцать').match(/[а-яё]+(?:-[а-яё]+)*/g)||[]
    const normalize=w=>w.replaceAll('ё','е')
    const dict=new Map()
@@ -284,7 +303,7 @@ export function edition(){
 слово|واژه|word
 люблю|دوست دارم|love`.split('\n')){
     const [keys,fa,en]=row.split('|')
-    for(const k of keys.split(' '))dict.set(normalize(k),lang==='fa'?fa:en)
+    for(const k of keys.split(' '))dict.set(normalize(k),window.miraText?.('word:'+k,lang==='fa'?fa:en)??(lang==='fa'?fa:en))
    }
    const labels=[t('گوش کن','Listen','Слушай'),t('هم‌خوانی','Sing along','Подпевай'),t('بی‌کلام','Karaoke','Караоке'),t('از حفظ','Memory','Наизусть')]
    const title=demo?'Утро в Москве':raw.length===34?'Кабы не было зимы':voice.includes('snow-')||raw.length===32?'Снежинку':'Караоке'
@@ -292,7 +311,7 @@ export function edition(){
    const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
    let phase=0,lines=vocal,i=0,current=-1,part=-2,A=null,B=null,attempt=0,heard='',finish=false
    const session=seq
-   box.innerHTML='<div class="deck71"><audio preload="metadata"></audio><nav>'+labels.map((v,j)=>'<button data-phase="'+j+'"><i>0'+(j+1)+'</i>'+v+'</button>').join('')+'</nav><div class="sky71"><div class="vinyl71"></div><div><b dir="ltr">'+title+'</b><small class="count71" dir="ltr"></small></div></div><section dir="ltr"></section><div class="lex71" hidden></div><div class="time71" dir="ltr"><output></output><input type="range" min="0" max="1" value="0" step=".01" aria-label="Время"><output></output></div><div class="transport71" dir="ltr"><button>−5</button><button>◀</button><button class="play71">▶</button><button>▶</button><button>+5</button></div><div class="loop71" dir="ltr"><button>A</button><button>B</button><button>↻ '+t('همین سطر','Line','Строка')+'</button><button>×</button></div><div class="rate71" dir="ltr"><output>1×</output><input type="range" min=".5" max="1.25" step=".05" value="1" aria-label="Темп"><input aria-label="Цвет" type="color" value="#ffad49"></div><div role="status" class="status69"></div><button hidden class="next69"></button><button class="back69">'+t('فهرست ترانه‌ها','Tracks','Песни')+'</button></div>'
+   box.innerHTML='<div class="deck71"><audio preload="metadata"></audio><nav>'+labels.map((v,j)=>'<button data-phase="'+j+'"><i>0'+(j+1)+'</i>'+v+'</button>').join('')+'</nav><div class="sky71"><div class="vinyl71"></div><div><b dir="ltr">'+title+'</b><small class="count71" dir="ltr"></small></div></div><section dir="ltr"></section><div class="lex71" hidden></div><div class="time71" dir="ltr"><output></output><input type="range" min="0" max="1" value="0" step=".01" aria-label="Время"><output></output></div><div class="transport71" dir="ltr"><button>−5</button><button>◀</button><button class="play71">▶</button><button>▶</button><button>+5</button></div><div class="loop71" dir="ltr"><button>A</button><button>B</button><button>↻ '+t('همین سطر','Line','Строка')+'</button><button>×</button></div><div class="rate71" dir="ltr"><output>1×</output><input type="range" min=".5" max="1.25" step=".05" value="1" aria-label="Темп"><button type="button" class="reset72">↺ 1×</button><input aria-label="Цвет" type="color" value="#ffad49"></div><div role="status" class="status69"></div><button hidden class="next69"></button><button class="back69">'+t('فهرست ترانه‌ها','Tracks','Песни')+'</button></div>'
    const a=activeAudio=$('audio'),stage=$('section'),lex=$('.lex71'),msg=$('.status69'),next=$('.next69'),seek=$('.time71 input'),speed=$('.rate71 input'),toggle=$('.play71')
    const all=s=>[...box.querySelectorAll(s)],phases=all('[data-phase]'),transport=all('.transport71 button'),loop=all('.loop71 button')
    const limit=()=>Number.isFinite(a.duration)?a.duration:0
@@ -316,7 +335,7 @@ export function edition(){
      return
     }
     const cells=l.groups.map((g,k)=>'<span data-group="'+k+'">'+g.w.split(/\s+/).map(w=>'<button data-word>'+esc(w)+'</button>').join(' ')+'</span>').join(' ')
-    stage.innerHTML='<small>'+line(j-1)+'</small><h2>'+cells+'</h2><div dir="auto">'+esc(l.meaning??t(l.fa||'',l.en||'',''))+'</div><small>'+line(j+1)+'</small>'
+    stage.innerHTML='<small>'+line(j-1)+'</small><h2>'+cells+'</h2><div dir="auto">'+esc(l.meaning??teaching(l.fa||'',l.en||''))+'</div><small>'+line(j+1)+'</small>'
    }
    function paint(x){
     seek.value=x;$('.time71 output').textContent=clock(x)
@@ -361,6 +380,13 @@ export function edition(){
    loop[3].onclick=()=>range(null,null)
    seek.oninput=()=>jumping(+seek.value)
    speed.oninput=()=>{a.defaultPlaybackRate=a.playbackRate=+speed.value;$('.rate71 output').textContent=speed.value+'×'}
+   const reset=$('.reset72')
+   reset.title=t('بازنشانی سرعت','Reset speed','Сбросить скорость')
+   reset.setAttribute('aria-label',reset.title)
+   reset.onclick=()=>{speed.value='1';speed.oninput()}
+   speed.setAttribute('aria-label',t('سرعت','Speed','Темп'))
+   seek.setAttribute('aria-label',t('زمان','Time','Время'))
+   $('input[type=color]').setAttribute('aria-label',t('رنگ','Colour','Цвет'))
    $('input[type=color]').oninput=e=>box.style.setProperty('--beam',e.target.value)
    transport.forEach((b,k)=>b.onclick=()=>{
     if(k===2){
@@ -381,7 +407,7 @@ export function edition(){
     lex.hidden=false
     lex.innerHTML='<strong dir="ltr">'+esc(word)+'</strong><span dir="auto">'+esc(meaning)+'</span><button>▷ '+t('تلفظ','Listen','Слушать')+'</button><button>＋ '+t('لایتنر','Leitner','Карточки')+'</button>'
     const [hear,save]=all('.lex71 button')
-    hear.onclick=()=>say(word)
+    hear.textContent='▷ '+t('تلفظ','Pronounce','Произнести');hear.onclick=()=>say(word)
     save.onclick=()=>{if(!lbHas(word))lbAdd(word,meaning==='—'?'':meaning);save.textContent='✓ '+t('ذخیره شد','Saved','Сохранено');save.disabled=true}
     if(lbHas(word))save.onclick()
    }

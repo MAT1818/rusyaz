@@ -422,7 +422,7 @@ export const scenes=[
  ]
 ]
 export function crystal(scenes){
- const t=(fa,en,ru)=>window.miraRU?ru:lang==='fa'?fa:en
+ const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const esc=s=>HMX.esc(String(s))
  const label=([,fa,en,ru])=>t(fa,en,ru)
  function board(g,p){
