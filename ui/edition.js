@@ -65,8 +65,12 @@ export function edition(){
   function library(){
    stop()
    urls.splice(0).forEach(s=>URL.revokeObjectURL(s))
-   box.innerHTML='<article class="song68"><small>01 · КАРАОКЕ</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">02　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
+   box.innerHTML='<article class="song68"><small>01 · КАРАОКЕ</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">03　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
    const first=$('.song68')
+   first.insertAdjacentHTML('afterend','<article class="song68 winter71"><small>02 · КАРАОКЕ</small><h2>Кабы не было зимы</h2><button class="snow70">▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')+'</button><output role="status"></output></article>')
+   const winter=$('.winter71 button')
+   winter.textContent='▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')
+   winter.onclick=()=>pick.click()
    first.insertAdjacentHTML('beforeend','<button class="snow70">▷　'+t('باز کردن بستهٔ تمرین','Open practice pack','Открыть урок')+'</button><input type="file" class="pack70" accept=".json" hidden><output role="status"></output>')
    const pick=$('.pack70'),snow=$('.snow70')
    const extra=document.createElement('button')
@@ -92,7 +96,7 @@ export function edition(){
     try{
      if(pack.size>24000000)throw Error()
      const {voice,back,cues}=JSON.parse(await pack.text())
-     if(!Array.isArray(cues)||cues.length!==32||!cues.every((line,i)=>line.groups?.length&&line.groups.length<=20&&line.groups.every(g=>typeof g.w==='string'&&g.w.length<100&&Number.isFinite(g.at)&&Number.isFinite(g.minus)&&g.at>=0&&g.minus>=0&&g.at<line.end&&g.minus<line.stop)&&Number.isFinite(line.end)&&Number.isFinite(line.stop)&&(!i||line.groups[0].at>=cues[i-1].end)))throw Error()
+     if(!Array.isArray(cues)||![32,34].includes(cues.length)||!cues.every((line,i)=>line.groups?.length&&line.groups.length<=20&&line.groups.every(g=>typeof g.w==='string'&&g.w.length<100&&Number.isFinite(g.minus)&&g.minus>=0&&g.minus<line.stop&&(Number.isFinite(g.at)&&g.at>=0&&g.at<line.end||g.at===undefined&&cues.length===34&&i>=10&&i<20))&&Number.isFinite(line.stop)&&(Number.isFinite(line.end)||cues.length===34&&i>=10&&i<20)))throw Error()
      const mp3=src=>file(new Blob([Uint8Array.from(atob(src),s=>s.charCodeAt(0))],{type:'audio/mpeg'}))
      if(d.open&&first.isConnected)play(cues,mp3(voice),mp3(back),false,cues)
     }catch{first.querySelector('output').textContent=t('بستهٔ تمرین معتبر نیست','Invalid practice pack','Ошибка файла')}
@@ -137,148 +141,349 @@ export function edition(){
     }).catch(()=>{button.disabled=false;button.textContent=t('تلاش دوباره','Retry','Повторить')})
    }
   }
-  function play(lines,voice,back,demo,cues=null){
-   const vocal=lines
-   const backing=cues?.map(l=>({...l,end:l.stop,groups:l.groups.map(g=>({...g,at:g.minus}))}))
+  function play(raw,voice,back,demo,cues=null){
    stop()
-   let phase=0,index=0,current=-1,step=0,passed=false,live=null,finished=false
+   const vocal=raw.filter(l=>Number.isFinite(l.groups[0].at))
+   const minus=cues?raw.map(l=>({...l,end:l.stop,groups:l.groups.map(g=>({...g,at:g.minus}))})):raw
+   const words=s=>s.toLowerCase().replace(/́/g,'').replace(/12/g,'двенадцать').match(/[а-яё]+(?:-[а-яё]+)*/g)||[]
+   const normalize=w=>w.replaceAll('ё','е')
+   const dict=new Map()
+   for(const row of `а|اما|but
+б бы|نشانهٔ شرط|would
+бьют|ضربه می‌زنند|strike
+в|در|in
+вдаль|به دوردست|into the distance
+вдруг|ناگهان|suddenly
+вмиг|در یک لحظه|instantly
+вокруг|اطراف|around
+вот-вот|هر لحظه|any moment
+всё|همه‌چیز|everything
+входит|وارد می‌شود|enters
+год|سال|year
+дано|مقدر است|is destined
+двенадцать|دوازده|twelve
+дней|روزها|days
+дом|خانه|house
+если кабы|اگر|if
+жар-птицей|مرغ آتشین|firebird
+желай|آرزو کن|wish
+желание|آرزو|wish
+загадай загадывай|آرزو کن|make a wish
+замрёт|بی‌حرکت می‌شود|will stand still
+затихнет|آرام می‌شود|will go quiet
+и|و|and
+исполнит|برآورده می‌کند|will grant
+когда|وقتی|when
+ладони ладонь|کف دست|palm
+любой|هر|any
+мечталось|آرزویش را داشتی|dreamed of
+мечте мечту|رویا|dream
+молодой|جوان|young
+надеждой|امید|hope
+настанет|فرا می‌رسد|will arrive
+не|نشانهٔ نفی|not
+некрепко|به‌آرامی|loosely
+новый новых|جدید|new
+ночную|شبانه|nighttime
+ночь|شب|night
+о|دربارهٔ|about
+обернётся|تبدیل می‌شود|will turn into
+пока|تا وقتی|while
+преддверии|آستانه|eve
+приходит|می‌آید|comes
+проси|بخواه|ask for
+прочь|دور|away
+растает|آب می‌شود|will melt
+руке|دست|hand
+с|با|with
+свершиться|محقق شدن|come true
+сжимай|بفشار|squeeze
+синь|آبیِ آسمان|blue expanse
+смотри|نگاه کن|look
+снежинка снежинку|دانهٔ برف|snowflake
+спрячь|پنهان کن|hide
+старый|قدیمی|old
+такая|چنین|such
+твоей твою|مال تو|your
+уж|برای تأکید|indeed
+уходит|می‌رود|leaves
+хрупкую|ظریف و شکننده|delicate
+часы|ساعت|clock
+что|که|that
+чём|چه چیزی|what
+это|این|this
+было|بود|was
+зимы|زمستان|winter
+городах|شهرها|cities
+сёлах|روستاها|villages
+никогда|هرگز|never
+знали|می‌دانستند|knew
+мы|ما|we
+этих|این‌ها|these
+весёлых|شاد|joyful
+кружила|می‌چرخید|was circling
+малышня|بچه‌ها|little children
+возле|نزدیک|near
+снежной|برفی|snowy
+бабы|پیکرهٔ زنانه در آدم‌برفی|snow woman
+петляла|پیچ‌وتاب می‌خورد|wound around
+лыжня|رد اسکی|ski track
+этом|این|this
+нет|وجود ندارد|there is no
+секрета|راز|secret
+от|از|from
+жары|گرما|heat
+устали|خسته شدند|got tired
+надоело|خسته‌کننده شد|got tiresome
+лето|تابستان|summer
+пришла|آمد|came
+к|به‌سوی|towards
+нам|ما|us
+метель|کولاک|blizzard
+на|روی|on
+денёк|یک روز کوتاه|a day
+хотя|حداقل، همراه бы|at least with бы
+снегирь|سهرهٔ سرخ|bullfinch
+сел|نشست|landed
+ель|درخت صنوبر|spruce
+время|زمان|time
+кутерьмы|هیاهو|commotion
+новогодней|مربوط به سال نو|New Year’s
+этой|این|this
+спешил|عجله داشت|hurried
+дед|پدربزرگ|grandfather
+мороз|یخبندان|frost
+через|از میان|across
+ухабы|دست‌اندازها|bumps
+лёд|یخ|ice
+речке|رود کوچک|little river
+замёрз|یخ زد|froze
+доброе|خوب|good
+утро|صبح|morning
+москва|مسکو|Moscow
+солнце|خورشید|sun
+моём|مال من|my
+окне|پنجره|window
+я|من|I
+выхожу|بیرون می‌روم|go out
+из|از|from
+дома|خانه|home
+ты|تو|you
+улыбаешься|لبخند می‌زنی|smile
+мне|به من|to me
+шаг шагом|قدم|step
+за|پشت|after
+вперёд|به جلو|forward
+город|شهر|city
+со|با|with
+мной|من|me
+поёт|می‌خواند|sings
+каждый|هر|every
+день|روز|day
+учу|یاد می‌گیرم|learn
+слово|واژه|word
+люблю|دوست دارم|love`.split('\n')){
+    const [keys,fa,en]=row.split('|')
+    for(const k of keys.split(' '))dict.set(normalize(k),lang==='fa'?fa:en)
+   }
+   const labels=[t('گوش کن','Listen','Слушай'),t('هم‌خوانی','Sing along','Подпевай'),t('بی‌کلام','Karaoke','Караоке'),t('از حفظ','Memory','Наизусть')]
+   const title=demo?'Утро в Москве':raw.length===34?'Кабы не было зимы':voice.includes('snow-')||raw.length===32?'Снежинку':'Караоке'
+   const first=l=>l.groups[0].at
+   const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
+   let phase=0,lines=vocal,i=0,current=-1,part=-2,A=null,B=null,attempt=0,heard='',finish=false
    const session=seq
-   box.innerHTML='<div class="orb69"><b>М</b></div><div class="cue70" dir="ltr"></div><b class="phase69"></b><progress max="3"></progress><audio></audio><div class="controls69"><button type="button">▷</button><input type="range" min=".55" max="1.25" step=".05" value="1" aria-label="Темп"><output>1×</output><input aria-label="Цвет" type="color" value="#ffad49"></div><progress class="track69" max="1"></progress><section dir="ltr"></section><div class="status69" role="status"></div><button class="next69"></button><button class="back69">'+t('فهرست','Tracks','Треки')+'</button>'
-   const a=box.querySelector('audio');a.preload='auto';activeAudio=a
-   const msg=$('.status69'),next=$('.next69'),toggle=$('.controls69 button'),speed=$('input'),stage=$('section')
-   $('.back69').onclick=library
-   speed.oninput=()=>{a.playbackRate=+speed.value;$('output').textContent=speed.value+'×'}
-   $('input[type=color]').oninput=e=>box.style.setProperty('--beam',e.target.value)
-   const start=()=>{speed.oninput();a.play().catch(()=>{if(session===seq)msg.textContent=t('پخش را بزن','Press play','Нажми воспроизведение')})}
-   toggle.onclick=()=>a.paused?start():a.pause()
-   a.onerror=()=>{if(session===seq)msg.textContent=t('فایل صدا پخش نمی‌شود','Audio unavailable','Ошибка аудио')}
-   a.onplay=()=>{toggle.textContent='Ⅱ';box.classList.add('playing69')}
-   a.onpause=()=>{toggle.textContent='▷';box.classList.remove('playing69')}
-   const norm=x=>x.toLowerCase().replace(/12/g,'двенадцать').replace(/ё/g,'е').replace(/[^а-я]/g,'')
-   function show(i){
-    current=i;step=-1
-    const line=k=>esc(lines[k]?.groups.map(g=>g.w).join(' ')||'')
-    stage.innerHTML='<small>'+line(i-1)+'</small><h2>'+lines[i].groups.map(g=>'<span>'+esc(g.w)+'</span>').join(' ')+'</h2><div dir="auto">'+esc(lines[i].meaning??t(lines[i].fa||'',lines[i].en||'',''))+'</div><small>'+line(i+1)+'</small>'
+   box.innerHTML='<div class="deck71"><audio preload="metadata"></audio><nav>'+labels.map((v,j)=>'<button data-phase="'+j+'"><i>0'+(j+1)+'</i>'+v+'</button>').join('')+'</nav><div class="sky71"><div class="vinyl71"></div><div><b dir="ltr">'+title+'</b><small class="count71" dir="ltr"></small></div></div><section dir="ltr"></section><div class="lex71" hidden></div><div class="time71" dir="ltr"><output></output><input type="range" min="0" max="1" value="0" step=".01" aria-label="Время"><output></output></div><div class="transport71" dir="ltr"><button>−5</button><button>◀</button><button class="play71">▶</button><button>▶</button><button>+5</button></div><div class="loop71" dir="ltr"><button>A</button><button>B</button><button>↻ '+t('همین سطر','Line','Строка')+'</button><button>×</button></div><div class="rate71" dir="ltr"><output>1×</output><input type="range" min=".5" max="1.25" step=".05" value="1" aria-label="Темп"><input aria-label="Цвет" type="color" value="#ffad49"></div><div role="status" class="status69"></div><button hidden class="next69"></button><button class="back69">'+t('فهرست ترانه‌ها','Tracks','Песни')+'</button></div>'
+   const a=activeAudio=$('audio'),stage=$('section'),lex=$('.lex71'),msg=$('.status69'),next=$('.next69'),seek=$('.time71 input'),speed=$('.rate71 input'),toggle=$('.play71')
+   const all=s=>[...box.querySelectorAll(s)],phases=all('[data-phase]'),transport=all('.transport71 button'),loop=all('.loop71 button')
+   const limit=()=>Number.isFinite(a.duration)?a.duration:0
+   const end=j=>lines[j].end??(lines[j+1]?first(lines[j+1]):limit())
+   const last=()=>phase===3
+   const valid=()=>d.open&&session===seq&&a.isConnected
+   const retry=t('دوباره بخوان','Sing again','Спой ещё раз')
+   const prompt=t('با هدفون بخوان. تشخیص گفتار مرورگر ممکن است آنلاین باشد.','Use headphones. Voice may be processed online.','Надень наушники. Распознавание может работать онлайн.')
+   function abort(){
+    attempt++;clearTimeout(timer);const r=rec;rec=null
+    if(r)try{r.abort()}catch{}
+    a.pause();window.speechSynthesis?.cancel()
+   }
+   let timer
+   function tell(s){msg.textContent=s}
+   function display(j){
+    current=j;part=-2
+    const l=lines[j],line=k=>esc(lines[k]?.groups.map(g=>g.w).join(' ')||'')
+    if(last()){
+     stage.innerHTML='<small>'+t('بدون متن','From memory','По памяти')+'</small><h2 class="blind71"></h2>'
+     return
+    }
+    const cells=l.groups.map((g,k)=>'<span data-group="'+k+'">'+g.w.split(/\s+/).map(w=>'<button data-word>'+esc(w)+'</button>').join(' ')+'</span>').join(' ')
+    stage.innerHTML='<small>'+line(j-1)+'</small><h2>'+cells+'</h2><div dir="auto">'+esc(l.meaning??t(l.fa||'',l.en||'',''))+'</div><small>'+line(j+1)+'</small>'
+   }
+   function paint(x){
+    seek.value=x;$('.time71 output').textContent=clock(x)
+    seek.style.setProperty('--pos',(100*x/(limit()||1))+'%')
+    const j=last()?i:Math.max(0,lines.findLastIndex(l=>first(l)<=x))
+    if(j!==current)display(j)
+    const l=lines[j],k=x>=end(j)?-1:l.groups.findLastIndex(g=>g.at<=x)
+    const start=x>=end(j)?lines[j+1]&&first(lines[j+1]):first(l)
+    const label=(j+1)+' / '+lines.length+(k<0&&start>x?'　·　'+Math.ceil(start-x)+' s':'')
+    if($('.count71').textContent!==label)$('.count71').textContent=label
+    if(part!==k&&!last()){part=k;all('[data-group]').forEach((el,n)=>el.classList.toggle('beam69',k===n))}
    }
    function tick(){
-    if(session!==seq)return
-    const time=a.currentTime
-    if(a.duration)$('.track69').value=time/a.duration
-    if(!a.paused){
-     if(phase===2&&time>=(lines[index].end??lines[index+1]?.groups[0].at??a.duration)){a.pause();finishLine();return}
-     const i=phase===2?index:Math.max(0,lines.findLastIndex(l=>l.groups[0].at<=time))
-     if(i!==current)show(i)
-     const k=time>=lines[i].end?-1:lines[i].groups.findLastIndex(g=>g.at<=time)
-     const upcoming=lines[time>=lines[i].end?i+1:i]?.groups[0].at
-     const cue=$('.cue70')
-     const wait=k<0&&upcoming>time?Math.ceil(upcoming-time):0
-     const label=wait?('◷　'+wait+' s'):((i+1)+' / '+lines.length)
-     if(cue.textContent!==label)cue.textContent=label
-     if(k!==step){
-      step=k;stage.querySelectorAll('span').forEach((el,j)=>el.classList.toggle('beam69',j===k))
-     }
+    if(!valid()||a.paused)return
+    if(last()&&a.currentTime>=end(i)){stopLine();return}
+    if(!last()&&B!=null&&a.currentTime>=B)a.currentTime=A
+    paint(a.currentTime);frame=requestAnimationFrame(tick)
+   }
+   function begin(){
+    if(!last())next.hidden=true
+    lex.hidden=true;window.speechSynthesis?.cancel()
+    a.playbackRate=+speed.value
+    a.play().catch(e=>{if(valid()&&e.name!=='AbortError'){abort();tell(t('دکمهٔ پخش را بزن','Press play','Нажми ▶'))}})
+   }
+   function jumping(x){
+    if(last()||!limit())return
+    const z=Math.max(0,Math.min(limit(),x))
+    if(B!=null&&(z<A||z>=B))range(null,null)
+    lex.hidden=true;next.hidden=true;window.speechSynthesis?.cancel();a.currentTime=z;paint(z)
+   }
+   function range(from,to){
+    A=from;B=to
+    loop[0].textContent='A'+(A!=null?' '+clock(A):'')
+    loop[1].textContent='B'+(B!=null?' '+clock(B):'')
+    loop[1].disabled=A==null
+    $('.loop71').classList.toggle('on71',B!=null)
+    if(B!=null){jumping(A);begin()}
+   }
+   loop[0].onclick=()=>range(a.currentTime,null)
+   loop[1].onclick=()=>a.currentTime>A+.24?range(A,a.currentTime):tell(t('پایان باید بعد از شروع باشد','Set B after A','B должно быть после A'))
+   loop[2].onclick=()=>range(first(lines[current]),end(current))
+   loop[3].onclick=()=>range(null,null)
+   seek.oninput=()=>jumping(+seek.value)
+   speed.oninput=()=>{a.defaultPlaybackRate=a.playbackRate=+speed.value;$('.rate71 output').textContent=speed.value+'×'}
+   $('input[type=color]').oninput=e=>box.style.setProperty('--beam',e.target.value)
+   transport.forEach((b,k)=>b.onclick=()=>{
+    if(k===2){
+     if(last()){if(rec){abort();tell(retry);toggle.textContent='●'}else testLine();return}
+     if(a.paused)begin();else a.pause()
+    }else if(!last()){
+     if(k===0||k===4)jumping(a.currentTime+(k===0?-5:5))
+     else jumping(first(lines[Math.min(lines.length-1,Math.max(0,current+(k===1?-1:1)))]))
     }
-    frame=requestAnimationFrame(tick)
+   })
+   stage.onclick=e=>{
+    const button=e.target.closest('[data-word]')
+    if(!button||last())return
+    a.pause()
+    const word=words(button.textContent)[0]
+    if(!word)return
+    const meaning=dict.get(normalize(word))||lbDictOf(word)||'—'
+    lex.hidden=false
+    lex.innerHTML='<strong dir="ltr">'+esc(word)+'</strong><span dir="auto">'+esc(meaning)+'</span><button>▷ '+t('تلفظ','Listen','Слушать')+'</button><button>＋ '+t('لایتنر','Leitner','Карточки')+'</button>'
+    const [hear,save]=all('.lex71 button')
+    hear.onclick=()=>say(word)
+    save.onclick=()=>{if(!lbHas(word))lbAdd(word,meaning==='—'?'':meaning);save.textContent='✓ '+t('ذخیره شد','Saved','Сохранено');save.disabled=true}
+    if(lbHas(word))save.onclick()
    }
-   function check(heard){
-    const words=norm(heard),missing=[]
-    let cursor=0
-    stage.querySelectorAll('span').forEach((el,j)=>{
-     const val=norm(lines[index].groups[j].w),pos=words.indexOf(val,cursor)
-     el.className=pos<0?'miss69':'beam69'
-     if(pos<0)missing.push(el.textContent);else cursor=pos+val.length
-    })
-    passed=!missing.length&&words===norm(lines[index].groups.map(g=>g.w).join(' '))
-    msg.textContent=passed?'✓ '+heard:t('تکرار کن','Repeat','Повтори')+' · '+(missing.join(' / ')||heard)
-    fx(passed?3:0)
-    if(passed){next.textContent=t('سطر بعد','Continue','Дальше');next.onclick=advance}
+   function mark(final){
+    const target=words(lines[i].groups.map(g=>g.w).join(' ')),got=words(heard)
+    const L=target.length,N=got.length
+    const dp=Array.from({length:L+1},()=>Array(N+1).fill(0))
+    for(let r=1;r<=L;r++)for(let c=1;c<=N;c++)
+     dp[r][c]=normalize(target[r-1])===normalize(got[c-1])?1+dp[r-1][c-1]:Math.max(dp[r-1][c],dp[r][c-1])
+    const ok=new Set(),extra=[]
+    let r=L,c=N
+    while(c){
+     if(r&&normalize(target[r-1])===normalize(got[c-1])){ok.add(--r);c--}
+     else if(r&&dp[r-1][c]>=dp[r][c-1])r--
+     else extra.unshift(got[--c])
+    }
+    $('.blind71').innerHTML=target.map((w,k)=>ok.has(k)?'<span class="yes71">'+esc(w)+'</span>':final?'<span class="miss69">'+esc(w)+'</span>':'<span>•••</span>').join(' ')+extra.map(w=>'<del class="miss69">'+esc(w)+'</del>').join(' ')
+    return ok.size===L&&N===L
    }
-   function sing(){
-    if(!R||!$('.mic69')?.checked)return
+   function result(){
+    if(!valid()||finish||!last())return
+    finish=true;clearTimeout(timer);rec=null;toggle.textContent='●'
+    if(!heard.trim()){tell(t('صدایی تشخیص داده نشد. دوباره بخوان.','No speech detected. Retry.','Не слышно. Повтори.'));return}
+    const passed=mark(true);fx(passed?3:0)
+    if(!passed){tell(retry);return}
+    tell('✓　'+(i+1)+' / '+lines.length)
+    if(i===lines.length-1){
+     tell(t('تمام سطرها را از حفظ خواندی!','All lines passed!','Все строки пройдены!'))
+     if(demo||cues){const key=demo?'song68':raw.length===34?'winter71':'snow70',p=P66.get();p[key]=true;P66.save(p);P66.earn('quest',key)}
+     toggle.disabled=true;return
+    }
+    next.hidden=false;next.textContent=t('سطر بعد','Next line','Следующая строка')
+    next.onclick=()=>{next.hidden=true;i++;testLine()}
+   }
+   function stopLine(){
+    a.pause()
+    if(!rec)return
+    clearTimeout(timer)
+    timer=setTimeout(()=>{if(valid()&&rec){const old=rec;result();old.abort()}},2400)
+    try{rec.stop()}catch{result()}
+   }
+   function testLine(){
+    abort();next.hidden=true;finish=false;heard=''
+    if(!R){tell(t('این مرورگر تشخیص گفتار ندارد. مرحلهٔ آخر به میکروفون و تشخیص روسی نیاز دارد.','Russian speech recognition required.','Нужно распознавание русской речи.'));return}
+    display(i);mark(false)
+    const id=attempt
+    const fail=()=>{abort();toggle.textContent='●';tell(t('میکروفون، اجازهٔ دسترسی و اتصال را بررسی کن.','Check mic permission and connection.','Проверь микрофон и соединение.'))}
     try{
-     const r=rec=live=new R()
-     let text=''
-     r.lang='ru-RU';r.continuous=true
-     r.onresult=e=>{text=Array.from(e.results,x=>x[0].transcript).join(' ')}
-     r.onerror=()=>{text=''}
-     r.onend=()=>{
-      if(session!==seq||live!==r)return
-      live=null;next.disabled=false
-      if(text&&a.paused&&!next.hidden)check(text)
+     const r=rec=new R()
+     const fresh=()=>valid()&&id===attempt&&rec===r
+     r.lang='ru-RU';r.continuous=true;r.interimResults=true
+     toggle.textContent='■';tell('●　…')
+     r.onstart=()=>{
+      if(!fresh())return
+      a.currentTime=Math.max(0,first(lines[i])-.75);tell('●　'+t('بخوان','Sing','Пой'));begin()
      }
+     r.onresult=e=>{
+      if(!fresh())return
+      heard=Array.from(e.results,x=>x[0].transcript).join(' ');mark(false)
+     }
+     r.onerror=()=>{if(fresh())fail()}
+     r.onend=()=>{if(fresh()){a.pause();result()}}
      r.start()
-    }catch{live=null}
+    }catch{fail()}
    }
-   function run(){
-    finished=false
-    lines=phase===2&&backing?backing:vocal
-    cancelAnimationFrame(frame);next.hidden=true;toggle.disabled=false
-    const labels=[t('گوش کن','Listen','Слушай'),t('همراهی کن','Sing along','Подпевай'),t('نوبت تو','Your turn','Твоя очередь')]
-    $('.phase69').textContent=(phase+1)+' / 3　·　'+labels[phase]
-    $('progress').value=phase+(phase===2?index/lines.length:0)
-    msg.textContent=phase===2?t('با رنگ بخوان، سپس با میکروفون تکرار کن','Sing on cue, then repeat into the mic','Пой по цвету, затем повтори в микрофон'):demo?t('همراهی با ساز','Instrumental','Без вокала'):''
-    if(phase===0||phase===2&&index===0){
-     a.src=phase===2?back:voice
-     a.defaultPlaybackRate=+speed.value
+   function mode(n,autoplay){
+    abort();range(null,null);phase=n;current=-1;next.hidden=lex.hidden=true
+    phases.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===phase)))
+    lines=n<2?vocal:minus
+    transport.forEach((b,k)=>b.disabled=last()&&k!==2)
+    toggle.textContent=last()?'●':'▶'
+    seek.disabled=last();$('.loop71').hidden=last()
+    tell(last()?prompt:n===2&&raw.length!==vocal.length?t('بند دوم فقط در تمرین بی‌کلام است.','Verse two is instrumental only.','Второй куплет только под минус.'):t('برای معنی و لایتنر روی واژه بزن','Tap a word to study it','Нажми на слово'))
+    const src=n<2?voice:back
+    const start=last()?Math.max(0,first(lines[i])-.75):0
+    function ready(){
+     if(!valid()||phase!==n)return
+     if(first(lines.at(-1))>=limit()){tell(t('زمان متن را بررسی کن','Check timing','Проверь время'));return}
+     seek.max=limit();$('.time71 output:last-child').textContent=clock(limit())
+     a.currentTime=start;paint(start)
+     if(last()){mark(false);toggle.disabled=false}
     }
-    a.onloadedmetadata=()=>{
-     if(lines.at(-1).groups.at(-1).at>=a.duration){a.pause();toggle.disabled=true;msg.textContent=t('زمان متن از آهنگ بلندتر است','Lyrics exceed track length','Текст длиннее трека');return}
-     if(phase===2)a.currentTime=Math.max(0,lines[index].groups[0].at-.65)
-    }
-    a.currentTime=phase===2?Math.max(0,lines[index].groups[0].at-.65):0
-    show(phase===2?index:0)
-    if(phase===2){const opt=$('.mic69');if(opt)opt.parentElement.hidden=true;sing()}
-    start();tick()
+    a.onloadedmetadata=ready
+    if(a.getAttribute('src')!==src)a.src=src
+    else if(a.readyState)ready()
+    paint(start)
+    if(last()){mark(false);toggle.disabled=!a.readyState}
+    if(autoplay&&!last())begin()
    }
-   function advance(){
-    if(++index<lines.length){fx(2);run();return}
-    fx(4);$('progress').value=3;msg.textContent=t('تمرین تمام شد','Practice finished','Готово!')
-    next.hidden=true
-    if(demo||cues){const p=P66.get(),key=cues?'snow70':'song68';p[key]=true;P66.save(p);P66.earn('quest',key)}
-   }
-   function finishLine(){
-    if(finished)return
-    finished=true
-    cancelAnimationFrame(frame);toggle.disabled=true
-    next.hidden=false;passed=false
-    if(live){
-     const listening=live
-     next.disabled=true
-     try{live.stop()}catch{live=null;next.disabled=false}
-     setTimeout(()=>{if(session===seq&&live===listening){live=null;listening.abort();next.disabled=false}},2300)
-    }
-    const retry=t('با میکروفون تکرار کن','Repeat with mic','Повтори в микрофон')
-    const fallback=()=>{msg.textContent=t('تشخیص صدا در دسترس نیست. خودت مقایسه کن.','Speech unavailable. Self-check.','Нет распознавания. Самопроверка.');next.textContent=t('خودم بررسی کردم','Self-checked','Проверено');next.onclick=advance}
-    if(!R||$('.mic69')&&!$('.mic69').checked){fallback();if(R)msg.textContent=t('خودت با متن مقایسه کن','Compare with the lyrics','Сравни с текстом');return}
-    msg.textContent=t('تشخیص مرورگر ممکن است صدا را آنلاین پردازش کند.','Browser speech recognition may process audio online.','Распознавание голоса может работать онлайн.')
-    next.textContent=retry
-    next.onclick=()=>{
-     if(passed){advance();return}
-     try{
-      const r=rec=new R();r.lang='ru-RU';next.disabled=true;msg.textContent='●　'+retry
-      r.onerror=e=>{if(session!==seq)return;if(e.error==='no-speech')msg.textContent=retry;else fallback()}
-      r.onend=()=>{next.disabled=false}
-      r.onresult=e=>{
-       if(session!==seq)return
-       check(e.results[0][0].transcript)
-      }
-      r.start()
-     }catch{next.disabled=false;fallback()}
-    }
-   }
+   a.onplay=()=>{box.classList.add('playing69');toggle.textContent=last()?'■':'Ⅱ';cancelAnimationFrame(frame);tick()}
+   a.onpause=()=>{box.classList.remove('playing69');if(!last())toggle.textContent='▶'}
+   a.ontimeupdate=()=>{if(!last()||!a.paused)paint(a.currentTime)}
    a.onended=()=>{
-    if(session!==seq)return
-    if(phase===2){finishLine();return}
-    toggle.disabled=true;next.hidden=false;fx(phase+1)
-    next.textContent=phase===0?t('همراه ترانه بخوان','Sing along','Подпевай'):t('شروع بی‌کلام','Start karaoke','Петь под минус')
-    if(phase===1&&R){
-     const opt=document.createElement('label')
-     opt.innerHTML='<input class="mic69" type="checkbox"> '+t('هنگام خواندن با میکروفون بررسی کن. پردازش صدا ممکن است آنلاین باشد.','Check as I sing. Voice may be processed online.','Проверять пение с микрофоном. Возможна онлайн-обработка.')
-     next.before(opt)
-    }
-    next.onclick=()=>{phase++;run()}
+    if(!valid())return
+    if(last()){stopLine();return}
+    if(B!=null){a.currentTime=A;begin();return}
+    next.hidden=false;next.textContent=labels[phase+1];next.onclick=()=>mode(phase+1,true)
    }
-   run()
+   a.onerror=()=>{if(valid()){abort();tell(t('فایل صوتی در دسترس نیست','Audio unavailable','Ошибка аудио'))}}
+   phases.forEach((b,n)=>b.onclick=()=>mode(n,true))
+   $('.back69').onclick=()=>{abort();library()}
+   mode(0,true)
   }
   library()
  }

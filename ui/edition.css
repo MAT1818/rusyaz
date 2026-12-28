@@ -89,3 +89,44 @@ html body .grid64 .tile64.glass65.room70>span:after{content:"↔";display:block;
 .stage69 .song68 a{color:white;font-size:.88em;text-shadow:0 1px 5px #061832}
 .stage69 .song68 h2{color:#fff;font-size:1.75rem;text-shadow:0 1px 6px #091a31}
 .stage69 section span{margin:2px;padding:3px 6px}
+html body .edition68:has(.stage69){background:radial-gradient(ellipse at 85% 4%,#29577888,transparent 58%),radial-gradient(ellipse at 0% 57%,#7043965c,transparent 54%),linear-gradient(150deg,#102340fa,#070e23fa);border:1px solid #a3f6ff42;max-height:94dvh;padding:clamp(10px,3vw,22px);width:min(96vw,585px)}
+html body .stage69 .song68.winter71{background:linear-gradient(110deg,#081734ec,#14234c55),url(north.webp) 50% 50%/510% 510%;overflow:hidden}
+html body .stage69 .winter71:before,.sky71:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#fff9 .9px,transparent 1.6px),radial-gradient(#a7ecff99 .7px,transparent 1.4px);background-size:39px 49px,59px 91px;background-position:5px 10px,24px 1px;pointer-events:none;animation:fall71 18s linear infinite}
+@keyframes fall71{to{background-position:44px 255px,-35px 183px}}
+.deck71 nav,.deck71 .loop71{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:static;background:none;padding:0}
+.deck71 button{font-weight:720;line-height:1.55;border-radius:14px;padding:8px 4px;box-shadow:none;background:#d5eeff0d;border-color:#def5ff25}
+.deck71 nav button,.deck71 .loop71 button{font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
+.deck71 nav i{display:block;color:#9be7f8;font:700 11px/1.5 system-ui;letter-spacing:1px}
+.deck71 nav [aria-pressed=true],.deck71 .loop71.on71 button:nth-child(-n+2){color:#061c39;background:linear-gradient(130deg,#aaffec,#64c9ff);box-shadow:0 3px 20px #79ecf933}
+.deck71 nav [aria-pressed=true] i{color:#235685}
+.sky71,.time71,.rate71,.transport71,.lex71{display:flex;align-items:center;justify-content:center;gap:12px}
+.sky71{position:relative;overflow:hidden;padding:15px 3px;font-size:1.2em}
+.sky71 small{padding:0;font:650 13px/1.6 system-ui;color:#98f1df}
+.vinyl71{border-radius:50%;width:62px;flex:none;aspect-ratio:1;background:radial-gradient(circle,#11142e 5%,#ffb875 6% 25%,#382657 26% 30%,transparent 31%),conic-gradient(#282554,#a289c1,#1b284f,#416792,#8ce5f0,#282554);box-shadow:0 0 25px #586bed88,inset 0 0 0 3px #ffffff38}
+.playing69 .vinyl71{animation:spin69 5s linear infinite}
+html body .deck71 section{border:1px solid #bbf7ff44;background:linear-gradient(135deg,#102846bb,#070b25cc);box-shadow:inset 0 1px 15px #8ca9ff14;padding:12px 6px;margin:0 0 6px}
+.deck71 section small{padding:2px;color:#c9e6ff;font-size:.86em}
+.deck71 section [dir=auto]{color:#a7ffee;padding-block:6px;line-height:1.5}
+.deck71 section h2{font-size:clamp(20px,5vw,27px);line-height:1.5}
+.deck71 section span[data-group]{padding:0;background:none;margin:1px 2px}
+.deck71 [data-word]{color:inherit;font:inherit;text-shadow:inherit;padding:2px 1px;border:none;background:none;cursor:pointer}
+.deck71 [data-word]:hover{background:#ffffff24}
+.deck71 .yes71{color:#77ffc1;text-shadow:0 0 14px #36ff77a6}
+.deck71 .lex71{flex-wrap:wrap;background:#153d5b;padding:10px;border-radius:16px;gap:8px}
+.deck71 .lex71 button{padding-inline:10px}
+.time71,.rate71{font:650 12px system-ui;min-height:37px;font-variant-numeric:tabular-nums}
+.time71 input,.rate71 input[type=range]{margin:0;flex:1;min-width:0;accent-color:var(--beam);cursor:pointer}
+.rate71 input[type=color]{border:0;background:none;width:36px}
+.transport71{gap:7px;margin:4px auto 10px}
+.transport71 button{width:42px;height:42px;border-radius:50%;font-size:14px}
+.transport71 button:nth-child(2),.transport71 button:nth-child(4){font-size:12px}
+.transport71 .play71{background:linear-gradient(140deg,#ffe6bc,var(--beam));color:#0a1634;border:none;width:54px;height:54px;box-shadow:0 0 18px #ffa24f44;font-size:20px}
+.deck71 button:disabled{opacity:.42}
+.deck71 .status69{line-height:1.55;font-size:.82rem;margin-block:7px}
+.deck71 .back69{border:none;background:none;color:#bce6ff}
+@media(prefers-reduced-motion:reduce){.playing69 .vinyl71,.sky71:before,html body .stage69 .winter71:before{animation:none}}
+html body .deck71 nav button[data-phase]{display:grid;place-items:center;gap:3px;box-shadow:none;background:#ffffff09;color:#e8f4ff;border:1px solid #dafeff38;text-align:center;min-height:50px;white-space:normal}
+html body .deck71 nav button[data-phase][aria-pressed=true]{background:linear-gradient(130deg,#a4ffef,#6dc3ff);color:#082044;box-shadow:0 2px 20px #70ede633}
+html body .deck71 .loop71 button{color:#eaf6ff}
+html body .deck71 .loop71.on71 button:nth-child(-n+2){color:#09294a}
+.deck71 .blind71 del{margin:0 6px}
