@@ -78,6 +78,17 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
     les.splice(les.indexOf(anchor)+1,0,{id,stage,sub:'S',min:4,ru:row[1],t:row[3]+'|'+row[2],open:()=>open(id)})
    })
   }
+  // Keep the map order stable by anchoring each studio visit to a named lesson.
+  for(const [anchor,route,ru] of [
+   ['book64-5','film0','Кино · Пропажа'],['book64-8','film1','Кино · Звонок'],
+   ['book64-10','film2','Кино · Встреча'],['book64-12','winter','Кабы не было зимы'],
+   ['book64-15','dub','Дубляж · В кафе'],['book64-18','snow','Снежинку']
+  ]){
+   const at=les.findIndex(z=>z.id===anchor)
+   if(at<0)continue
+   const id='studio74-'+route
+   les.splice(at+1,0,{id,stage:les[at].stage,ru,sub:'K',t:'Mira Studio|استودیوی میرا',min:4,open:()=>window.studio74(route)})
+  }
   les.unshift(...front)
   for(const z of les)if(!['B','C'].includes(z.sub))ids.push(z.id)
  }
@@ -88,7 +99,12 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
  }
  function first(L){
   const by=new Map(L.map(x=>[x.id,x]))
-  for(const id of ids){const x=by.get(id);if(x&&!x.completed&&x.status!=='planned')return x}
+  const last=ids.findLastIndex(id=>by.get(id)?.completed&&!id.startsWith('studio74-'))
+  for(const [i,id] of ids.entries()){
+   const x=by.get(id)
+   if(x?.sub==='K'&&i<last)continue
+   if(x&&!x.completed&&x.status!=='planned')return x
+  }
   return L.find(x=>x.status==='open'&&!['C','B'].includes(x.sub))||null
  }
  function canView(sid){
@@ -101,6 +117,7 @@ export function primer({bookPrompts,pairs69,groups,basics,readings,stories,sampl
   if(!ids.includes(id))return true
   const x=LPC.state(id)
   if(x?.completed)return true
+  if(id.startsWith('studio74-')&&LPC.state(ids[ids.indexOf(id)-1])?.completed)return true
   if(first(LPC.all())?.id===id)return true
   homeView('map');return false
  }

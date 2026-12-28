@@ -120,17 +120,17 @@ export function shelf(norm){
   if(!s&&ro<0)rows.sort((a,b)=>Number(b.k===9)-Number(a.k===9))
   return back+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" title="'+esc(x.label)+'" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
  }
- const badge=sub=>'<span class="mq-ic stamp64 '+sub+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(sub==='S'?'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .5M6 13l2 .5M16 9l2-.5M16 13l2-.5"/>':'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>')+'</svg></span>'
+ const badge=sub=>'<span class="mq-ic stamp64 '+sub+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(sub==='K'?'<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8l6 4-6 4z"/>':sub==='S'?'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .5M6 13l2 .5M16 9l2-.5M16 13l2-.5"/>':'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>')+'</svg></span>'
  const key='miraDiscovery64'
  let viewed={}
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
- const watch='[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
+ const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  function code(b){
   const k=item(b)
-  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'6.10.2')+'/'+k:''
+  return k?(parent.document.querySelector('meta[name=app-version]')?.content||'7.0.0')+'/'+k:''
  }
  function item(b){
-  if(b.matches('[data-song68]'))return 'song'
+  if(b.matches('[data-song68],[data-node68^=studio74-]'))return 'song'
   if(b.matches('[data-screen]'))return 'badges'
   if(b.matches('.mp-lv'))return 'overview'
   if(b.matches('[data-piece]'))return 'puzzle'

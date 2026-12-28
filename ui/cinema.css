@@ -1,0 +1,73 @@
+html body .edition68.cinema74{width:min(96vw,680px);max-width:100vw;max-height:94dvh;padding:clamp(12px,3vw,24px);background:radial-gradient(ellipse at 98% 0,#29476c 0,transparent 58%),linear-gradient(125deg,#101d39,#0a1026 60%,#221e40);color:#eff7ff;box-shadow:0 24px 80px #02061d88,inset 0 1px #ffffff38;border-radius:28px;overscroll-behavior:contain}
+.cinema74 .top68 b{font:800 13px/1.5 system-ui;letter-spacing:3px;color:#c7e9ff}
+html body .cinema74 .cine74{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;width:100%;margin:0;padding:0;text-align:center;color:#fff;line-height:1.55;background:none}
+.cine74 small,.cine74 span{display:block;color:#b9d1ed;font-size:.84em}
+.cine74 button{font-weight:650;transition:background .22s,transform .22s;overflow-wrap:anywhere;min-width:0}
+.cine74 button:hover{background:#ffffff30}
+.cine74 button:active{transform:scale(.97)}
+.cine74 button:disabled{opacity:.8}
+.cine74 .frame74{aspect-ratio:16/9;width:100%;background:url(red74.webp) var(--cx) var(--cy)/304% 304%;border-radius:18px;box-shadow:inset 0 0 0 1px #fff2}
+.cine74 .hero74,.theatre74{position:relative;isolation:isolate;border-radius:20px;overflow:hidden}
+.hero74 .frame74{position:absolute;inset:0;z-index:-2;height:100%;background-size:304% auto}
+.hero74>div+div{padding:clamp(65px,16vw,135px) 20px 17px;background:linear-gradient(transparent,#051024e8);text-align:start}
+.hero74 h2{font:800 clamp(21px,5vw,36px)/1.2 system-ui;color:white;text-shadow:0 2px 6px #000}
+.cine74 .go74,.cine74 .play74{color:#291809;background:linear-gradient(155deg,#ffe6a3,#f9ac50);border-color:#ffe8b7;box-shadow:0 5px 24px #ffae432c;font-weight:800}
+.cine74 .links74,.bar74,.heading74,.vocab74>div,.steps74,.files74{display:flex;align-items:center;gap:7px;justify-content:center}
+.links74 button,.bar74 input,.vocab74 button:first-child,.steps74 i,.files74 label{flex:1;min-width:0}
+.cine74 .links74 button{padding:12px 3px;font-size:.94em}
+.cine74 .episode74{display:flex;align-items:center;gap:14px;text-align:start;background:linear-gradient(110deg,#b3d3ff21,#bbd3ff09);padding:8px;border-color:#cfe5ff26}
+.cine74 .episode74:hover{background:#233b5a}
+.cine74 .episode74 .frame74{width:37%;border-radius:11px}
+.episode74 span{flex:1}
+.episode74 b{display:block;font-size:1.22em;color:white}
+.episode74 strong{color:#ffdc91;margin-inline-end:10px}
+.heading74{justify-content:space-between}
+.steps74 i{height:4px;background:#ffffff25;border-radius:5px}
+.steps74 .lit{background:#61efd9;box-shadow:0 0 9px #26dece55}
+.vocab74{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.vocab74>div{background:#d8e6ff10;border:1px solid #fff2;border-radius:16px;padding:4px}
+.vocab74 button:first-child{background:none;border:0;text-align:start;padding:7px}
+.vocab74 b{display:block;color:#fff}
+.cine74 .add74{padding:6px;color:#7bf0dc}
+.cine74 h2{margin:8px 0;color:#ffdea4;line-height:1.45}
+.rule74 strong{display:block;color:#74e9e9;font-size:1.3em;padding:16px}
+.rule74 button{display:block;margin:10px auto;width:95%;direction:ltr}
+.cine74 output:not(:empty){display:block;margin:9px auto}
+.cine74 .hit74{background:#207065;color:white}
+.cine74 .miss74{background:#97334c;color:white}
+.theatre74 small{position:absolute;bottom:10px;left:12px;background:#071731ce;color:#fff;padding:6px 12px;border-radius:20px}
+.cine74 .subs74 button{font-size:clamp(17px,3vw,23px);color:white;padding:2px 4px;background:none;border:0}
+.cine74 .subs74 .on74{color:#ffce81;text-shadow:0 0 16px #fcac41aa}
+.cine74 .hint74{color:#bce0ff}
+.lex74 button{margin:5px;padding:6px 11px}
+.cine74 input{accent-color:#ffc069;max-width:100%;box-sizing:border-box}
+.cine74 .bar74 button{min-width:38px;padding:9px}
+.cine74 video{background:#020513;max-height:52dvh;width:100%;border-radius:16px}
+.watch74:fullscreen{background:#030b20;display:flex;flex-direction:column;justify-content:center;overflow:auto;padding:10px}
+.watch74>*{margin-bottom:7px}
+.files74 label{border-radius:14px;border:1px dashed #9ed5ff77;padding:10px 4px;background:#b1ccff11;cursor:pointer;font-size:.88em}
+.files74 input{display:block;font-size:11px;width:100%}
+.cine74 .lex74 input{padding:9px;border-radius:12px;font-size:18px;width:68%}
+.cine74 .confirm74:empty,.cine74 .lex74:empty{display:none}
+.cine74 audio[hidden]{display:none}
+.cine74 .subs74{min-height:2em}
+.mq-nd .stamp64.K{background:linear-gradient(155deg,#ffcb77,#bd5f35);color:white}
+@media(max-width:500px){.vocab74{grid-template-columns:1fr}.vocab74 button:first-child{display:flex;justify-content:space-between;align-items:center;gap:7px}.cine74 .episode74{gap:9px}.hero74 .frame74{background-size:304% 304%}.hero74>div+div{padding:43px 12px 12px}.cine74 .episode74 small{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.cine74>*,.cine74 .theatre74 .frame74{animation:appear74 .32s ease-out both}@keyframes appear74{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.cine74 .go74:hover,.cine74 .play74:hover{background:#ffdf94}
+.cine74 .watch74 button[hidden]{display:none}
+.cine74 .bar74 input{width:0}
+.cine74 .watch74 input[type=range]{width:auto}
+.cine74 .hero74 .frame74{height:100%;background-size:304% 304%}
+.cine74 .hero74>div+div{box-sizing:border-box;min-height:min(44vw,290px);display:flex;flex-direction:column;justify-content:end;align-items:flex-start}
+.cine74 .hero74 h2{margin-inline:0;color:white}
+.cine74 .hero74 small{color:#fff;text-shadow:0 1px 5px #000}
+@media(prefers-reduced-motion:no-preference){
+ .cine74 .snow74:after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,#fff9 1.4px,transparent 2.4px);background-size:73px 87px,143px 163px;opacity:.62;animation:snow74 11s linear infinite}
+ @keyframes snow74{to{background-position:-73px 435px,143px 489px}}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .watch74:fullscreen{display:grid;grid-template-columns:55% 1fr;align-items:center;gap:4px}
+ .watch74:fullscreen video{grid-row:1/10;max-height:90dvh}
+ .watch74:fullscreen .bar74 button,.watch74:fullscreen .links74 button{padding:4px}
+}

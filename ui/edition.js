@@ -48,7 +48,28 @@ export function edition(){
  ['Го́род со мно́й поёт.','شهر با من می‌خواند.','The city sings with me.','поёт','идёт'],
  ['Ка́ждый день я учу́','هر روز یاد می‌گیرم','Every day I learn','день','год'],
  ['Сло́во, что я люблю́.','واژه‌ای را که دوست دارم.','A word I love.','люблю́','пишу́']]
- function song(){
+ function finishStation(route){
+  const id='studio74-'+route
+  if(!LPC.lesson(id))return
+  const fresh=!LPC.state(id).completed
+  LPC.setDone(id,true);homeView('map')
+  if(fresh)M63.lessonWin(id)
+ }
+ let opening=false
+ window.studio74=async mode=>{
+  if(opening||document.querySelector('.edition68[open]'))return
+  P66.prime()
+  if(mode==='winter'||mode==='snow')return song(mode)
+  opening=true
+  try{
+   const {studio}=await import('./ui/cinema.js')
+   studio({modal,music:()=>song(),lang,ru:window.miraRU,profile:P66.get,save:P66.save,finish:finishStation,mode,tone:P66.tone,
+    earn:key=>P66.earn('quest',key),learn:(word,m)=>{if(!lbHas(word))lbAdd(word,m)},
+    say:word=>{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='ru-RU';speechSynthesis.speak(u)}}})
+  }catch(err){console.error(err);modal('Mira Studio','<p>'+t('اتصال را بررسی کن','Check your connection','Проверь соединение')+'</p>')}
+  finally{opening=false}
+ }
+ function song(route){
   const d=modal(t('استودیوی میرا','Mira Studio','Студия Мира'),'<div class="stage69"></div>')
   const box=d.lastChild,urls=[],R=window.SpeechRecognition||window.webkitSpeechRecognition
   let activeAudio,frame,rec,sound,seq=0
@@ -68,6 +89,8 @@ export function edition(){
    stop()
    urls.splice(0).forEach(s=>URL.revokeObjectURL(s))
    box.innerHTML='<article class="song68"><small>01 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">03　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
+   box.insertAdjacentHTML('afterbegin','<button class="home74">‹　Mira Studio</button>')
+   $('.home74').onclick=()=>{d.close();window.studio74()}
    const first=$('.song68')
    first.insertAdjacentHTML('afterend','<article class="song68 winter71"><small>02 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Кабы не было зимы</h2><button class="snow70">▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')+'</button><output role="status"></output></article>')
    const winter=$('.winter71 button')
@@ -314,6 +337,25 @@ export function edition(){
    box.innerHTML='<div class="deck71"><audio preload="metadata"></audio><nav>'+labels.map((v,j)=>'<button data-phase="'+j+'"><i>0'+(j+1)+'</i>'+v+'</button>').join('')+'</nav><div class="sky71"><div class="vinyl71"></div><div><b dir="ltr">'+title+'</b><small class="count71" dir="ltr"></small></div></div><section dir="ltr"></section><div class="lex71" hidden></div><div class="time71" dir="ltr"><output></output><input type="range" min="0" max="1" value="0" step=".01" aria-label="Время"><output></output></div><div class="transport71" dir="ltr"><button>−5</button><button>◀</button><button class="play71">▶</button><button>▶</button><button>+5</button></div><div class="loop71" dir="ltr"><button>A</button><button>B</button><button>↻ '+t('همین سطر','Line','Строка')+'</button><button>×</button></div><div class="rate71" dir="ltr"><output>1×</output><input type="range" min=".5" max="1.25" step=".05" value="1" aria-label="Темп"><button type="button" class="reset72">↺ 1×</button><input aria-label="Цвет" type="color" value="#ffad49"></div><div role="status" class="status69"></div><button hidden class="next69"></button><button class="back69">'+t('فهرست ترانه‌ها','Tracks','Песни')+'</button></div>'
    const a=activeAudio=$('audio'),stage=$('section'),lex=$('.lex71'),msg=$('.status69'),next=$('.next69'),seek=$('.time71 input'),speed=$('.rate71 input'),toggle=$('.play71')
    const all=s=>[...box.querySelectorAll(s)],phases=all('[data-phase]'),transport=all('.transport71 button'),loop=all('.loop71 button')
+   if(route&&((route==='winter'&&raw.length===34)||(route==='snow'&&raw.length===32))){
+    const test=document.createElement('button')
+    test.textContent=t('تمرین مسیر','Path practice','Практика')+'　›'
+    $('.back69').before(test)
+    test.onclick=()=>{
+     a.pause();abort()
+     const items=route==='winter'?[['Кабы не было …','зимы','лето'],['В городах и …','сёлах','дома']]:[['Когда в дом входит год …','молодой','старые'],['Пока часы двенадцать …','бьют','идёт']]
+     function ask(j){
+      const [q,right,wrong]=items[j]
+      const task=modal('Mira Studio','<h2 dir="ltr">'+q+'</h2>'+[right,wrong].sort(()=>Math.random()-.5).map(x=>'<button data-answer>'+x+'</button>').join(' '))
+      task.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+       const ok=b.textContent===right;P66.tone(ok)
+       if(!ok){b.disabled=true;b.style.background='#9e3046';return}
+       task.close();if(j===0)ask(1);else{d.close();finishStation(route)}
+      })
+     }
+     ask(0)
+    }
+   }
    const limit=()=>Number.isFinite(a.duration)?a.duration:0
    const end=j=>lines[j].end??(lines[j+1]?first(lines[j+1]):limit())
    const last=()=>phase===3
@@ -512,12 +554,13 @@ export function edition(){
    mode(0,true)
   }
   library()
+  if(route)$(route==='winter'?'.winter71 button':'.snow70').click()
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-summary68],[data-song68]')
   if(!b)return
   e.preventDefault();e.stopPropagation()
-  if(b.hasAttribute('data-song68'))song();else summary(b.dataset.summary68)
+  if(b.hasAttribute('data-song68'))window.studio74();else summary(b.dataset.summary68)
  })
  function offline(){
   document.documentElement.classList.toggle('offline68',!navigator.onLine)

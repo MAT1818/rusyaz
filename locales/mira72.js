@@ -1,6 +1,7 @@
 // Keys for controls, lesson translations and Russian vocabulary use separate contexts.
 const languages=['ar','fr','es','pt','tr','vi','zh']
 const rows={
+ "Path practice":["تمرين المسار","Exercice du parcours","Práctica del recorrido","Prática do percurso","Yol alıştırması","Luyện theo lộ trình","路线练习"],
  "Sunny":["مشمس","Ensoleillé","Soleado","Ensolarado","Güneşli","Có nắng","晴天"],
  "Clear sky":["صافٍ","Ciel dégagé","Despejado","Céu limpo","Açık","Trời quang","晴朗"],
  "Cloudy":["غائم","Nuageux","Nublado","Nublado","Bulutlu","Nhiều mây","多云"],

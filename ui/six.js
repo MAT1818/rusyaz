@@ -15,7 +15,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+crystal+')('+JSON.stringify(scenes)+');('+pulse+')();('+keys+')();('+edition+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><link rel="stylesheet" href="ui/crystal.css"><link rel="stylesheet" href="ui/edition.css"><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+crystal+')('+JSON.stringify(scenes)+');('+pulse+')();('+keys+')();('+edition+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><link rel="stylesheet" href="ui/crystal.css"><link rel="stylesheet" href="ui/edition.css"><link rel="stylesheet" href="ui/cinema.css"><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='moscow'?M65.city():HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.city65'))return 'mall';if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")
@@ -181,7 +181,7 @@ function install(near){
    if(document.querySelector('.read65 .fold66:not(:has(.quiz66))'))document.querySelector('.read65 [aria-expanded=true][data-grow]')?.click()
    if(document.querySelector('.fold66,#growth62[open]')){G62.up();parent.history.pushState({mira6:here()},'');return}
    const view68=document.querySelector('.edition68[open]')
-   if(view68){view68.close();dismiss();return}
+   if(view68){if(view68.back74?.())return;view68.close();dismiss();return}
    const overlay=document.querySelector('#lesson63[open]')
    if(overlay||document.querySelector('#chapters61:not([inert])')){
     if(overlay)overlay.close();else toggleCatalog(false)
