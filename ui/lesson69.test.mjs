@@ -14,3 +14,22 @@ test('every story teaches two different answers in the same translated sentence'
   assert.ok(s[4].split(/[.!?]/).some(line=>[words[0],words[3]].every(w=>line.split(/[^а-яё]+/i).includes(w))),s[1])
  })
 })
+
+import {readFileSync} from 'node:fs'
+test('graded map stories retain their IDs and have two questions and three translated blanks',()=>{
+ const source=readFileSync(new URL('../lessons.txt',import.meta.url),'utf8')
+ const books=JSON.parse(source.match(/^const STYD=(.+);$/m)[1])
+ const {bookPrompts}=JSON.parse(material)
+ assert.equal(books.length,bookPrompts.length)
+ for(const book of books){
+  const [targets,...quiz]=bookPrompts[book.id-1]
+  assert.equal(quiz.length,6)
+  assert.ok(quiz.every(Boolean))
+  assert.equal(book.q.length,3)
+  book.q.forEach((index,i)=>{
+   const [line,en,fa]=book.s[index]
+   assert.ok(en&&fa)
+   assert.ok(line.toLowerCase().split(/[^а-яё]+/i).includes(targets.split(' ')[i]),line)
+  })
+ }
+})

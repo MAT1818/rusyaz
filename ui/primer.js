@@ -1,8 +1,28 @@
 import {pairs69} from './words69.js'
 import * as data from './foundations.js'
 import {stories} from './stories.js'
-export const material=JSON.stringify({...data,pairs69,stories})
-export function primer({pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
+const bookPrompts=`зовут студент приятно|Как зовут студента?|Али|Олег|Откуда Али?|Из Ирана|Из Москвы
+семья сестра школе|Кто есть у рассказчика?|Брат и сестра|Два брата|Где учится брат?|В школе|В университете
+молоко стоит сорок|Что нужно купить?|Хлеб и молоко|Рис и чай|Сколько стоит хлеб?|40 рублей|60 рублей
+сахаром сахара рублей|Какой вариант выбрал гость?|Без сахара|С сахаром|Сколько нужно заплатить?|100 рублей|200 рублей
+университет учусь сплю|Что рассказчик пьёт утром?|Чай|Кофе|Когда он учится?|Днём|Ночью
+метро банком пешком|Что ищет человек?|Метро|Аптеку|Сколько идти пешком?|Пять минут|Час
+снег куртку зиму|Какая сегодня погода?|Холодно|Жарко|Кто не любит зиму?|Друг|Сестра
+голова восемь аптеке|Что болит?|Голова|Рука|Где берут лекарство?|В аптеке|В школе
+комната маленькая кровать|Где есть свободная комната?|В общежитии|В отеле|Какая комната?|Маленькая и тёплая|Большая и холодная
+билет поезд картой|Куда едет пассажир?|В Санкт-Петербург|В Казань|Чем он платит?|Картой|Наличными
+аудиторию начинаются друзьями|Во сколько Али пришёл в аудиторию?|В 8:30|В 9:30|Когда начинаются лекции?|В девять|В восемь
+счёт паспортом телефоном|Что хочет сделать Омар?|Открыть счёт|Купить билет|Что он взял с собой?|Паспорт|Диплом
+извещение занятий посылку|О чём узнала Мария?|О посылке|О лекции|Когда она пошла на почту?|После занятий|До занятий
+фотографировались футбол кафе|Во что играли друзья?|В футбол|В шахматы|Почему они пошли в кафе?|Стало холодно|Началась лекция
+неполный объявление собеседование|Где Али нашёл объявление?|В интернете|В газете|Куда его пригласили?|На собеседование|На концерт
+коменданту мастер починил|Кто не ответил на звонок?|Комендант|Сосед|Когда починили кран?|На следующий день|Через неделю
+дорого работу сегодня|Почему сложно купить билет?|Он дорогой|Все рейсы отменили|Когда Мария начнёт искать работу?|Сегодня|Через месяц
+гостеприимные занимается свободно|Как часто Омар занимается?|Каждый день|Раз в неделю|Когда он рассчитывает заговорить свободно?|Через год|Через неделю
+непросто летом ответа|Что Али думает об учёбе?|Учиться непросто|Учиться очень легко|Когда он зовёт друга в гости?|Летом|Зимой
+инженером повторял сильнее|Кем мечтает стать Али?|Инженером|Врачом|Что помогло Али стать сильнее?|Преодоление трудностей|Отказ от мечты`.split('\n').map(row=>row.split('|'))
+export const material=JSON.stringify({...data,bookPrompts,pairs69,stories})
+export function primer({bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const lessonText=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
@@ -46,9 +66,7 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
    const before=candidates[Math.floor(candidates.length*(n%2?.78:.4))]
    const id='book64-'+book.id
    const at=before?les.indexOf(before):les.findIndex(z=>z.stage===stage)
-   les.splice(at,0,{id,stage,sub:'S',min:6,ru:book.t[0],t:book.t.slice(1).join('|'),open:()=>{
-    STY.n=book.id;navGo(60);styGo('words')
-   }})
+   les.splice(at,0,{id,stage,sub:'S',min:6,ru:book.t[0],t:book.t.slice(1).join('|'),open:()=>open(id)})
   })
   for(let season=1;season<=12;season++){
    const stage=sgs[season+1].id
@@ -211,7 +229,11 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
   const d=document.createElement('dialog'),[kind,num]=id.split('-'),n=+num
   d.id='lesson63';d.className='learn63';d.setAttribute('translate','no');document.body.append(d)
   const lesson=kind==='base63'&&n>=groups.length?basics[n-groups.length]:null
-  const story=kind==='scene68'?stories[n]:kind==='read63'?readings[n]:null,voice=kind==='voice63'?media[n][1]:''
+  const book=kind==='book64'?STYD.find(b=>b.id===n):null
+  const local=row=>lang==='tr'?lessonText(row[2],row[1]):styT(row)
+  const prompts=book&&bookPrompts[n-1]
+  const graded=book&&[n,book.t[0],book.t[2],book.t[1],book.s.map(row=>row[0]).join(' '),prompts.slice(1,4).join('|'),prompts.slice(4).join('|')]
+  const story=graded||(kind==='scene68'?stories[n]:kind==='read63'?readings[n]:null),voice=kind==='voice63'?media[n][1]:''
   const bank=voice?speechBank64():[]
   const lines=voice?[voice,...bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat().map(x=>x.ru)]:[]
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
@@ -237,20 +259,26 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
    line=samples[i]
    page('<h2 dir="ltr">'+line.replace(ch,'<mark>'+ch+'</mark>')+'</h2><p>'+meanings[i].split('|')[lang==='fa'?1:0]+'</p>'+action('listen','▷ '+line)+action('letter',next(),'gold63'))
   }
-  let words,phrase,translation,review=false
+  let words,blanks,review=false
   function vocabulary(){
    d.classList.add('flx','story69')
-   const [src,fa,en]=pairs69[kind==='scene68'?n:n+50],v=src.split(' ')
-   words=[0,3].map(i=>[v[i],lessonText(v[i+1],v[i+2].replaceAll('_',' '))])
-   phrase=story[4].split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w))).trim()
-   translation=lessonText(fa,en)
-   qs=words.map(([w],i)=>[w,words[i][1],words[1-i][1]].join('|'))
+   if(book){
+    words=book.v.map(row=>[row[0],local(row)])
+    const targets=prompts[0].split(' ')
+    blanks=book.q.map((idx,i)=>[targets[i],book.s[idx][0],local(book.s[idx])])
+   }else{
+    const [src,fa,en]=pairs69[kind==='scene68'?n:n+50],v=src.split(' ')
+    words=[0,3].map(i=>[v[i],lessonText(v[i+1],v[i+2].replaceAll('_',' '))])
+    const phrase=story[4].split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w))).trim()
+    blanks=words.map(([w])=>[w,phrase+'.',lessonText(fa,en)])
+   }
+   qs=words.slice(0,3).map(([w,m],i)=>[w,m,words[(i+1)%words.length][1]].join('|'))
    review=true
    page('<small>01 / 04</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+words.map(([w,m],i)=>action('hear'+i,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')).join('')+action('practice',next(),'gold63'))
   }
   function blank(i){
-   const answer=words[i][0]
-   page('<small>04 / 04　·　'+(i+1)+' / 2</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>x===answer?'_____':x).join(''))+'.</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="'+esc(t('واژه','Word','Напиши слово'))+'" ><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
+   const [answer,phrase,translation]=blanks[i]
+   page('<small>04 / 04　·　'+(i+1)+' / '+blanks.length+'</small><h2 dir="ltr">'+esc(phrase.split(/([а-яё]+)/i).map(x=>plain(x)===plain(answer)?'_____':x).join(''))+'</h2><p dir="auto">'+esc(translation)+'</p><form><input autocomplete="off" lang="ru" dir="ltr" spellcheck="false" aria-label="Слово" placeholder="'+esc(t('واژه','Word','Напиши слово'))+'" ><p role="status" class="hint63"></p><button>'+t('بررسی','Check','Проверить')+'</button></form>')
    const form=d.querySelector('form'),input=form.querySelector('input')
    form.onsubmit=e=>{
     e.preventDefault()
@@ -265,8 +293,9 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
   function intro(){
    if(story){
     qs=story.slice(5);line=story[4]
-    const hero=kind==='scene68'?'<div class="storyPic68" style="background-image:url(ui/'+(n<25?'north':'south')+'.webp);background-position:'+n%5*25+'% '+Math.floor(n%25/5)*25+'%"></div>':''
-    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    const pic=book?[0,3,7,6,18,10,16,29,31,45,24,47,39,43,37,35,14,20,49,23][n-1]:kind==='read63'?[10,39,30,7,12,31][n]:n
+    const hero='<div class="storyPic68" style="background-image:url(ui/'+(pic<25?'north':'south')+'.webp);background-position:'+pic%5*25+'% '+Math.floor(pic%25/5)*25+'%"></div>'
+    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -283,10 +312,13 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
   function quiz(){
    stage='quiz';correct=false
    if(review&&qi===qs.length){review=false;qi=0;progress=32;intro();return}
-   if(story&&!review&&qi>=qs.length&&qi<qs.length+2){progress=80+(qi-qs.length)*10;blank(qi-qs.length);return}
-   if(qi===qs.length+(story?2:0)){
+   if(story&&!review&&qi>=qs.length&&qi<qs.length+blanks.length){progress=80+(qi-qs.length)*20/blanks.length;blank(qi-qs.length);return}
+   if(qi===qs.length+(story?blanks.length:0)){
     const firstTime=!LPC.state(id)?.completed
-    if(!preview||allowedPreview()){LPC.setDone(id,true);if(kind==='base63')G62.record('alphabet',n)}
+    if(!preview||allowedPreview()){LPC.setDone(id,true)
+     if(book){STYP.done[n]=Math.max(STYP.done[n]||0,3);styKeep();if(firstTime)G62.record('stories',n,3)}
+     if(kind==='base63')G62.record('alphabet',n)
+    }
     d.close()
     if(!preview)homeView('map')
     if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
@@ -294,7 +326,7 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
     return
    }
    progress=(kind==='base63'&&!lesson?75:0)+(kind==='base63'&&!lesson?25:100)*qi/qs.length
-   if(story)progress=review?10+10*qi:40+40*qi/qs.length
+   if(story)progress=review?10+20*qi/qs.length:40+40*qi/qs.length
    const [q,a,b]=qs[qi].split('|')
    page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
    d.querySelector('[data-step63=continue]').disabled=true
@@ -302,9 +334,9 @@ export function primer({pairs69,groups,basics,readings,stories,samples,meanings,
   function allowedPreview(){return first(LPC.all())?.id===id||LPC.state(id).completed}
   d.onclick=e=>{
    const b=e.target.closest('[data-step63]');if(!b)return
+   if(/^hear\d+$/.test(b.dataset.step63))return say(words[+b.dataset.step63.slice(4)][0])
    switch(b.dataset.step63){
     case 'close':d.close();break
-    case 'hear0':case 'hear1':say(words[+b.dataset.step63.at(-1)][0]);break
     case 'listen':say(line);break
     case 'record':record(d,b);break
     case 'again':letter();break

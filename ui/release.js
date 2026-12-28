@@ -3,7 +3,7 @@ export function release(html){
   if(!html.includes(mark))throw Error('Missing 6.3 anchor '+mark.slice(0,55))
   html=html.replace(mark,()=>value)
  }
- patch('class="hm-nd mq-nd ', 'data-node68="${esc(x.id)}" ${x.id.startsWith("scene68-")?"data-story68":""} class="hm-nd mq-nd ')
+ patch('class="hm-nd mq-nd ', 'data-node68="${esc(x.id)}" ${x.sub==="S"?"data-story68":""} class="hm-nd mq-nd ')
  patch('class="hm-lvb hm-lvs mp-lv" data-hm="${g.placed?\'path\':\'test\'}"', 'class="hm-lvb hm-lvs mp-lv" data-summary68="${esc(openSe.id)}"')
  patch('const r=LPC.register({front:true','M63.expand(lvs,ses,chs,sgs,les);const r=LPC.register({front:true')
  patch("const doneOf=def=>{const p=", "const doneOf=def=>{if(M63.credited(def.id))return true;const p=")
@@ -33,7 +33,7 @@ export function release(html){
  patch("window.prStop=()=>", "window.speechBank64=()=>PL.map((_,i)=>lvItems(i+1).items);window.prStop=()=>")
  patch("bar.innerHTML=barHtml();", "const oldDock=bar.querySelector('.on')?.getBoundingClientRect();bar.innerHTML=barHtml();Shelf64.glide(oldDock,bar);")
  html=html.replace(/if\(ok&&n<20\)h\+=`[^`]+`;/,'')
- patch("function styGo(v){","function styGo(v){if(v==='list'){styStop();homeView('map');return}")
+ patch("function styGo(v){","function styGo(v){if(v==='words'){styStop();return window.route68('book64-'+STY.n)}if(v==='list'){styStop();homeView('map');return}")
  html=html.replaceAll("${styEsc(styS('backList'))}",'${M6.label("path")}')
  patch('${(k2=>k2?', '${["S","V"].includes(x.sub)?Shelf64.badge(x.sub):(k2=>k2?')
  html=html.replace(/if\(q\)q.oninput=e=>\{RF=e.target.value;.*?homeInit\(\)\}/,"if(q)q.oninput=e=>{RF=e.target.value;RO=-1;document.getElementById('rf-box').innerHTML=rfList()}")
