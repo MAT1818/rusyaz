@@ -1,3 +1,4 @@
+import {contexts,wordIds,vocabulary,exercises} from './practice76.js'
 import {anchors,rows} from './verb-data.js'
 
 // Inject into the existing lesson engine. Neither a second store nor a parallel map.
@@ -31,9 +32,9 @@ function teach(node){
    words.push(W(inf,inf,'',key+' · '+en,key+' · '+fa))
    const make=(k,lv,p,ru,answer,wrong,say='')=>bank.push({...mc({k,lv,p,ru,a:answer,w:wrong.map(x=>[x,why,'E2']),say}),pair:j})
    const focus=motion?(side?'Habit / several directions|عادت یا چند جهت':'One direction|یک جهت'):(side?'One finished result|نتیجهٔ مشخص':'Habit or process|عادت یا روند')
-   make('inf',1,focus,ex[side].replace(set[2],'…'),inf,[other])
+   make('inf',1,'Find the infinitive|مصدر فعل جمله را پیدا کن|Trouve l’infinitif|اختر المصدر|Chọn động từ nguyên mẫu|选出动词原形|Escolha o infinitivo|Elige el infinitivo|Mastarı seç',ex[side],inf,[other])
    make('form',2,focus,ex[side].replace(set[2],'____'),set[2],[forms[1-side][2],set[4]])
-   make('listen',2,T.lt,'',inf,[other],ex[side])
+   make('listen',2,T.lt,'',set[2],[forms[1-side][2]],ex[side])
    const person=(start>=230&&start<235)?5:shuf([0,1,3,4,5])[0]
    const who=['я','ты','он','мы','вы','они'][person]
    make('person',2,key+' · '+gl,who+' · '+inf,set[person],[set[2],start===230?forms[1-side][5]:set[person===0?1:0]])
@@ -79,13 +80,10 @@ export function withVerbs(html){
  patch('function cards(id){const sp=P[id];','function cards(id){const sp=P[id];if(sp?.verbCards)return sp.verbCards;')
  patch('function pickOwn(sp,n){',`function pickOwn(sp,n){if(sp.verbCards)return (${practice})(sp,n);`)
  // Keep ordinary sessions on topic. Cross-lesson sampling belongs in review and exams.
+ const topics={...contexts,...Object.fromEntries(wordIds.map((id,i)=>[id,vocabulary[i]]))}
+ patch('function sessionRaw(id){',`const topics76=${JSON.stringify(topics)};function sessionRaw(id){`)
  patch('if(sp.exam)return examQs(sp);',`if(sp.exam)return examQs(sp);
- if(sp.verbCards||sp.contrast||sp.focused||Number(sp.season)>=4||!id.startsWith('1A-')||/^1A-S[4-9]/.test(id)){
-  const bank=bankOf(sp)
-  const own=pickOwn(sp,6)
-  const chosen=[...new Set(own.concat(shuf(bank)))].slice(0,6)
-  if(chosen.length>=4)return chosen.map(it=>toQ(sp,it,'a'+bank.indexOf(it))).filter(Boolean).map(q=>({...q,own:1}))
- }`)
+ return (${exercises})(sp,topics76[id]||topics76[id.split('-').pop()]);`)
  patch('sp._b=b;return b}',`const late=!sp.id.startsWith('1A-')||/^1A-S[4-9]/.test(sp.id)
  sp._b=late?b.filter(it=>!/which gender|gender of this noun|what is the gender|which ending|این اسم چه جنسیتی/i.test(it.p||'')):b
  return sp._b}`)

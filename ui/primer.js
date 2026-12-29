@@ -83,7 +83,7 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
   for(const [anchor,route,ru] of [
    ['book64-5','film0','Метро · Станция'],['book64-8','film1','Метро · Двери'],
    ['book64-10','film2','Метро · Платформа'],['book64-12','winter','Кабы не было зимы'],
-   ['book64-15','dub','Дубляж · Метро'],['book64-18','snow','Снежинку']
+   ['book64-14','mail','Мультфильм · Почта'],['book64-15','dub','Дубляж · Метро'],['book64-18','snow','Снежинку']
   ]){
    const at=les.findIndex(z=>z.id===anchor)
    if(at<0)continue

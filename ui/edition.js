@@ -71,6 +71,7 @@ export function edition(){
  }
  function song(route){
   const d=modal(t('استودیوی میرا','Mira Studio','Студия Мира'),'<div class="stage69"></div>')
+  d.classList.add('music76')
   const box=d.lastChild,urls=[],R=window.SpeechRecognition||window.webkitSpeechRecognition
   let activeAudio,frame,rec,sound,seq=0
   const stop=()=>{seq++;cancelAnimationFrame(frame);activeAudio?.pause();rec?.abort();rec=null;window.speechSynthesis?.cancel()}
@@ -91,6 +92,7 @@ export function edition(){
    box.innerHTML='<article class="song68"><small>01 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Снежинку</h2><a href="https://deti-online.com/pesni/novogodnie/iz-filmov/snezhinka/" target="_blank" rel="noopener noreferrer">'+t('صفحهٔ ترانه ↗','Song page ↗','Страница песни ↗')+'</a></article><details><summary>'+t('تمرین با فایل‌های خودم','Practice with my files','Мои файлы')+'</summary><form></form></details><button class="demo69">03　·　Утро в Москве　▷<small>'+t('تمرین نمونه با موسیقی بی‌کلام میرا','Mira instrumental demo','Минус · тренировка')+'</small></button>'
    box.insertAdjacentHTML('afterbegin','<button class="home74">‹　Mira Studio</button>')
    $('.home74').onclick=()=>{d.close();window.studio74()}
+   d.back74=()=>{if($('.home74'))$('.home74').click();else if($('.back69'))$('.back69').click();else return false;return true}
    const first=$('.song68')
    first.insertAdjacentHTML('afterend','<article class="song68 winter71"><small>02 · '+t('کارائوکه','Karaoke','Караоке')+'</small><h2>Кабы не было зимы</h2><button class="snow70">▷　'+t('پخش و شروع تمرین','Play and practice','Слушать и учиться')+'</button><output role="status"></output></article>')
    const winter=$('.winter71 button')
