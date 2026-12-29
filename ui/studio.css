@@ -191,3 +191,17 @@ html:not([data-mode=dark]) .story75 #fl-root .fl-card :is(h3,p,summary,small){co
 .story75 .rail75 span{padding:7px 10px}
 .story75 .rail75 .now{border-radius:24px;color:#0a233d;background:#ffd68b;font-weight:800}
 .story75 #fl-root .rail75{margin:0 auto}
+#fl-root .review77{padding:12px 16px;border:1px solid var(--bd);background:var(--cd);border-radius:20px;text-align:start;color:var(--tx)}
+.review77 summary{cursor:pointer;font-weight:800}
+.review77 article{padding:12px 0;border-top:1px solid var(--bd);line-height:1.75}
+.review77 :is(strong,b){display:block;text-align:left;overflow-wrap:anywhere}
+.review77 strong{border-inline-start:3px solid #23aa93;background:#2fba9c18;padding:8px 12px;border-radius:10px}
+.review77 p{margin:8px 0}
+#fl-root .fx-rv{display:inline-block;background:#3bbaac21;color:inherit;padding:5px 14px;border:1px solid #35b1ad85;border-radius:20px}
+.review77 button{border:1px solid var(--bd);background:#729ce51c;color:inherit;font:inherit;font-weight:bold;max-width:100%;margin:4px;padding:8px 14px;min-height:44px;border-radius:14px;cursor:pointer}
+.review77 .yes77{color:white;background:#06735b}.review77 .no77{color:white;background:#ab3547}
+.review77 output{display:block;font-weight:600;line-height:1.75}
+.review77 p[lang=ru]{margin-top:16px;text-align:left}
+@media(max-width:600px){
+ body:has(#score66) #fl-root .review77{margin-left:42px}
+}

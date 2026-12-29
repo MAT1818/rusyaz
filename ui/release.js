@@ -23,6 +23,7 @@ export function release(html){
  patch("if(a=='say'){speak(b.dataset.t);return}",`if(a==='visual63'){
    const q=viewData().item
    if(!q||!q.say||s.fb)return
+   if(q.text77){q.html=q.text77;q.say='';q.ty='choose';persist();redraw();return}
    const correct=q.opts?.find(x=>x.ok)?.t||q.ans
    const text=String(correct||q.say).replace(/́/g,'')
    const masked=text.replace(/[аеёиоуыэюя]/gi,'＿')

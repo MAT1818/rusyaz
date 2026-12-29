@@ -7,6 +7,13 @@ function reconcile(base,local,remote,key,parent,root=key){
   if(root==='miraProgress62'&&parent==='best'&&typeof local==='number'&&typeof remote==='number')return Math.max(local,remote)
   if(same(local,base)) return remote
   if(same(remote,base)||same(local,remote)) return local
+  if(root==='madiPackV1'){
+    if(key==='round77'&&Number.isFinite(local)&&Number.isFinite(remote))return Math.max(local,remote)
+    if(parent==='grammar77'&&map(local)&&map(remote)){
+      // Preserve one coherent review interval. On a tie prefer the weaker result.
+      return local.ts===remote.ts?(local.step<=remote.step?local:remote):(local.ts>remote.ts?local:remote)
+    }
+  }
   if(root==='madiLeitnerV1'&&parent==='w'&&map(local)&&map(remote)){
     // Concurrent reviews choose a coherent schedule. A later intentional reset still wins on its own.
     const rank=w=>[+!!w.done,w.plan67?w.last||0:0,w.box||0,w.last||0,w.due||0]

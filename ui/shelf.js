@@ -126,7 +126,7 @@ export function shelf(norm){
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
  const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  // A feature revision changes only when that feature has something new to see.
- const revisions={song:3,stories:2,path:3}
+ const revisions={song:3,stories:3,path:4}
  const seenBefore=new Set(Object.keys(viewed).filter(k=>viewed[k]&&/^\d+\.\d+\.\d+\//.test(k)).map(k=>k.split('/').pop()))
  function code(b){
   const k=item(b)

@@ -1,3 +1,4 @@
+import {attach77} from './grammar77.js'
 import {contexts,wordIds,vocabulary,exercises} from './practice76.js'
 import {anchors,rows} from './verb-data.js'
 
@@ -6,7 +7,9 @@ function buildUnits(plan,anchors){
  const out=[]
  for(const n of plan){
   out.push(n)
-  for(const start of anchors[n.id]||[]){
+  // First establish person and a basic clause before asking for conjugation.
+  const source=n.id==='1A-S1-08'?'1A-S1-04':n.id
+  for(const start of n.id==='1A-S1-04'?[]:anchors[source]||[]){
    const motion=start>=300
    out.push({id:n.lv+'-S'+n.s+'-verb'+start,lv:n.lv,s:n.s,type:motion?'T':'W',start,anchor:n.id})
   }
@@ -82,8 +85,10 @@ export function withVerbs(html){
  // Keep ordinary sessions on topic. Cross-lesson sampling belongs in review and exams.
  const topics={...contexts,...Object.fromEntries(wordIds.map((id,i)=>[id,vocabulary[i]]))}
  patch('function sessionRaw(id){',`const topics76=${JSON.stringify(topics)};function sessionRaw(id){`)
- patch('if(sp.exam)return examQs(sp);',`if(sp.exam)return examQs(sp);
- return (${exercises})(sp,topics76[id]||topics76[id.split('-').pop()]);`)
+ const first=html.indexOf('if(sp.exam)return examQs(sp);'),last=html.indexOf('function examQs(sp){',first)
+ if(first<0||last<0)throw Error('Missing practice boundary')
+ html=html.slice(0,first)+`if(sp.exam)return examQs(sp);
+ return grammar77.lesson(sp,(${exercises})(sp,topics76[id]||topics76[id.split('-').pop()]));}\n`+html.slice(last)
  patch('sp._b=b;return b}',`const late=!sp.id.startsWith('1A-')||/^1A-S[4-9]/.test(sp.id)
  sp._b=late?b.filter(it=>!/which gender|gender of this noun|what is the gender|which ending|این اسم چه جنسیتی/i.test(it.p||'')):b
  return sp._b}`)
@@ -97,5 +102,5 @@ export function withVerbs(html){
   if(p?.anchor&&!P[next.id]?.anchor&&next.req.length&&LPC._D().l[p.anchor]?.done)next.req=[p.anchor]
  }
  const r=LPC.register({front:true`)
- return html
+ return attach77(html)
 }

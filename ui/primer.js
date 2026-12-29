@@ -1,3 +1,4 @@
+import {applied,basic77} from './story77.js'
 import {translations,questionsFA} from './translations.js'
 import {pairs69} from './words69.js'
 import * as data from './foundations.js'
@@ -22,8 +23,8 @@ const bookPrompts=`зовут студент приятно|Как зовут с
 гостеприимные занимается свободно|Как часто Омар занимается?|Каждый день|Раз в неделю|Когда он рассчитывает заговорить свободно?|Через год|Через неделю
 непросто летом ответа|Что Али думает об учёбе?|Учиться непросто|Учиться очень легко|Когда он зовёт друга в гости?|Летом|Зимой
 инженером повторял сильнее|Кем мечтает стать Али?|Инженером|Врачом|Что помогло Али стать сильнее?|Преодоление трудностей|Отказ от мечты`.split('\n').map(row=>row.split('|'))
-export const material=JSON.stringify({...data,translations,questionsFA,bookPrompts,pairs69,stories})
-export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
+export const material=JSON.stringify({...data,translations,questionsFA,applied,basic77,bookPrompts,pairs69,stories})
+export function primer({translations,questionsFA,applied,basic77,bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const lessonText=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
@@ -71,10 +72,10 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
   })
   for(let season=1;season<=12;season++){
    const stage=sgs[season+1].id
-   const anchors=les.filter(l=>l.stage===stage&&!['B','C','E','G','S','V'].includes(l.sub))
+   const anchors=les.filter(l=>l.stage===stage&&['W','T'].includes(l.sub))
    const episodes=stories.map((row,i)=>({row,i})).filter(x=>x.row[0]===season)
    episodes.forEach(({row,i},j)=>{
-    const anchor=anchors[Math.floor((j+1)*anchors.length/(episodes.length+1))]
+    const anchor=anchors[Math.min(anchors.length-1,Math.floor(anchors.length*(.26+.73*(j+1)/(episodes.length+1))))]
     const id='scene68-'+i
     les.splice(les.indexOf(anchor)+1,0,{id,stage,sub:'S',min:4,ru:row[1],t:row[3]+'|'+row[2],open:()=>open(id)})
    })
@@ -258,7 +259,9 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
   const next=()=>t('ادامه','Continue','Дальше')
   let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
-  let failed=0,reported=false
+  let failed=0,reported=false,repair=false,wasWrong=false
+  const toRepair=new Set()
+  const focus77=story?applied[book?55+n:kind==='scene68'?n:50+n]:null
   const translated=!story?'':book?book.s.map(local).join(' '):lessonText(...translations[kind==='scene68'?n:50+n])
   const meaning75=()=>'<details class="tr75"><summary>'+t('ترجمهٔ داستان','Story translation','Перевод рассказа')+'</summary><p dir="auto">'+esc(translated)+'</p></details>'
   const help75=()=>'<details class="tr75"><summary>'+t('دیدن متن و ترجمه','Text and translation','Текст и перевод')+'</summary><p dir="ltr" lang="ru">'+esc(story[4])+'</p><p dir="auto">'+esc(translated)+'</p></details>'
@@ -310,14 +313,22 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
    const form=d.querySelector('form'),input=form.querySelector('input')
    form.onsubmit=e=>{
     e.preventDefault()
-    if(correct||resolved){qi++;quiz();return}
+    if(correct||resolved){
+     if(repair){
+      if(correct)toRepair.delete(i)
+      else{toRepair.delete(i);toRepair.add(i)}
+      if(toRepair.size){correct=false;blank([...toRepair][0]);return}
+      quiz();return
+     }
+     qi++;quiz();return
+    }
     if(!input.value.trim())return
     const norm=x=>plain(x).replaceAll('ё','е')
     correct=norm(input.value)===norm(answer)
     P66.tone(correct)
     form.querySelector('p').textContent=correct?'✓ '+answer:t('دوباره تلاش کن','Try again','Ещё раз')+' · '+answer[0]+'…'
     if(!correct&&++misses===2){
-     resolved=true;failed++
+     resolved=true;if(!repair){failed++;toRepair.add(i)}
      form.querySelector('p').textContent='✕ '+input.value.trim()+'　→　'+answer
      form.querySelector('p').classList.add('retry75')
      input.value=answer
@@ -329,10 +340,11 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
    if(story){
     qs=story.slice(5).map(q=>q.replace('Какая реплика подходит к этой истории?','Что можно сказать?'))
     if(!book&&kind==='scene68'&&story[0]<=4)qs=qs.slice(0,2)
+    qs.push(focus77)
     line=story[4]
     const pic=book?[0,3,7,6,18,10,16,29,31,45,24,47,39,43,37,35,14,20,49,23][n-1]:kind==='read63'?[10,39,30,7,12,31][n]:n
     const hero='<div class="storyPic68" style="background-image:url(ui/'+(pic<25?'north':'south')+'.webp);background-position:'+pic%5*25+'% '+Math.floor(pic%25/5)*25+'%"></div>'
-    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+esc(line)+'</p>'+meaning75()+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+esc(line)+'</p>'+meaning75()+'<details class="tr75"><summary>'+t('قاعده در متن','Grammar in context','Грамматика в тексте')+'</summary><b dir="ltr">'+esc(focus77.split('|')[3])+'</b></details>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -342,18 +354,18 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
     d.querySelector('.speaking64').onchange=e=>{stop();pos=+e.target.value;intro()}
     d.querySelector('[data-step63=practice]').hidden=true
    }else if(lesson){
-    qs=lesson.slice(6);line=lesson[5]
+    qs=lesson.slice(6).concat(basic77[n-groups.length]);line=lesson[5]
     page('<h2>'+lessonText(lesson[1],lesson[2])+'</h2><p dir="auto">'+lessonText(lesson[3],lesson[4])+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
    }else letter()
   }
   function quiz(){
-   stage='quiz';correct=false
+   stage='quiz';correct=false;wasWrong=false
    if(review&&qi===qs.length){review=false;qi=0;progress=32;intro();return}
    if(story&&!review&&qi>=qs.length&&qi<qs.length+blanks.length){progress=80+(qi-qs.length)*20/blanks.length;blank(qi-qs.length);return}
    if(qi===qs.length+(story?blanks.length:0)){
     if(story&&failed&&!reported){
      reported=true
-     page('<h2>'+t('پایان داستان','Story complete','Рассказ прочитан')+'</h2><p>'+t('جای خالی اشتباه','Incorrect gaps','Ошибки в пропусках')+' · '+failed+' / '+blanks.length+'</p>'+action('result',next(),'gold63'))
+     page('<h2>'+t('یک بار دیگر، فقط جای خالی‌های سخت','Retry the gaps you missed','Повтори трудные пропуски')+'</h2><p>'+t('جای خالی اشتباه','Incorrect gaps','Ошибки в пропусках')+' · '+failed+' / '+blanks.length+'</p>'+action('result',next(),'gold63'))
      return
     }
     const firstTime=!LPC.state(id)?.completed
@@ -373,7 +385,8 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
    const [q,a,b]=qs[qi].split('|')
    page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
    if(story&&!review){
-    if(lang==='fa'&&kind==='scene68'){
+    if(qs[qi]===focus77)d.querySelector('h2').insertAdjacentHTML('beforebegin','<strong>'+t('قاعده را در جمله به کار ببر','Apply the rule','Примени правило')+'</strong>')
+    else if(lang==='fa'&&kind==='scene68'){
      const question=qi===2?'کدام جمله به داستان می‌خورد؟':questionsFA[n]?.[qi]
      if(question)d.querySelector('h2').insertAdjacentHTML('afterend','<p dir="rtl">'+esc(question)+'</p>')
     }
@@ -386,7 +399,7 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
    const b=e.target.closest('[data-step63]');if(!b)return
    if(/^hear\d+$/.test(b.dataset.step63))return say(words[+b.dataset.step63.slice(4)][0])
    switch(b.dataset.step63){
-    case 'result':quiz();break
+    case 'result':repair=true;correct=false;blank([...toRepair][0]);break
     case 'close':d.close();break
     case 'listen':say(line);break
     case 'record':record(d,b);break
@@ -394,8 +407,8 @@ export function primer({translations,questionsFA,bookPrompts,pairs69,groups,basi
     case 'example':example();break
     case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
     case 'practice':case 'alt':stop();quiz();break
-    case 'wrong':P66.tone(false);b.disabled=true;d.querySelector('.hint63').textContent=t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
-    case 'right':if(correct)return;P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓';d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'wrong':wasWrong=true;P66.tone(false);b.disabled=true;d.querySelector('.hint63').textContent=qs[qi].split('|')[3]||t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
+    case 'right':if(correct)return;if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
   }
