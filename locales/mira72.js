@@ -1,6 +1,16 @@
 // Keys for controls, lesson translations and Russian vocabulary use separate contexts.
 const languages=['ar','fr','es','pt','tr','vi','zh']
 const rows={
+ "Comments": ["التعليقات", "Commentaires", "Comentarios", "Comentários", "Yorumlar", "Bình luận", "评论"],
+ "Publish": ["نشر", "Publier", "Publicar", "Publicar", "Paylaş", "Đăng", "发布"],
+ "Remove": ["إزالة", "Retirer", "Quitar", "Remover", "Kaldır", "Gỡ", "移除"],
+ "Choose a place": ["اختر مكانًا", "Choisir un lieu", "Elige un lugar", "Escolha um local", "Konum seç", "Chọn địa điểm", "选择地点"],
+ "Attach": ["إرفاق", "Joindre", "Adjuntar", "Anexar", "Ekle", "Đính kèm", "添加附件"],
+ "Search friends": ["بحث عن الأصدقاء", "Rechercher des amis", "Buscar amigos", "Procurar amigos", "Arkadaş ara", "Tìm bạn", "搜索好友"],
+ "How scoring works": ["كيف تُحسب النقاط؟", "Calcul des points", "Cómo se puntúa", "Como se pontua", "Puanlama", "Cách tính điểm", "计分规则"],
+ "hours left": ["ساعات متبقية", "h restantes", "horas restantes", "horas restantes", "saat kaldı", "giờ còn lại", "小时剩余"],
+ "days left": ["أيام متبقية", "j restants", "días restantes", "dias restantes", "gün kaldı", "ngày còn lại", "天剩余"],
+ "Mira League": ["دوري ميرا", "Ligue Mira", "Liga Mira", "Liga Mira", "Mira Ligi", "Giải Mira", "米拉联赛"],
  "Five-skill check": ["تقييم خمس مهارات", "Bilan des cinq compétences", "Evaluación de cinco destrezas", "Avaliar cinco competências", "Beş beceri testi", "Đánh giá năm kỹ năng", "五项技能测评"],
  "Reading": ["القراءة", "Lecture", "Lectura", "Leitura", "Okuma", "Đọc", "阅读"],
  "Listening": ["الاستماع", "Écoute", "Comprensión oral", "Compreensão oral", "Dinleme", "Nghe", "听力"],

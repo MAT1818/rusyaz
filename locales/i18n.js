@@ -98,16 +98,17 @@ export function mount(doc,code,data,city=false){
      write(t)
    }
  }
- function scan(node){
+ // Ancestors were already checked when walking a translated subtree.
+ function scan(node,inside=false){
    if(node.nodeType===3){
      if(node.parentElement?.localName==='textarea')return
-     if(node.parentElement&&!node.parentElement.closest(skip))apply(node,'text',node.data,t=>node.data=t)
+     if(node.parentElement&&(inside||!node.parentElement.closest(skip)))apply(node,'text',node.data,t=>node.data=t)
      return
    }
-   if(node.nodeType!==1||node.closest(skip))return
+   if(node.nodeType!==1||(inside?node.matches(skip):node.closest(skip)))return
    if(node.localName==='dialog'&&node.classList.contains('insights'))node.dir=dir
    for(const a of attrs)if(node.hasAttribute(a))apply(node,a,node.getAttribute(a),t=>node.setAttribute(a,t))
-   for(let n=node.firstChild;n;n=n.nextSibling)scan(n)
+   for(let n=node.firstChild;n;n=n.nextSibling)scan(n,true)
  }
  const watch=new MutationObserver(records=>{
    const added=new Set()

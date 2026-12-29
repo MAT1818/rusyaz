@@ -1,3 +1,4 @@
+import {symbol,avatar,time,places,icon} from './square82.js'
 import {check} from '../messenger/check.js'
 const avatars=['🦊','🐻','🐳','🐧','🦉','🐼','🐈','🐯']
 export const russian=s=>/^[А-Яа-яЁё0-9 ,.!?«»():…—-]{1,320}$/u.test(s)&&/[А-Яа-яЁё]/u.test(s)
@@ -23,7 +24,7 @@ export async function circle(root,t,F,db,id,score,focus){
   b.onclick=async()=>{b.disabled=true;try{await run()}catch{if(alive)error()}finally{b.disabled=false}}
   return b
  }
- function clear(){off();generation++;root.replaceChildren()}
+ function clear(){root.className='area82 friends82';off();generation++;root.replaceChildren()}
  function edit(){
   clear()
   add('p',t('فقط نام مستعار، آواتار و امتیازت برای اعضا نمایش داده می‌شه. نام واقعی یا اطلاعات تماس ننویس.','Members see your nickname, avatar and points. Leave out personal details.','Участники видят псевдоним, аватар и баллы. Не указывайте личные данные.'))
@@ -51,24 +52,36 @@ export async function circle(root,t,F,db,id,score,focus){
  function chat(link,person){
   clear()
   const g=generation
-  button('↩　'+person.alias,board)
+  root.classList.add('direct82')
+  const head=add('div','',root,'chatHead82')
+  symbol(button('',board,head),'back',t('بازگشت','Back','Назад'))
+  add('b',person.alias,head).dir='auto';avatar(add,head,person)
+  let first=true
   const stream=add('section','',root,'message65')
-  stream.dir='ltr'
+  stream.dir='ltr';stream.lang='ru';stream.setAttribute('role','log')
   const lines=F.collection(link.ref,'lines')
   off=F.onSnapshot(F.query(lines,F.orderBy('at','desc'),F.limit(50)),snap=>{
    if(g!==generation||!alive)return
-   stream.replaceChildren()
+   const follow=first||stream.scrollHeight-stream.scrollTop-stream.clientHeight<55
+   first=false
+   const frag=doc.createDocumentFragment(),old=new Map([...stream.children].map(p=>[p.dataset.id,p]))
    for(const d of [...snap.docs].reverse()){
-    const m=d.data(),bubble=add('p',m.text,stream,m.by===id?'mine':'')
+    const m=d.data(),existing=old.get(d.id)
+    if(existing&&existing.querySelector('time')){frag.append(existing);continue}
+    const bubble=add('p',m.text,frag,m.by===id?'mine':'')
+    bubble.dataset.id=d.id
+    time(add,bubble,m.at)
     if(m.text.startsWith('Давай сходим сюда: ')){
      const a=add('a','　↗ Яндекс Карты',bubble)
      a.target='_blank';a.rel='noopener noreferrer'
      a.href='https://yandex.ru/maps/?text='+encodeURIComponent(m.text.slice('Давай сходим сюда: '.length))
     }
    }
-   stream.scrollTop=stream.scrollHeight
+   stream.replaceChildren(frag)
+   if(follow)stream.scrollTop=stream.scrollHeight
   },()=>{if(alive&&g===generation)error()})
-  const input=add('input');input.dir='ltr';input.placeholder='Только по-русски…';input.maxLength=320
+  const bar=add('div','',root,'send82')
+  const input=add('input','',bar);input.lang='ru';input.dir='ltr';input.placeholder='Только по-русски…';input.maxLength=320
   const tip=add('small')
   input.oninput=()=>{
    tip.replaceChildren()
@@ -78,24 +91,27 @@ export async function circle(root,t,F,db,id,score,focus){
    const fixed=check(s)
    if(fixed.text!==s)button('✦ '+fixed.text,()=>{input.value=fixed.text;tip.replaceChildren()},tip)
   }
-  button('Отправить　➤',async()=>{
+  const send=button('',async()=>{
    const text=input.value.trim()
    if(!russian(text)){input.oninput();return}
    await F.addDoc(lines,{text,by:id,at:F.serverTimestamp()});doc.defaultView.P66?.earn('chat',Date.now())
    if(input.value.trim()===text){input.value='';tip.replaceChildren()}
-  })
+  },bar)
+  symbol(send,'send','Отправить')
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send.click()}
   const picker=add('details')
+  bar.prepend(symbol(button('',()=>picker.open=!picker.open,bar),'clip','Прикрепить'))
   add('summary','⌖ '+t('پیشنهاد مکان','Suggest a place','Предложить место'),picker)
   picker.ontoggle=async()=>{
    if(!picker.open||picker.querySelector('input'))return
    const filter=add('input','',picker),choices=add('section','',picker)
    filter.placeholder='Москва · Moscow'
    try{
-    const places=await (await fetch(new URL('../explore/places.json',import.meta.url))).json()
+    const list=await places()
     filter.oninput=()=>{
      choices.replaceChildren()
      const q=filter.value.trim().toLowerCase()
-     places.filter(p=>[p.city,p.ru,p.n,...Object.values(p.i||{})].join(' ').toLowerCase().includes(q)).slice(0,8).forEach(p=>{
+     list.filter(p=>p.terms.includes(q)).slice(0,8).forEach(p=>{
       button(p.ru+' · '+p.city,()=>{
        const name=(p.ru+', '+p.city).replace(/[^А-Яа-яЁё0-9 ,.!?«»():…—-]/gu,' ').trim()
        input.value='Давай сходим сюда: '+name
@@ -122,22 +138,32 @@ export async function circle(root,t,F,db,id,score,focus){
   await Promise.all([...rel.keys()].filter(x=>!people.has(x)).map(async x=>{const p=await F.getDoc(profile(x));if(p.exists())people.set(x,p.data())}))
   if(!alive||g!==generation)return
   root.replaceChildren()
-  button('✎ '+avatars[member.face]+' '+member.alias+' · '+score,edit)
-  button('↻ '+t('تازه‌سازی','Refresh','Обновить'),board)
-  add('small','Шаг · '+score)
+  const mine=add('div','',root,'chatHead82')
+  avatar(add,mine,member)
+  button(member.alias+' · '+score+' Шаг',edit,mine).dir='auto'
+  symbol(button('',board,mine),'refresh',t('تازه‌سازی','Refresh','Обновить'))
+  const search=add('input','',root,'search82')
+  search.type='search';search.dir='auto';search.placeholder=t('جست‌وجوی دوستان','Search friends','Поиск друзей')
+  search.oninput=()=>{for(const r of root.querySelectorAll('.peer65'))r.hidden=!r.querySelector('b').textContent.toLowerCase().includes(search.value.trim().toLowerCase())}
   const P=doc.defaultView.P66
-  if(P){const a=P.get();a.friends=[...rel.values()].filter(x=>x.data().accepted).length;P.save(a)}
+  if(P){const a=P.get(),n=[...rel.values()].filter(x=>x.data().accepted).length;if(a.friends!==n){a.friends=n;P.save(a)}}
   if(focus&&rel.get(focus)?.data().accepted&&people.has(focus)){const k=focus;focus=null;return chat(rel.get(k),people.get(k))}
   const sorted=[...people].sort((a,b)=>b[1].score-a[1].score)
   function person([uid,p],rank,group){
    const row=add('div','',root,'peer65')
-   add('b',(rank?rank+'　':'')+avatars[p.face]+' '+p.alias,row)
-   add('small','★ '+p.score,row)
+   avatar(add,row,p)
+   const meta=add('div','',row)
+   add('b',p.alias,meta).dir='auto'
+   add('small',p.score+' Шаг',meta).dir='ltr'
    if(uid===id)return
    const d=rel.get(uid),state=d?.data()
    if(!d)button('＋ '+t('دعوت','Invite','Добавить'),async()=>{await F.setDoc(F.doc(db,'bonds65',id+'_'+uid),{a:id,b:uid,accepted:false});await board()},row)
    else if(group){
-    if(state.accepted)button('✉ '+t('پیام','Chat','Чат'),()=>chat(d,p),row)
+    if(state.accepted){
+     const b=symbol(button('',()=>chat(d,p),row),'friends',t('پیام','Chat','Чат'))
+     row.onclick=e=>{if(!e.target.closest('button'))b.click()}
+     row.style.cursor='pointer'
+    }
     else if(state.b===id)button('✓ '+t('پذیرش','Accept','Принять'),async()=>{await F.updateDoc(d.ref,{accepted:true});await board()},row)
     else add('small','◷',row)
     button('×',async()=>{if(confirm(t('لغو ارتباط؟','Remove connection?','Удалить связь?'))){await Promise.all(links.filter(x=>[x.data().a,x.data().b].includes(uid)).map(x=>F.deleteDoc(x.ref)));await board()}},row)

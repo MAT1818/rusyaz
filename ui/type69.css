@@ -1,4 +1,6 @@
-@font-face{font-family:MiraText;src:local("Morabba"),local("Morabba-Regular"),url(fa.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 900;font-display:swap}
+@font-face{font-family:MiraText;src:url(Morabba-Regular.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 549;font-display:swap}
+@font-face{font-family:MiraText;src:url(Morabba-Bold.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:550 1000;font-display:swap}
+@font-face{font-family:BackupMiraText;src:url(fa.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 900;font-display:swap}
 @font-face{font-family:MiraText;src:url(ru.woff2);unicode-range:U+0400-052F;font-weight:200 1000;font-display:swap}
 @font-face{font-family:MiraText;src:url(en.woff2);unicode-range:U+0000-00FF;font-weight:200 1000;font-display:swap}
-body,body :is(button,input,textarea,select,dialog,h1,h2,h3,h4,p,label,article,section,nav,a,small,strong,b,summary),dialog[open] :is(button,input,select,section,article),dialog[open]{font-family:MiraText,"Noto Sans",system-ui,sans-serif!important}
+body,body :is(button,input,textarea,select,dialog,h1,h2,h3,h4,p,label,article,section,nav,a,small,strong,b,summary),dialog[open] :is(button,input,select,section,article),dialog[open]{font-family:MiraText,BackupMiraText,"Noto Sans",system-ui,sans-serif!important}

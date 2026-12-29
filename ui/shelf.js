@@ -124,9 +124,9 @@ export function shelf(norm){
  const key='miraDiscovery64'
  let viewed={}
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
- const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
+ const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],[data-room=wall],[data-room=friends],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  // A feature revision changes only when that feature has something new to see.
- const revisions={song:3,stories:5,path:6}
+ const revisions={song:3,stories:5,path:6,chat:2,league:2,friends:2,wall:2}
  const seenBefore=new Set(Object.keys(viewed).filter(k=>viewed[k]&&/^\d+\.\d+\.\d+\//.test(k)).map(k=>k.split('/').pop()))
  function code(b){
   const k=item(b)
@@ -139,7 +139,7 @@ export function shelf(norm){
   if(b.matches('.mp-lv'))return 'overview'
   if(b.matches('[data-piece]'))return 'puzzle'
   if(b.matches('[data-story68]'))return 'stories'
-  if(b.matches('[data-room=league]'))return 'league'
+  if(b.matches('[data-room=league],[data-room=wall],[data-room=friends]'))return b.dataset.room
   if(b.matches('.sub67'))return ''
   const d=b.dataset
   if(d.bn)return ['me','notes','chat','tools'].includes(d.bn)?d.bn:''
@@ -191,7 +191,7 @@ export function shelf(norm){
   observeGrid()
   for(const b of document.querySelectorAll(watch)){
    const id=code(b)
-   b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled,[aria-disabled=true]'))
+   b.toggleAttribute(b.matches('[data-piece],[data-story68],[data-screen],.mp-lv,[data-song68],[data-room=league],[data-room=wall],[data-room=friends]')?'data-new68':'data-dot64',!!id&&!viewed[id]&&!b.matches('.on,:disabled,[aria-disabled=true]'))
   }
  }
  document.addEventListener('click',e=>{

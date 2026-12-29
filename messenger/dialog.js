@@ -1,3 +1,4 @@
+import {icon} from '../ui/square82.js'
 import {assistant} from './tools.js?m5'
 import {check} from './check.js?m5'
 const people=[
@@ -189,16 +190,17 @@ export function square(el,opts){
  const t=(fa,en,ru)=>window.miraRU?ru:window.miraText?.(en,opts.fa?fa:en)??(opts.fa?fa:en)
  const pages={league:t('لیگ','League','Лига'),friends:t('دوستان و پیام‌ها','Friends & chat','Друзья'),wall:t('میرا ایکس','Mira X','Мира X'),practice:t('پارتنر تمرینی','Practice','Практика')}
  let mode
- el.innerHTML='<div class="top66"><button aria-label="Menu">☰</button><b></b><small>ПЛОЩАДЬ</small></div><div class="side66">'+Object.entries(pages).map(([k,v],i)=>'<button data-room="'+k+'">'+['♛','◎','✎','Я'][i]+'　'+v+'</button>').join('')+'</div><div class="stage66"></div>'
+ el.innerHTML='<div class="top66"><button aria-label="Menu">☰</button><b></b><small>ПЛОЩАДЬ</small></div><div class="side66">'+Object.entries(pages).map(([k,v],i)=>'<button data-room="'+k+'">'+icon(k)+'<span>'+v+'</span>'+'</button>').join('')+'</div><div class="stage66"></div>'
  const main=el.querySelector('.stage66'),nav=el.querySelector('.side66')
+ el.querySelector('.top66 button').innerHTML=icon('menu')
  el.querySelector('.top66 button').onclick=()=>nav.classList.toggle('show66')
- nav.onclick=e=>{if(e.target.dataset.room)go(e.target.dataset.room)}
+ nav.onclick=e=>{const k=e.target.closest('[data-room]')?.dataset.room;if(k)go(k)}
  const train=(i,j)=>{
   main.innerHTML='<div id="dialogs" class="solo66"></div>'
   open(main.firstChild,{...opts,partner:i,goal:j,back:()=>go('practice')})
  }
  function go(k){
-  mode=k;nav.classList.remove('show66');el.querySelector('.top66 b').textContent=pages[k]
+  el.dataset.view=k;mode=k;nav.classList.remove('show66');el.querySelector('.top66 b').textContent=pages[k]
   for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.room===k))
   if(k!=='practice'){
    main.innerHTML='<div id="circle65"></div>'

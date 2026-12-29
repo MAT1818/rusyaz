@@ -1,3 +1,4 @@
+import {icon,symbol,crest,places,avatar,time} from './square82.js'
 import {circle,russian} from './circle.js'
 const faces=['🦊','🐻','🐳','🐧','🦉','🐼','🐈','🐯']
 export function field(F,db,uid,store,still){
@@ -45,6 +46,7 @@ export function field(F,db,uid,store,still){
    return cache.get(id)
   }
   const reload=()=>load(root,t,mode)
+  root.className='area82 '+mode+'82'
   root.replaceChildren()
   add('p','МИРА　·　…')
   let member
@@ -109,12 +111,14 @@ export function field(F,db,uid,store,still){
      })
     }
    }
+   if(mode==='wall')return await wall()
+   const pushed=update(pairs).catch(fail)
    if(mode==='league'){
     const links=await Promise.all(['a','b'].map(key=>F.getDocs(F.query(coll('bonds65'),F.where(key,'==',uid)))))
     if(!valid())return
     const state=P.get()
     state.friends=new Set(links.flatMap(x=>x.docs.map(d=>d.data()).filter(v=>v.accepted).map(v=>v.a===uid?v.b:v.a))).size
-    P.save(state)
+    if(P.get().friends!==state.friends)P.save(state)
     relations=links.flatMap(x=>x.docs)
     let native=''
     try{const k=JSON.parse(store.getItem('welcomeV1')||'{}').lang;if(Object.hasOwn(nativeNames,k))native=k}catch{}
@@ -125,15 +129,14 @@ export function field(F,db,uid,store,still){
      if(still()&&Object.keys(mine69).some(k=>prev?.[k]!==mine69[k]))await F.setDoc(r,mine69)
     }catch{fail()}
    }
-   if(mode==='wall')return await wall()
-   await update(pairs)
+   await pushed
    if(!valid())return
-   const head=add('div','',root,'pod66')
+   const head=add('div','',root,'leagueHero82')
    if(/^Мира [0-9]{6}$/.test(alias)){
     add('small',t('نام مستعار تو','Your alias','Ваш псевдоним')+' · '+alias,root)
     btn(t('نمایش نام ثبت‌نامی','Show my profile name','Показывать моё имя')+' · '+name(),async()=>{await F.updateDoc(me,{alias:name()});await reload()})
    }
-   const buttons=add('div','',root,'switch66'),rows=add('div')
+   const buttons=add('div','',root,'switch66'),rows=add('div','',root,'table82')
    const roster=async()=>{
     const docs=async path=>{
      const list=[]
@@ -162,38 +165,48 @@ export function field(F,db,uid,store,still){
    }
    const pool=roster().catch(()=>{if(valid())fail();return new Map()})
    const players=(k,count)=>F.getDocs(F.query(coll('league66',k,'players'),F.orderBy('score','desc'),F.limit(count)))
-   let index=0,unsub=()=>{}
+   let index=0,paintId=0,unsub=()=>{}
    async function ranks(i){
-    index=i;unsub()
+    index=i;paintId++;unsub()
     for(const [j,x] of [...buttons.children].entries())x.setAttribute('aria-pressed',String(i===j))
     const [key,points]=P.scores()[i]
-    head.textContent='Шаг  ·  '+points
+    rows.replaceChildren();head.replaceChildren();crest(add,head,t,points,key,i)
     const q=F.query(coll('league66',key,'players'),F.orderBy('score','desc'),F.limit(40))
     unsub=F.onSnapshot(q,async snap=>{
      try{
+      if(index!==i||!valid())return
+      const ticket=++paintId
       let ranked=snap.docs
       while(ranked.length&&ranked.length%40===0&&valid()){
        const page=(await F.getDocs(F.query(coll('league66',key,'players'),F.orderBy('score','desc'),F.startAfter(ranked.at(-1)),F.limit(40)))).docs
        if(!page.length)break
        ranked=ranked.concat(page)
       }
-      const data=(await Promise.all(ranked.map(async d=>[d.id,d.data().score,await person(d.id)]))).filter(x=>x[2])
+      const all=await pool
+      if(!valid()||ticket!==paintId)return
+      // Only fetch profiles for people who joined after the roster snapshot.
+      await Promise.all(ranked.filter(d=>!all.has(d.id)).map(async d=>{
+       const p=await person(d.id)
+       if(p)all.set(d.id,p)
+      }))
+      if(!valid()||ticket!==paintId)return
+      const data=ranked.flatMap(d=>all.has(d.id)?[[d.id,d.data().score,all.get(d.id)]]:[])
       const seen=new Set(data.map(x=>x[0]))
-      for(const [id,p] of await pool)if(!seen.has(id))data.push([id,0,p])
-      if(!valid()||index!==i)return
-      head.replaceChildren();rows.replaceChildren();add('small',t('شرکت‌کنندگان','Players','Участники')+' · '+data.length,head)
+      for(const [id,p] of all)if(!seen.has(id))data.push([id,0,p])
+      data.sort((a,b)=>b[1]-a[1])
       const mine=data.findIndex(x=>x[0]===uid)
-      add('small',t('رتبهٔ من','My rank','Место')+'　'+(mine<0||!data[mine][1]?'—':mine+1)+'　·　'+(data[mine]?.[1]??points)+' Шаг',head)
-      const podium=add('div','',head)
-      for(const j of [1,0,2]){
-       if(!data[j]||!data[j][1])continue
-       const [,v,p]=data[j],slot=add('div','',podium,'slot'+j)
-       attach(slot,data[j]);add('strong',['♛','Ⅱ','Ⅲ'][j],slot);add('b',title(p),slot);add('span',v,slot)
-      }
+      const fragment=doc.createDocumentFragment(),cap=add('div','',fragment,'cap82')
+      add('span',t('شرکت‌کنندگان','Players','Участники')+' · '+data.length,cap)
+      add('b',t('رتبهٔ من','My rank','Место')+'　'+(mine<0||!data[mine][1]?'—':mine+1),cap)
       data.forEach(([id,v,p],j)=>{
-       const row=add('article','',rows,'line66'+(id===uid?' self66':''))
-       attach(row,data[j]);add('small',v?'# '+(j+1):'—',row);add('b',title(p),row);add('strong',v+' Шаг',row)
+       const row=add('article','',fragment,'line66'+(id===uid?' self66':''))
+       attach(row,data[j])
+       add('span',v?String(j+1):'—',row,'rank82'+(v&&j<3?' medal82 top'+j:''))
+       avatar(add,row,p)
+       add('b',title(p),row).dir='auto'
+       add('strong',v+' Шаг',row)
       })
+      rows.replaceChildren(fragment)
      }catch{fail()}
     },fail)
    }
@@ -201,7 +214,9 @@ export function field(F,db,uid,store,still){
    const guard=new MutationObserver(()=>{if(!valid()){unsub();guard.disconnect()}})
    guard.observe(doc.body,{childList:true,subtree:true})
    ranks(0)
-   add('p',t('هر دقیقهٔ فعالیت ۱ قدم، مرور هر واژه و پیام تمرینی ۲، بازدید ۴، آزمون ۵، مأموریت ۱۰ و مرحله ۱۵ قدم. هر مورد روزی یک بار، تا ۵۰ مورد از هر نوع و ۹۰ دقیقه. دوره‌ها به وقت مسکو از نو شروع می‌شن.','Active minute +1, word or chat +2, visit +4, quiz +5, mission +10, stage +15. Unique activities daily, up to 50 per type and 90 minutes. Resets on Moscow time.','Минута +1, слово или чат +2, место +4, тест +5, задание +10, этап +15. До 50 разных действий каждого вида и 90 минут в день. Время московское.'))
+   const rules=add('details','',root,'rules82')
+   add('summary',t('امتیازها چطور حساب می‌شن؟','How scoring works','Как начисляются баллы'),rules)
+   add('p',t('هر دقیقهٔ فعالیت ۱ قدم، مرور هر واژه و پیام تمرینی ۲، بازدید ۴، آزمون ۵، مأموریت ۱۰ و مرحله ۱۵ قدم. هر مورد روزی یک بار، تا ۵۰ مورد از هر نوع و ۹۰ دقیقه. دوره‌ها به وقت مسکو از نو شروع می‌شن.','Active minute +1, word or chat +2, visit +4, quiz +5, mission +10, stage +15. Unique activities daily, up to 50 per type and 90 minutes. Resets on Moscow time.','Минута +1, слово или чат +2, место +4, тест +5, задание +10, этап +15. До 50 разных действий каждого вида и 90 минут в день. Время московское.'),rules)
    for(const k of P.past()){
     if(P.get().checked?.[k])continue
     const first=(await players(k,1)).docs[0]
@@ -215,34 +230,92 @@ export function field(F,db,uid,store,still){
    const entry=(box,send,limit=320)=>{
     const x=add('textarea','',box);x.rows=2;x.dir='ltr';x.lang='ru';x.placeholder='Что нового?';x.maxLength=limit
     const msg=add('small','',box)
-    btn('Опубликовать',async()=>{
+    btn(t('انتشار','Publish','Опубликовать'),async()=>{
      const text=x.value.trim()
      if(!russian(text)){msg.textContent='Только по-русски';return}
-     await send(text);x.value='';msg.textContent=''
+     x.readOnly=true
+     try{await send(text);x.value='';msg.textContent=''}finally{x.readOnly=false}
     },box)
     return x
    }
    root.replaceChildren()
-   const composer=add('div'),select=add('select','',composer)
-   add('option','⌖ Выбрать место',select).value=''
-   const places=await (await fetch(new URL('../explore/places.json',import.meta.url))).json()
-   const dict=new Map(places.map(z=>[z.id,z]))
-   for(const z of places)add('option',z.ru+' · '+z.city,select).value=z.id
-   const input=entry(composer,async text=>{await F.addDoc(board,{text,uid,at:F.serverTimestamp(),place:select.value});await reload()})
-   select.onchange=()=>{if(select.value&&!input.value)input.value='Кто хочет пойти вместе?'}
-   btn('↻',reload,composer)
+   const composer=add('div','',root,'composer82')
+   avatar(add,composer,member)
+   const write=add('div','',composer,'write82')
+   let selected=null
+   const input=entry(write,async text=>{
+    await F.addDoc(board,{text,uid,at:F.serverTimestamp(),place:selected?.id||''})
+    if(valid())await reload()
+   })
+   const postButton=write.querySelector('button')
+   const attachment=add('div','',write,'selected82')
+   const tools=add('div','',write,'tools82')
+   const pick=add('details','',write,'pick82')
+   add('summary','',pick).hidden=true
+   const open=symbol(btn('',()=>{pick.open=!pick.open},tools),'clip',t('پیوست','Attach','Прикрепить'))
+   open.setAttribute('aria-expanded','false')
+   const summary=add('div','',pick)
+   summary.innerHTML=icon('pin')
+   summary.append(t('انتخاب مکان','Choose a place','Выбрать место'))
+   const search=add('input','',pick);search.type='search';search.dir='auto';search.placeholder='Москва · Moscow'
+   const matches=add('div','',pick)
+   pick.ontoggle=async()=>{
+    open.setAttribute('aria-expanded',String(pick.open))
+    if(!pick.open)return
+    search.focus()
+    try{
+     const list=await places()
+     search.oninput=()=>{
+      const q=search.value.trim().toLowerCase()
+      matches.replaceChildren()
+      for(const z of list.filter(z=>z.terms.includes(q)).slice(0,10)){
+       btn(z.ru+' · '+z.city,()=>{
+        selected=z;pick.open=false
+        attachment.textContent=z.ru
+        btn('×',()=>{selected=null;attachment.replaceChildren()},attachment).setAttribute('aria-label',t('حذف','Remove','Убрать'))
+       },matches)
+      }
+      if(!matches.children.length)matches.textContent='Ничего не найдено'
+     }
+     search.oninput()
+    }catch{fail()}
+   }
+   symbol(btn('',()=>{if(!input.value.trim()&&!selected||confirm('Сбросить черновик?'))return reload()},tools),'refresh',t('تازه‌سازی','Refresh','Обновить'))
+   const length=add('small','0 / 320',tools)
+   input.oninput=()=>length.textContent=input.value.length+' / 320'
+   tools.append(postButton)
+   postButton.className='publish82'
    const posts=await F.getDocs(F.query(board,F.orderBy('at','desc'),F.limit(20)))
    if(posts.empty)add('p','Здесь появятся первые записи.')
    async function paint(d,item){
-    const v=d.data(),a=add('b',title(await person(v.uid)),item)
-    if(v.uid===uid)btn('×',async()=>{if(confirm('Удалить?')){await F.deleteDoc(d.ref);item.remove()}},a)
-    add('p',v.text,item).dir='ltr'
-    const z=dict.get(v.place)
-    if(z){const link=add('a','⌖ '+z.ru+' · '+z.city,item);link.href='https://yandex.ru/maps/?pt='+z.lon+','+z.lat+'&z=16';link.target='_blank';link.rel='noopener'}
+    const v=d.data(),p=await person(v.uid)
+    if(!valid())return
+    const a=add('div','',item,'postHead82')
+    avatar(add,a,p);add('b',title(p),a).dir='auto';time(add,a,v.at,true)
+    if(v.uid===uid)btn('×',async()=>{if(confirm('Удалить?')){await F.deleteDoc(d.ref);item.remove()}},a).setAttribute('aria-label','Удалить')
+    add('p',v.text,item).setAttribute('lang','ru')
+    if(v.place){
+     const space=add('div','',item)
+     places().then(list=>{
+      if(!valid())return
+      const z=list.find(x=>x.id===v.place)
+      if(!z)return
+      const link=add('a','',space,'place82')
+      link.href='https://yandex.ru/maps/?pt='+z.lon+','+z.lat+'&z=16';link.target='_blank';link.rel='noopener noreferrer'
+      if(z.p?.length){
+       const img=add('img','',link);img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer'
+       img.onerror=()=>img.remove()
+       img.src='https://dynamic-media-cdn.tripadvisor.com/media/'+z.p[0]+'?w=700&h=400&s=1'
+      }
+      const label=add('span','',link)
+      label.innerHTML=icon('pin');label.append(z.ru+' · '+z.city)
+     }).catch(()=>{})
+    }
    }
    await Promise.all(posts.docs.map(async d=>{
     const item=add('section','',root,'post66')
     await paint(d,item)
+    if(!valid())return
     const likes=F.collection(d.ref,'likes'),comments=F.collection(d.ref,'comments')
     const state=await F.getDocs(likes)
     let liked=state.docs.some(x=>x.id===uid),count=state.size
@@ -251,14 +324,14 @@ export function field(F,db,uid,store,still){
      if(liked)await F.deleteDoc(l);else await F.setDoc(l,{at:F.serverTimestamp()})
      count+=liked?-1:1;liked=!liked;refresh()
     },item)
-    function refresh(){like.textContent=(liked?'♥ ':'♡ ')+count}
+    function refresh(){like.className='like82';like.setAttribute('aria-pressed',String(liked));like.setAttribute('aria-label','Нравится '+count);like.innerHTML=icon('like');like.append(String(count))}
     refresh()
-    const detail=add('details','',item);add('summary','Комментарии',detail)
+    const detail=add('details','',item);add('summary',t('دیدگاه‌ها','Comments','Комментарии'),detail).insertAdjacentHTML('afterbegin',icon('friends'))
     const list=add('div','',detail)
     async function read(){
      const posts=await F.getDocs(F.query(comments,F.orderBy('at','desc'),F.limit(30)))
      list.replaceChildren()
-     for(const c of posts.docs)await paint(c,add('article','',list))
+     await Promise.all(posts.docs.map(c=>paint(c,add('article','',list))))
     }
     detail.ontoggle=()=>{if(detail.open)read().catch(fail)}
     entry(detail,async text=>{await F.addDoc(comments,{text,uid,at:F.serverTimestamp(),place:''});await read()})
