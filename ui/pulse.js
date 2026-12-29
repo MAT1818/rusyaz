@@ -77,7 +77,7 @@ export function pulse(){
  }
  function me(){
   const a=JSON.parse(parent.lessonStore.getItem('profile')||'{}')
-  return '<div class="me66"><article><img src="welcome/robot.svg" alt="Мира"><h1 translate="no">'+HMX.esc(a.name||'Мира')+'</h1><button data-journey="profile">'+t('پروفایل','Profile','Профиль')+'</button><button data-bn="set">'+t('تنظیمات','Settings','Настройки')+'</button></article>'+report()+'</div>'
+  return '<div class="me66"><article><img src="welcome/robot.svg" alt="Мира"><h1 translate="no">'+HMX.esc(a.name||'Мира')+'</h1><button data-journey="profile">'+t('پروفایل','Profile','Профиль')+'</button><button data-bn="set">'+t('تنظیمات','Settings','Настройки')+'</button></article>'+M63.lab.summary()+report()+'</div>'
  }
  let timer,sound,good=0,bad=0
  function audio(name,rate=1,vol=1){

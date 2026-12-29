@@ -13,7 +13,7 @@ export function release(html){
  patch("function open(x,o){const I=info(x);","function open(x,o){if(typeof x==='string'&&!M63.allowed(x))return false;const I=info(x);")
  patch("st.lessons.forEach(x=>{if(x.sub==='B')","st.lessons.forEach(x=>{if(x.sub==='C')return;if(x.sub==='B')")
  patch("window.homeInit=()=>{nhInit();if(HV==='map'){mbFit();","window.homeInit=()=>{nhInit();if(HV==='map'){mbFit();M63.focus();")
- patch("const tag=x.sub==='G'?", "const tag=x.sub==='K'?'MIRA STUDIO':x.sub==='V'?M63.t('گفتار','Speaking','Речь'):x.sub==='S'?M63.t('داستان','Story','Рассказ'):x.sub==='G'?")
+ patch("const tag=x.sub==='G'?", "const tag=/^(mission|lab)80-/.test(x.id)?'Mira Mentor':x.sub==='K'?'MIRA STUDIO':x.sub==='V'?M63.t('گفتار','Speaking','Речь'):x.sub==='S'?M63.t('داستان','Story','Рассказ'):x.sub==='G'?")
  patch("if(a==='chap'){window.__mqOpen=b.dataset.id;", "if(a==='chap'){if(!M63.canView(b.dataset.id)){document.querySelector('[data-catalog][aria-expanded=true]')?.click();homeView('map');return}window.__mqOpen=b.dataset.id;")
  patch("try{LPC.setDone(s.lid)}","try{LPC.setDone(s.lid);M63.lessonWin(s.lid)}")
  patch("const{know,soso,forgot}=LBX;","const{know,soso,forgot}=LBX;M63.win(new Set(LBX.q).size,new Set(LBX.q).size,M63.t('کارت مرورشده','Cards reviewed','Карточки повторены'),0);")
@@ -23,7 +23,16 @@ export function release(html){
  patch("if(a=='say'){speak(b.dataset.t);return}",`if(a==='visual63'){
    const q=viewData().item
    if(!q||!q.say||s.fb)return
-   if(q.text77){q.html=q.text77;q.say='';q.ty='choose';persist();redraw();return}
+   if(q.text77){q.html=q.text77;q.say='';q.ty=q.mode==='typed'?'noun':'choose';persist();redraw();return}
+   if(q.pack&&q.les&&PACK.spec(q.les)?.verbCards){
+    const row=PACK.spec(q.les).verbCards[0].v
+    const ix=row[5][2]===q.show?0:1
+    const phrase=row[7][ix]
+    if(phrase.includes(q.show)){
+     q.html='<p class="px-s ru">'+esc(phrase.replace(q.show,'_____'))+'</p>'
+     q.ty='choose';q.say='';persist();redraw();return
+    }
+   }
    const correct=q.opts?.find(x=>x.ok)?.t||q.ans
    const text=String(correct||q.say).replace(/́/g,'')
    const masked=text.replace(/[аеёиоуыэюя]/gi,'＿')

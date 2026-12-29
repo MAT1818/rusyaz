@@ -1,3 +1,4 @@
+import {labs,missions,workshop} from './labs80.js'
 import {applied,basic77} from './story77.js'
 import {translations,questionsFA} from './translations.js'
 import {pairs69} from './words69.js'
@@ -23,8 +24,8 @@ const bookPrompts=`зовут студент приятно|Как зовут с
 гостеприимные занимается свободно|Как часто Омар занимается?|Каждый день|Раз в неделю|Когда он рассчитывает заговорить свободно?|Через год|Через неделю
 непросто летом ответа|Что Али думает об учёбе?|Учиться непросто|Учиться очень легко|Когда он зовёт друга в гости?|Летом|Зимой
 инженером повторял сильнее|Кем мечтает стать Али?|Инженером|Врачом|Что помогло Али стать сильнее?|Преодоление трудностей|Отказ от мечты`.split('\n').map(row=>row.split('|'))
-export const material=JSON.stringify({...data,translations,questionsFA,applied,basic77,bookPrompts,pairs69,stories})
-export function primer({translations,questionsFA,applied,basic77,bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen){
+export const material=JSON.stringify({...data,labs,missions,translations,questionsFA,applied,basic77,bookPrompts,pairs69,stories})
+export function primer({labs,missions,translations,questionsFA,applied,basic77,bookPrompts,pairs69,groups,basics,readings,stories,samples,meanings,script},gradePen,workshop){
  const ru=()=>!!window.miraRU
  const t=(fa,en,r)=>ru()?r:window.miraText?.(en,lang==='fa'?fa:en)??(lang==='fa'?fa:en)
  const lessonText=(fa,en)=>window.miraLesson?.(fa,en)??(lang==='fa'?fa:en)
@@ -32,6 +33,7 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
  const plain=s=>s.toLowerCase().replace(/́/g,'').trim()
  const letters='абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
  const action=(a,s,c='')=>'<button type="button" class="'+c+'" data-step63="'+a+'">'+s+'</button>'
+ const lab=workshop({labs,missions},t,esc)
  const media=[
  ['1A-S1','Меня зовут Анна.'],['1A-S2','Где ближайшее метро?'],['1A-S3','Позвоните мне завтра.'],
  ['2A-S1','У меня есть свободное время.'],['2A-S2','Мы купили два билета.'],['2A-S3','Сколько стоит поездка?'],
@@ -91,6 +93,23 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
    const id='studio74-'+route
    les.splice(at+1,0,{id,stage:les[at].stage,ru,sub:'K',t:'Mira Studio|استودیوی میرا',min:4,open:()=>window.studio74(route)})
   }
+  const insertLab=(id,stage,at,ru,title)=>{
+   if(at<0)throw Error('Missing lab anchor '+id)
+   les.splice(at,0,{id,stage,ru,sub:'V',min:7,t:title,open:()=>lab.open(id)})
+  }
+  missions.forEach(([title],n)=>{
+   const stage=sgs[n+2].id
+   insertLab('mission80-'+n,stage,les.findIndex(z=>z.stage===stage&&z.sub==='E'),'Практикум · '+title,'Applied skills|مأموریت مهارت‌ها')
+  })
+  const end=sgs[13].id
+  const p=les.filter(z=>z.stage===end&&['T','W'].includes(z.sub))
+  labs.forEach(([title,fa,en],n)=>{
+   const pre={15:'m_condition',16:'m_warn',17:'m_fact',18:'m_part',19:'m_passive',20:'m_gerund'}[n]
+   const anchor=p[Math.max(Math.floor(n*p.length/labs.length),pre?p.findIndex(x=>x.id.endsWith('-'+pre)):0)]
+   let at=les.indexOf(anchor)+1
+   while(les[at]?.id.startsWith('lab80-'))at++
+   insertLab('lab80-'+n,end,at,'B2 · '+title,en+'|'+fa)
+  })
   les.unshift(...front)
   for(const z of les)if(!['B','C'].includes(z.sub))ids.push(z.id)
  }
@@ -104,7 +123,7 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
   const last=ids.findLastIndex(id=>by.get(id)?.completed&&!id.startsWith('studio74-'))
   for(const [i,id] of ids.entries()){
    const x=by.get(id)
-   if(x?.sub==='K'&&i<last)continue
+   if((x?.sub==='K'||/^(mission|lab)80-/.test(id))&&i<last)continue
    if(x&&!x.completed&&x.status!=='planned')return x
   }
   return L.find(x=>x.status==='open'&&!['C','B'].includes(x.sub))||null
@@ -119,6 +138,7 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
   if(!ids.includes(id))return true
   const x=LPC.state(id)
   if(x?.completed)return true
+  if(/^(mission|lab)80-/.test(id)&&ids.slice(ids.indexOf(id)+1).some(k=>LPC.state(k)?.completed&&!k.startsWith('studio74-')))return true
   if(id.startsWith('studio74-')&&LPC.state(ids[ids.indexOf(id)-1])?.completed)return true
   if(first(LPC.all())?.id===id)return true
   homeView('map');return false
@@ -302,6 +322,14 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
     const phrase=story[4].split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w))).trim()
     blanks=words.map(([w])=>[w,phrase+'.',lessonText(fa,en)])
    }
+   if(!book){
+    const text=story[4].toLowerCase().split(/[^а-яё]+/i)
+    const glossary=['спрашивает|می‌پرسد|asks','говорит|می‌گوید|says','рядом|نزدیک|nearby','очках|عینک|glasses','школьник|دانش‌آموز|school pupil','отвечает|پاسخ می‌دهد|replies','друг|دوست|friend','сегодня|امروز|today','завтра|فردا|tomorrow','потом|بعد|then','сейчас|اکنون|now','вместе|با هم|together','встречает|ملاقات می‌کند|meets','девушку|دختر|young woman','нужно|لازم است|need','хочет|می‌خواهد|wants','можно|ممکن است|may','просит|درخواست می‌کند|asks for','почему|چرا|why','потому|به این دلیل|because','сколько|چقدر|how much','идёт|می‌رود|walks','зовут|نام دارد|is called','нашёл|پیدا کرد|found','работает|کار می‌کند|works']
+    for(const entry of glossary.concat(pairs69.flatMap(([src])=>[src.split(' ').slice(0,3).join('|'),src.split(' ').slice(3,6).join('|')]))){
+     const [w,fa,en]=entry.split('|')
+     if(w&&fa&&en&&words.length<6&&text.includes(w.toLowerCase())&&!words.some(([old])=>old.toLowerCase()===w.toLowerCase()))words.push([w,lessonText(fa.replaceAll('_',' '),en.replaceAll('_',' '))])
+    }
+   }
    qs=words.slice(0,3).map(([w,m],i)=>[w,m,words[(i+1)%words.length][1]].join('|'))
    review=true
    page('<small>01 / 04</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+words.map(([w,m],i)=>action('hear'+i,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')).join('')+action('practice',next(),'gold63'))
@@ -375,7 +403,7 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
     }
     d.close()
     if(!preview&&!story)homeView('map')
-    if(failed)return
+    if(failed){win(blanks.length,blanks.length,t('اصلاح شد','Corrected','Исправлено'));return}
     if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
     else win(qi,qi,t('تمرین داستان','Story practice','Чтение'))
     return
@@ -408,7 +436,7 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
     case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
     case 'practice':case 'alt':stop();quiz();break
     case 'wrong':wasWrong=true;P66.tone(false);b.disabled=true;d.querySelector('.hint63').textContent=qs[qi].split('|')[3]||t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
-    case 'right':if(correct)return;if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'right':if(correct)return;if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
   }
@@ -427,5 +455,5 @@ export function primer({translations,questionsFA,applied,basic77,bookPrompts,pai
   return '<div class="short63"><button data-rf="1">Аа　'+t('گرامرهای دیگر','Other grammar','Другие темы грамматики')+'</button><button data-hm="go" data-t="50">☺　'+t('صفت‌های انسان','Human traits','Внешность и характер')+'</button></div>'
  }
  document.addEventListener('mira-ui',()=>{for(const n of document.querySelectorAll('.short63'))n.outerHTML=shortcuts()})
- window.M63={shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
+ window.M63={lab,shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
 }

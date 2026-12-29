@@ -376,8 +376,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'7.3.0',d:'2026-12-29',tabs:[],items:[
- ["▷",["Grammar review, new exams and story challenges","مرور هوشمند گرامر، آزمون‌های تازه و تمرین در داستان‌ها","Grammaire, examens et récits","مراجعة القواعد واختبارات وقصص","Ôn ngữ pháp và bài thi mới","语法复习与新测验","Gramática, provas e histórias","Gramática, pruebas y relatos","Dil bilgisi, sınavlar ve hikâyeler"]]
+const update={v:'8.0.0',d:'2026-12-29',tabs:[],items:[
+ ["✦",["Mira Mentor · Grammar coaching, five-skill checks and 24 B2 workshops","میرا منتور · مرور گرامر، ارزیابی پنج مهارت و ۲۴ کارگاه B2","Mira Mentor · Grammaire, cinq compétences et 24 ateliers B2","مراجعة القواعد وخمس مهارات و٢٤ ورشة B2","Ôn ngữ pháp, năm kỹ năng và 24 bài B2","语法指导、五项技能与24个B2工作坊","Gramática, cinco competências e 24 oficinas B2","Gramática, cinco competencias y 24 talleres B2","Dil bilgisi, beş beceri ve 24 B2 atölyesi"]]
 ]}
 const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
@@ -435,7 +435,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-7.3.0-r1')
+    cache=await caches.open('rusyaz-8.0.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -460,10 +460,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 7.3.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.0.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="7.3.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.0.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

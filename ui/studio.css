@@ -205,3 +205,28 @@ html:not([data-mode=dark]) .story75 #fl-root .fl-card :is(h3,p,summary,small){co
 @media(max-width:600px){
  body:has(#score66) #fl-root .review77{margin-left:42px}
 }
+/* Mira Mentor: in-context teaching, practice and compact profile reports */
+.guide80,.me66 .summary80,dialog.learn63.lab80{color:var(--ink63,#162d4d);background:radial-gradient(ellipse at 90% 0%,#26bec625,transparent 58%),linear-gradient(145deg,#9c8cff14,transparent 70%),var(--p63,#fff);border:1px solid #799ec74d;box-shadow:0 12px 40px #13366a14;border-radius:24px;padding:clamp(14px,4vw,25px);text-align:start;overflow-wrap:anywhere;box-sizing:border-box}
+.guide80,.me66 .summary80{margin:14px auto;max-width:860px;width:100%;line-height:1.75}
+.guide80 summary,.summary80 summary{cursor:pointer;font-weight:800}
+.guide80 div{padding:14px 0 0;text-align:left}
+.lab80 .labHead80,.skill80,.rule80{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lab80 .labHead80 small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lab80 .labHead80 b{flex:1}
+.lab80 article strong,.lab80 [role=status]:not(:empty),.guide80 b{display:block;padding:14px;border-radius:16px;background:#159f921a;border-inline-start:4px solid #159f92;line-height:1.8}
+.lab80 textarea{box-sizing:border-box;border-radius:18px;border:1px solid #7099c4a8;color:inherit;background:#88b2d314;font:inherit;width:100%;padding:14px;font-size:max(16px,1em)}
+.lab80 article button:not([hidden]),.lab80 [role=status] button{width:100%;display:block;min-height:48px;margin:10px auto;font:inherit;border:1px solid #7099c451;transition:transform .18s ease;border-radius:16px}
+.lab80 button:active,.summary80 button:active{transform:scale(.97)}
+.lab80 .choice80{direction:ltr}
+.lab80 .gold63,.summary80 button{background:linear-gradient(118deg,#185599,#126c88 70%,#167f83);color:white;box-shadow:0 5px 16px #10478622;border:0;border-radius:14px;cursor:pointer;padding:10px 15px;min-height:44px;font:inherit;margin:4px}
+.rule80,.skill80{padding:7px 0;border-bottom:1px solid #798eb530;flex-wrap:wrap}
+.rule80 meter{flex:1;min-width:55px;max-width:42%}
+.rule80 span{font-variant-numeric:tabular-nums}
+.lab80 small{display:block;opacity:.85}
+@media(prefers-reduced-motion:no-preference){.lab80[open] article,.guide80[open] div{animation:appear80 .26s ease-out both}@keyframes appear80{from{opacity:0;transform:translateY(7px)}}}
+.match80 span{display:inline-block;font-weight:700;padding:3px 6px;border-radius:9px}
+.match80 .ok{background:#18a47729;border-bottom:3px solid #129973}
+.match80 .again{background:#e9475426;border-bottom:3px dashed #e44856}
+.lab80 .labHead80{padding-block-end:6px}
+.lab80 .labHead80 button{min-width:44px}
+.lab80 :focus-visible{outline:3px solid #329acb;outline-offset:3px}
