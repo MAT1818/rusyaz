@@ -13,7 +13,7 @@ export function release(html){
  patch("function open(x,o){const I=info(x);","function open(x,o){if(typeof x==='string'&&!M63.allowed(x))return false;const I=info(x);")
  patch("st.lessons.forEach(x=>{if(x.sub==='B')","st.lessons.forEach(x=>{if(x.sub==='C')return;if(x.sub==='B')")
  patch("window.homeInit=()=>{nhInit();if(HV==='map'){mbFit();","window.homeInit=()=>{nhInit();if(HV==='map'){mbFit();M63.focus();")
- patch("const tag=x.sub==='G'?", "const tag=/^(mission|lab)80-/.test(x.id)?'Mira Mentor':x.sub==='K'?'MIRA STUDIO':x.sub==='V'?M63.t('گفتار','Speaking','Речь'):x.sub==='S'?M63.t('داستان','Story','Рассказ'):x.sub==='G'?")
+ patch("const tag=x.sub==='G'?", "const tag=/^(?:(?:mission|lab)80|cap81)-/.test(x.id)?'Mira Mentor':x.sub==='K'?'MIRA STUDIO':x.sub==='V'?M63.t('گفتار','Speaking','Речь'):x.sub==='S'?M63.t('داستان','Story','Рассказ'):x.sub==='G'?")
  patch("if(a==='chap'){window.__mqOpen=b.dataset.id;", "if(a==='chap'){if(!M63.canView(b.dataset.id)){document.querySelector('[data-catalog][aria-expanded=true]')?.click();homeView('map');return}window.__mqOpen=b.dataset.id;")
  patch("try{LPC.setDone(s.lid)}","try{LPC.setDone(s.lid);M63.lessonWin(s.lid)}")
  patch("const{know,soso,forgot}=LBX;","const{know,soso,forgot}=LBX;M63.win(new Set(LBX.q).size,new Set(LBX.q).size,M63.t('کارت مرورشده','Cards reviewed','Карточки повторены'),0);")

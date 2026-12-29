@@ -36,7 +36,7 @@ export const missions=`Встреча|Али приехал в Москву. Е�
 Отчёт|Вчера Али два часа писал отчёт, но не закончил его. Утром коллега прислал недостающие данные.|Почему работу можно продолжить?|Данные получены|Срок отменён|Жду итоговый файл не позднее пяти вечера.|до пяти вечера|после пяти вечера|Наконец я ___ (закончить, м. р.) отчёт.|закончил|Опишите коллеге, что уже сделано и что осталось.|Я подготовил таблицу, но ещё не проверил цифры. Пришлю файл до пяти.|Когда будет готов отчёт?|Я пришлю готовый отчёт до пяти.
 Собеседование|Анне предложили работу рядом с домом. Зарплата выше, но график совпадает с занятиями. Она решила обсудить условия.|Что её не устраивает?|Расписание|Расстояние|Можно работать удалённо два дня в неделю.|два дня|всю неделю|Она интересуется ___ (дизайн).|дизайном|Приведите аргумент в пользу гибкого графика и предложите компромисс.|Мне важно закончить курс. Предлагаю работать по вечерам в дни занятий.|Какой график вам подойдёт?|Я бы хотел начать работу после занятий.
 Городской проект|По данным мэрии, велодорожки снизили нагрузку на транспорт. Магазины у площади, напротив, сообщают о снижении продаж. Контрольного района в исследовании не было.|Какой вывод пока преждевременен?|Падение продаж вызвано велодорожками|Магазины сообщили о падении продаж|Комиссия отложила решение до окончания независимой проверки.|до окончания проверки|до начала проверки|Если бы данные были полнее, мы ___ (мочь, мн. ч.) бы сравнить районы.|могли|Напишите краткое заключение: позиции сторон, ограничение данных и проверяемое предложение.|Город сообщает о пользе проекта, но магазины отмечают снижение продаж. Без сравнения районов причина неясна. Предлагаю изучить соседний район.|Как вы проверите выводы комиссии?|Я сравню динамику продаж в двух похожих районах.`.split('\n').map(s=>s.split('|'))
-export function workshop({labs,missions},t,esc){
+export function workshop({labs,missions,thread,capstones},t,esc){
  const probes={
   2:'Кафе|У Веры есть чай. Она хочет кофе, но в кафе сегодня нет кофе. Вера берёт воду.|Что она выбрала?|Воду|Кофе|Ваш стол у окна.|у окна|у входа|В кафе нет ___ (вода).|воды|Попросите чай и уточните цену.|Дайте чай, пожалуйста. Сколько он стоит?|Что вы хотите заказать?|Я хочу чай.',
   5:'Библиотека|В субботу читальный зал закрыт. Взять книги домой можно до двух часов дня у главного входа.|Что можно сделать в субботу?|Взять книгу домой|Работать в зале|Верните книги в следующий вторник.|во вторник|в четверг|Я взял три ___ (книга).|книги|Объясните другу, когда и где можно взять книгу.|Приходи к главному входу в субботу до двух часов.|Когда нужно вернуть книги?|Книги нужно вернуть во вторник.',
@@ -56,29 +56,39 @@ export function workshop({labs,missions},t,esc){
   const labels={position:'Где?',about:'О чём?',destination:'Куда?',object:'Кого? Что?',agreement:'Согласование',absence:'Нет чего?',company:'С кем?',recipient:'Кому?',subject:'Кто? Что?',aspect:'НСВ / СВ',motion:'Движение',owner:'У кого?',state:'Мне нравится',job:'Профессия',number:'Числа',clause:'Синтаксис',space:'Пространство',time:'Время',contrast:'Формы',pronoun:'Местоимения'}
   return '<section class="summary80"><h2>Mira Mentor</h2><details><summary>'+t('نقشهٔ تسلط گرامر','Grammar mastery','Освоение грамматики')+' · '+rules.reduce((sum,r)=>sum+r.due,0)+'</summary><p>'+t('قاعده‌های دیده‌شده · نیاز به مرور / تثبیت / تسلط','Seen patterns · Due / Consolidated / Mastered','Темы · Повторить / Закреплено / Освоено')+'</p>'+
    rules.map(g=>'<div class="rule80"><b dir="ltr">'+esc(labels[g.k]||g.k)+'</b><meter min="0" max="'+g.total+'" value="'+(g.stable+g.master)+'"></meter><span dir="ltr">'+g.due+' / '+g.stable+' / '+g.master+'</span></div>').join('')+
-   '</details><details><summary>'+t('کارنامه و ارزیابی اختیاری','Skills and optional diagnostic','Навыки и самопроверка')+'</summary><p>'+t('ارزیابی تمرینی است. نتیجهٔ رسمی سطح نیست.','Practice only. No official level is awarded.','Самопроверка без присвоения уровня.')+'</p>'+
+   '</details>'+profile(history)+'<details><summary>'+t('کارنامه و ارزیابی اختیاری','Skills and optional diagnostic','Навыки и самопроверка')+'</summary><p>'+t('ارزیابی تمرینی است. نتیجهٔ رسمی سطح نیست.','Practice only. No official level is awarded.','Самопроверка без присвоения уровня.')+'</p>'+
    [2,5,10,11].map((n,i)=>btn('diagnostic'+n,['A1','A2','B1','B2'][i])).join('')+
-   Object.entries(history).filter(([k])=>!k.startsWith('lab80-')).map(([id,r])=>'<h3>'+esc(id.startsWith('probe')?probes[id.split('-')[1]]?.split('|')[0]||'—':missions[+id.split('-')[1]][0])+' · '+(id.startsWith('probe')?'◌':'✓')+'</h3>'+result(r)).join('')+'</details></section>'
+   Object.entries(history).filter(([k])=>!k.startsWith('lab80-')).map(([id,r])=>'<h3>'+esc(id.startsWith('probe')?probes[id.split('-')[1]]?.split('|')[0]||'—':(id.startsWith('cap81-')?capstones:missions)[+id.split('-')[1]]?.[0]||'—')+' · '+(id.startsWith('probe')?'◌':'✓')+'</h3>'+result(r)).join('')+'</details></section>'
  }
  function gate(id,acc){
   const n=({'1A-G':2,'2A-G':5,'1B-G':10,'2B-G':11})[id]
   if(n==null)return ''
   const history=model().results(),start=({2:0,5:3,10:6,11:11})[n]
   const rows=missions.slice(start,n+1).map((_,i)=>history['mission80-'+(start+i)]).filter(Boolean)
+  if(n===11)for(let i=0;i<capstones.length;i++)if(history['cap81-'+i])rows.push(history['cap81-'+i])
   const checks=names().map((_,i)=>{
    const marks=rows.map(r=>r[i]).filter(x=>x!=null)
    return marks.length?marks.reduce((a,b)=>a+b,0)/marks.length:null
   })
-  const weak=names().filter((_,i)=>checks[i]==null||checks[i]<.7)
+  const weak=names().filter((_,i)=>checks[i]==null||checks[i]<.66)
   return '<details class="review77" open><summary>'+t('کارنامهٔ فصل‌های این سطح','Skills across this level','Навыки по главам')+'</summary><p>'+t('آزمون قواعد','Grammar test','Тест по грамматике')+' · '+acc+'%</p>'+result(checks)+'<p>'+esc(weak.length?t('نیاز به تمرین یا سنجش','Practise or assess','Повторить или проверить')+' · '+weak.join(' • '):t('تمرین‌ها کامل شد','Practice completed','Практика пройдена'))+'</p></details>'
+ }
+ function profile(history){
+  const k=capstones.map((_,i)=>history['cap81-'+i]).filter(Boolean)
+  const list=names().map((name,i)=>{
+   const scores=k.map(v=>v[i]).filter(x=>Number.isFinite(x))
+   const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null
+   return '<div class="skill80">'+esc(name)+'<span dir="ltr">'+(avg==null?'—':Math.round(avg*100)+'%')+' · '+scores.length+' / 8</span></div>'
+  }).join('')
+  return '<details><summary>ТРКИ-II · '+t('تمرین پنج مهارت','Five-skill practice','Практика по пяти навыкам')+'</summary><p>'+t('میانگین تلاش اول، فقط در بخش‌های انجام‌شده. آزمون رسمی نیست.','First attempts in assessed tasks only. Not a certification exam.','Только первые попытки. Это не сертификационный экзамен.')+'</p>'+list+'<p>'+t('نوشتن خودارزیابی است. گفتار فقط تطبیق کلمات با نمونه است.','Writing is self-rated. Speech measures word matching only.','Письмо — самооценка. Речь — совпадение слов с образцом.')+'</p>'+capstones.map(([title],i)=>btn('cap'+i,(k.length&&history['cap81-'+i]?'✓ ':'')+(i+1)+' · '+title)).join('')+'</details>'
  }
  function result(r){
   return '<p>'+t('درصد تلاش اول · خط تیره یعنی سنجیده نشده','First try · dash means unassessed','С первой попытки · прочерк — нет оценки')+'</p>'+names().map((v,i)=>'<div class="skill80">'+v+'<b>'+(r[i]==null?'—':Math.round(r[i]*100)+'%')+'</b></div>').join('')+
    '<small>'+t('نوشتن خودارزیابی است. گفتار فقط تطبیق کلمات با نمونه است.','Writing is self-rated. Speech measures word matching only.','Письмо — самооценка. Речь — совпадение слов с образцом.')+'</small>'
  }
- function open(id){
+ function open(id,preview=false){
   if(document.querySelector('#lesson63'))return
-  const [type,num]=id.split('-'),n=+num,probe=type==='probe80',lab=type==='lab80',row=probe?probes[n]?.split('|'):(lab?labs:missions)[n]
+  const [type,num]=id.split('-'),n=+num,probe=type==='probe80',lab=type==='lab80',cap=type==='cap81',row=probe?probes[n]?.split('|'):(lab?labs:cap?capstones:missions)[n]
   if(!row)return
   const d=document.createElement('dialog');d.id='lesson63';d.className='learn63 lab80';document.body.append(d);d.showModal()
   const heading=lab?t(row[1],row[2],row[0]):row[0]
@@ -107,7 +117,7 @@ export function workshop({labs,missions},t,esc){
    stop();tries=0;skip=answered=false
    if(lab&&step===0)return frame('<h2 lang="ru">'+esc(row[0])+'</h2>'+ru(row[3])+'<strong dir="ltr">'+esc(row[4])+'</strong>'+btn('listen','▷ '+t('بشنو','Listen','Слушать'))+next())
    if(lab&&step===1)return frame(choice(row[5],row[6],row[7]))
-   if(!lab&&step===0)return frame('<h2>'+names()[0]+'</h2>'+ru(row[1])+choice(row[2],row[3],row[4]))
+   if(!lab&&step===0)return frame('<h2>'+names()[0]+'</h2>'+(!probe?'<div class="episode81" dir="ltr"><small>КАРТА ГОРОДА　 /　'+String(cap?13+n:n+1).padStart(2,'0')+'</small>'+(cap?'':ru(thread[n]))+'</div>':'')+ru(row[1])+choice(row[2],row[3],row[4]))
    if(!lab&&step===1)return frame('<h2>'+names()[1]+'</h2>'+btn('listen','▷ '+t('گوش کن و پاسخ بده','Listen and choose','Слушай и выбери'))+'<div hidden id="audio80">'+choice('Что вы услышали?',row[6],row[7])+'</div>'+fallback())
    if(step===2){
     solution=row[9]
@@ -119,17 +129,27 @@ export function workshop({labs,missions},t,esc){
   }
   function finish(){
    model().store(id,score)
-   if(!probe){LPC.setDone(id,true);M63.lessonWin(id)}
-   d.close();if(!probe)homeView('map');else if(!document.querySelector('#plin')?.getClientRects().length)draw()
+   if(!probe&&!preview){LPC.setDone(id,true);M63.lessonWin(id)}
+   d.close();if(!probe&&!preview)homeView('map');else if(!document.querySelector('#plin')?.getClientRects().length)draw()
   }
   function grade(x){
    if(answered||!x.trim()||!norm(x))return
    if(step===3){
-    if((norm(x).match(/[а-я]+/g)||[]).length<(lab?5:n<3?2:4))return msg(ru('Напишите более полный ответ.'))
-    d.querySelector('textarea').readOnly=true;msg(ru(x)+'<hr>'+ru(row[11])+'<p>'+t('با نمونه مقایسه کن. منظورت روشنه و ساختار درس رو به‌کار بردی؟','Compare with the model. Is your message clear and the target structure present?','Сравните с образцом. Смысл ясен? Конструкция использована?')+'</p>'+btn('self','✓')+btn('rewrite',t('بازنویسی','Rewrite','Переписать')))
+    if((norm(x).match(/[а-я]+/g)||[]).length<(cap?10:lab?5:n<3?2:4))return msg(ru('Напишите более полный ответ.'))
+    const analysis=model().ling.writing(x,row[11],lab?n:-1)
+    if(analysis.distinct<(cap?7:lab?4:2)||analysis.repeated)return msg(ru('Проверьте повторяющиеся слова.'))
+    if(analysis.issues.length){
+     score[3]=0
+     return msg(analysis.issues.map(ru).join('')+ru('Исправьте и попробуйте ещё раз.'))
+    }
+    const note=analysis.copied?'Сравните с образцом. Попробуйте выразить мысль своими словами.':
+     analysis.target===false?'Проверьте, есть ли в ответе нужная конструкция: '+row[4]:
+     !analysis.echoes.length?'Проверьте, ответили ли вы на вопрос. Другие формулировки возможны.':''
+    d.querySelector('textarea').readOnly=true;msg(ru(x)+(note?ru(note):'')+'<hr>'+ru(row[11])+'<p>'+t('با نمونه مقایسه کن. منظورت روشنه و ساختار درس رو به‌کار بردی؟','Compare with the model. Is your message clear and the target structure present?','Сравните с образцом. Смысл ясен? Конструкция использована?')+'</p>'+btn('self','✓')+btn('rewrite',t('بازنویسی','Rewrite','Переписать')))
     return
    }
-   const ok=norm(x)===norm(solution),idx=step===2||lab?2:step
+   const full=step===2?row[8].replace('___',solution).replace(/ ?\([^)]*\)/g,''):''
+   const ok=norm(x)===norm(solution)||!!full&&model().ling.match(x,full),idx=step===2||lab?2:step
    if(!skip&&score[idx]==null)score[idx]=+ok
    if(!ok&&++tries<2)return msg(ru('↻ '+t('دوباره امتحان کن','Try again','Попробуйте ещё раз')))
    answered=true
@@ -162,7 +182,7 @@ export function workshop({labs,missions},t,esc){
     stop()
     if(!window.speechSynthesis)return msg(ru('Аудио недоступно'))
     const u=new SpeechSynthesisUtterance(step===0?row[3]:step===1?row[5]:lab?row[11]:row[13])
-    u.lang='ru-RU';u.rate=n<3&&!lab ? .84 : .97
+    u.lang='ru-RU';u.rate=n<3&&!lab&&!cap ? .84 : .97
     u.onstart=()=>{if(step===1&&d.querySelector('#audio80'))d.querySelector('#audio80').hidden=false}
     window.speechSynthesis.speak(u);return
    }
@@ -197,6 +217,6 @@ export function workshop({labs,missions},t,esc){
   }
   show()
  }
- document.addEventListener('click',e=>{const k=e.target.closest('.summary80 [data-lab]')?.dataset.lab;if(k?.startsWith('diagnostic'))open('probe80-'+k.slice(10))})
+ document.addEventListener('click',e=>{const k=e.target.closest('.summary80 [data-lab]')?.dataset.lab;if(k?.startsWith('cap'))open('cap81-'+k.slice(3),true);if(k?.startsWith('diagnostic'))open('probe80-'+k.slice(10))})
  return {open,summary,diagnostic,gate}
 }

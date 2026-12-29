@@ -1,3 +1,5 @@
+import {notes} from './notes81.js'
+import {coach} from './coach81.js'
 import {mentorRules,finals} from './mentor.js'
 import {forms} from './forms.js'
 import {transfer,verbScenes} from './transfer77.js'
@@ -33,8 +35,25 @@ export function observe(old,success,now,session,variant){
 }
 
 // Runs in the lesson engine's lexical scope, just like practice76.
-function grammar(data,advance,base,m,finals){
- const {family,diagnose,diagram,order}=m
+function grammar(data,advance,base,m,finals,ling,notes){
+ const {family,diagram}=m
+ const order=(x,y,nz)=>m.order(x,y,nz)||ling.match(x.join(' '),y.join(' '))
+ function diagnose(q,u){
+  if(q.mode==='typed'&&q.ty!=='listen'&&!q.wrl?.some(w=>ling.norm(w.f)===ling.norm(u))&&ling.typo(q.show,u))return 'spelling'
+  return m.diagnose(q,u)
+ }
+ function accepts(q,u){
+  if(q.example77&&ling.match(q.example77,u))return true
+  if(q.ty==='listen')return false
+  if(q.also81&&ling.match(q.also81,u))return true
+  if(q.ans?.some(a=>ling.match(a,u)))return true
+  if(typeof q.show!=='string')return false
+  const alt=alternates[q.show]
+  if(!alt)return false
+  return alt.some(x=>ling.norm(x)===ling.norm(u)||q.example77&&ling.match(q.example77.replace(q.show,x),u))
+ }
+ const alternates={'о нём':['о нем'],'со мной':['со мною'],'с тобой':['с тобою'],'сестрой':['сестрою'],'мамой':['мамою'],'рукой':['рукою'],'водой':['водою'],'со своей сестрой':['со своею сестрою'],'с сестрой':['с сестрою']}
+
  const stats=()=>D.mentor80??={}
  const log=(topic,ok,err)=>{
   const old=stats()[topic]||{}
@@ -49,13 +68,21 @@ function grammar(data,advance,base,m,finals){
   if(!ok||state[id]||D.res[id]?.done)state[id]=advance(state[id],ok,Date.now(),count())
   save()
  }
+ function lessonNote(id){
+  const pair=P[id]?.verbCards?.[0]?.v
+  if(pair){
+   const motion=+key(id).slice(4)>=300
+   return [pair[0]+' / '+pair[1],(motion?'→ ':'НСВ · ')+pair[7][0],(motion?'↔ ':'СВ · ')+pair[7][1]]
+  }
+  return notes[key(id)]||diagram(id)
+ }
  function guide(id){
   if(!isGrammar(id))return ''
-  const [formula,a,b]=diagram(id)
-  const sp=P[id],extra=sp.verbCards?sp.verbCards[0].v[7]:sp.card?.ex?.map(x=>x.ru).filter(Boolean)
-  const compare=extra?.length?extra.slice(0,2).map(x=>esc(x)).join('<br>'):''
-
-  return '<details class="guide80"><summary>'+esc(M63.t('فرمول و مقایسه','Pattern and contrast','Схема и сравнение'))+'</summary><div dir="ltr" lang="ru"><b>'+esc(formula)+'</b><p>'+esc(a)+'<br>'+esc(b)+'</p><p>'+compare+'</p></div></details>'
+  const [formula,a,b]=lessonNote(id)
+  const verb=P[id].verbCards?.[0]?.v
+  const side=verb?(+key(id).slice(4)>=300?'→ сейчас • ↔ туда и обратно / регулярно':'НСВ · процесс / факт / привычка → СВ · целое событие'):''
+  const chart=verb?'<div class="forms81">'+[2,7,8].map(i=>'<div><small>'+({2:'он / она',7:'она · вчера',8:'они · вчера'})[i]+'</small><b>'+esc(verb[5][i])+'</b><b>'+esc(verb[6][i])+'</b></div>').join('')+'</div>':''
+  return '<details class="guide80"><summary>'+esc(M63.t('فرمول و مقایسه','Pattern and contrast','Схема и сравнение'))+'</summary><div dir="ltr" lang="ru"><b>'+esc(formula)+'</b><p>'+esc(a)+'</p><p>'+esc(b)+'</p>'+chart+(side?'<small>'+esc(side)+'</small>':'')+'</div></details>'
  }
  function dashboard(){
   const grouped={}
@@ -77,7 +104,7 @@ function grammar(data,advance,base,m,finals){
  const dictate='Listen and type the missing form|گوش کن و قسمت جاافتاده را بنویس|Écoute et écris la forme manquante|استمع واكتب الجزء الناقص|Nghe và điền từ còn thiếu|听写缺失部分|Ouça e escreva a forma que falta|Escucha y escribe la forma que falta|Dinle ve eksik biçimi yaz'
  function dictation(id,n,review){
   const q=make(id,n,true,review)
-  q.text77=q.html;q.ty='listen';q.say=q.example77
+  q.text77=q.html;q.ans=[q.show];q.ty='listen';q.say=q.example77
   q.html='<p class="px-p">'+esc(S(dictate))+'</p><p class="px-s ru">'+esc(pool(id)[n].replace(/\[.*?\]/,'_____'))+'</p>'
   return q
  }
@@ -98,7 +125,8 @@ function grammar(data,advance,base,m,finals){
  function make(id,n,typed=false,rv=false){
   const sp=P[id],line=pool(id)[n],m=line.match(/\[([^/]+)\/([^\]]+)\]/)
   const [,a,b]=m,full=line.replace(m[0],a),gap=line.replace(m[0],'_____')
-  const prompt=sp.verbCards?'прошедшее время · '+sp.verbCards[0].v.slice(0,2).join(' / '):base[a]
+  const aspect=({m_write:'писать / написать',m_read:'читать / прочитать'})[key(id)]
+  const prompt=sp.verbCards?'прошедшее время · '+sp.verbCards[0].v.slice(0,2).join(' / '):aspect&&['m_read','m_write'].includes(key(id))?'прошедшее время · '+aspect:base[a]
   const edit=!prompt||nz(prompt)===nz(a)||/^(кто|что|где|да|нет)$/i.test(a)
   const request=edit?'Correct the marked form|بخش مشخص‌شده را اصلاح کن|Corrige la forme|صحح الصيغة|Sửa dạng từ|改正标记词|Corrija a forma|Corrige la forma|İşaretli biçimi düzelt':write
   const why=full+'|'+full
@@ -106,6 +134,11 @@ function grammar(data,advance,base,m,finals){
   const it=typed?{t:'typed',p:request,ru:edit?line.replace(m[0],'«'+b+'»'):gap+'　('+prompt+')',a:[a],show:a,w,lv:3}
    :mc({p:cue,ru:gap,a,w,lv:2})
   const q=toQ(sp,it,'apply'+n)
+  if(typed&&/^(m_read|m_write|m_sequence|m_condition|m_walk)$/.test(key(id))&&/(?:^| )я \[/i.test(line)&&!line.includes("я позвонил")&&/л( бы)?$/.test(a)){
+   const feminine=a.replace(/л( бы)?$/,'ла$1')
+   q.ans.push(feminine)
+   q.also81=full.replace(a,feminine)
+  }
   if(sp.verbCards&&!typed)q.html='<small lang="ru">Прошедшее время</small>'+q.html
   q.past80=!!sp.verbCards;q.hint=rule(sp);q.variant77=n;q.example77=full;q.rv=rv?1:0
   return q
@@ -293,7 +326,13 @@ function grammar(data,advance,base,m,finals){
   if(!isGrammar(id))return null
   return pool(id).map((_,n)=>make(id,n)).filter(q=>!sess.has(q.sig)).slice(0,k).map(q=>({...q,retry:1}))
  }
- return {results:()=>D.results80||{},store:(id,row)=>{(D.results80??={})[id]=row;save()},lesson,check,record,report,repair,guide,order,diagnose,story,dashboard}
+ function familiarity(word,ok){
+  const pool=D.words81??={}
+  const key=ling.norm(word)
+  if(typeof ok==='boolean'){pool[key]=ok?Math.min(3,(pool[key]||0)+1):-1;save()}
+  return pool[key]||0
+ }
+ return {ling,familiarity,accepts,lessonNote,results:()=>D.results80||{},store:(id,row)=>{(D.results80??={})[id]=row;save()},lesson,check,record,report,repair,guide,order,diagnose,story,dashboard}
 }
 function reportCard77(m){
  const balance=m.gate80?M63.lab.gate(m.gate80,m.acc):''
@@ -311,7 +350,7 @@ export function attach77(html){
  }
  patch('<div class="v4-bars" dir="ltr">', '${M63.lab.diagnostic(cefr)}<div class="v4-bars" dir="ltr">')
  patch('<div class="pl-stats"><div><b dir="ltr">${plE(plS(\'okOf\',','${M63.lab.diagnostic(LV[S.lvl])}<div class="pl-stats"><div><b dir="ltr">${plE(plS(\'okOf\',')
- patch('const topics76=', 'const grammar77=('+grammar+')('+JSON.stringify(cases77)+','+observe+','+JSON.stringify(lemmas)+',('+mentorRules+')(),'+JSON.stringify(finals)+');const topics76=')
+ patch('const topics76=', 'const grammar77=('+grammar+')('+JSON.stringify(cases77)+','+observe+','+JSON.stringify(lemmas)+',('+mentorRules+')(),'+JSON.stringify(finals)+',('+coach+')(),'+JSON.stringify(notes)+');const topics76=')
  const a=html.indexOf('function examQs(sp){'),b=html.indexOf('function cardsG(id)',a)
  if(a<0||b<=a)throw Error('exam boundary')
  html=html.slice(0,a)+'function examQs(sp){return grammar77.check(sp)}\n'+html.slice(b)
@@ -347,9 +386,10 @@ export function attach77(html){
  const code=PACK.mentor80.diagnose(q,g.user)
  const note={tense:['زمان گذشته خواسته شده.','Use past tense.','Нужно прошедшее время.'],agreement:['جنسیت و شمار رو بررسی کن.','Check gender and number.','Проверь род и число.'],spelling:['املای کلمه رو بررسی کن.','Check spelling.','Проверь написание.'],order:['ترتیب جمله رو بررسی کن.','Check word order.','Проверь порядок слов.'],ear:['به پایان واژه گوش بده.','Listen to the ending.','Послушай окончание.']}[code]
  if(note)r.msg=M63.t(...note)+' '+(r.msg||'')
+ else if(q.lab80==null&&q.ty!=='listen'&&q.example77)r.msg=PACK.mentor80.lessonNote(q.les)[0]+' · '+(r.msg||'')
  }`)
  patch("if(q.mode=='typed'){const u=String(a.val||'').trim();",`if(q.mode=='typed'){const u=String(a.val||'').trim();
- if(q.pack&&q.example77&&u&&x.nz(u)===x.nz(q.example77))return{ok:1,user:u,show:q.show};`)
+ if(q.pack&&u&&PACK.mentor80.accepts(q,u))return{ok:1,user:u,show:q.show};`)
  const cut=(start,end,body)=>{
   const left=html.indexOf(start),right=html.indexOf(end,left)
   if(left<0||right<0)throw Error('Missing replacement '+start)

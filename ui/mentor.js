@@ -10,6 +10,7 @@ export function mentorRules(){
  }
  const index=Object.fromEntries(Object.entries(tags).flatMap(([k,v])=>v.split(' ').map(x=>[x,k])))
  const family=id=>{const k=id.split('-').pop();return index[k]||(k.startsWith('verb')?(+k.slice(4)>=300?'motion':'aspect'):'contrast')}
+ Object.assign(index,{'133':'pronoun','137':'pronoun','138':'clause','136':'agreement','122':'recipient','123':'absence','124':'contrast','106':'space','105':'pronoun','107':'recipient'})
  const diagrams={
   subject:'Кто? Что? → И. п.|Это мой брат.|Это моя сестра.',
   agreement:'род + число + падеж|новая книга → вижу новую книгу|новый дом → вижу новый дом',

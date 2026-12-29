@@ -230,3 +230,19 @@ html:not([data-mode=dark]) .story75 #fl-root .fl-card :is(h3,p,summary,small){co
 .lab80 .labHead80{padding-block-end:6px}
 .lab80 .labHead80 button{min-width:44px}
 .lab80 :focus-visible{outline:3px solid #329acb;outline-offset:3px}
+
+/* Mentor · compare paired forms without horizontal scrolling */
+.forms81,.episode81,.meter81,.accent81{margin:14px auto;padding:12px;border-radius:18px;border:1px solid #799add50;background:linear-gradient(125deg,#75c2ff20,#9485fa12);line-height:1.6;overflow-wrap:anywhere}
+.forms81>div{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;align-items:center;text-align:center;gap:6px;padding:8px 0;direction:ltr}
+.forms81>div+div{border-top:1px solid #799add45}
+.forms81 b:first-of-type{background:#18be9a20;border-radius:8px}
+.forms81 b:last-of-type{background:#e8a72c29;border-radius:8px}
+.episode81 small{display:block;letter-spacing:.11em;font-weight:700}
+.accent81 summary{cursor:pointer;font-weight:700}
+.accent81 p,.wave81{display:flex;justify-content:center;align-items:center;gap:5px}
+.accent81 p button{min-width:42px;width:auto;min-height:44px;margin:0;padding:7px;flex:0 1 auto}
+.accent81 button.good81{background:#086a55;color:white}
+.accent81 button.try81{background:#972f4c;color:white}
+.wave81{height:44px;gap:2px;direction:ltr}
+.wave81 i{width:3px;min-height:3px;max-height:100%;border-radius:4px;background:linear-gradient(#23a999,#8583eb)}
+@media(max-width:480px){.forms81{font-size:.88rem;padding:6px}.episode81{padding:10px}}

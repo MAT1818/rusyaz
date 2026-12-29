@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МИРА · Методическая экспертиза</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162946;background:linear-gradient(140deg,#dfebfc,#f4f4fc 54%,#e0f6f1) fixed;font:16px/1.55 system-ui}main{max-width:980px;margin:auto;padding:16px}header{background:radial-gradient(ellipse at 108% -40%,#69d5df,transparent 65%),linear-gradient(124deg,#112543,#284384);color:white;padding:clamp(16px,4vw,36px);border-radius:26px;box-shadow:0 12px 30px #21376122}h1{font-size:clamp(23px,4vw,36px);margin:8px 0}small{font-weight:750;color:#35649d;letter-spacing:.08em}header small{color:#abeae3}nav,section,footer{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav{overflow:auto;flex-wrap:nowrap}button,input,textarea,select{font:inherit;min-width:0;border-radius:13px;border:1px solid #c7d7eb;color:inherit;background:#ffffffc9;padding:10px 14px}button{white-space:nowrap;cursor:pointer;font-weight:650}button[aria-pressed=true],#download{color:white;background:#254779}input{flex:1 1 200px}article{padding:clamp(16px,3vw,28px);margin:16px 0;border-radius:20px;border:1px solid white;box-shadow:0 8px 26px #2c43780e;background:#ffffffda;overflow-wrap:anywhere}p{margin:10px 0}article p+p{border-top:1px solid #edf2fb;padding-top:10px}mark{color:#025b4b;background:#cef6ea;border-radius:6px;padding:2px 6px}del{color:#8e3d4c;text-decoration:none;background:#fff0ed;padding:2px 6px;border-radius:6px}textarea{width:100%;margin-top:9px}article select{margin-top:10px;font-weight:600}footer{justify-content:center;align-items:center}#status{font-weight:600;color:#415976}button:disabled{opacity:.4}
+</style>
+<main><header><small>МИРА　 /　8.1　 ·　 ДЛЯ ПРЕПОДАВАТЕЛЯ</small><h1>Методическая экспертиза</h1>
+Проверьте естественность примеров, уровень и однозначность задания. Зелёным отмечен ключ, розовым — отвлекающий вариант. Если допустимы оба, предложите уточнение контекста.</header>
+<nav></nav><section><input type="search" placeholder="Поиск по тексту или коду" aria-label="Поиск"><select id="filter" aria-label="Статус проверки"><option value="">Все статусы</option></select><button id="download">Скачать отзыв ↓</button></section>
+<div id="status" role="status"></div><small>Заметки хранятся в этом браузере. Для передачи преподавательского отзыва сохраните файл JSON.</small>
+<div id="list"></div><footer><button id="prev">← Назад</button><span></span><button id="next">Далее →</button></footer></main>
+<script type="module">
+import {cases77} from './ui/grammar77.js'
+import {notes} from './ui/notes81.js'
+import {mentorRules,finals} from './ui/mentor.js'
+import {rows} from './ui/verb-data.js'
+import {applied} from './ui/story77.js'
+import {material} from './ui/primer.js'
+const {readings,stories,bookPrompts,labs,missions,capstones,thread}=JSON.parse(material)
+const $=q=>document.querySelector(q), tabs=['Грамматика','Глаголы','Рассказы','Миссии','Практикум B2','Контроль'],data=[],rules=mentorRules()
+const add=(tab,id,...lines)=>data.push({tab,id,lines})
+const pair=(q,a,b)=>q+'　['+a+'/'+b+']'
+for(const [id,items] of Object.entries(cases77).sort(([a],[b])=>a.localeCompare(b,'ru',{numeric:true}))){
+ const verb=id.startsWith('verb'),v=verb&&rows[+id.slice(4)]
+ add(+verb,id,...(verb?[v[0]+' / '+v[1],...v[7]]:notes[id]||rules.diagram(id)),...items)
+}
+applied.forEach((s,i)=>{
+ const [q,a,b,r]=s.split('|'),story=[...stories,...readings][i]
+ add(2,'story-'+(i+1),...(story?[story[1],story[4]]:[bookPrompts[i-56].slice(1).join(' · ')]),pair(q,a,b),r)
+})
+;[...missions,...capstones].forEach((a,i)=>add(3,'mission-'+(i+1),a[0],thread[i]||'',a[1],pair(...a.slice(2,5)),pair(...a.slice(5,8)),...a.slice(8)))
+labs.forEach((a,i)=>add(4,'B2-'+(i+1),a[0],a[3],a[4],pair(...a.slice(5,8)),...a.slice(8)))
+finals.forEach(([q,a,b,r],i)=>add(5,'test-'+(i+1),pair(q,a,b),r))
+const labels=['Не проверено','Принято','Нужна правка'],key='expert-8.1',name=id=>key+'/'+id
+const get=id=>JSON.parse(localStorage.getItem(name(id))||'{"state":0,"note":""}')
+let page=0,tab=0
+labels.forEach((l,i)=>$('#filter').add(new Option(l,i)))
+tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{tab=i;page=0;render()};$('nav').append(b)})
+function status(){
+ const count=data.filter(x=>get(x.id).state!==0).length
+ $('#status').textContent='Проверено '+count+' из '+data.length+' блоков'
+}
+function render(){
+ const q=$('input').value.trim().toLowerCase(),f=$('#filter').value
+ const list=data.filter(x=>x.tab===tab&&(f===''||+f===get(x.id).state)&&[x.id,...x.lines].join(' ').toLowerCase().includes(q))
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+ $('#list').textContent=list.length?'':'Нет совпадений'
+ for(const {id,lines} of list.slice(page*8,page*8+8)){
+  const el=document.createElement('article'),v=get(id)
+  el.innerHTML='<small></small><div></div><select aria-label="Оценка"></select><textarea rows="2" placeholder="Комментарий или допустимый ответ" aria-label="Комментарий"></textarea>'
+  el.firstChild.textContent=id
+  for(const s of lines.filter(Boolean)){
+   const p=document.createElement('p')
+   p.innerHTML=s.replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/\[([^/\]]+)\/([^\]]+)\]/g,'<mark>$1</mark> / <del>$2</del>')
+   el.querySelector('div').append(p)
+  }
+  const sel=el.querySelector('select'),ta=el.querySelector('textarea')
+  labels.forEach((l,i)=>sel.add(new Option(l,i)))
+  sel.value=v.state;ta.value=v.note
+  sel.onchange=ta.oninput=()=>{localStorage.setItem(name(id),JSON.stringify({state:+sel.value,note:ta.value}));status()}
+  $('#list').append(el)
+ }
+ $('footer span').textContent=list.length?(page+1)+' / '+Math.ceil(list.length/8):'0'
+ $('#prev').disabled=!page;$('#next').disabled=(page+1)*8>=list.length;status()
+}
+$('input').oninput=$('#filter').onchange=()=>{page=0;render()}
+for(const [i,s] of [[-1,'#prev'],[1,'#next']])$(s).onclick=()=>{page+=i;render();$('nav').scrollIntoView()}
+$('#download').onclick=()=>{
+ const items=data.map(({id,tab,lines})=>({id,topic:tabs[tab],lines,...get(id)})).filter(x=>x.state||x.note)
+ const a=document.createElement('a');a.download='mira-review-8.1.json'
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'8.1',items},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+render()
+</script></html>
