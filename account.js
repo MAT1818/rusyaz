@@ -308,7 +308,17 @@ function openProfile(){
   $('emailView').textContent=user.email
   const p=JSON.parse(read('profile').value||'{}')
   $('nickname').value=p.name||registered?.name||''
-  $('avatar').value=p.avatar||'🦊'
+  const picker=$('faces83'),sel=$('avatar')
+  const labels='Богатырь|Жар-птица|Медведь|Космонавт|Снегурочка|Сова|Гусар|Царевна|Поэт|Матрёшка|Волк|Леший|Музыкант|Кибербогатырь|Балерина|Мороз|Искатель|Шахматист|Царевич|Студент'.split('|')
+  picker.replaceChildren();sel.replaceChildren()
+  function pick(i){sel.value='p'+i;Array.from(picker.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+  labels.forEach((v,i)=>{
+   sel.add(new Option(v,'p'+i))
+   const b=document.createElement('button');b.type='button';b.title=v;b.setAttribute('aria-label',v)
+   b.style.backgroundPosition=([155,413,672,929,1189][i%5]-62)*100/1220+'% '+([100,279,459,637][Math.floor(i/5)]-62)*100/632+'%'
+   b.onclick=()=>pick(i);picker.append(b)
+  })
+  pick(/^p(?:[0-9]|1[0-9])$/.test(p.avatar)?+p.avatar.slice(1):p.avatar?Math.max(0,['🦊','🐻','🐳','🐧','🦉','🐼','🐈','🐯'].indexOf(p.avatar)):2)
 
   $('back').hidden=!frame
   $('edit').hidden=!ready
@@ -340,7 +350,7 @@ $('edit').onsubmit=async e=>{
   finally{$('save').disabled=false}
   save('profile',JSON.stringify({name,avatar:$('avatar').value}))
   flush()
-  if(frame)$('back').click()
+  if(frame){$('back').click();frame.contentWindow?.draw?.()}
   else launch()
 }
 function start(){
@@ -376,8 +386,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'8.2.0',d:'2026-12-30',tabs:[],items:[
- ["✦",["New league badges, direct messages and optional place attachments in Mira X","نشان‌های لیگ، طراحی تازهٔ پیام‌ها و پیوست اختیاری مکان در میرا ایکس","Ligue, messages et lieux en pièce jointe dans Mira X","شارات الدوري والرسائل وإرفاق الأماكن في ميرا إكس","Huy hiệu, tin nhắn và đính kèm địa điểm trong Mira X","联赛徽章、私信和 Mira X 可选地点附件","Liga, mensagens e locais anexados no Mira X","Liga, mensajes y ubicaciones adjuntas en Mira X","Lig rozetleri, mesajlar ve Mira X konum ekleri"]]
+const update={v:'8.3.0',d:'2026-12-30',tabs:[],items:[
+ ["✦",["20 honours, 15 ranks, 13 levels, new avatars and a living story map","۲۰ نشان، ۱۵ رتبه، ۱۳ سطح، آواتارهای تازه و نقشهٔ زندهٔ داستان‌ها","20 distinctions, 15 rangs, 13 niveaux, avatars et carte des récits","٢٠ وسامًا و١٥ رتبة و١٣ مستوى وصور وخريطة للقصص","20 huy hiệu, 15 hạng, 13 cấp, ảnh đại diện và bản đồ truyện","20 枚勋章、15 个段位、13 个等级、新头像与故事地图","20 medalhas, 15 patamares, 13 níveis, avatares e mapa de histórias","20 medallas, 15 rangos, 13 niveles, avatares y mapa de historias","20 rozet, 15 rütbe, 13 seviye, avatarlar ve hikâye haritası"]]
 ]}
 const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
@@ -435,7 +445,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-8.2.0-r1')
+    cache=await caches.open('rusyaz-8.3.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -460,10 +470,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.2.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.3.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.2.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.3.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

@@ -1,3 +1,4 @@
+import {aurora83} from './aurora83.js'
 import {edition} from './edition.js'
 import {keys} from './keys.js'
 import {scenes,crystal} from './crystal.js'
@@ -16,7 +17,7 @@ export function nearB1(g){
 }
 export function upgrade(html){
  const replace=(s,t)=>{if(!html.includes(s))throw Error('Mira 6 missing '+s.slice(0,40));html=html.replace(s,()=>t)}
- replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+','+workshop+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+crystal+')('+JSON.stringify(scenes)+');('+pulse+')();('+keys+')();('+edition+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><link rel="stylesheet" href="ui/crystal.css"><link rel="stylesheet" href="ui/edition.css"><link rel="stylesheet" href="ui/cinema.css"><script id="app-changelog">')
+ replace('<script id="app-changelog">','<link rel="stylesheet" href="ui/six.css"><link rel="stylesheet" href="ui/aurora.css"><link rel="stylesheet" href="ui/learn.css"><script>('+install+')('+nearB1+');('+primer+')('+material+','+gradePen+','+workshop+');('+shelf+')('+normalizeSearch+');('+nextUI+')();('+crystal+')('+JSON.stringify(scenes)+');('+pulse+')('+aurora83+');('+keys+')();('+edition+')()</script><link rel="stylesheet" href="ui/field.css"><link rel="stylesheet" href="ui/next.css"><link rel="stylesheet" href="ui/crystal.css"><link rel="stylesheet" href="ui/edition.css"><link rel="stylesheet" href="ui/cinema.css"><link rel="stylesheet" href="ui/aurora83.css"><script id="app-changelog">')
  replace("return HV==='ref'?refPage()", "return HV==='moscow'?M65.city():HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.city65'))return 'mall';if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")

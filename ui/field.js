@@ -76,7 +76,7 @@ export function field(F,db,uid,store,still){
      d.onclose=()=>d.remove()
      const head=add('div','',d,'top68')
      btn('×',()=>d.close(),head);add('b','МИРА · Шаг',head)
-     add('strong',faces[p.face]||'◇',d);add('h2',p.alias,d)
+     add('strong','',d).innerHTML=P.awards.art('portraits',p.face??2);add('h2',p.alias,d)
      add('b',points+' Шаг',d)
      const stats=add('section','',d),icons=add('aside','',d),actions=add('div','',d)
      d.showModal()
@@ -104,10 +104,10 @@ export function field(F,db,uid,store,still){
       const a=add('article','',stats);add('small',label,a);add('b',value??'—',a)
      }
      medals.forEach(([label],i)=>{
-      if(!(v?.medals&(1<<i)))return
+      if(!(v?.medals&(1<<23))||!(v.medals&(1<<i)))return
       const icon=add('i','',icons);icon.title=label;icon.setAttribute('aria-label',label)
-      icon.style.backgroundImage='url(ui/gems'+(i>=12?'2':'')+'.webp)'
-      icon.style.backgroundPosition=i%4*100/3+'% '+Math.floor(i%12/4)*50+'%'
+      icon.outerHTML=P.awards.art('honors',i).replace('aria-hidden="true"','aria-label="'+label+'" title="'+label+'"')
+
      })
     }
    }
@@ -122,7 +122,7 @@ export function field(F,db,uid,store,still){
     relations=links.flatMap(x=>x.docs)
     let native=''
     try{const k=JSON.parse(store.getItem('welcomeV1')||'{}').lang;if(Object.hasOwn(nativeNames,k))native=k}catch{}
-    mine69={native,days:Object.keys(state.days||{}).length,friends:state.friends,medals:P.medals().reduce((a,[,on],i)=>on?a|(1<<i):a,0)}
+    mine69={native,days:Object.keys(state.days||{}).length,friends:state.friends,medals:(1<<23)|P.medals().reduce((a,[,on],i)=>on?a|(1<<i):a,0)}
     try{
      const r=ref('profiles69',uid),prev=(await F.getDoc(r)).data()
      if(!native&&prev?.native)mine69.native=prev.native
@@ -222,7 +222,7 @@ export function field(F,db,uid,store,still){
     const first=(await players(k,1)).docs[0]
     const p=P.get();(p.checked??={})[k]=true
     if(first?.id===uid&&first.data().score>0)(p.wins??={})[k]=true
-    P.save(p)
+    P.save(p);P.awards.schedule()
    }
   }catch{fail()}
   async function wall(){

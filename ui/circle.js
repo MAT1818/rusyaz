@@ -31,7 +31,7 @@ export async function circle(root,t,F,db,id,score,focus){
   const name={value:member.alias};add('b',member.alias)
   const row=add('div') 
   let face=member?.face||0
-  avatars.forEach((v,i)=>{const b=button(v,()=>{face=i;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b))},row);b.setAttribute('aria-pressed',String(i===face))})
+  avatars.forEach((v,i)=>{const b=button(v,()=>{face=i;for(const x of row.children)x.setAttribute('aria-pressed',String(x===b))},row);b.innerHTML=doc.defaultView.P66.awards.art('portraits',i);b.setAttribute('aria-label','Аватар '+(i+1));b.setAttribute('aria-pressed',String(i===face))})
   const msg=add('small')
   button(member?t('ذخیره','Save','Сохранить'):t('عضو می‌شوم','Join','Вступить'),async()=>{
    if(!name.value){msg.textContent=t('۲ تا ۲۴ حرف، عدد یا فاصله','2–24 letters, digits or spaces','2–24 буквы, цифры или пробелы');return}
