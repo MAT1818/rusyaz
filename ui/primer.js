@@ -458,7 +458,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     }
     d.close()
     if(!preview&&!story)homeView('map')
-    if(failed){win(blanks.length,blanks.length,t('اصلاح شد','Corrected','Исправлено'));return}
+    if(failed&&preview&&!LPC.state(id)?.completed){win(blanks.length,blanks.length,t('اصلاح شد','Corrected','Исправлено'));return}
     if(!preview||!firstTime||LPC.state(id)?.completed)lessonWin(id)
     else win(qi,qi,t('تمرین داستان','Story practice','Чтение'))
     return
@@ -511,5 +511,28 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   return '<div class="short63"><button data-rf="1">Аа　'+t('گرامرهای دیگر','Other grammar','Другие темы грамматики')+'</button><button data-hm="go" data-t="50">☺　'+t('صفت‌های انسان','Human traits','Внешность и характер')+'</button></div>'
  }
  document.addEventListener('mira-ui',()=>{for(const n of document.querySelectorAll('.short63'))n.outerHTML=shortcuts()})
+ window.extras86=id=>{
+  const [k,v]=id.split('-'),n=+v,words=[],lines=[]
+  if(k==='voice63'){
+   const tr=['اسم من آناست.|My name is Anna.','نزدیک‌ترین مترو کجاست؟|Where is the nearest metro?','فردا به من زنگ بزنید.|Call me tomorrow.','وقت آزاد دارم.|I have some free time.','دو بلیت خریدیم.|We bought two tickets.','کرایه چقدر است؟|How much is the fare?','معمولاً با مترو می‌روم ولی امروز پیاده می‌روم.|I usually take the metro but today I am walking.','به تاریخ شهر علاقه دارم.|I am interested in the history of the city.','می‌خواستم وقت بگیرم.|I would like to make an appointment.','نیم ساعت دیگر همدیگر را ببینیم.|Let’s meet in half an hour.','به نظرم این‌طوری راحت‌تر است.|I think this is more convenient.','اگر زودتر می‌دانستم می‌آمدم.|If I had known earlier I would have come.']
+   lines.push([media[n][1],lessonText(...tr[n].split('|'))])
+   const bank=speechBank64()
+   for(const w of bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat()){
+    const m=w[lang]||lessonText(w.fa,w.en)
+    if(m)(w.ru.includes(' ')?lines:words).push([w.ru,m])
+   }
+  }else if(k==='book64'){
+   const book=STYD.find(b=>b.id===n)
+   if(book)for(const [list,rows] of [[words,book.v],[lines,book.s]])for(const row of rows)list.push([row[0],lang==='tr'?lessonText(row[2],row[1]):styT(row)])
+  }else if(k==='scene68'||k==='read63'){
+   const [src,fa,en]=pairs69[k==='scene68'?n:50+n],a=src.split(' '),text=(k==='scene68'?stories:readings)[n][4]
+   for(const i of [0,3])words.push([a[i],lessonText(a[i+1],a[i+2].replaceAll('_',' '))])
+   const phrase=text.split(/[.!?]/).find(s=>words.every(([w])=>s.split(/[^а-яё]+/i).includes(w)))
+   if(phrase)lines.push([phrase.trim()+'.',lessonText(fa,en)])
+  }else if(k==='base63'&&n<groups.length){
+   for(const ch of groups[n]){const i=letters.indexOf(ch);if(i>=0)words.push([samples[i],t(meanings[i].split('|')[1],meanings[i].split('|')[0],meanings[i].split('|')[0])])}
+  }
+  return {words,lines}
+ }
  window.M63={lab,shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
 }

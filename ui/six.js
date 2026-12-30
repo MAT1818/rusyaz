@@ -102,7 +102,7 @@ function install(near){
  function map(g,se,list){
   const idx=list.indexOf(se),active=LPC.chapter(g.nx?.lesson?.chapter)?.season,limit=active?list.findIndex(x=>x.id===active):list.length
   const buttons=list.map((x,i)=>'<button data-hm="chap" data-id="'+HMX.esc(x.id)+'" style="--seq:'+i+'" '+(i===idx?'aria-current="step"':'')+'><i>'+String(i+1).padStart(2,'0')+'</i><span>'+(i>limit?'🔒 ':'')+HMX.esc(HMX.S(x.def.t||''))+'</span></button>').join('')
-  return '<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><button data-catalog aria-controls="chapters61" aria-expanded="false">'+label('chapters')+' ⌄</button><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div id="chapters61" inert><div class="v6-chapters">'+buttons+'</div></div></div>'
+  return window.pins86()+'<div class="v6-index"><div><strong dir="ltr">'+(g.cefr||'МИРА')+' · '+g.pct+'%</strong><button data-catalog aria-controls="chapters61" aria-expanded="false">'+label('chapters')+' ⌄</button><span dir="ltr">'+g.done+' / '+g.total+'</span></div><div id="chapters61" inert><div class="v6-chapters">'+buttons+'</div></div></div>'
  }
  function toggleCatalog(show){
   const el=document.getElementById('chapters61')

@@ -145,10 +145,7 @@ export async function openGuide(language,store,live=false){
   ${tile(w.museum,'Яндекс Афиша',transport,'https://avatars.mds.yandex.net/get-afishanew/4395007/09adf350fd6af625e90059932b15fa2a/1200x628_wmark_tickets')}
   ${tile(types[4],'Остров Мечты','https://dreamisland.ru/',cover(20249825))}
   ${Date.now()<Date.parse('2027-02-05T00:00:00+03:00')?tile('AIRVent 2027','01–04.02.2027 · Crocus Expo','https://hemah.pro/ru/news/HEMAH-primet-uchastie-v-airvent-2027','https://hemah.pro/uploads/12_Ax_XB_0_P_92f4e92b07.png'):''}</div>
-  <h2>${w.parks} · ${esc(city(rows[0]))}</h2><p>${w.season}</p>
-  <div class="tiles parks">${parks.map(k=>dict.get(k)).filter(Boolean).map(z=>`<button class="event" data-id="${z.id}" data-do="detail"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(photo(z))}" alt=""><span><b>${esc(name(z))}</b><small>${esc(z.ru)}</small></span></button>`).join('')}
-  ${tile('Покровский берег','Иваньковское ш., вл. 2','https://mosparks.ru/parks/pokrovskiy-bereg','https://mosparks.ru/storage/media/905ae0196b19ac655f4a5d71a52c84ed0d67b6c5317a35eadc9bbb6b790014cf-1600.webp')}
-  </div></div>`
+  </div>`
  }
  function back(){
   if(place){

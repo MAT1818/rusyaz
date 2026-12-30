@@ -65,7 +65,7 @@ export function aurora83({get,save,stats,total,t,audio}){
   schedule()
   const s=stats(g),a=read(s),on=a.medals.filter(m=>m.won)
   const next=cuts[a.rank+1]
-  return '<button class="portrait83" data-person83>'+identity()+'<small dir="ltr">'+a.points+' / '+(next||'MAX')+' Шаг</small>'+bar(a.points,next||a.points)+'</button><button class="rail83" data-person83><strong>'+t('افتخارات','Honours','Награды')+'</strong>'+art('ranks',a.rank)+'<b>'+names[a.rank]+'</b>'+art('levels',a.level)+'<b>'+levels[a.level]+'</b><span>'+on.slice(-4).map(x=>x.art).join('')+'</span><small>'+on.length+' / 20</small></button><span class="week83" dir="ltr">'+s.step+' Шаг</span>'
+  return '<button class="portrait83" data-person83>'+identity()+'<small dir="ltr">'+a.points+' / '+(next||'MAX')+' Шаг</small>'+bar(a.points,next||a.points)+'</button><button class="rail83" aria-expanded="false"><strong>'+t('افتخارات','Honours','Награды')+'</strong>'+art('ranks',a.rank)+'<b>'+names[a.rank]+'</b>'+art('levels',a.level)+'<b>'+levels[a.level]+'</b><span>'+on.slice(-4).map(x=>x.art).join('')+'</span><small>'+on.length+' / 20</small></button><span class="week83" dir="ltr">'+s.step+' Шаг</span>'
  }
  function charts(s,a){
   const vals=s.vals,peak=Math.max(1,...vals.map(x=>x[1]))

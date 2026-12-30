@@ -82,10 +82,10 @@ export function pulse(create){
  let previous
  function finish(id){
   const p=get()
-  if(p.completed?.[id])return
+  if(p.completed?.[id]){window.result86?.(id,0,true);return}
   previous??={...stats(),n:Math.max(0,stats().n-1)}
-  ;(p.completed??={})[id]=true;save(p);earn('lesson',id)
-  setTimeout(()=>panel(id),180)
+  const start=scores()[0][1];(p.completed??={})[id]=true;save(p);earn('lesson',id)
+  if(window.result86){window.result86(id,scores()[0][1]-start,false);audio('rise')}else setTimeout(()=>panel(id),180)
  }
  document.addEventListener('pointerdown',e=>{
   if(e.target.closest('[data-screen],#score66'))return
