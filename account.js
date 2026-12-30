@@ -386,7 +386,7 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'8.6.0',d:'2026-12-30',tabs:[],items:[
+const update={v:'8.6.1',d:'2026-12-30',tabs:[],items:[
  ["✦",["Moscow throughout the day, lesson results and self-tests","مسکو در پنج زمان روز، کارنامهٔ درس و خودآزمایی نقشه","Moscou au fil du jour, bilan et autoévaluation","موسكو طوال اليوم، نتائج الدرس واختبار ذاتي","Moskva trong ngày, kết quả và tự kiểm tra","莫斯科昼夜变化、课程报告和自测","Moscou ao longo do dia, resultados e autoavaliação","Moscú a lo largo del día, resultados y autoevaluación","Gün boyu Moskova, sonuçlar ve öz değerlendirme","Москва в течение дня, итоги урока и самопроверка"]]
 ]}
 const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
@@ -445,7 +445,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-8.6.0-r1')
+    cache=await caches.open('rusyaz-8.6.1-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -470,10 +470,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.6.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.6.1</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.6.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.6.1"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

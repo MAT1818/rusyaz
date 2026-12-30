@@ -92,3 +92,7 @@ html:root[data-sky=snow] body #m .nh .hx-scene .hx-ph:after,html:root[data-sky=r
 html:root:is([data-sky=snow],[data-sky=rain],[data-sky=cloud],[data-sky=fog]) body #m .nh .hx-scene .hx-ph{filter:saturate(.7) brightness(.91)!important}
 html:root:is([data-sky=snow],[data-sky=rain],[data-sky=fog]) body #m .nh .hx-scene .hx-ph:before{filter:grayscale(.8)}
 html:root[data-sky=fog] body #m .nh .hx-scene .hx-ph:after{background:linear-gradient(#cfdfea88,#d6e5f737)}
+html body #splash .mz-cr{opacity:1!important;animation:none!important;display:flex!important;position:fixed!important;z-index:10;bottom:calc(18px + env(safe-area-inset-bottom))!important}
+html body #splash #ver86{display:block!important;background:#102441ee;color:#ffdd93;align-self:center;line-height:1.55;border:1px solid #eabb6766;border-radius:20px;padding:2px 15px}
+html body.intro #bn,html body:has(#splash:not(.mz-out)) #bn{visibility:hidden!important}
+html body #splash .mz-cr>span,html body #splash .mz-cred>b{display:none!important}

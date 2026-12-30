@@ -2,13 +2,12 @@ export function phase86(h){
  return h<5?'night':h<8?'dawn':h<12?'morning':h<16?'noon':h<20?'evening':'night'
 }
 export function sky86(html){
- return html.replace('Негар Рамезани</b>','Негар Рамезани</b><strong id="ver86"></strong>')
+ return html.replace('Негар Рамезани</b>','Негар Рамезани</b><strong id="ver86" translate="no"></strong><script>document.getElementById("ver86").textContent="МИРА · "+(parent.document.querySelector("meta[name=app-version]")||document.querySelector("meta[name=app-version]")).content</script>')
  .replace('<script id="app-changelog">',()=>'<link rel="stylesheet" href="ui/sky86.css"><script>('+install86+')('+phase86+')</script><script id="app-changelog">')
  .replace("sheet=`<div class=\"fl-fin\">","sheet=(m.done?window.summary86(SS):'')+`<div class=\"fl-fin\">")
 }
 function install86(phase){
  const el=id=>document.getElementById(id)
- if(el('ver86'))el('ver86').textContent='МИРА  ·  '+(parent.document.querySelector('meta[name=app-version]')||document.querySelector('meta[name=app-version]')).content
  const clock=()=>{document.documentElement.dataset.phase=phase(new Date(Date.now()+10800000).getUTCHours())}
  clock();setInterval(clock,60000);document.addEventListener('visibilitychange',clock)
  const tr=(fa,en,ru)=>window.miraRU?ru:lang==='fa'?fa:window.miraText?.(en,en)??en
