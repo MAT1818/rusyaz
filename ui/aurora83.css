@@ -156,3 +156,6 @@ html body #bn .bn-in .on{background:linear-gradient(155deg,#fff1ad,#f7b348);box-
  @keyframes scatter83{from{transform:rotate(var(--angle)) translateY(64px);opacity:0}20%{opacity:1}to{transform:rotate(var(--angle)) translateY(194px) rotate(200deg);opacity:0}}
  @keyframes orbit83{to{transform:rotate(330deg)}}
 }
+.cosmos83 details.pane83 .grid83{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr))}
+.cosmos83 details.pane83 .grid83 b{word-break:normal;overflow-wrap:normal;max-width:100%}
+.cosmos83 details.pane83 .grid83 small{direction:ltr}
