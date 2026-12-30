@@ -73,7 +73,7 @@ export function release(html){
  if(!sky)throw Error('Missing lesson scenery')
  patch("function html(){const v=viewData();", "window.lessonSky75=()=>{"+sky+"return sky};function html(){const v=viewData();")
  return html.replace("function setPage(){","function setPage(){return M6.settings()+originalSettings()}function originalSettings(){")
- .replace("o.lbDue=ws.filter","o.mastered=Object.keys(LB.retired||{}).length;o.lbDue=ws.filter")
+ .replace("o.lbDue=ws.filter","o.mastered=new Set([...Object.keys(LB.retired||{}),...ws.filter(w=>w.known84).map(w=>w.id)]).size;o.lbDue=ws.filter")
  .replace("function sfx(ok,kind){try{window.SFX&&SFX.answer(!!ok,{kind:kind})}catch(e){}}","function sfx(ok,kind){P66.tone(!!ok)}")
  .replace("function openNode(lid){","function openNode(lid){P66.prime();")
  .replace('o.ruleDue=sf(()=>EXM.dueN(),0)','o.ruleDue=0').replace(/ if\(due>0\)return .*?data-ex="daily".*?;/,'')

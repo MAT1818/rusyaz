@@ -386,8 +386,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'8.3.0',d:'2026-12-30',tabs:[],items:[
- ["✦",["20 honours, 15 ranks, 13 levels, new avatars and a living story map","۲۰ نشان، ۱۵ رتبه، ۱۳ سطح، آواتارهای تازه و نقشهٔ زندهٔ داستان‌ها","20 distinctions, 15 rangs, 13 niveaux, avatars et carte des récits","٢٠ وسامًا و١٥ رتبة و١٣ مستوى وصور وخريطة للقصص","20 huy hiệu, 15 hạng, 13 cấp, ảnh đại diện và bản đồ truyện","20 枚勋章、15 个段位、13 个等级、新头像与故事地图","20 medalhas, 15 patamares, 13 níveis, avatares e mapa de histórias","20 medallas, 15 rangos, 13 niveles, avatares y mapa de historias","20 rozet, 15 rütbe, 13 seviye, avatarlar ve hikâye haritası"]]
+const update={v:'8.4.0',d:'2026-12-30',tabs:[],items:[
+ ["✦",["10,500 headwords, multilingual search and seven-day Russian recall","۱۰٬۵۰۰ واژهٔ پایه، جست‌وجوی چندزبانه و مرور روسی بعد از ۷ روز","10 500 entrées, recherche multilingue et révision à 7 jours","١٠٥٠٠ كلمة وبحث متعدد اللغات ومراجعة بعد أسبوع","10.500 từ, tìm đa ngôn ngữ và ôn sau 7 ngày","10500 个词条，多语言搜索与七天复习","10.500 verbetes, busca multilíngue e revisão em 7 dias","10.500 entradas, búsqueda multilingüe y repaso a los 7 días","10.500 sözcük, çok dilli arama ve 7 gün sonra tekrar"]]
 ]}
 const release650={v:'6.5.0',d:'2026-12-27',tabs:[],items:[
  ['✦',['Glass library, dedicated Leitner and illustrated grammar lessons.','جزوه‌های شیشه‌ای، لایتنر مجزا و گرامر تعاملی']],
@@ -445,7 +445,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-8.3.0-r2')
+    cache=await caches.open('rusyaz-8.4.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -470,10 +470,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.3.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 8.4.0</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.3.0"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="8.4.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

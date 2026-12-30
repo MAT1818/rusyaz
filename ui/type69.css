@@ -1,6 +1,26 @@
 @font-face{font-family:MiraText;src:url(Morabba-Regular.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 549;font-display:swap}
 @font-face{font-family:MiraText;src:url(Morabba-Bold.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:550 1000;font-display:swap}
 @font-face{font-family:BackupMiraText;src:url(fa.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;font-weight:100 900;font-display:swap}
-@font-face{font-family:MiraText;src:url(ru.woff2);unicode-range:U+0400-052F;font-weight:200 1000;font-display:swap}
-@font-face{font-family:MiraText;src:url(en.woff2);unicode-range:U+0000-00FF;font-weight:200 1000;font-display:swap}
-body,body :is(button,input,textarea,select,dialog,h1,h2,h3,h4,p,label,article,section,nav,a,small,strong,b,summary),dialog[open] :is(button,input,select,section,article),dialog[open]{font-family:MiraText,BackupMiraText,"Noto Sans",system-ui,sans-serif!important}
+@font-face{font-family:MiraKurale;src:url(kurale84.woff2);unicode-range:U+0400-052F,U+20BD;font-weight:400;font-display:swap}
+@font-face{font-family:MiraNunito;src:url(nunito84.woff2);unicode-range:U+0000-024F,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+20AC;font-weight:200 1000;font-display:swap}
+body,body :is(button,input,textarea,select,dialog,h1,h2,h3,h4,p,label,article,section,nav,a,small,strong,b,summary),dialog[open] :is(button,input,select,section,article),dialog[open]{font-family:MiraKurale,MiraNunito,MiraText,BackupMiraText,"Noto Sans",system-ui,sans-serif!important}
+html body :is(.ru,[lang=ru],.lb-brw,.lb-mean,.fc-word,.lb-m,.lb-bm),html body .lb-bank2 input{font-family:MiraKurale,MiraNunito,MiraText,BackupMiraText,system-ui!important}
+.lexbar84,.answer84{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lexbar84{padding:10px 12px;border-radius:16px;background:linear-gradient(115deg,#38d7d820,#b495ff20);border:1px solid #6f9cca50;font-size:.92em}
+.lexbar84 a{font-size:.82em;color:inherit;text-underline-offset:4px}
+.lb-bsearch #lbbq{min-width:0}
+.lb-bank2 .lb-bcnt{white-space:normal;max-width:29%}
+.lb-sess .answer84{justify-content:center;line-height:1.26;font-size:clamp(1.45rem,6vw,2.1rem);overflow-wrap:anywhere}
+.lb-sess .answer84 button{font-size:1rem}
+.lb-sess .fc-word.ask84{font-size:clamp(1.25rem,5.6vw,1.9rem);line-height:1.6;overflow-wrap:anywhere}
+.lb-sess .lb-b .lb-mean{font-size:1rem}
+.lb-sess .lb-b .fc-mid{overflow:auto;max-height:100%}
+html body :is(.lb-sess,.lb-bank2) :is(span,b,small,button),html body .ru,html body :is(h1,h2,h3,h4,label,p,article,li,textarea,select,button,input,summary,.nh-hero,.bn-in) {font-family:MiraKurale,MiraNunito,MiraText,BackupMiraText,system-ui,sans-serif!important}
+html body:has(#m .lb-bank2) #gs{display:none!important}
+#gres .hit84{display:flex;align-items:center;justify-content:space-between;gap:12px;border-inline-start:3px solid #16aea6}
+#gres .hit84 b{font-size:1.13rem}
+.lb-sess .fc-cap{color:#32506d!important;opacity:1!important;letter-spacing:normal!important;text-transform:none!important}
+.hits84{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px auto}
+.hits84 button{display:flex;justify-content:space-between;align-items:center;text-align:start;padding:14px 17px;border-radius:18px;border:1px solid #6ab5d66b;color:inherit;gap:12px;cursor:pointer;background:linear-gradient(125deg,#40bed72a,#a187eb1c);font:inherit;overflow-wrap:anywhere;box-shadow:0 6px 16px #0f244812}
+.hits84 b{font-size:1.2em}
+.hits84 button:hover{border-color:#2fbab1}

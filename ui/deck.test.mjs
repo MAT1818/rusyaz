@@ -16,24 +16,25 @@ test('mastery beats an older offline duplicate in both directions, explicit re-a
  assert.equal(normalize({w:{парк:card('парк',9)},retired:{парк:8}},forms).w.парк.added,9)
 })
 import {review67} from './deck.js'
-test('mastery on first exposure retires immediately',()=>{
- assert.equal(review67({},'know',n=>n,0),true)
+test('known cards remain active and move to day seven on every success',()=>{
+ const w={}
+ for(const now of [0,7,16]){
+  review67(w,'know',n=>n+now,now)
+  assert.deepEqual(w.checks,[now+7])
+  assert.equal(w.due,now+7)
+  assert.equal(w.done,0)
+ }
+ assert.equal(w.know,3)
 })
-test('uncertain schedules day 1 and day 7 and successful day 1 keeps day 7',()=>{
+test('new grade replaces the previous schedule, including a same-round retry',()=>{
  const w={}
  review67(w,'soso',n=>n,0)
  assert.deepEqual(w.checks,[1,7])
- assert.equal(review67(w,'know',n=>1+n,1),false)
- assert.equal(w.due,7)
- assert.equal(review67(w,'know',n=>7+n,7),true)
-})
-test('a same-round retry preserves both checks and uncertainty resets the cycle',()=>{
- const w={}
- review67(w,'forgot',n=>n,0)
- review67(w,'know',n=>n,0)
- assert.deepEqual(w.checks,[1,3])
- review67(w,'soso',n=>n+1,1)
- assert.deepEqual(w.checks,[2,8])
- review67(w,'forgot',n=>n+2,2)
- assert.deepEqual(w.checks,[3,5])
+ review67(w,'forgot',n=>1+n,1)
+ assert.deepEqual(w.checks,[2,4])
+ review67(w,'know',n=>1+n,1)
+ assert.deepEqual(w.checks,[8])
+ review67(w,'soso',n=>8+n,8)
+ assert.equal(w.known84,false)
+ assert.deepEqual(w.checks,[9,15])
 })
