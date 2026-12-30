@@ -16,15 +16,23 @@ test('mastery beats an older offline duplicate in both directions, explicit re-a
  assert.equal(normalize({w:{парк:card('парк',9)},retired:{парк:8}},forms).w.парк.added,9)
 })
 import {review67} from './deck.js'
-test('known cards remain active and move to day seven on every success',()=>{
- const w={}
- for(const now of [0,7,16]){
-  review67(w,'know',n=>n+now,now)
-  assert.deepEqual(w.checks,[now+7])
-  assert.equal(w.due,now+7)
-  assert.equal(w.done,0)
+import {round85,answer85} from './deck.js'
+test('both directions required, weakest response decides the schedule',()=>{
+ for(const r of [.1,.7]){
+  const x=round85(['a','b','c'],()=>r)
+  for(const id of ['a','b','c'])assert.notEqual(x.reverse[x.q.indexOf(id)],x.reverse[x.q.lastIndexOf(id)])
+  const y=round85(['a'],()=>r)
+  y.i=0;assert.equal(answer85(y,'forgot'),undefined)
+  y.i++;assert.equal(answer85(y,'know'),'forgot')
+  y.i++;assert.equal(answer85(y,'know'),undefined)
  }
- assert.equal(w.know,3)
+})
+test('only consecutive weekly successes retire a word',()=>{
+ const w={}
+ assert.equal(review67(w,'know',n=>n+1,1),false)
+ assert.equal(w.due,8)
+ assert.equal(review67({...w},'know',n=>n+2,2),false)
+ assert.equal(review67(w,'know',n=>n+8,8),true)
 })
 test('new grade replaces the previous schedule, including a same-round retry',()=>{
  const w={}

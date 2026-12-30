@@ -21,7 +21,7 @@ export function upgrade(html){
  replace("return HV==='ref'?refPage()", "return HV==='moscow'?M65.city():HV==='tools'?M6.tools():HV==='ref'?refPage()")
  replace('if(tab==100){if(document.querySelector(\'.nh\'))', "if(tab==100){if(document.querySelector('.city65'))return 'mall';if(document.querySelector('.v6-tools'))return 'tools';if(document.querySelector('.nh'))")
  html=html.replace(/const NAVI=\[[^\n]+;/,"IC.tools=ic('<path d=\"M4 3h6v7H3V4zM14 14h7v7h-7zM3 18h7m-3.5-3.5v7\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"3.5\"/>');const NAVI=[['home','home'],['notes','notes'],['mall','mall'],['tools','tools'],['chat','chat'],['me','me']];")
- replace('const a=activeKey(),n=lbDue();',"const key=tab===60?'home':activeKey(),a=key==='path'?'home':key==='lb'?'notes':key,n=lbDue();")
+ replace('const a=activeKey(),n=lbDue();',"const key=[18,25].includes(tab)?'tools':tab===60?'home':activeKey(),a=key==='path'?'home':key==='lb'?'notes':key,n=lbDue();")
  replace('const GO={admin:',"const GO={mall:()=>homeView('moscow'),tools:()=>homeView('tools'),admin:")
  replace('if(MEM[k]&&k!==\'set\')','if(MEM[k]&&!NAVI.some(([id])=>id===k)&&k!=="set")')
  replace('delete MEM[k];GO[k]();',"delete MEM[k];if(k==='notes')window.RFX?.root();GO[k]();")
@@ -50,7 +50,10 @@ function install(near){
  abc:'Alphabet|حروف الفبا|Alphabet|الأبجدية|Bảng chữ cái|字母表|Alfabeto|Alfabeto|Alfabe',
  chapters:'Chapters|فصل‌ها|Chapitres|الفصول|Chương|章节|Capítulos|Capítulos|Bölümler',
  exit:'Press back again to exit|برای خروج دوباره برگشت رو بزن|Encore une fois pour quitter|اضغط مجددًا للخروج|Nhấn lại để thoát|再按一次退出|Toque de novo para sair|Pulsa de nuevo para salir|Çıkmak için tekrar basın',
- policy:'Recall the Russian. Know it: in 7 days. Unsure: days 1 and 7. Forgot: now and days 1 and 3.|روسی‌اش را به یاد بیاور. بلدم ← ۷ روز بعد، کم‌وبیش ← فردا و روز هفتم، بلد نبودم ← همین دور، فردا و روز سوم.|Retrouvez le russe. Acquis : J+7. Hésitation : J+1 et 7. Oubli : maintenant, J+1 et 3.|تذكر الروسية. أعرفها بعد ٧ أيام، متردد بعد يوم و٧، نسيت الآن وبعد يوم و٣.|Nhớ từ tiếng Nga. Biết 7 ngày, chưa chắc 1 và 7, quên ngay và sau 1 và 3 ngày.|回想俄语。会了第7天复习，不确定第1和7天，忘了本轮和第1、3天。|Recorde em russo. Sei em 7 dias, dúvida em 1 e 7, esqueci agora e em 1 e 3 dias.|Recuerda en ruso. La sé en 7 días, duda en 1 y 7, olvido ahora y en 1 y 3 días.|Rusçasını hatırla. Biliyorum 7 gün, emin değilim 1 ve 7, unuttum şimdi ve 1 ile 3 gün sonra.',
+ policy:'Both ways. Two perfect reviews one week apart retire the card. The weaker answer counts.|هر دو جهت را تمرین کن. دو مرور کامل با فاصلهٔ یک هفته کارت را حذف می‌کند. پاسخ ضعیف‌تر ملاک است.|Deux sens. Deux réussites à une semaine d’intervalle retirent la carte. La réponse la plus faible compte.|الاتجاهان. نجاحان بفاصل أسبوع يحذفان البطاقة. نعتمد الإجابة الأضعف.|Hai chiều. Đúng cả hai lần cách nhau một tuần để bỏ thẻ. Tính kết quả thấp hơn.|双向练习。间隔一周两次全对后移除，以较弱答案为准。|Nos dois sentidos. Dois acertos completos com uma semana de intervalo retiram o cartão. Vale a pior resposta.|Ambos sentidos. Dos aciertos completos separados por una semana retiran la tarjeta. Cuenta la peor respuesta.|İki yön. Bir hafta arayla iki tam başarı kartı kaldırır. Düşük sonuç geçerli.',
+ meaning85:'Meaning?|معنی‌اش چیه؟|Quel sens ?|ما المعنى؟|Nghĩa là gì?|意思？|Significado?|¿Qué significa?|Anlamı?',
+ again85:'One more try · tomorrow and day 3|یک تمرین دیگر · مرور فردا و روز سوم|Encore · J+1 et J+3|مجددًا · غدًا وبعد ٣ أيام|Thử lại · 1 và 3 ngày|再试 · 1、3天|Outra vez · 1 e 3 dias|Otra vez · 1 y 3 días|Tekrar · 1 ve 3 gün',
+ next85:'Next|بعدی|Suivant|التالي|Tiếp|下一步|Próximo|Siguiente|Sonraki',
  week84:'In 7 days|۷ روز بعد|Dans 7 jours|بعد ٧ أيام|Sau 7 ngày|7天后|Em 7 dias|En 7 días|7 gün sonra',
  retry:'Review again|مرور دوباره|Revoir|مراجعة|Ôn lại|再练习|Rever|Repasar|Tekrar',
  remove:'Remove|حذف کارت|Retirer|حذف|Xóa|移除|Remover|Quitar|Sil',
@@ -81,7 +84,8 @@ function install(near){
  review:'Review|مرور|Révision|مراجعة|Ôn tập|复习|Revisão|Repasar|Tekrar'
  }
  const pref=()=>{try{return JSON.parse(parent.lessonStore.getItem('miraFocus6')||'{}')||{}}catch{return {}}}
- const label=k=>window.miraRU&&k==='week84'?'Через 7 дней':window.miraRU&&k==='policy'?'Вспомните по-русски. Знаю — через 7 дней. Не уверен — через 1 и 7 дней. Забыл — сейчас, через 1 и 3 дня. При сомнении отсчёт начинается заново.':window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
+ const ru85={policy:'Оба направления. Два успешных повтора с интервалом в неделю убирают карточку. Учитывается худший ответ.',week84:'Через 7 дней',meaning85:'Что это значит?',again85:'Ещё раз · через 1 и 3 дня',next85:'Дальше',remove:'Убрать'}
+ const label=k=>window.miraRU&&ru85[k]?ru85[k]:window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+({map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',arrow:'M5 19 19 5M6 5h13v13'})[k]+'"/></svg>'
  const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'<svg class="trail64" viewBox="0 0 56 32" width="56" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 24C7 8 21 9 23 19S40 31 48 7" stroke-width="2.4" stroke-dasharray="3 4"/><circle cx="5" cy="24" r="3" fill="currentColor"/><circle cx="48" cy="7" r="5" stroke-width="2"/></svg></button>'
  const dest={engineering:3,med:4,arts:10,city:2,general:1}
@@ -206,7 +210,7 @@ function install(near){
     parent.history.pushState({mira6:here()},'');return
    }
    if(!document.querySelector('.nh')||here()!=='hhome'){
-    if(tab===131)navGo(130)
+    if(tab===25&&tp.run)tpMenu();else if([18,25].includes(tab))homeView('tools');else if(tab===131)navGo(130)
     else if(tab!==100&&tab!==130&&tab!==80&&tab!==9){RFX.root();homeView('ref')}
     else homeView('home')
     last=here();dismiss();return

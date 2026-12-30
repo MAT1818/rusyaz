@@ -82,6 +82,7 @@ export function shelf(norm){
    const items=new Map()
    for(const c of new Set([lang,...codes.slice(0,9)])){
     for(const r of spec(k===101?1:k,c)){
+     if([18,25].includes(r.i))continue
      if(!items.has(r.i))items.set(r.i,{...r,t:[]})
      items.get(r.i).t.push(r.lab,r.sub)
     }
@@ -116,10 +117,14 @@ export function shelf(norm){
    if(i<0)return glyph(x.idx)
    return '<span class="photo67" style="background-image:url(ui/atlas'+Math.floor(i/25)+'.webp);background-size:509% 509%;background-position:'+i%5*25+'% '+Math.floor(i%25/5)*25+'%"></span>'
   }
+  const coords85=idx=>{
+   const n=idx>4?idx-1:idx
+   return '--ix:'+([834,626,420,214][n%4]*100/1084)+'%;--iy:'+([301,475,647][Math.floor(n/4)]*100/776)+'%;'
+  }
   const picture=x=>art[({0:'cap',1:'book',5:'chat',3:'bot',9:'star',11:'gear',12:'steth',101:'calc',13:'atom',14:'atom',2:'lap',15:'temple',4:'temple'})[x.k]]
   if(!s&&ro<0)rows.sort((a,b)=>Number(b.k===9)-Number(a.k===9))
   const words=s?window.lexShelf84?.(q)||'':''
-  return back+words+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" title="'+esc(x.label)+'" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small></span><em>›</em></button>').join('')+'</div>'+(words||rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
+  return back+words+'<div class="grid64">'+rows.map((x,j)=>'<button type="button" title="'+esc(x.label)+'" class="tile64 '+(x.main?(x.k===9?'glass65 deck65':'glass65'):'glass65 sub67')+'" style="'+coords85(x.idx)+'--h:'+([202,261,340,173,29,216,347,184,229,155,204,36,13][x.idx])+'" '+x.action+'><i aria-hidden="true">'+(x.main?picture(x)?'<img alt="" src="'+picture(x)+'">':glyph(x.idx):photo(x,j))+'</i><span><b dir="auto">'+esc(x.label)+'</b><small dir="auto">'+esc(x.hint)+'</small>'+(x.k===9&&x.main?'<strong class="due85">'+lbDueCount()+' · '+ui('Due|آمادهٔ مرور|À revoir|للمراجعة|Đến hạn|待复习|Para rever|Por repasar|Tekrar|К повторению')+'</strong>':'')+'</span><em>›</em></button>').join('')+'</div>'+(words||rows.length?'':'<p class="empty64">'+ui('No matches|نتیجه‌ای پیدا نشد|Aucun résultat|لا نتائج|Không tìm thấy|无结果|Sem resultados|Sin resultados|Sonuç yok|Ничего не найдено')+'</p>')
  }
  const badge=sub=>'<span class="mq-ic stamp64 '+sub+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(sub==='K'?'<rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 8l6 4-6 4z"/>':sub==='S'?'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9l2 .5M6 13l2 .5M16 9l2-.5M16 13l2-.5"/>':'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/>')+'</svg></span>'
  const key='miraDiscovery64'
@@ -127,7 +132,7 @@ export function shelf(norm){
  try{viewed=JSON.parse(parent.lessonStore.getItem(key))||{}}catch{}
  const watch='[data-node68^=studio74-],[data-song68],[data-screen],.mp-lv,[data-piece],[data-room=league],[data-room=wall],[data-room=friends],.mq-nd[data-story68],[data-bn],.tile64,[data-journey],[data-grow="report"],.nh-cta'
  // A feature revision changes only when that feature has something new to see.
- const revisions={deck:2,song:3,stories:5,path:6,me:2,badges:2,puzzle:2,chat:2,league:3,friends:2,wall:2}
+ const revisions={notes:2,tools:2,deck:3,song:3,stories:6,path:7,me:2,badges:2,puzzle:2,chat:3,league:4,friends:3,wall:2}
  const seenBefore=new Set(Object.keys(viewed).filter(k=>viewed[k]&&/^\d+\.\d+\.\d+\//.test(k)).map(k=>k.split('/').pop()))
  function code(b){
   const k=item(b)

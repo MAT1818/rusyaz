@@ -22,10 +22,27 @@ export function normalize(deck,lookup,meaning=()=>'',keyOf=s=>s.trim().toLowerCa
 // Review on calendar days in the learner's timezone. A known card remains active.
 export function review67(w,g,day,now){
  if(!['know','forgot','soso'].includes(g))return
+ const graduate=g==='know'&&w.known84&&w.due>0&&now>=w.due
  w[g]=(w[g]||0)+1
  w.checks=g==='know'?[day(7)]:[day(1),day(g==='forgot'?3:7)]
  w.known84=g==='know'
  w.plan67=true;w.due=w.checks[0];w.last=now;w.box=1;w.done=0
+ return !!graduate
+}
+export function round85(ids,rand=Math.random){
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ const a=shuffle([...ids]),b=shuffle([...ids])
+ if(b.length>1&&a.at(-1)===b[0])b.reverse()
+ const first=new Map(a.map(k=>[k,rand()<.5]))
+ return {q:[...a,...b],reverse:[...a.map(k=>first.get(k)),...b.map(k=>!first.get(k))],grades:Object.create(null),limit:ids.length*2}
+}
+export function answer85(x,g){
+ const k=x.q[x.i],first=x.grades[k]
+ if(x.i>=x.limit)return
+ if(!first){x.grades[k]=g;return}
+ const grade=[first,g].includes('forgot')?'forgot':[first,g].includes('soso')?'soso':'know'
+ if(grade==='forgot'){x.q.push(k);x.reverse.push(first==='forgot'?x.reverse[x.q.indexOf(k)]:x.reverse[x.i])}
+ return grade
 }
 export function deckPatch(html){
  const first=html.indexOf("const PLU="),end=html.indexOf("function plFinish3",first)
@@ -50,7 +67,7 @@ export function deckPatch(html){
  replace('rows.forEach(r=>{const id=lbId(r.ru);if(!id||LB.w[id])return;LB.w[id]={id,ru:r.ru,m:r.m', 'rows.forEach(r=>{const ru=lbBase(r.ru),id=lbId(ru);if(!id||LB.w[id]||LB.retired?.[id])return;LB.w[id]={id,ru,m:(ru!==r.ru&&lbDictOf(ru))||r.m')
  replace('LBBANKS.forEach(w=>{const id=lbId(w.ru);','LBBANKS.forEach(w=>{if(lbBase(w.ru)!==w.ru&&LBDICT[lbId(w.ru)])return;const id=lbId(w.ru);')
  replace(/  \(sp\.words\|\|\[\]\)\.forEach\(w=>\{const wid=lbId[^\n]*?gr\.push\(e\)/,'  gr.push(e)')
- replace(/ if\(g=='forgot'\)\{w.box=1;[^]*?w.last=Date.now\(\);lbSave\(\)\}/,` (${review67})(w,g,lbDayStart,Date.now());lbSave()}`)
+ replace(/ if\(g=='forgot'\)\{w.box=1;[^]*?w.last=Date.now\(\);lbSave\(\)\}/,` if((${review67})(w,g,lbDayStart,Date.now())){(LB.retired??={})[id]=Date.now();delete LB.w[id]}lbSave()}`)
  replace('data-pl="mine">⭐ ${plE(plS(\'goMine\'))}</button>${rem?', 'data-backdeck>${plE(M6.label("lb"))}</button>${rem?')
  replace("if(tg.closest('[data-lb=\"more\"]'))",`if(tg.closest('[data-backdeck]')){e.stopPropagation();plClose();LBT.sec='lb';window.LBF='all';navGo(90);return}
  if(tg.closest('[data-lb="more"]'))`)
@@ -92,5 +109,18 @@ export function deckPatch(html){
  replace('box._top=top}', 'box._top=top;window.lexSearch84?.(box,raw)}')
  replace("function ggo(x,raw){const box=document.getElementById('gres');box.hidden=true;", "function ggo(x,raw){const box=document.getElementById('gres');box.hidden=true;if(x.word84){window.lexOpen84(x.word84);return}")
  replace("ggo(box._top[0],q.value)", "ggo(box.first84?{word84:box.first84}:box._top[0],q.value)")
+ replace('LBX={q,i:0,',`LBX={...(${round85})(q),i:0,`)
+ replace(/function lbGradeClick[^\n]*/,`function lbGradeClick(g){
+  if(!LBX||!LBX.flipped)return
+  const w=lbCard(),result=(${answer85})(LBX,g)
+  if(w&&result){lbGrade(w.id,result);LBX[result]++}
+  LBX.i++;LBX.flipped=false;lbRenderPlx()
+ }`)
+ replace("const next=M6.label('policy'),steps=", "const reverse=LBX.reverse[LBX.i],retry=LBX.i>=LBX.limit,next=M6.label(retry?'again85':'policy'),steps=")
+ replace('>Как по-русски?</small><b class="fc-word ask84" dir="auto">${plE(dictionary84.meaning(w))}', `>\${reverse?'Как по-русски?':plE(M6.label('meaning85'))}</small><b class="fc-word ask84" dir="auto">\${plE(reverse?dictionary84.meaning(w):w.ru)}`)
+ replace("plE(M6.label('week84'))","plE(M6.label(w.known84?'remove':'week84'))")
+ replace('<div class="lb-grades${LBX.flipped?', `\${retry?'<button type="button" class="lb-show retry85" data-lb="grade" data-g="soso">'+plE(M6.label('next85'))+'</button>':''}<div class="lb-grades\${retry?' hide85':''}\${LBX.flipped?`)
+ replace("g.classList.toggle('on',LBX.flipped)", "g.classList.toggle('on',LBX.flipped);const b=document.querySelector('.retry85');if(b)b.hidden=!LBX.flipped")
+ replace('class="lb-show retry85"', 'hidden class="lb-show retry85"')
  return html
 }

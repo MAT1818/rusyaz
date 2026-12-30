@@ -340,7 +340,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
    line=samples[i]
    page('<h2 dir="ltr">'+line.replace(ch,'<mark>'+ch+'</mark>')+'</h2><p>'+meanings[i].split('|')[lang==='fa'?1:0]+'</p>'+action('listen','▷ '+line)+action('letter',next(),'gold63'))
   }
-  let words,blanks,review=false
+  let words,blanks,review=false,vocab85,teach85
   function vocabulary(){
    d.className='story75'
    if(book){
@@ -369,7 +369,13 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     return alt?[[w,m,alt[1]].join('|')]:[]
    })
    review=true
-   page('<small>01 / 04</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+words.map(([w,m],i)=>action('hear'+i,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')).join('')+action('practice',next(),'gold63'))
+   vocab85=0
+   teach85=()=>{
+    const [w,m]=words[vocab85]
+    page('<small>01 / 04　·　'+(vocab85+1)+' / '+words.length+'</small><h2>'+t('واژه‌های داستان','Story words','Слова рассказа')+'</h2>'+action('hear'+vocab85,'<b dir="ltr">▷　'+esc(w)+'</b><span>'+esc(m)+'</span>','word69')+action(vocab85+1===words.length?'practice':'word85',next(),'gold63'))
+    window.voice85?.(w)
+   }
+   teach85()
   }
   function blank(i){
    const [answer,phrase,translation]=blanks[i]
@@ -476,6 +482,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
    const b=e.target.closest('[data-step63]');if(!b)return
    if(/^hear\d+$/.test(b.dataset.step63))return say(words[+b.dataset.step63.slice(4)][0])
    switch(b.dataset.step63){
+    case 'word85':vocab85++;teach85();break
     case 'result':repair=true;correct=false;blank([...toRepair][0]);break
     case 'close':d.close();break
     case 'listen':say(line);break

@@ -1,3 +1,4 @@
+import {polish} from './frost85.js'
 import {release} from './release.js'
 import {grow} from './growth.js'
 import {deckPatch} from './deck.js'
@@ -99,7 +100,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
-  return release(grow(deckPatch(upgrade(result))))
+  return polish(release(grow(deckPatch(upgrade(result)))))
 }
 function bindings(){
   document.addEventListener('click',e=>{

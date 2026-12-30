@@ -149,8 +149,8 @@ export async function circle(root,t,F,db,id,score,focus){
   if(P){const a=P.get(),n=[...rel.values()].filter(x=>x.data().accepted).length;if(a.friends!==n){a.friends=n;P.save(a)}}
   if(focus&&rel.get(focus)?.data().accepted&&people.has(focus)){const k=focus;focus=null;return chat(rel.get(k),people.get(k))}
   const sorted=[...people].sort((a,b)=>b[1].score-a[1].score)
-  function person([uid,p],rank,group){
-   const row=add('div','',root,'peer65')
+  function person([uid,p],rank,group,list85=root){
+   const row=add('div','',list85,'peer65')
    avatar(add,row,p)
    const meta=add('div','',row)
    add('b',p.alias,meta).dir='auto'
@@ -171,7 +171,8 @@ export async function circle(root,t,F,db,id,score,focus){
   }
   if(rel.size){add('h4',t('دوستان و درخواست‌ها','Friends & requests','Друзья и заявки'));sorted.filter(([uid])=>rel.has(uid)).forEach(x=>person(x,0,true))}
   add('h4',t('پیشنهاد دوستی','Find friends','Знакомства'))
-  sorted.filter(([k])=>k!==id&&!rel.has(k)).slice(0,40).forEach(x=>person(x,0,false))
+  const suggestions=add('div','',root,'suggest85')
+  sorted.filter(([k])=>k!==id&&!rel.has(k)).slice(0,40).forEach(x=>person(x,0,false,suggestions))
  }
  try{
   clear();add('p','…')
