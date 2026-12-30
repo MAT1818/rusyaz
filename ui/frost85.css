@@ -108,3 +108,16 @@ html body #m .hub65 article button[data-journey]:before{inset:0 auto auto 0!impo
 #cxw:empty{display:none}
 .due85{display:inline-block;background:var(--halo85);color:var(--accent85);border:var(--edge85);border-radius:24px;padding:3px 11px;margin-top:6px;font-size:.78rem}
 .cxw:has(#cxw:empty){display:none}
+
+/* A softer blue-grey base only for Library and its topic grids. */
+html:not([data-mode=dark]) body:has(#m #rf-box) {
+ --sky85:radial-gradient(ellipse at 86% 2%,#e9dfc7,transparent 46%),linear-gradient(145deg,#dae6f2,#c4d6e7 65%,#e5e0d3);
+ --pane85:linear-gradient(145deg,#f3f6f9ed,#dce7f1e8);
+ --halo85:#ede4cf;
+ --edge85:1px solid #98794768;
+ --mut85:#425971;
+ --lift85:inset 0 1px 1px #fff8,0 4px 11px #2039541f,0 2px 3px #19314b10;
+}
+#lesson63 .read88{display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:6px;margin-block:10px}
+#lesson63 .read88 button{margin:0;min-width:0;min-height:44px;font-size:.94rem;padding:5px;border-radius:16px;direction:ltr}
+#lesson63 .read88 button.playing85{background:linear-gradient(125deg,#0d797e,#0b6677)!important;color:white!important;box-shadow:0 0 0 3px #30d2b54d}

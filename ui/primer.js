@@ -428,7 +428,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     line=story[4]
     const pic=book?[0,3,7,6,18,10,16,29,31,45,24,47,39,43,37,35,14,20,49,23][n-1]:kind==='read63'?[10,39,30,7,12,31][n]:n
     const hero='<div class="storyPic68" style="background-image:url(ui/'+(pic<25?'north':'south')+'.webp);background-position:'+pic%5*25+'% '+Math.floor(pic%25/5)*25+'%"></div>'
-    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+esc(line)+'</p>'+meaning75()+'<details class="tr75"><summary>'+t('قاعده در متن','Grammar in context','Грамматика в тексте')+'</summary><b dir="ltr">'+esc(focus77.split('|')[3])+'</b></details>'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
+    page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3><p dir="ltr" lang="ru">'+esc(line)+'</p>'+meaning75()+'<details class="tr75"><summary>'+t('قاعده در متن','Grammar in context','Грамматика в тексте')+'</summary><b dir="ltr">'+esc(focus77.split('|')[3])+'</b></details>'+'<div class="read88">'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('slow88','0.8×')+action('stop88','■ '+t('توقف','Stop','Стоп'))+'</div>'+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
     line=lines[pos]
     const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
@@ -498,7 +498,18 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     case 'word85':vocab85++;teach85();break
     case 'result':repair=true;correct=false;blank([...toRepair][0]);break
     case 'close':d.close();break
-    case 'listen':say(line);break
+    case 'stop88':window.speechSynthesis?.cancel();break
+    case 'slow88':case 'listen':{
+     if(!story)return say(line)
+     if(!window.speechSynthesis)return
+     speechSynthesis.cancel()
+     const u=new SpeechSynthesisUtterance(line)
+     u.lang='ru-RU';u.rate=b.dataset.step63==='slow88' ? .72 : .92
+     u.onstart=()=>b.classList.add('playing85')
+     u.onend=u.onerror=()=>b.classList.remove('playing85')
+     speechSynthesis.speak(u)
+     break
+    }
     case 'record':record(d,b);break
     case 'again':letter();break
     case 'example':example();break
