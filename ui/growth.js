@@ -91,9 +91,10 @@ function install(units,missions,matches){
  function addWords(arr){
   return '<div class="savewords">'+arr.map((x,i)=>btn('save:'+i,(lbHas(x)?'✓':'＋')+' '+x)).join('')+'</div>'
  }
- let trail=[]
+ let trail=[],misses87=0
  let box,view,topic,index,q,marked,score,items,chosen,job
  function quiz(){
+  misses87=0
   const v=G62.rows[index]
   if(topic==='unit')items=units[index].slice(5).map(x=>x.split('|'))
   else{
@@ -107,8 +108,10 @@ function install(units,missions,matches){
  function task(){
   if(q===5)return '<div class="panel"><h2>'+(score===5?'★ ':'')+score+' / 5</h2>'+btn('quiz',t('again'))+btn('up',t('next'),'primary')+'</div>'
   const [line,a,b]=items[q]
+  const coach=C87.hearts(misses87)+(marked&&marked!==a?C87.simple(line,a,marked,topic==='unit'?tr(units[index][2],units[index][3],units[index][4]):'',topic==='verb'?index:null):'')
+  if(misses87>=3)return coach+C87.out()+btn('quiz',C87.restart(),'primary')
   if(!marked)chosen=Math.random()<.5?[a,b]:[b,a]
-  return '<div class="panel"><progress value="'+(q+Number(!!marked))+'" max="5"></progress> '+(q+1)+'/5<h2 dir="ltr">'+line+'</h2><div class="twos">'+chosen.map((s,i)=>btn('pick:'+i,s,marked?s===a?'right':'miss':'')).join('')+'</div>'+(marked?'<p dir="ltr">'+(marked===a?'✓ ':'↻ ')+line.replace('___',a)+(line.includes('___')?'':' · '+a)+'</p>'+(marked===a?'':'<p>'+(topic==='unit'?tr(units[index][2],units[index][3],units[index][4]):G62.rows[index].slice(0,2).join(' · '))+'</p>')+btn('next',t('next'),'primary'):'')+'</div>'
+  return coach+'<div class="panel"><progress value="'+(q+Number(!!marked))+'" max="5"></progress> '+(q+1)+'/5<h2 dir="ltr">'+line+'</h2><div class="twos">'+chosen.map((s,i)=>btn('pick:'+i,s,marked?s===a?'right':'miss':'')).join('')+'</div>'+(marked?'<p dir="ltr">'+(marked===a?'✓ ':'↻ ')+line.replace('___',a)+(line.includes('___')?'':' · '+a)+'</p>'+(marked===a?'':'<p>'+(topic==='unit'?tr(units[index][2],units[index][3],units[index][4]):G62.rows[index].slice(0,2).join(' · '))+'</p>')+btn('next',t('next'),'primary'):'')+'</div>'
  }
  function formula(i){
   const lessons=[
@@ -271,7 +274,7 @@ function install(units,missions,matches){
     quiz()
     if(!part){part=document.createElement('section');part.className='quiz66';b.after(part);b.hidden=true}
    }
-   if(a==='pick'&&!marked){marked=chosen[i];if(marked===items[q][1])score++}
+   if(a==='pick'&&!marked){marked=chosen[i];if(marked===items[q][1])score++;else misses87++}
    if(a==='next'&&marked){q++;marked=false;if(q===5){record('best',topic+index,score);if(score>=4)M63.win(score,5,t('study'),0)}}
    part.innerHTML=btn('up','×')+task()
    if(a!=='pick')part.scrollIntoView({block:'center'})
@@ -289,7 +292,7 @@ function install(units,missions,matches){
   if(a==='quiz')quiz()
   if(a==='pick'){
    if(marked)return
-   marked=chosen[i];if(marked===items[q][1])score++
+   marked=chosen[i];if(marked===items[q][1])score++;else misses87++
    drawBox(false);return
   }
   if(a==='next'){if(!marked)return;q++;marked=false;if(q===5)record('best',topic+index,score);drawBox();if(q===5&&score>=4)M63.win(score,5,tr('تمرین','Practice','Практика'),0);return}

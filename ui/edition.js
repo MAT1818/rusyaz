@@ -351,7 +351,11 @@ export function edition(){
       const task=modal('Mira Studio','<h2 dir="ltr">'+q+'</h2>'+[right,wrong].sort(()=>Math.random()-.5).map(x=>'<button data-answer>'+x+'</button>').join(' '))
       task.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
        const ok=b.textContent===right;P66.tone(ok)
-       if(!ok){b.disabled=true;b.style.background='#9e3046';return}
+       if(!ok){
+        b.disabled=true;b.style.background='#9e3046'
+        const why=route==='winter'?['не было + Р. п. · зима → зимы','в + П. п. мн. ч. · города → городах, сёла → сёлах']:['год · он → молодой (ед. ч.)','часы · они → бьют (мн. ч.)']
+        b.parentElement.insertAdjacentHTML('beforeend',C87.simple(q,right,b.textContent,why[j]));return
+       }
        task.close();if(j===0)ask(1);else{d.close();finishStation(route)}
       })
      }

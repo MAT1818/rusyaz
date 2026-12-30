@@ -97,7 +97,7 @@ export function workshop({labs,missions,thread,capstones},t,esc){
   const ru=x=>'<p lang="ru" dir="ltr">'+esc(x)+'</p>'
   const field=()=>'<form><textarea lang="ru" dir="ltr" rows="3" maxlength="1600" placeholder="По-русски…" required></textarea>'+btn('check',t('بررسی','Check','Проверить'),'gold63')+'</form>'
   const score=[null,null,null,null,null],total=lab?5:6
-  let step=0,tries=0,skip=false,answered=false,recognizer,off=false,solution='',ticket=0
+  let lost87=0,step=0,tries=0,skip=false,answered=false,recognizer,off=false,solution='',ticket=0
   function stop(){
    ++ticket
    if(recognizer){recognizer.onresult=recognizer.onerror=recognizer.onend=null;recognizer.abort();recognizer=null}
@@ -105,10 +105,11 @@ export function workshop({labs,missions,thread,capstones},t,esc){
   }
   d.onclose=()=>{off=true;stop();d.remove()}
   function frame(html){
+   html=C87.hearts(lost87)+html
    d.innerHTML='<div class="labHead80">'+btn('exit','×')+'<b>'+esc(heading)+'</b><small dir="ltr">'+(step+1)+' / '+total+'</small></div><progress max="'+total+'" value="'+(step+1)+'"></progress><article>'+html+'</article><div role="status"></div>'
    d.scrollTop=0
   }
-  const msg=x=>{d.querySelector('[role=status]').innerHTML=x}
+  const msg=x=>{d.querySelector(':scope > [role=status]').innerHTML=x}
   function choice(prompt,a,b){
    solution=a;const opts=Math.random()<.5?[a,b]:[b,a]
    return ru(prompt)+opts.map((x,i)=>btn('opt'+i,x,'choice80')).join('')
@@ -151,7 +152,14 @@ export function workshop({labs,missions,thread,capstones},t,esc){
    const full=step===2?row[8].replace('___',solution).replace(/ ?\([^)]*\)/g,''):''
    const ok=norm(x)===norm(solution)||!!full&&model().ling.match(x,full),idx=step===2||lab?2:step
    if(!skip&&score[idx]==null)score[idx]=+ok
-   if(!ok&&++tries<2)return msg(ru('↻ '+t('دوباره امتحان کن','Try again','Попробуйте ещё раз')))
+   if(!ok&&d.querySelector('textarea')&&++tries<2)return msg('<p>'+esc(C87.hint({},{show:solution,user:x}))+'</p>')
+   if(!ok){
+    answered=true
+    const detail=C87.simple(step===2?row[8]:step===1?row[5]:row[1],solution,x,lab?row[4]:step===0?row[2]:'',null,full,lab?n:null)
+    if(++lost87>=3)return frame(detail+C87.out()+btn('restart87',C87.restart(),'gold63'))
+    d.querySelector('.lives87').outerHTML=C87.hearts(lost87)
+    return msg(detail+btn('redo',t('دوباره انجام بده','Retry','Повторить')))
+   }
    answered=true
    msg(ru((ok?'✓ ':'✕ → ')+solution)+(lab?ru(row[4]):'')+(ok?next():btn('redo',t('دوباره انجام بده','Retry','Повторить'))))
   }
@@ -159,6 +167,7 @@ export function workshop({labs,missions,thread,capstones},t,esc){
   d.onclick=e=>{
    const b=e.target.closest('[data-lab]');if(!b)return
    const k=b.dataset.lab
+   if(k==='restart87'){d.close();setTimeout(()=>open(id,preview),80);return}
    if(k==='exit')return d.close()
    if(k==='next'){if(++step>=total)finish();else show();return}
    if(k==='redo'){show();return}

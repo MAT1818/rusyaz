@@ -367,6 +367,7 @@ export function attach77(html){
    b.disabled=true;b.classList.add(correct?'yes77':'no77')
    const group=b.closest('article')
    group.querySelector('output').textContent=correct?'✓ '+item.task.replace('_____',item.solution):item.rule
+   if(!correct)group.querySelector('output').innerHTML=C87.simple(item.task,item.solution,b.textContent,item.rule)
    if(correct)group.querySelectorAll('button').forEach(el=>el.disabled=true)
    return
   }

@@ -94,6 +94,7 @@ export function studio({modal,music,lang,ru,profile,save,learn,say,earn,finish,m
   const last=()=>intro(f,part)
   layout(f.name,last,'<div class="stage76" dir="ltr"><div class="picture76"><video playsinline preload="auto" poster="'+src(f)+'.webp"><source src="'+src(f)+'.mp4" type="video/mp4">'+(f===metro?'<source src="ui/metro75.webm" type="video/webm">':'')+'</video><div class="hud76"><div></div>'+btn('full','⛶')+'</div><div class="ask76" hidden></div></div><div class="caption76"></div><div class="track76"><input type="range" min="'+a+'" max="'+b+'" step="0.01" value="'+a+'" aria-label="Seek">'+qs.map(([t,,k],n)=>'<button data-film="goto'+n+'" class="marker76 '+k+'" style="left:'+100*(t-a)/(b-a)+'%">'+k+'</button>').join('')+'</div><div class="desk">'+btn('pp','▶')+btn('again','−3s')+'<time></time><select aria-label="Speed"><option>1</option><option>0.85</option><option>0.7</option><option>0.5</option><option>1.25</option></select>'+btn('translate','Ａ/آ')+'</div></div><output role="status"></output>')
   const stage=$('.stage76'),vid=$('video'),track=$('input'),ask=$('.ask76'),cap=$('.caption76')
+  let lost87=0
   const results=[]
   let raf,waiting=false,translated=false,lastCue='',stopped=false,miss=0
   function leave(){if(document.fullscreenElement===stage)document.exitFullscreen().catch(()=>{});stage.classList.remove('wide76')}
@@ -121,18 +122,23 @@ export function studio({modal,music,lang,ru,profile,save,learn,say,earn,finish,m
    for(let j=3;j;j--){const k=Math.floor(Math.random()*(j+1));[opts[j],opts[k]]=[opts[k],opts[j]]}
    cap.innerHTML=row[2].replace(w,'<em>_____</em>')+'<small dir="auto">'+tr(row[3])+'</small>'
    ask.hidden=false
-   ask.innerHTML='<b dir="auto">'+names[types.indexOf(kind)]+'　·　'+L.gap+'</b><div>'+opts.map((x,j)=>btn('choice'+j,x)).join('')+'</div><span role="status"></span>'
+   ask.innerHTML=C87.hearts(lost87)+'<b dir="auto">'+names[types.indexOf(kind)]+'　·　'+L.gap+'</b><div>'+opts.map((x,j)=>btn('choice'+j,x)).join('')+'</div><span role="status"></span>'
    opts.forEach((x,j)=>get('choice'+j).onclick=e=>{
     const yes=x===w
     if(!yes){
      miss++;e.currentTarget.classList.add('wrong76');e.currentTarget.disabled=true
-     if(miss<2){ask.querySelector('span').textContent=L.retry;return}
+     if(miss<2){ask.querySelector('span').textContent=C87.hint({},{show:w,user:x});return}
+     if(++lost87>=3){
+      ask.innerHTML=C87.hearts(3)+C87.simple(row[2],w,x,rule||tr(row[3]))+C87.out()+btn('restart87',C87.restart(),'gold')
+      get('restart87').onclick=()=>screen(f,part,qs);return
+     }
+     ask.querySelector('.lives87').outerHTML=C87.hearts(lost87)
     }
     results.push(miss);miss=0;paint()
     get('goto'+n).classList.add(yes?'pass76':'wrong76')
     ask.querySelectorAll('button').forEach(el=>{el.disabled=true;if(el.textContent===w)el.classList.add('pass76')})
     cap.innerHTML=row[2].replace(w,'<em class="green76">'+w+'</em>')+'<small dir="auto">'+(rule||tr(row[3]))+'</small>'
-    ask.querySelector('span').innerHTML=btn('resume',next+'　▶','gold')
+    ask.querySelector('span').innerHTML=(yes?'':C87.simple(row[2],w,x,rule||tr(row[3])))+btn('resume',next+'　▶','gold')
     get('resume').onclick=()=>{ask.hidden=true;waiting=false;track.disabled=false;get('pp').disabled=get('again').disabled=false;lastCue='';seek(Math.max(a,row[1][0]-.23));run()}
    })
   }
@@ -243,7 +249,7 @@ export function studio({modal,music,lang,ru,profile,save,learn,say,earn,finish,m
   function quiz(){
    panel.innerHTML='<h3 dir="ltr">'+q+'</h3>'+[ans,wrong].sort(()=>Math.random()-.5).map(x=>btn(x===ans?'yes':'no',x)).join('')+'<output></output>'
    get('yes').onclick=confirm
-   get('no').onclick=()=>{if(++tries>=2){confirm();$('h3').prepend('✕　');$('h3').style.color='#ffc0ad'}else{$('output').textContent='↻　'+q;get('line'+idx).click()}}
+   get('no').onclick=()=>{if(++tries>=2){confirm();panel.insertAdjacentHTML('beforeend',C87.simple(q,ans,wrong,tr(cues[idx][3])));$('h3').prepend('✕　');$('h3').style.color='#ffc0ad'}else{$('output').textContent='↻　'+q;get('line'+idx).click()}}
   }
   panel.innerHTML=btn('mic','●　'+dub,'gold')+btn('skip','Тест')+'<output></output>'
   get('skip').onclick=()=>{v.pause();stop();quiz()}

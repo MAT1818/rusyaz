@@ -1,3 +1,4 @@
+import {coach87} from './coach87.js'
 import {sky86} from './sky86.js'
 import {polish} from './frost85.js'
 import {release} from './release.js'
@@ -101,7 +102,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
-  return sky86(polish(release(grow(deckPatch(upgrade(result))))))
+  return coach87(sky86(polish(release(grow(deckPatch(upgrade(result)))))))
 }
 function bindings(){
   document.addEventListener('click',e=>{

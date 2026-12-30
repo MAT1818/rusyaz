@@ -316,7 +316,19 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   const translated=!story?'':book?book.s.map(local).join(' '):lessonText(...translations[kind==='scene68'?n:50+n])
   const meaning75=()=>'<details class="tr75"><summary>'+t('ترجمهٔ داستان','Story translation','Перевод рассказа')+'</summary><p dir="auto">'+esc(translated)+'</p></details>'
   const help75=()=>'<details class="tr75"><summary>'+t('دیدن متن و ترجمه','Text and translation','Текст и перевод')+'</summary><p dir="ltr" lang="ru">'+esc(story[4])+'</p><p dir="auto">'+esc(translated)+'</p></details>'
+  let lost87=0
+  function lose87(content){
+   if(++lost87>=3){
+    page(content+C87.out()+action('restart87',C87.restart(),'gold63'))
+    return true
+   }
+   d.querySelector('.lives87').outerHTML=C87.hearts(lost87)
+   d.querySelector('.hint63').innerHTML=content
+   d.querySelector('.hint63').scrollIntoView({block:'nearest'})
+   return false
+  }
   function page(html){
+   html=C87.hearts(lost87)+html
    if(story){
     const pct=Math.max(4,Math.round(progress))
     d.innerHTML='<div id="fl-root" class="flx fl-q">'+window.lessonSky75()+'<div class="fl-wrap"><div class="fl-top fl-tp">'+action('close','×','fl-ib')+'<div class="fl-bar" role="progressbar" aria-valuenow="'+pct+'"><i style="width:'+pct+'%"></i></div><b class="fl-cnt" dir="ltr">'+esc(title)+'</b></div><section class="fl-sheet"><div class="fl-card">'+html+'</div></section></div></div>'
@@ -398,9 +410,10 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     correct=norm(input.value)===norm(answer)
     P66.tone(correct)
     form.querySelector('p').textContent=correct?'✓ '+answer:t('دوباره تلاش کن','Try again','Ещё раз')+' · '+answer[0]+'…'
+    if(!correct)form.querySelector('p').textContent=C87.hint({},{show:answer,user:input.value})
     if(!correct&&++misses===2){
      resolved=true;if(!repair){failed++;toRepair.add(i)}
-     form.querySelector('p').textContent='✕ '+input.value.trim()+'　→　'+answer
+     if(lose87(C87.simple(phrase,answer,input.value.trim(),translation)))return
      form.querySelector('p').classList.add('retry75')
      input.value=answer
     }
@@ -431,7 +444,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
      const ok=/[́ё]/.test(parts81[+x.dataset.stress])
      x.classList.add(ok?'good81':'try81')
      exercise.querySelector('output').textContent=ok?'✓ '+parts81.join(''):t('کدام هجا تکیه دارد؟','Which syllable is stressed?','Где ударение?')
-     if(ok)say(parts81.join(''))
+     if(ok)say(parts81.join(''));else exercise.querySelector('output').innerHTML=C87.simple(parts81.join(''),parts81.find(z=>/[́ё]/u.test(z)),x.textContent,parts81.join(' · '))
     }
     d.querySelector('.speaking64').after(exercise)
     d.querySelector('.speaking64').onchange=e=>{stop();pos=+e.target.value;intro()}
@@ -491,7 +504,25 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     case 'example':example();break
     case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
     case 'practice':case 'alt':stop();quiz();break
-    case 'wrong':wasWrong=true;P66.tone(false);b.disabled=true;d.querySelector('.hint63').textContent=qs[qi].split('|')[3]||t('دوباره امتحان کن','Try again','Попробуйте ещё раз');break
+    case 'restart87':d.close();setTimeout(()=>open(id,preview),80);break
+    case 'wrong':{
+     if(correct||wasWrong)return
+     wasWrong=true;P66.tone(false);b.disabled=true
+     const [prompt,right,wrong,why]=qs[qi].split('|')
+     let evidence=''
+     if(story){
+      const parts=story[4].match(/[^.!?]+[.!?]?/g)||[]
+      const keys=right.toLowerCase().match(/[а-яё]{3,}/gi)||[]
+      if(review)keys.push(prompt.toLowerCase())
+      const score=x=>keys.filter(w=>x.toLowerCase().includes(w)).length
+      const best=parts.sort((a,b)=>score(b)-score(a))[0]
+      evidence=best&&score(best)?best:review?'':story[4]
+     }
+     const letter=kind==='base63'&&!lesson
+     const reason=letter?meanings[letters.indexOf(right)]?.split('|')[lang==='fa'?1:0]:why||(lesson?lessonText(lesson[3],lesson[4]):review?words.find(x=>x[1]===wrong)?.join(' · '):translated)||line||voice
+     lose87(C87.card({line87:evidence||prompt,highlight87:review?prompt:right},{show:right,user:wrong,msg:reason,rule:review?prompt+' · '+right:''}))
+     break
+    }
     case 'right':if(correct)return;if(story&&review&&!preview)PACK.mentor80.familiarity(qs[qi].split('|')[0],!wasWrong);if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
