@@ -58,3 +58,24 @@ test('unrecorded narration pauses at sentence boundaries and ends once',async()=
  assert.equal(spoken.length,2)
  assert.deepEqual(events,['start','end'])
 })
+import {dialogue89} from './voice88.js'
+import {cast89} from './cast89.js'
+import {readings} from './foundations.js'
+test('cast covers direct speech without changing the course script',()=>{
+ const books=JSON.parse(readFileSync(new URL('../lessons.txt',import.meta.url),'utf8').match(/const STYD=(.+);/)[1])
+ const scripts=[...stories,...readings].map(x=>x[4]).concat(books.map(b=>b.s.map(row=>row[0]).join(' ')))
+ const map=new Map(dialogue89())
+ assert.equal(map.size,15)
+ for(const [id,[[pack,start,size],turns]] of Object.entries(cast89)){
+  assert.equal(turns.map(t=>t[3]).join(' '),scripts[id])
+  assert(map.has(key88(scripts[id])))
+  const data=readFileSync(new URL('./ru88/'+pack+'.bin',import.meta.url))
+  assert(start>=0&&size>192&&start+size<=data.length)
+  for(let i=start;i<start+size;i+=192)assert.equal(data[i],255)
+  for(let j=0;j<turns.length;j++){
+   const [time,role,name]=turns[j]
+   assert(time>=0&&time<size/8000&&name)
+   if(j)assert(turns[j-1][0]<time&&turns[j-1][1]!==role)
+  }
+ }
+})

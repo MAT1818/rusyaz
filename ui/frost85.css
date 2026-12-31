@@ -121,3 +121,11 @@ html:not([data-mode=dark]) body:has(#m #rf-box) {
 #lesson63 .read88{display:grid;grid-template-columns:1.4fr 1fr 1.3fr;gap:6px;margin-block:10px}
 #lesson63 .read88 button{margin:0;min-width:0;min-height:44px;font-size:.94rem;padding:5px;border-radius:16px;direction:ltr}
 #lesson63 .read88 button.playing85{background:linear-gradient(125deg,#0d797e,#0b6677)!important;color:white!important;box-shadow:0 0 0 3px #30d2b54d}
+#lesson63 .cast89{display:grid;gap:7px;margin:12px auto;text-align:left;color:var(--ink85);font-size:1.02rem;line-height:1.62}
+#lesson63 .cast89>div{--cast:#947241;max-width:96%;padding:7px 12px;border-radius:4px 16px 16px 16px;background:color-mix(in srgb,var(--cast) 9%,transparent);border:1px solid color-mix(in srgb,var(--cast) 24%,transparent);border-inline-start:3px solid var(--cast);transition:background .22s,box-shadow .22s}
+#lesson63 .cast89 :is([data-role=f],[data-role=b]){--cast:#b35782;margin-left:auto;border-radius:16px 4px 16px 16px}
+#lesson63 .cast89 :is([data-role=m],[data-role=g]){--cast:#207aa6;margin-right:auto}
+#lesson63 .cast89 :is([data-role=n],[data-role=N]){background:none;border-color:transparent;max-width:100%;padding-block:3px}
+#lesson63 .cast89 b{display:block;color:color-mix(in srgb,var(--cast) 72%,var(--ink85));font-size:.77em;letter-spacing:.025em}
+#lesson63 .cast89 .speaking89{background:color-mix(in srgb,var(--cast) 18%,transparent);box-shadow:0 0 0 2px var(--cast),0 5px 16px color-mix(in srgb,var(--cast) 15%,transparent)}
+#lesson63 .cast89 .speaking89 b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;margin-right:6px}
