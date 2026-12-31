@@ -124,14 +124,10 @@ export function studio({modal,music,lang,ru,profile,save,learn,say,earn,finish,m
    ask.hidden=false
    ask.innerHTML=C87.hearts(lost87)+'<b dir="auto">'+names[types.indexOf(kind)]+'　·　'+L.gap+'</b><div>'+opts.map((x,j)=>btn('choice'+j,x)).join('')+'</div><span role="status"></span>'
    opts.forEach((x,j)=>get('choice'+j).onclick=e=>{
-    const yes=x===w
+    if(!X93.can())return;const yes=x===w
     if(!yes){
-     miss++;e.currentTarget.classList.add('wrong76');e.currentTarget.disabled=true
+     X93.spend();miss++;e.currentTarget.classList.add('wrong76');e.currentTarget.disabled=true
      if(miss<2){ask.querySelector('span').textContent=C87.hint({},{show:w,user:x});return}
-     if(++lost87>=3){
-      ask.innerHTML=C87.hearts(3)+C87.simple(row[2],w,x,rule||tr(row[3]))+C87.out()+btn('restart87',C87.restart(),'gold')
-      get('restart87').onclick=()=>screen(f,part,qs);return
-     }
      ask.querySelector('.lives87').outerHTML=C87.hearts(lost87)
     }
     results.push(miss);miss=0;paint()

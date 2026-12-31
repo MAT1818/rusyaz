@@ -276,73 +276,12 @@ function install(readings,counted,bank,roles){
   })
   return misses
  }
- function run(d,n,done,line){
-  const [name,...script]=line?['МИРА',t('جمله را تکرار کن','Repeat the sentence','Повторите фразу'),line,tokens(line).join(' ')]:roles[n].split('|')
-  let i=0,rec,attempt=0
-  function stop(){
-   if(rec){rec.onend=rec.onerror=rec.onresult=null;rec.abort();rec=null}
-   window.speechSynthesis?.cancel()
-  }
-  d.addEventListener('close',stop,{once:true})
-  const container=document.createElement('section');container.className='speech90';d.append(container)
-  function turn(){
-   stop()
-   const [prompt,sample,goals]=script.slice(i,i+3)
-   const hints=goals.split(' ').map(g=>g.split('/')[0])
-   const words=shuffle(tokens(sample))
-   container.innerHTML='<div class="top90"><b>'+name+'</b><b dir="ltr">'+(i/3+1)+' / '+script.length/3+'</b></div><progress max="'+script.length+'" value="'+(i+3)+'"></progress><p dir="auto">'+esc(prompt)+'</p><button data-hear>▷ '+t('شنیدن','Listen','Слушать')+'</button><p>'+t('با این کلیدواژه‌ها به ترتیب جواب بده','Respond with these keywords in order','Ответьте с опорой на слова по порядку')+'</p><strong dir="ltr">'+esc(line||hints.join(' · '))+'</strong><p dir="auto">'+esc(window.trans90[sample]?.[lang==='fa'?0:1]||'')+'</p><details><summary>'+t('نمونه','Model','Образец')+'</summary><p dir="ltr">'+esc(sample)+'</p><button data-play>▷</button></details><div class="wave90"><i></i><i></i><i></i><i></i><i></i></div><button class="gold90" data-mic>'+t('شروع صحبت','Speak','Говорить')+'</button><button data-alt>'+t('صدا در دسترس نیست · جمله‌سازی','No audio · Build sentence','Без звука · Собрать фразу')+'</button><div class="build90" hidden dir="ltr"></div><output aria-live="polite"></output><button class="gold90" data-next hidden>'+t('ادامه','Next','Далее')+'</button>'
-   const get=s=>container.querySelector(s),mic=get('[data-mic]'),alt=get('[data-alt]'),build=get('.build90'),next=get('[data-next]'),out=get('output')
-   const fail=()=>{container.classList.remove('live90');mic.disabled=false;out.textContent=t('صدا دریافت نشد. دوباره بگو یا جمله بساز.','No speech. Retry or build the sentence.','Нет речи. Попробуйте ещё раз или соберите фразу.')}
-   get('[data-hear]').onclick=()=>say(line||prompt)
-   get('[data-play]').onclick=()=>say(sample)
-   function check(value,typed){
-    const missing=match(value,typed?tokens(sample).join(' '):goals)
-    container.classList.remove('live90');mic.disabled=false
-    out.textContent=value+' · '+(missing.length?t('جاافتاده یا خارج از ترتیب','Missing or out of order','Пропуск или неверный порядок')+' · '+missing.join(' · '):'✓')
-    if(!missing.length){
-     tone(5);next.hidden=false;mic.hidden=alt.hidden=build.hidden=true
-    }else{
-     tone(6);if(++attempt>=2||typed)get('details').open=true
-    }
-   }
-   mic.onclick=()=>{
-    stop()
-    const R=window.SpeechRecognition||window.webkitSpeechRecognition
-    if(!R)return fail()
-    try{
-     rec=new R();rec.lang='ru-RU';rec.maxAlternatives=3
-     let received=false
-     rec.onresult=e=>{
-      if(!d.isConnected||received)return
-      received=true
-      const candidates=Array.from(e.results[0],x=>x.transcript)
-      check(candidates.sort((a,b)=>match(a,goals).length-match(b,goals).length)[0],false)
-     }
-     rec.onerror=rec.onend=()=>{if(!received)fail()}
-     rec.start();mic.disabled=true;container.classList.add('live90')
-     out.textContent=t('در حال شنیدن…','Listening…','Слушаю…')
-    }catch{fail()}
-   }
-   alt.onclick=()=>{
-    stop();container.classList.remove('live90');mic.hidden=true;build.hidden=false;out.textContent=''
-    alt.textContent=t('از نو','Reset','Сначала')
-    let input=[]
-    build.innerHTML='<p></p>'
-    for(const word of words){
-     const key=document.createElement('button');key.textContent=word;build.append(key)
-     key.onclick=()=>{key.disabled=true;input.push(word);build.firstChild.textContent=input.join(' ');if(input.length===words.length)check(input.join(' '),true)}
-    }
-   }
-   next.onclick=()=>{i+=3;attempt=0;if(i<script.length)turn();else{stop();done()}}
-   container.scrollIntoView({block:'nearest'})
-  }
-  turn()
- }
+ function run(d,n,done,line){X93.run(d,n,done,line,roles,tone,lang)}
  window.role90=run
  window.mix90=v=>{
   if(!v.fb||v.i!==1)return ''
   const sp=PACK.spec(v.lid),line=[...(sp?.card?.ex||[]),...(sp?.sents||[])].find(e=>e.ru?.includes(' ')&&!/[_.]{2}/.test(e.ru)&&tokens(e.ru).length>=2)?.ru
-  return line?'<button class="gold90" data-mix90="'+esc(line)+'">'+t('چالش گفتاری همین درس','Speak this lesson','Устная практика')+'</button>':''
+  return line?'<button class="gold90" data-lesson="'+esc(v.lid)+'" data-mix90="'+esc(line)+'">'+t('چالش گفتاری همین درس','Speak this lesson','Устная практика')+'</button>':''
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-mix90]')
@@ -350,6 +289,6 @@ function install(readings,counted,bank,roles){
   const d=document.createElement('dialog');d.className='memo86';d.translate=false
   d.innerHTML='<button>×</button>';document.body.append(d);d.showModal()
   d.firstChild.onclick=()=>d.close();d.onclose=()=>d.remove()
-  run(d,0,()=>{b.disabled=true;b.textContent='✓';d.close()},b.dataset.mix90)
+  d.dataset.lesson=b.dataset.lesson;d.firstChild.insertAdjacentHTML('afterend',X93.hearts());run(d,0,()=>{b.disabled=true;b.textContent='✓';d.close()},b.dataset.mix90)
  })
 }

@@ -21,10 +21,15 @@ export function normalize(deck,lookup,meaning=()=>'',keyOf=s=>s.trim().toLowerCa
 }
 // Review on calendar days in the learner's timezone. A known card remains active.
 export function review67(w,g,day,now){
+ const partial=g==='partialKnow'
+ if(partial)g='soso'
  if(!['know','forgot','soso'].includes(g))return
+ if(g==='forgot')w.lock93=day(1)
+ const locked=now<(w.lock93||0)
+ if(locked)g='forgot'
  const graduate=g==='know'&&w.known84&&w.due>0&&now>=w.due
  w[g]=(w[g]||0)+1
- w.checks=g==='know'?[day(7)]:[day(1),day(g==='forgot'?3:7)]
+ w.checks=partial&&!locked?[day(2)]:g==='know'?[day(7)]:[day(1),day(g==='forgot'?3:7)]
  w.known84=g==='know'
  w.plan67=true;w.due=w.checks[0];w.last=now;w.box=1;w.done=0
  return !!graduate
@@ -42,7 +47,7 @@ export function answer85(x,g){
  if(!first){x.grades[k]=g;return}
  const grade=[first,g].includes('forgot')?'forgot':[first,g].includes('soso')?'soso':'know'
  if(grade==='forgot'){x.q.push(k);x.reverse.push(first==='forgot'?x.reverse[x.q.indexOf(k)]:x.reverse[x.i])}
- return grade
+ return first==='soso'&&g==='know'?'partialKnow':grade
 }
 export function deckPatch(html){
  const first=html.indexOf("const PLU="),end=html.indexOf("function plFinish3",first)
@@ -113,7 +118,7 @@ export function deckPatch(html){
  replace(/function lbGradeClick[^\n]*/,`function lbGradeClick(g){
   if(!LBX||!LBX.flipped)return
   const w=lbCard(),result=(${answer85})(LBX,g)
-  if(w&&result){lbGrade(w.id,result);LBX[result]++}
+  if(w&&result){lbGrade(w.id,result);LBX[result==='partialKnow'?'soso':result]++}
   LBX.i++;LBX.flipped=false;lbRenderPlx()
  }`)
  replace("const next=M6.label('policy'),steps=", "const reverse=LBX.reverse[LBX.i],retry=LBX.i>=LBX.limit,next=M6.label(retry?'again85':'policy'),steps=")

@@ -151,12 +151,13 @@ export function workshop({labs,missions,thread,capstones},t,esc){
    }
    const full=step===2?row[8].replace('___',solution).replace(/ ?\([^)]*\)/g,''):''
    const ok=norm(x)===norm(solution)||!!full&&model().ling.match(x,full),idx=step===2||lab?2:step
+   if(!X93.can())return
    if(!skip&&score[idx]==null)score[idx]=+ok
-   if(!ok&&d.querySelector('textarea')&&++tries<2)return msg('<p>'+esc(C87.hint({},{show:solution,user:x}))+'</p>')
+   if(!ok)X93.spend()
+   if(!ok&&d.querySelector('textarea')&&++tries<2){const el=d.querySelector('textarea');el.value='';el.focus();return msg(X93.mask(solution,x))}
    if(!ok){
     answered=true
     const detail=C87.simple(step===2?row[8]:step===1?row[5]:row[1],solution,x,lab?row[4]:step===0?row[2]:'',null,full,lab?n:null)
-    if(++lost87>=3)return frame(detail+C87.out()+btn('restart87',C87.restart(),'gold63'))
     d.querySelector('.lives87').outerHTML=C87.hearts(lost87)
     return msg(detail+btn('redo',t('دوباره انجام بده','Retry','Повторить')))
    }

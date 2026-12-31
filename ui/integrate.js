@@ -1,3 +1,4 @@
+import {study93} from './study93.js'
 import {lens90} from './lens90.js'
 import {voices88} from './voice88.js'
 import {coach87} from './coach87.js'
@@ -104,7 +105,7 @@ const NAVI=`)
     function topbar(v){`)
     .replace('class="fl-fab" data-fl="next"', 'class="fl-fab move-on" data-fl="next"')
     .replace('aria-label="${esc(S(T.cont))}">${IC.next}</button></div>','aria-label="${esc(S(T.cont))}"><span>${esc(S(T.cont))}</span>${IC.next}</button></div>')
-  return lens90(voices88(coach87(sky86(polish(release(grow(deckPatch(upgrade(result)))))))))
+  return study93(lens90(voices88(coach87(sky86(polish(release(grow(deckPatch(upgrade(result))))))))))
 }
 function bindings(){
   document.addEventListener('click',e=>{

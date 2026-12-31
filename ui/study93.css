@@ -1,0 +1,45 @@
+body .life93.lives87{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:4px auto;padding:5px 12px;border:1px solid #ffc7d4;background:#fff0f4;color:#ac163d;font:800 13px/1.5 system-ui;border-radius:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nh-brand .life93.lives87{font-size:11px;padding:3px 7px;margin:0}
+.version93{display:block;font:700 10px/1.1 system-ui;letter-spacing:1px}
+#empty93{position:fixed;inset:auto 5% 12%;z-index:2147483647;text-align:center;background:#771737;color:white;padding:16px;border-radius:18px;font-weight:bold;box-shadow:0 10px 35px #22051a45}
+[data-sty-kbt],[data-pl=kb]{display:none!important}
+.tr93{display:block;width:100%;padding:7px 12px;border-radius:12px;background:#158e8814;font-size:15px;line-height:1.9;margin-block:6px;grid-column:1/-1}
+.tr93 summary{cursor:pointer;font-weight:800}
+.fix93{display:block;color:inherit;font:inherit;line-height:1.7;text-align:center}
+.fix93 span{display:block;font:700 20px/1.8 system-ui;letter-spacing:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog:has(.studio93){overflow:auto;overscroll-behavior:contain}
+dialog:has(.studio93) .fl-card:empty{display:none}
+body .studio93{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:8px auto;width:min(100%,520px);padding:16px;color:#142747;background:linear-gradient(145deg,#f6faff,#eef2ff 55%,#fcf8ff);border:1px solid #dde4fa;border-radius:25px;box-shadow:0 10px 32px #28346514;font-size:15px;text-align:center;line-height:1.65}
+body :is(#lesson63,.memo86) .studio93 [hidden]{display:none!important}
+.studio93 header,.studio93 .steps93,.studio93 .actions93,.studio93 form{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.studio93 header{font:800 16px system-ui}
+.studio93 header strong{font-size:13px;color:#5341be}
+.steps93 i{height:5px;flex:1;background:#d9def3;border-radius:9px}
+.steps93 .past{background:#06ac90}
+.steps93 .here{background:#7854f2}
+.other93,.say93{position:relative;padding:13px;border-radius:18px}
+.other93{background:#ddf6f2;color:#10575b;border-start-start-radius:4px;text-align:start}
+.say93{background:white;border:1px solid #dcd7ff;box-shadow:0 5px 15px #3835800a;border-start-end-radius:4px}
+.studio93 small,.studio93 footer{display:block;color:#546383;font-size:13px;font-weight:600;line-height:1.7}
+.studio93 [lang=ru]{font-family:"Segoe UI",system-ui,sans-serif;line-height:1.45;overflow-wrap:anywhere}
+.other93 [lang=ru]{font-size:18px;font-weight:650}
+.studio93 .say93 small{color:#6843c6;font-weight:900}
+.say93 strong{display:block;font-size:clamp(21px,5vw,26px);margin:7px 0;color:#242059}
+body :is(#lesson63,.memo86) .studio93 button{display:inline-flex;align-items:center;justify-content:center;border:none;width:auto;min-width:0;min-height:38px;margin:5px 2px 0;padding:6px 12px;box-shadow:none;background:#ece9ff;color:#48309a;border-radius:14px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+body :is(#lesson63,.memo86) .studio93 button[data-hear]{background:#ffffffa8;color:#00665b;min-height:32px}
+body :is(#lesson63,.memo86) .studio93 button[data-reveal]{color:#a41849;background:#ffedf3}
+body :is(#lesson63,.memo86) .studio93 :is(button[data-mic],button[data-next]){flex:1;background:linear-gradient(115deg,#5141ce,#873ce2);box-shadow:0 4px 0 #41279b;color:white;min-height:48px;font-size:16px}
+body :is(#lesson63,.memo86) .studio93 button[data-next]{background:#08775e;box-shadow:0 4px #0e594a}
+body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e746722f}
+.studio93 input{min-width:0;width:100%;background:white;color:#1b2146;font-size:18px;padding:10px;border:1px solid #aeb8db;border-radius:12px}
+.studio93 output:empty{display:none}
+.studio93 output{display:block;background:white;padding:9px;border-radius:16px;line-height:2;overflow-wrap:anywhere}
+.studio93 output b,.fix93 b,.studio93 output em,.fix93 em{color:#006348;background:#d3f9e9;font-weight:750;font-style:normal;padding:2px;border-radius:5px}
+.studio93 output em,.fix93 em{background:#ffe0e8;color:#aa143b;text-decoration:underline;text-underline-offset:3px}
+.typing93 :is(#fl-root,dialog[open],.px-wrap){max-height:var(--visible93)!important;overflow-y:auto!important;scroll-padding-block:12px 30px}
+.typing93 dialog[open]{top:0!important;margin-block:0!important;transform:none!important}
+.typing93 :is(.fl-qh,.fl-tip,.fl-hint,.studio93 .other93,.studio93 footer,.studio93 .actions93){display:none!important}
+.typing93 :is(.fl-card,.studio93,.studio93 .say93){padding:8px!important;gap:5px!important;min-height:0!important}
+.typing93 :is(input,textarea){font-size:17px!important}
+.typing93 :is(.fl-qt,.px-s,.say93){scroll-margin-top:8px;font-size:16px;line-height:1.45}
+@media(max-width:480px){body .studio93{padding:10px;gap:9px}.studio93 :is(.other93,.say93){padding:10px}body :is(#lesson63,.memo86) .studio93 button{padding-inline:9px}.nh-brand .life93.lives87{letter-spacing:0;font-size:10px}}

@@ -267,10 +267,6 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   const help75=()=>'<details class="tr75"><summary>'+t('دیدن متن و ترجمه','Text and translation','Текст и перевод')+'</summary><p dir="ltr" lang="ru">'+esc(story[4])+'</p><p dir="auto">'+esc(translated)+'</p></details>'
   let lost87=0
   function lose87(content){
-   if(++lost87>=3){
-    page(content+C87.out()+action('restart87',C87.restart(),'gold63'))
-    return true
-   }
    d.querySelector('.lives87').outerHTML=C87.hearts(lost87)
    d.querySelector('.hint63').innerHTML=content
    d.querySelector('.hint63').scrollIntoView({block:'nearest'})
@@ -354,12 +350,12 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
      }
      qi++;quiz();return
     }
-    if(!input.value.trim())return
+    if(!input.value.trim()||!X93.can())return
     const norm=x=>plain(x).replaceAll('ё','е')
     correct=norm(input.value)===norm(answer)
     P66.tone(correct)
     form.querySelector('p').textContent=correct?'✓ '+answer:t('دوباره تلاش کن','Try again','Ещё раз')+' · '+answer[0]+'…'
-    if(!correct)form.querySelector('p').textContent=C87.hint({},{show:answer,user:input.value})
+    if(!correct){X93.spend();if(!misses){form.querySelector('p').innerHTML=X93.mask(answer,input.value);input.value='';input.focus()}}
     if(!correct&&++misses===2){
      resolved=true;if(!repair){failed++;toRepair.add(i)}
      if(lose87(C87.simple(phrase,answer,input.value.trim(),translation)))return
@@ -417,13 +413,18 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
    page('<small dir="ltr">'+(qi+1)+' / '+qs.length+'</small><h2 dir="ltr">'+esc(q)+'</h2>'+[a,b].sort(()=>Math.random()-.5).map(x=>action(x===a?'right':'wrong',esc(x))).join('')+'<p class="hint63" role="status"></p>'+action('continue',next(),'gold63'))
    if(story&&!review){
     if(qs[qi]===focus77)d.querySelector('h2').insertAdjacentHTML('beforebegin','<strong>'+t('قاعده را در جمله به کار ببر','Apply the rule','Примени правило')+'</strong>')
-    else if(lang==='fa'&&kind==='scene68'){
+   }
+   d.querySelector('[data-step63=continue]').disabled=true
+  }
+  function meaning93(){
+   if(story&&!review&&!d.querySelector('.meaning93')){
+    d.querySelector('h2').classList.add('meaning93')
+    if(lang==='fa'&&kind==='scene68'&&qs[qi]!==focus77){
      const question=qi===2?'کدام جمله به داستان می‌خورد؟':questionsFA[n]?.[qi]
      if(question)d.querySelector('h2').insertAdjacentHTML('afterend','<p dir="rtl">'+esc(question)+'</p>')
     }
     d.querySelector('.fl-card').insertAdjacentHTML('beforeend',help75())
    }
-   d.querySelector('[data-step63=continue]').disabled=true
   }
   function allowedPreview(){return first(LPC.all())?.id===id||LPC.state(id).completed}
   d.onclick=e=>{
@@ -456,7 +457,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     case 'restart87':d.close();setTimeout(()=>open(id,preview),80);break
     case 'wrong':{
      if(correct||wasWrong)return
-     wasWrong=true;P66.tone(false);b.disabled=true
+     if(!X93.can())return;meaning93();X93.spend();wasWrong=true;P66.tone(false);b.disabled=true
      const [prompt,right,wrong,why]=qs[qi].split('|')
      let evidence=''
      if(story){
@@ -472,7 +473,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
      lose87(C87.card({line87:evidence||prompt,highlight87:review?prompt:right},{show:right,user:wrong,msg:reason,rule:review?prompt+' · '+right:''}))
      break
     }
-    case 'right':if(correct)return;if(story&&review&&!preview){const w=qs[qi].split('|')[0];PACK.mentor80.familiarity(w,!wasWrong);window.storyMark90(w,!wasWrong)}if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'right':if(correct||!X93.can())return;meaning93();if(story&&review&&!preview){const w=qs[qi].split('|')[0];PACK.mentor80.familiarity(w,!wasWrong);window.storyMark90(w,!wasWrong)}if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
   }

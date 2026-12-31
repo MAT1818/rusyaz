@@ -139,7 +139,7 @@ function install87(explain,mentor){
  const plain=x=>String(x||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()
  const restart=()=>t('شروع دوبارهٔ مرحله','Restart stage','Начать этап заново')
  const out=()=>'<div class="out87" role="alert">'+t('هر سه قلب مصرف شد. این مرحله از ابتدا با سه قلب شروع می‌شود.','No hearts left. Restart this stage with three hearts.','Сердца закончились. Начните этот этап заново с тремя сердцами.')+'</div>'
- const hearts=(n=0)=>'<div class="lives87" role="group" aria-live="polite" aria-label="'+t('قلب باقی‌مانده','Hearts left','Осталось сердец')+' '+(3-n)+'">'+[0,1,2].map(i=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="'+(i>=3-n?'empty':'')+'"><path d="M12 21C9 18 2 14 2 8A5.5 5.5 0 0 1 12 5A5.5 5.5 0 0 1 22 8Q22 14 12 21Z"/><path stroke="white" fill="none" stroke-linecap="round" d="M5 9Q5 6 8 6"/></svg>').join('')+'<small dir="ltr">'+(3-n)+' / 3</small></div>'
+ const hearts=()=>window.X93.hearts()
  function hint(q,g){
   const u=String(g.user||'').trim().toLowerCase(),a=String(g.show||q.show||'').toLowerCase()
   let i=0
@@ -225,17 +225,11 @@ export function coach87(html){
  if(G.mode=='play'){G.wrong[b.id]=1;`)
  patch("if(e.key=='Enter'){const t=e.target;if(t&&t.id=='fl-in'", "if(e.key=='Enter'){const t=e.target;if(t?.closest?.('summary,[data-fl=restart87]'))return;if(t&&t.id=='fl-in'")
  patch('bad:g.bad||null};',`bad:g.bad||null};
- if(!g.ok){s.misses87=(s.misses87||0)+1;if(typeof g.er?.x==='string'&&g.er.x.length>5)s.fb.detail87=S(g.er.x)}`)
- patch('p=p||{};tick();let r=null;',`p=p||{};tick();let r=null;
- if(s.misses87>=3){if(a==='restart87'){SS=newSession(I);SEL={};LAST=now();persist()}return viewData()}`)
- patch("if(s.step=='practice'&&s.qi>=s.q.length&&!s.sum)finish(I);",`if(s.misses87>=3){persist();try{eyesHook(a,p,r)}catch{}return r||viewData()}
- if(s.step=='practice'&&s.qi>=s.q.length&&!s.sum)finish(I);`)
- patch('function finish(I){const s=SS;tick();','function finish(I){const s=SS;if(s.misses87>=3)return;tick();')
+ if(!g.ok){X93.spend();if(typeof g.er?.x==='string'&&g.er.x.length>5)s.fb.detail87=S(g.er.x)}`)
  const old=html.match(/  else h\+=\x60<p><b>\$\{esc\(S\(T\.ans\)\)\}:[^\n]+/)?.[0]
  if(!old)throw Error('Missing feedback hook')
  patch(old,'  else h+=C87.card(q,fb)')
  const root='return`<div class="flx fl-${cls}" id="fl-root"'
- patch(root,`if(v.item){if(SS.misses87>=3)sheet='<div class="fl-fb no">'+C87.card(v.item,v.fb)+C87.out()+'</div>'+cta('restart87',C87.restart());sheet=v.fb&&!v.fb.ok?sheet.replace('<section class="coach87"',C87.hearts(SS.misses87)+'<section class="coach87"'):C87.hearts(SS.misses87)+sheet}
- `+root)
+ patch(root,`if(v.item)sheet=C87.hearts()+sheet;`+root)
  return html
 }
