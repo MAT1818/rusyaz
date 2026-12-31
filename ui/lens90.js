@@ -202,9 +202,9 @@ function install(readings,counted,bank,roles){
   const matching=rows.filter(r=>r[0]===base&&r[1]===rows[0][1])
   const chips=Array.from({length:7},(_,i)=>[...new Set(matching.map(row=>label(row[i+1])).filter(Boolean))].join(' / ')).filter(Boolean)
   if(!chips.length&&entry)chips.push(label({noun:'NOUN',adj:'ADJF',verb:'INFN'}[entry[1]])||entry[1])
-  b.innerHTML='<div class="top90"><button aria-label="Close">×</button><strong dir="ltr">'+esc(base)+'</strong><button aria-label="Replay">▷</button></div><div dir="auto">'+esc(meaning||t('ترجمه پیدا نشد','No translation','Нет перевода'))+'</div><section>'+chips.map(c=>'<small>'+esc(c)+'</small>').join('')+'</section><button class="gold90">＋ '+t('لایتنر','Leitner','Карточки')+'</button>'
+  b.innerHTML='<div class="top90"><button aria-label="Close">×</button><strong dir="ltr">'+esc(window.stress92?.(base)||base)+'</strong><button aria-label="Replay">▷</button></div><div dir="auto">'+esc(meaning||t('ترجمه پیدا نشد','No translation','Нет перевода'))+'</div><section>'+chips.map(c=>'<small>'+esc(c)+'</small>').join('')+'</section><button class="gold90">＋ '+t('لایتنر','Leitner','Карточки')+'</button>'
   const [close,play,add]=b.querySelectorAll('button')
-  close.onclick=hide;play.onclick=()=>say(word)
+  close.onclick=hide;play.onclick=()=>say(word);if(norm(word)!==norm(base)){const root=document.createElement("button");root.dir="ltr";root.textContent="▷ "+(window.stress92?.(word)||word)+" → "+(window.stress92?.(base)||base);root.onclick=()=>{say(word);window.voice85?.(base)};b.querySelector("section").before(root)}
   const done=()=>{add.disabled=true;add.textContent='✓ '+base}
   if(lbHas(base))done()
   add.onclick=()=>{if(lbAdd(base,meaning)){tone(2);done()}}

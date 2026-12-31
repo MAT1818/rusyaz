@@ -62,7 +62,7 @@ function render(c){
  const labs=c.labs
  const speak=(word,body)=>'<button type="button" data-fl="say" data-t="'+esc(word)+'">'+body+'</button>'
  const pronouns=['я','ты','он / она','мы','вы','они','он','она','они']
- const line=(inf,side,form)=>'<div class="vb-sample">'+speak(inf,'<small>'+labs[side]+'</small> '+esc(inf)+' '+IC.play)+speak(ex[side],esc(ex[side]).replace(form,'<mark>'+form+'</mark>'))+'</div>'
+ const line=(inf,side,form)=>'<div class="vb-sample">'+speak(inf,'<small>'+labs[side]+'</small> '+esc(window.stress92?.(inf)||inf)+' '+IC.play)+speak(ex[side],esc(ex[side]).replace(form,'<mark>'+form+'</mark>'))+'</div>'
  const table=l.map((v,i)=>startTableRow(v,i)).join('')
  function startTableRow(v,i){
   if(c.impersonal&&[0,1,3,4].includes(i))return ''

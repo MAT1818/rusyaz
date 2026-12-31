@@ -528,37 +528,117 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   d.id='read91';d.setAttribute('aria-labelledby','title91');d.translate=false
   const play=t('پخش','Play','Слушать'),stop=t('توقف','Stop','Стоп')
   const icon='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z"/></svg>'
-  d.innerHTML='<header><button aria-label="'+esc(t('بستن','Close','Закрыть'))+'">×</button><div class="art91" style="--book:url('+(n<25?'north':'south')+'.webp);--x:'+25*(n%5)+'%;--y:'+25*Math.floor(n%25/5)+'%"></div><div><small dir="ltr">MIRA　/　'+String(n+1).padStart(2,'0')+'　·　50</small><h2 id="title91" dir="ltr">'+esc(story[1])+'</h2><span>'+esc(lessonText(story[2],story[3]))+'</span></div></header>'+
-   '<nav><button>'+icon+esc(play)+'</button><button aria-pressed="true">'+esc(t('ترجمه','Translation','Перевод'))+'</button><output dir="ltr"></output></nav>'+
-   '<section>'+ruLines.map((x,i)=>'<article><button aria-label="'+esc(play+' '+(i+1))+'">'+icon+'</button><div><b dir="ltr" lang="ru">'+esc(x)+'</b>'+(paired?'<p dir="auto">'+esc(tr[i])+'</p>':'')+'</div></article>').join('')+(paired?'':'<p dir="auto">'+esc(other)+'</p>')+'</section>'
+  const cuts=[0,...[[406,578,648,809,899,1011,1337],[169,473,773],[311,596,696],[108,373,610,717],[243,574,1037],[197,372,694],[128,387,578,755],[321,740],[285,525,751],[281,486,724],[309,872],[244,422,635],[176,376,869],[177,508,766],[267,536,823],[186,411,653,797],[279,436],[544,908],[236,558,793],[412,728],[248,550,715],[184,368,657,840],[313,656],[296,746],[277,498,852],[265,538,844],[317,814],[304],[188,475,717],[302,710],[300,734,1178],[438,760,1153],[299,551,918],[342,556,783],[194,507,993],[187,462,833],[210,547,819],[440,748],[337,971],[430,918],[461,705],[300,550,902],[457,980],[383,805],[119,307,501],[418,739],[650,977],[380,868],[323,689,1096],[548,1265]][n].map(x=>x/100)]
+  const cast=window.miraTurns89?.(story[4])||[]
+  const speaker=i=>cast.filter(t=>t[0]>=cuts[i]-.10&&t[0]<(cuts[i+1]??Infinity)).find(t=>!/^n$/i.test(t[1]))||cast.slice().reverse().find(t=>t[0]<=cuts[i]+.16)
+  const words=(fa,en,r)=>esc(t(fa,en,r))
+  const vocab=pairs69[n][0].split(' '),accent92='ку́хне общежи́тии покупа́ет торт пра́здник пла́тье вот фо́то гости́нице докуме́нт официа́нт меню́ Ко́ля кафе́ ры́нке фру́кты забы́л кошелёк прогу́лки пить впервы́е метро́ у́тром такси́ тури́ст вы́шел по́езда заде́ржка аэропорту́ рейс нет телефо́на окно́ бра́та вто́рник экза́мен буди́льник семь за́нят днём пе́рвый курс библиоте́ке ти́хо учи́тель вопро́с но́вый кружо́к живу́т до́ме пришла́ поликли́нику райо́не апте́ку позвони́ла стоматоло́гию покупа́ет кроссо́вки боли́т голова́ звони́т объявле́нию ко́мнату ма́ме прове́рила су́мку краси́вый сви́тер боти́нки жмут звони́т телефо́н ноутбу́ке свя́зи за́втраком рабо́те прое́кт сре́ду по́чте конве́рт две́ри закры́ты теа́тра места́ сосе́д конце́рта вме́сте матч ба́бушка вну́кам биле́т по́езд вы́хода па́спорта банк стипе́ндию рабо́тать перекрёстком встре́чу весны́'.split(' ').slice(n*2,n*2+2)
+  const labels=[words('شنیدن','Listen','Слушать'),words('هم‌خوانی','Shadow','Повторять'),words('تکرار جمله','Loop line','По кругу'),words('واژه‌ها','Words','Слова')]
+  const control=(name,body,label)=>'<button type="button" data-r92="'+name+'" aria-label="'+label+'" title="'+label+'">'+body+'</button>'
+  const translate=words('ترجمه','Translation','Перевод')
+  d.innerHTML='<div class="cover92">'+control('close','×',words('بستن','Close','Закрыть'))+
+   '<div class="art91" style="--book:url('+(n<25?'north':'south')+'.webp);--x:'+25*(n%5)+'%;--y:'+25*Math.floor(n%25/5)+'%"></div><div class="meta92"><small dir="ltr">MIRA　•　'+String(n+1).padStart(2,'0')+' / 50</small><h2 id="title91" dir="ltr">'+esc(story[1])+'</h2><span>'+esc(lessonText(story[2],story[3]))+'</span></div></div>'+
+   '<div class="modes92">'+labels.map((v,i)=>control('mode'+i,v,v)).join('')+'</div>'+
+   '<section tabindex="0">'+ruLines.map((x,i)=>{
+    const who=speaker(i)
+    return '<article data-who="'+(who?.[1]||'n')+'">'+control('line'+i,icon,esc(play+' '+(i+1)))+'<div><small dir="ltr">'+String(i+1).padStart(2,'0')+(who?'　·　'+esc(who[2]):'')+'</small><b dir="ltr" lang="ru">'+esc(x)+'</b>'+(paired?'<p dir="auto">'+esc(tr[i])+'</p>':'')+'</div></article>'
+   }).join('')+(paired?'':'<p dir="auto">'+esc(other)+'</p>')+'</section>'+
+   '<section class="vocab92" hidden>'+[0,3].map((k,j)=>{
+    const value=vocab[k],line=ruLines.findIndex(x=>x.toLowerCase().split(/[^а-яё]+/i).includes(value.toLowerCase()))
+    return '<article>'+control('v'+j,icon,esc(play+' '+value))+'<div><small>'+String(j+1).padStart(2,'0')+'</small><b lang="ru">'+esc(accent92[j])+'</b><p dir="auto">'+esc(lessonText(vocab[k+1],vocab[k+2].replaceAll('_',' ')))+'</p>'+(line<0?'':control('example'+j,esc(ruLines[line]),esc(play+' '+ruLines[line])))+'</div></article>'
+   }).join('')+'</section>'+
+   '<footer><div class="status92"><output></output><span dir="ltr"></span></div><progress max="1" value="0"></progress><div class="dock92" dir="ltr">'+
+   control('rate','1×',words('سرعت پخش','Playback speed','Скорость'))+control('prev','‹',words('جملهٔ قبل','Previous line','Назад'))+control('all',icon,esc(play))+control('next','›',words('جملهٔ بعد','Next line','Далее'))+control('tr',translate,translate)+'</div></footer>'
   document.body.append(d)
-  const [close,all,toggle,...buttons]=d.querySelectorAll('button'),out=d.querySelector('output')
-  const synth=window.speechSynthesis
-  let active=-1,serial=0
-  function reset(){
-   serial++
-   if(active>=0)synth?.cancel()
-   active=-1;all.innerHTML=icon+esc(play)
-   buttons.forEach(b=>{b.innerHTML=icon;b.closest('article').removeAttribute('aria-current')})
+  const get=k=>d.querySelector('[data-r92="'+k+'"]'),all=get('all'),out=d.querySelector('output'),count=d.querySelector('footer span'),bar=d.querySelector('progress'),list=d.querySelector('section')
+  const rows=[...list.querySelectorAll('article')],synth=window.speechSynthesis
+  const rates=[1,.85,.7,1.15],policy=[words('پخش پیوسته','Continuous playback','Без пауз'),words('بعد از هر جمله تکرار کن','Repeat after each line','Повторяйте за диктором'),words('یک جمله را چند بار بشنو','Listen to one line on repeat','Повтор одной строки')]
+  const vocabBox=d.querySelector(".vocab92")
+  let pos=0,mode=0,rate=0,active=false,serial=0,timer,single=false
+  function select(i,scroll=true){
+   pos=i
+   rows.forEach((row,j)=>{
+    if(i===j)row.setAttribute('aria-current','true');else row.removeAttribute('aria-current')
+    get('line'+j).innerHTML=active&&i===j?'■':icon
+   })
+   count.textContent=(i+1)+' / '+rows.length
+   get('prev').disabled=i===0;get('next').disabled=i===rows.length-1
+   bar.value=i/rows.length
+   if(scroll){
+    const r=rows[i].getBoundingClientRect(),box=list.getBoundingClientRect()
+    if(r.top<box.top||r.bottom>box.bottom)list.scrollTop+=r.top-box.top-10
+   }
   }
-  function speak(i,continuous){
-   reset()
-   if(!synth||i>=buttons.length||!d.open)return
-   const seq=serial,b=buttons[i],a=b.closest('article')
-   active=i;all.textContent=stop;b.textContent='■';a.setAttribute('aria-current','true')
-   out.textContent=(i+1)+' / '+buttons.length
-   a.scrollIntoView({block:'nearest'})
-   const u=new SpeechSynthesisUtterance(ruLines[i])
-   u.lang='ru-RU';u.rate=.88
-   u.onend=()=>{if(serial===seq)continuous?speak(i+1,true):reset()}
-   u.onerror=()=>{if(serial===seq){reset();out.textContent=t('پخش نشد','Audio unavailable','Нет звука')}}
+  function idle(){
+   clearTimeout(timer);active=false;all.innerHTML=icon;all.setAttribute('aria-label',play);all.title=play
+   out.textContent=policy[mode]||'';select(pos,false)
+  }
+  function halt(){
+   ++serial
+   if(active)synth?.cancel()
+   idle()
+  }
+  function start(i,only=false){
+   halt()
+   if(window.canListen92&&!window.canListen92()){out.textContent=words('پخش صدا در تنظیمات خاموش است','Speech is off in settings','Звук отключён в настройках');return}
+   if(!d.open||!synth){out.textContent=words('صدا در دسترس نیست','Audio unavailable','Нет звука');return}
+   synth.cancel()
+   single=only;active=true;select(i)
+   const seq=serial,speed=rates[rate],one=only||mode!==0
+   all.textContent='■';all.setAttribute('aria-label',stop);all.title=stop
+   const u=new SpeechSynthesisUtterance(one?ruLines[i]:ruLines.slice(i).join(' '))
+   const chunk=one?[ruLines[i]]:ruLines.slice(i)
+   u.lang='ru-RU';u.rate=.92*speed
+   let stamp=performance.now()
+   u.cue92={story:story[4],single:one,from:cuts[i],to:one?cuts[i+1]:null,speed,lines:chunk,
+    roles:chunk.map((_,j)=>speaker(i+j)?.[1]||'n'),
+    step:j=>{if(serial===seq)select(i+j)},
+    tick:(time,duration)=>{
+     if(serial!==seq)return
+     if(!one&&time>=cuts[pos+1])select(pos+1)
+     if(Number.isFinite(duration)&&duration>0)bar.value=time/duration
+    }}
+   u.onstart=()=>{stamp=performance.now()}
+   u.cancel92=()=>{if(serial===seq){serial++;idle()}}
+   u.onerror=()=>{if(serial===seq){idle();out.textContent=words('پخش نشد','Audio unavailable','Нет звука')}}
+   u.onend=()=>{
+    if(serial!==seq||!d.open)return
+    if(!only&&mode===2){timer=setTimeout(()=>start(i),480);return}
+    if(!only&&mode===1){
+     out.textContent=words('حالا تو بگو','Your turn','Ваша очередь')
+     timer=setTimeout(()=>i+1<rows.length?start(i+1):idle(),Math.max(1450,performance.now()-stamp+550));return
+    }
+    idle();if(!only){select(0,false);bar.value=1}
+   }
    synth.speak(u)
   }
-  close.onclick=()=>d.close()
-  d.onclose=()=>{reset();d.remove()}
-  all.onclick=()=>active>=0?reset():speak(0,true)
-  toggle.onclick=()=>toggle.setAttribute('aria-pressed',String(!d.classList.toggle('ruOnly')))
-  buttons.forEach((b,i)=>b.onclick=()=>active===i?reset():speak(i,false))
+  get('close').onclick=()=>d.close()
+  d.onclose=()=>{halt();d.remove()}
+  all.onclick=()=>active?halt():start(pos)
+  get('tr').setAttribute('aria-pressed','true')
+  get('tr').onclick=()=>get('tr').setAttribute('aria-pressed',String(!d.classList.toggle('ruOnly')))
+  get('rate').onclick=()=>{rate=(rate+1)%rates.length;get('rate').textContent=rates[rate]+'×';if(active)start(pos,single)}
+  get('prev').onclick=()=>start(Math.max(0,pos-1),true)
+  get('next').onclick=()=>start(Math.min(rows.length-1,pos+1),true)
+  rows.forEach((row,i)=>get('line'+i).onclick=()=>active&&pos===i?halt():start(i,mode!==2))
+  const switchMode=i=>{halt();mode=i
+   list.hidden=i===3;vocabBox.hidden=i!==3;d.querySelector('footer').hidden=i===3
+   d.classList.toggle('lex92',i===3)
+   labels.forEach((_,j)=>get('mode'+j).setAttribute('aria-pressed',String(i===j)));out.textContent=policy[i]||''}
+  labels.forEach((_,j)=>get('mode'+j).onclick=()=>switchMode(j))
+  for(let j=0;j<2;j++){
+   const sayWord=get('v'+j)
+   sayWord.onclick=()=>{
+    halt()
+    synth?.cancel()
+    if(!window.canListen92?.()){sayWord.classList.add('failed85');sayWord.title=words('صدا خاموش است','Speech is off','Звук выключен');return}
+    active=true
+    window.voice85(vocab[3*j],sayWord)
+   }
+   const ex=get('example'+j)
+   if(ex)ex.onclick=()=>{const i=ruLines.indexOf(ex.textContent);if(i>=0){switchMode(0);start(i,true)}}
+  }
+  switchMode(0)
   d.showModal()
  }
  window.M63={recap91,lab,shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
