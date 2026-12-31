@@ -62,7 +62,13 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
    if(i<0)throw Error('Missing season '+prefix)
    les.splice(i,0,{id,stage:les[i].stage,ru,t:title,sub,min:4,open:()=>open(id)})
   }
-  media.forEach(([prefix,line],i)=>insert(prefix,'voice63-'+i,'V','Диалог · '+line,'Speak or practise visually|گفتار یا تمرین دیداری'))
+  media.forEach(([prefix],i)=>{
+   insert(prefix,'voice63-'+i,'V','Диалог · '+window.topics90[i],'Role play|مکالمهٔ موقعیتی')
+   if(i<3)return
+   const stage=sgs[i+2].id,items=les.filter(l=>l.stage===stage&&['W','T'].includes(l.sub))
+   const anchor=items[Math.floor(items.length*.56)],j=i+9,id='voice63-'+j
+   les.splice(les.indexOf(anchor)+1,0,{id,stage,sub:'V',min:5,ru:'Диалог · '+window.topics90[j],t:'Conversation challenge|چالش مکالمه',open:()=>open(id)})
+  })
   readings.forEach(([prefix,title,fa,en],i)=>insert(prefix,'read63-'+i,'S',title,en+'|'+fa))
   // Put the existing graded readings inside their chapters, preserving stable IDs.
   STYD.forEach((book,n)=>{
@@ -129,7 +135,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   const last=ids.findLastIndex(id=>by.get(id)?.completed&&!id.startsWith('studio74-'))
   for(const [i,id] of ids.entries()){
    const x=by.get(id)
-   if((x?.sub==='K'||/^(?:(?:mission|lab)80|cap81)-/.test(id))&&i<last)continue
+   if((x?.sub==='K'||/^(?:(?:mission|lab)80|cap81|voice63)-/.test(id))&&i<last)continue
    if(x&&!x.completed&&x.status!=='planned')return x
   }
   return L.find(x=>x.status==='open'&&!['C','B'].includes(x.sub))||null
@@ -144,7 +150,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   if(!ids.includes(id))return true
   const x=LPC.state(id)
   if(x?.completed)return true
-  if(/^(?:(?:mission|lab)80|cap81)-/.test(id)&&ids.slice(ids.indexOf(id)+1).some(k=>LPC.state(k)?.completed&&!k.startsWith('studio74-')))return true
+  if(/^(?:(?:mission|lab)80|cap81|voice63)-/.test(id)&&ids.slice(ids.indexOf(id)+1).some(k=>LPC.state(k)?.completed&&!k.startsWith('studio74-')))return true
   if(id.startsWith('studio74-')&&LPC.state(ids[ids.indexOf(id)-1])?.completed)return true
   if(first(LPC.all())?.id===id)return true
   homeView('map');return false
@@ -179,61 +185,6 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   const x=LPC.state(id)
   if(!x)return
   if(x.completed&&!x.placed)P66.finish(id)
- }
- let rec,stream,url,token=0
- function stop(){
-  token++
-  if(rec?.state==='recording')rec.stop()
-  stream?.getTracks().forEach(x=>x.stop());stream=null
-  if(url)URL.revokeObjectURL(url);url=null
- }
- async function record(d,b){
-  if(rec?.state==='recording'){rec.stop();return}
-  stop();const current=token
-  try{
-   if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia)throw Error()
-   b.disabled=true
-   const s=await navigator.mediaDevices.getUserMedia({audio:true})
-   if(!d.open||token!==current){s.getTracks().forEach(x=>x.stop());return}
-   stream=s;const recorder=rec=new MediaRecorder(s),parts=[]
-   recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
-   recorder.onstop=()=>{
-    s.getTracks().forEach(x=>x.stop())
-    if(!d.open||token!==current)return
-    b.textContent=t('ضبط دوباره','Record again','Ещё раз')
-    if(!parts.length)return
-    const a=d.querySelector('audio'),blob=new Blob(parts,{type:recorder.mimeType})
-    a.src=url=URL.createObjectURL(blob);a.hidden=false
-    const meter=document.createElement('output')
-    d.querySelector('.meter81')?.remove()
-    meter.className='meter81';a.after(meter)
-    const Audio=window.AudioContext||window.webkitAudioContext
-    if(Audio)(async()=>{
-     const ctx=new Audio()
-     try{
-      const data=await ctx.decodeAudioData(await blob.arrayBuffer())
-      if(!d.open||token!==current)return
-      const samples=data.getChannelData(0),block=Math.max(1,Math.floor(data.sampleRate*.025))
-      let loud=0,clipped=0,frames=0
-      const bars=[]
-      for(let i=0;i<samples.length;i+=block){
-       let sum=0
-       for(let j=i;j<Math.min(i+block,samples.length);j++){sum+=samples[j]**2;if(Math.abs(samples[j])>.99)clipped++}
-       const rms=Math.sqrt(sum/block);if(rms>.009)loud++
-       if(frames++%6===0)bars.push(Math.min(100,Math.max(3,rms*450)))
-      }
-      const quiet=loud<6
-      meter.innerHTML='<span class="wave81">'+bars.map(h=>'<i style="height:'+h+'%"></i>').join('')+'</span>'+esc(quiet?t('صدا خیلی کوتاه یا ضعیف بود','Too short or quiet','Слишком тихо или коротко'):clipped>samples.length*.01?t('از میکروفون فاصله بگیر','Move away from the microphone','Отойдите от микрофона'):data.duration.toFixed(1)+' s')
-      if(quiet)d.querySelector('[data-step63=practice]').hidden=true
-     }finally{ctx.close()}
-    })().catch(()=>{})
-
-    d.querySelector('[data-step63=practice]').hidden=false
-   }
-   recorder.start();b.textContent='■ '+t('توقف','Stop','Стоп')
-   setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},12000)
-  }catch{if(token===current){stop();b.textContent=t('میکروفون در دسترس نیست','Microphone unavailable','Нет доступа к микрофону');d.querySelector('[data-step63=alt]')?.click()}}
-  finally{b.disabled=false}
  }
  function trace(d,ch){
   const target=d.querySelector('.ink63'),pen=d.querySelector('.tip63'),sample=d.querySelector('.sample63')
@@ -304,9 +255,7 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   const local=row=>lang==='tr'?lessonText(row[2],row[1]):styT(row)
   const prompts=book&&bookPrompts[n-1]
   const graded=book&&[n,book.t[0],book.t[2],book.t[1],book.s.map(row=>row[0]).join(' '),prompts.slice(1,4).join('|'),prompts.slice(4).join('|')]
-  const story=graded||(kind==='scene68'?stories[n]:kind==='read63'?readings[n]:null),voice=kind==='voice63'?media[n][1]:''
-  const bank=voice?speechBank64():[]
-  const lines=voice?[voice,...bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat().map(x=>x.ru)]:[]
+  const story=graded||(kind==='scene68'?stories[n]:kind==='read63'?readings[n]:null),voice=kind==='voice63'?window.topics90[n]:''
   const title=story?story[1]:voice?'Диалог':lesson?lesson[0]:'Аа · '+(n+1)+' / 11'
   const next=()=>t('ادامه','Continue','Дальше')
   let pos=0,qs=[],qi=0,stage='intro',line='',correct=false,progress=0
@@ -433,25 +382,8 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
     const hero='<div class="storyPic68" style="background-image:url(ui/'+(pic<25?'north':'south')+'.webp);background-position:'+pic%5*25+'% '+Math.floor(pic%25/5)*25+'%"></div>'
     page('<small>02 / 04</small>'+hero+'<h3>'+(ru()?story[1]:book?esc(local(book.t)):lessonText(story[2],story[3]))+'</h3>'+passage+meaning75()+'<details class="tr75"><summary>'+t('قاعده در متن','Grammar in context','Грамматика в тексте')+'</summary><b dir="ltr">'+esc(focus77.split('|')[3])+'</b></details>'+'<div class="read88">'+action('listen','▷ '+t('شنیدن','Listen','Слушать'))+action('slow88','0.8×')+action('stop88','■ '+t('توقف','Stop','Стоп'))+'</div>'+action('practice',t('درک مطلب','Reading check','Проверка понимания'),'gold63'))
    }else if(voice){
-    line=lines[pos]
-    const parts=line.replace(/[.?!,«»:—]/g,'').trim().split(/\s+/)
-    const single=parts.length<2||parts[0]===parts.at(-1)
-    qs=single?[...new Set([0,parts[0].length-1])].map(k=>parts[0].slice(0,k)+'…'+parts[0].slice(k+1)+'|'+parts[0][k]+'|'+(parts[0][k]==='а'?'о':'а')):[0,parts.length-1].map((k,j)=>parts.map((w,i)=>i===k?'…':w).join(' ')+'|'+parts[k]+'|'+parts[j?0:parts.length-1])
-    page('<select class="speaking64" dir="ltr" aria-label="Практика">'+lines.map((l,i)=>'<option value="'+i+'" '+(pos===i?'selected':'')+'>'+(i+1)+' · '+esc(l)+'</option>').join('')+'</select><h2 dir="ltr">'+esc(line)+'</h2><p>'+t('جمله رو بگو، ضبطت رو گوش کن و با نمونه مقایسه کن. صدا روی دستگاه می‌مونه.','Say it and compare with the sample. Audio stays on this device.','Повторите и сравните с образцом. Запись остаётся на устройстве.')+'</p><div class="two63">'+action('listen','▷ '+t('نمونه','Sample','Образец'))+action('record','● '+t('ضبط','Record','Записать'))+'</div><audio controls hidden></audio>'+action('practice',next(),'gold63')+action('alt',t('نمی‌تونم حرف بزنم یا گوش کنم · تمرین متنی','Can’t speak or listen? Switch to text','Не могу говорить или слушать · Текст')))
-    const parts81=stressWords[n].split('-')
-    const exercise=document.createElement('details')
-    exercise.className='accent81'
-    exercise.innerHTML='<summary>'+t('تکیهٔ کلمه','Word stress','Ударение')+'</summary><p dir="ltr">'+parts81.map((x,j)=>'<button type="button" lang="ru" data-stress="'+j+'">'+esc(x.replace('́',''))+'</button>').join('')+'</p><output role="status"></output>'
-    exercise.onclick=e=>{
-     const x=e.target.closest('[data-stress]');if(!x)return
-     const ok=/[́ё]/.test(parts81[+x.dataset.stress])
-     x.classList.add(ok?'good81':'try81')
-     exercise.querySelector('output').textContent=ok?'✓ '+parts81.join(''):t('کدام هجا تکیه دارد؟','Which syllable is stressed?','Где ударение?')
-     if(ok)say(parts81.join(''));else exercise.querySelector('output').innerHTML=C87.simple(parts81.join(''),parts81.find(z=>/[́ё]/u.test(z)),x.textContent,parts81.join(' · '))
-    }
-    d.querySelector('.speaking64').after(exercise)
-    d.querySelector('.speaking64').onchange=e=>{stop();pos=+e.target.value;intro()}
-    d.querySelector('[data-step63=practice]').hidden=true
+    progress=10;page('')
+    window.role90(d,n,()=>{qs=[];qi=0;quiz()})
    }else if(lesson){
     qs=lesson.slice(6).concat(basic77[n-groups.length]);line=lesson[5]
     page('<h2>'+lessonText(lesson[1],lesson[2])+'</h2><p dir="auto">'+lessonText(lesson[3],lesson[4])+'</p><p dir="ltr" lang="ru">'+line+'</p>'+action('listen','▷ '+t('نمونه','Sample','Пример'))+action('practice',next(),'gold63'))
@@ -517,11 +449,10 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
      speechSynthesis.speak(u)
      break
     }
-    case 'record':record(d,b);break
     case 'again':letter();break
     case 'example':example();break
     case 'letter':if(++pos<3)letter();else {qs=[...groups[n]].map((ch,i)=>samples[letters.indexOf(ch)].replace(ch,'＿')+'|'+ch+'|'+groups[n][(i+1)%3]);quiz()}break
-    case 'practice':case 'alt':stop();quiz();break
+    case 'practice':quiz();break
     case 'restart87':d.close();setTimeout(()=>open(id,preview),80);break
     case 'wrong':{
      if(correct||wasWrong)return
@@ -541,11 +472,11 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
      lose87(C87.card({line87:evidence||prompt,highlight87:review?prompt:right},{show:right,user:wrong,msg:reason,rule:review?prompt+' · '+right:''}))
      break
     }
-    case 'right':if(correct)return;if(story&&review&&!preview)PACK.mentor80.familiarity(qs[qi].split('|')[0],!wasWrong);if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
+    case 'right':if(correct)return;if(story&&review&&!preview){const w=qs[qi].split('|')[0];PACK.mentor80.familiarity(w,!wasWrong);window.storyMark90(w,!wasWrong)}if(focus77&&qs[qi]===focus77&&!preview)PACK.mentor80.story(book?55+n:kind==='scene68'?n:50+n,!wasWrong);if(!wasWrong)P66.tone(true);correct=true;b.classList.add('right63');d.querySelector('.hint63').textContent='✓ '+(qs[qi].split('|')[3]||'');d.querySelector('[data-step63=continue]').disabled=false;d.querySelector('[data-step63=wrong]').disabled=true;break
     case 'continue':if(correct){qi++;quiz()}break
    }
   }
-  d.onclose=()=>{stop();window.speechSynthesis?.cancel();d.remove()}
+  d.onclose=()=>{window.speechSynthesis?.cancel();d.remove()}
   if(story){
    document.body.classList.add('fl-on','hm-clean')
    document.getElementById('m').replaceChildren(d)
@@ -563,12 +494,9 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
  window.extras86=id=>{
   const [k,v]=id.split('-'),n=+v,words=[],lines=[]
   if(k==='voice63'){
-   const tr=['اسم من آناست.|My name is Anna.','نزدیک‌ترین مترو کجاست؟|Where is the nearest metro?','فردا به من زنگ بزنید.|Call me tomorrow.','وقت آزاد دارم.|I have some free time.','دو بلیت خریدیم.|We bought two tickets.','کرایه چقدر است؟|How much is the fare?','معمولاً با مترو می‌روم ولی امروز پیاده می‌روم.|I usually take the metro but today I am walking.','به تاریخ شهر علاقه دارم.|I am interested in the history of the city.','می‌خواستم وقت بگیرم.|I would like to make an appointment.','نیم ساعت دیگر همدیگر را ببینیم.|Let’s meet in half an hour.','به نظرم این‌طوری راحت‌تر است.|I think this is more convenient.','اگر زودتر می‌دانستم می‌آمدم.|If I had known earlier I would have come.']
-   lines.push([media[n][1],lessonText(...tr[n].split('|'))])
-   const bank=speechBank64()
-   for(const w of bank.slice(Math.floor(n*bank.length/media.length),Math.floor((n+1)*bank.length/media.length)).flat()){
-    const m=w[lang]||lessonText(w.fa,w.en)
-    if(m)(w.ru.includes(' ')?lines:words).push([w.ru,m])
+   for(const phrase of window.lines90(n)){
+    const pair=window.trans90[phrase]
+    if(pair)lines.push([phrase,lessonText(...pair)])
    }
   }else if(k==='book64'){
    const book=STYD.find(b=>b.id===n)

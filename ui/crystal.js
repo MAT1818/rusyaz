@@ -428,19 +428,14 @@ export function crystal(scenes){
  function board(g,p){
   const lessons=new Map(g.all.map(x=>[x.id,x]))
   const passed=x=>x?.completed&&!x.placed
-  const known=new Set(),active=new Set(Object.keys(LB.w||{}).filter(id=>!LB.w[id].known84))
-  function add(w){if(w&&/^[а-яё́-]+$/iu.test(w)&&!active.has(lbId(w)))known.add(lbId(w))}
-  Object.keys(LB.retired||{}).forEach(add)
-  Object.values(LB.w||{}).filter(w=>w.known84).forEach(w=>add(w.ru))
-  g.all.filter(passed).forEach(x=>x.words?.forEach(w=>add(w.ru)))
   const next=M63.first(g.all)?.id;const done=scenes.map((_,i)=>passed(lessons.get('scene68-'+i)))
   const days=Object.values(p.days||{}),sum=k=>days.reduce((a,d)=>a+Object.keys(d[k]||{}).length,0)
-  const metrics=[['≈ '+known.size,t('واژهٔ تخمینی','Estimated words','Оценка словаря')],[days.length,t('روز فعال','Active days','Дней активности')],[sum('review'),t('مرور واژه','Reviews','Повторения')],[sum('minute'),t('دقیقه فعالیت','Active minutes','Минут занятий')]]
+  const metrics=[[window.count90(),t('واژهٔ موفق','Words passed','Проверено слов')],[days.length,t('روز فعال','Active days','Дней активности')],[sum('review'),t('مرور واژه','Reviews','Повторения')],[sum('minute'),t('دقیقه فعالیت','Active minutes','Минут занятий')]]
   const cells=scenes.map((s,i)=>{
    const x=i%5,y=Math.floor(i%25/5)
    return '<button data-piece="'+i+'" title="'+esc(label(s))+'" aria-label="'+esc(label(s))+'" aria-pressed="false" class="'+(done[i]?'lit67':next==='scene68-'+i?'open83':'lock83')+'" style="--art:url('+ (i<25?'north':'south')+'.webp);--px:'+25*x+'%;--py:'+25*y+'%"><span>'+esc(label(s))+'</span></button>'
   })
-  return '<div class="facts67">'+metrics.map(([v,k],i)=>'<div>'+P66.awards.art('honors',[23,8,20,10][i])+'<b dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div><section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی داستان را گذرانده‌ای. روی تصویر بزن و جمله را تمرین کن.','Colour means story passed. Tap to practise.','Цвет — рассказ пройден. Нажмите для практики.')+'</p><progress max="50" value="'+done.filter(Boolean).length+'"></progress><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('مبنای تخمین','About estimates','Как считаем')+'</summary>'+t('واژه‌های یکتای درس‌های گذرانده و کارت‌های مسلط، بدون کارت‌های در حال یادگیری. رنگ‌ها و تعداد واژه‌ها تخمینی‌اند و تسلط گفتاری را ثابت نمی‌کنند. فعالیت از شروع ثبت آمار محاسبه می‌شود.','Unique words from completed lessons and mastered cards, excluding cards still being learned. This estimates exposure, not fluency. Activity since tracking began.','Слова из пройденных уроков и освоенных карточек без ещё не освоенных карточек. Это оценка, а не проверка речи. Активность с начала учёта.')+'</details></section>'
+  return '<div class="facts67">'+metrics.map(([v,k],i)=>'<div>'+P66.awards.art('honors',[23,8,20,10][i])+'<b '+(!i?'data-total90':'')+' dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div>'+window.panel90()+'<section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی داستان را گذرانده‌ای. روی تصویر بزن و جمله را تمرین کن.','Colour means story passed. Tap to practise.','Цвет — рассказ пройден. Нажмите для практики.')+'</p><progress max="50" value="'+done.filter(Boolean).length+'"></progress><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('روش شمارش','How we count','Как считаем')+'</summary>'+t('هر واژه با پاسخ درست در آزمون واژه یا مرور موفق یک بار شمرده می‌شود. موارد در حال یادگیری کنار گذاشته می‌شوند.','Unique correct words and successful reviews, excluding cards still being learned.','Верные ответы и успешные повторения без дублей и карточек в работе.')+'</details></section>'
  }
  document.addEventListener('click',e=>{
   const piece=e.target.closest('[data-piece]'),open=e.target.closest('[data-route67]')

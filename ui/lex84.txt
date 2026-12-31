@@ -13,3 +13,9 @@ directly and through English, simplification of Chinese characters, corrections,
 and merging Mira's existing glosses. Some translations are approximate.
 Morphology: pymorphy3 and OpenCorpora contributors (https://opencorpora.org/).
 Frequency selection: wordfreq by Robyn Speer (https://github.com/rspeer/wordfreq).
+
+morph90-0.dat and morph90-1.dat (joined base64 gzip JSON) contain a subset of
+OpenCorpora Russian morphological readings (revision 417150) via pymorphy3
+and selected Wiktionary English glosses from the extracts above. The readings
+are filtered and simplified to grammatical features for the course. CC BY-SA 4.0.
+https://opencorpora.org/dict.php

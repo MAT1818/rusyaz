@@ -116,5 +116,5 @@ export function bank84(fold,lookup){
   LBQ=ru;LBLIM=60;window.LBF='all'
   navGo(90);LBT.sec='bank';lbRefreshSec()
  }
- return {load,extend,banner,meaning,intro,base:ru=>match(ru)?.[0]||ru,find:(rows,q)=>lookup(rows,q,fold,root)}
+ return {entry90:w=>lex.get(lbRaw(w))||match(w),load,extend,banner,meaning,intro,base:ru=>match(ru)?.[0]||ru,find:(rows,q)=>lookup(rows,q,fold,root)}
 }

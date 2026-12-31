@@ -14,7 +14,7 @@ function install86(phase){
  const title=i=>[tr('واژه‌ها','Words','Слова'),tr('گرامر','Grammar','Грамматика'),tr('دیالوگ‌ها','Dialogues','Диалоги')][i]
  const paths=['M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M4 20 11 4l7 16M7 14h8M17 7l2 2 4-5','M3 4h18v13H10l-6 4v-4H3zM7 9h10M7 13h6']
  const icon=i=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
- window.pins86=()=>'<aside class="pins86">'+paths.map((_,i)=>'<button data-memo86="'+i+'" title="'+title(i)+'" aria-label="'+title(i)+'">'+icon(i)+'</button>').join('')+'</aside>'
+ window.pins86=()=>'<aside class="pins86">'+paths.map((_,i)=>'<button data-memo86="'+i+'" title="'+title(i)+'" aria-label="'+title(i)+'">'+icon(i)+'</button>').join('')+'<button data-home90 aria-label="'+tr('مرحلهٔ فعلی','Current lesson','Текущий урок')+'"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle fill="currentColor" cx="12" cy="12" r="2"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg></button></aside>'
  const split=s=>typeof s==='string'?HMX.S(s):''
  function collect(rows){
   const groups=[new Map(),new Map(),new Map()]
@@ -42,10 +42,23 @@ function install86(phase){
  const learned=x=>x.completed&&!x.placed
  function openMemo(i){
   document.querySelectorAll('dialog.memo86:not([open])').forEach(node=>node.remove())
-  const data=[...collect(LPC.all().filter(learned))[i].values()]
+  const rows=LPC.all().filter(learned)
+  const levels=new Map(LPC.tree().levels.flatMap(l=>l.seasons.map(s=>[s.id,l.def.cefr])))
+  let data=[...collect(rows)[i].values()]
   const d=document.createElement('dialog');d.className='memo86';d.translate=false
   d.innerHTML='<div class="top86"><button>×</button><b>'+title(i)+' · '+data.length+'</b></div><input type="search"><section></section>'
   const input=d.querySelector('input'),section=d.querySelector('section')
+  const bar=document.createElement('nav');bar.className='level90';bar.dir='ltr';input.before(bar)
+  for(const name of ['',...new Set(levels.values())]){
+   const b=document.createElement('button');b.dataset.level90=name;b.textContent=name||tr('همه','All','Все')
+   b.ariaPressed=String(!name);bar.append(b)
+   b.onclick=()=>{
+    for(const node of bar.children)node.ariaPressed=String(node===b)
+    data=[...collect(rows.filter(x=>!name||levels.get(LPC.chapter(x.chapter)?.season)===name))[i].values()]
+    d.querySelector('.top86 b').textContent=title(i)+' · '+data.length
+    render()
+   }
+  }
   input.placeholder=tr('جست‌وجو','Search','Поиск')
   d.querySelector('button').onclick=()=>d.close()
   d.onclose=()=>d.remove()
@@ -85,6 +98,17 @@ function install86(phase){
  }
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-memo86]'),r=e.target.closest('.rail83')
+  if(e.target.closest('[data-home90]')){
+   const all=LPC.all(),target=M63.first(all)||all.findLast(learned)
+   if(!target)return
+   window.target68=null;window.__mqOpen=LPC.chapter(target.chapter)?.season
+   window.__hmMapSeen=1;draw()
+   requestAnimationFrame(()=>{
+    const x=document.querySelector('[data-node68="'+CSS.escape(target.id)+'"]')||document.querySelector('.mq-nd.cu')
+    x?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    x?.classList.add('target63')
+   })
+  }
   if(b)openMemo(+b.dataset.memo86)
   document.querySelectorAll('.rail83').forEach(x=>x.setAttribute('aria-expanded',String(x===r&&x.getAttribute('aria-expanded')!=='true')))
  })
