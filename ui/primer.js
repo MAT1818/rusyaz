@@ -511,5 +511,55 @@ export function primer({thread,capstones,sceneHelp,stressWords,labs,missions,tra
   }
   return {words,lines}
  }
- window.M63={lab,shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
+ function recap91(n){
+  const story=stories[n]
+  if(!story||document.querySelector('#read91'))return
+  const split=s=>s.match(/.+?(?:[.!?؟…]+[»”"]*)(?=\s+(?![—–-])|$)|.+$/gu)?.map(x=>x.trim())||[]
+  const ruLines=split(story[4]),[fa,en]=translations[n].map(split)
+  const joinAt=({0:6,1:1,3:1,20:0})[n]
+  if(joinAt!=null)en.splice(joinAt,2,en.slice(joinAt,joinAt+2).join(' '))
+  if(n===21){fa.splice(3,1,'کتابی دربارهٔ مسکوست.','عکس‌های زیادی دارد.');en.splice(3,1,'It’s a book about Moscow.','It has lots of photos.')}
+  if(n===33){fa.splice(0,1,'اولگ در مغازه پلیور زیبایی دید.','با فروشنده صحبت کرد.');en.splice(0,1,'Oleg saw a nice sweater in the shop.','He spoke to the sales assistant.')}
+  if(n===44){fa.splice(1,1,'مادربزرگ به نوه‌هایش زنگ می‌زند.','می‌پرسد کجا هستند.');en.splice(1,1,'Grandma calls her grandchildren.','She asks where they are.')}
+  const other=lessonText(...translations[n])
+  const tr=other===translations[n][0]?fa:other===translations[n][1]?en:split(other)
+  const paired=tr.length===ruLines.length
+  const d=document.createElement('dialog')
+  d.id='read91';d.setAttribute('aria-labelledby','title91');d.translate=false
+  const play=t('پخش','Play','Слушать'),stop=t('توقف','Stop','Стоп')
+  const icon='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z"/></svg>'
+  d.innerHTML='<header><button aria-label="'+esc(t('بستن','Close','Закрыть'))+'">×</button><div class="art91" style="--book:url('+(n<25?'north':'south')+'.webp);--x:'+25*(n%5)+'%;--y:'+25*Math.floor(n%25/5)+'%"></div><div><small dir="ltr">MIRA　/　'+String(n+1).padStart(2,'0')+'　·　50</small><h2 id="title91" dir="ltr">'+esc(story[1])+'</h2><span>'+esc(lessonText(story[2],story[3]))+'</span></div></header>'+
+   '<nav><button>'+icon+esc(play)+'</button><button aria-pressed="true">'+esc(t('ترجمه','Translation','Перевод'))+'</button><output dir="ltr"></output></nav>'+
+   '<section>'+ruLines.map((x,i)=>'<article><button aria-label="'+esc(play+' '+(i+1))+'">'+icon+'</button><div><b dir="ltr" lang="ru">'+esc(x)+'</b>'+(paired?'<p dir="auto">'+esc(tr[i])+'</p>':'')+'</div></article>').join('')+(paired?'':'<p dir="auto">'+esc(other)+'</p>')+'</section>'
+  document.body.append(d)
+  const [close,all,toggle,...buttons]=d.querySelectorAll('button'),out=d.querySelector('output')
+  const synth=window.speechSynthesis
+  let active=-1,serial=0
+  function reset(){
+   serial++
+   if(active>=0)synth?.cancel()
+   active=-1;all.innerHTML=icon+esc(play)
+   buttons.forEach(b=>{b.innerHTML=icon;b.closest('article').removeAttribute('aria-current')})
+  }
+  function speak(i,continuous){
+   reset()
+   if(!synth||i>=buttons.length||!d.open)return
+   const seq=serial,b=buttons[i],a=b.closest('article')
+   active=i;all.textContent=stop;b.textContent='■';a.setAttribute('aria-current','true')
+   out.textContent=(i+1)+' / '+buttons.length
+   a.scrollIntoView({block:'nearest'})
+   const u=new SpeechSynthesisUtterance(ruLines[i])
+   u.lang='ru-RU';u.rate=.88
+   u.onend=()=>{if(serial===seq)continuous?speak(i+1,true):reset()}
+   u.onerror=()=>{if(serial===seq){reset();out.textContent=t('پخش نشد','Audio unavailable','Нет звука')}}
+   synth.speak(u)
+  }
+  close.onclick=()=>d.close()
+  d.onclose=()=>{reset();d.remove()}
+  all.onclick=()=>active>=0?reset():speak(0,true)
+  toggle.onclick=()=>toggle.setAttribute('aria-pressed',String(!d.classList.toggle('ruOnly')))
+  buttons.forEach((b,i)=>b.onclick=()=>active===i?reset():speak(i,false))
+  d.showModal()
+ }
+ window.M63={recap91,lab,shortcuts,canView,expand,first,allowed,credited,focus,win,lessonWin,storyList,open,t}
 }

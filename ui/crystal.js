@@ -435,7 +435,7 @@ export function crystal(scenes){
    const x=i%5,y=Math.floor(i%25/5)
    return '<button data-piece="'+i+'" title="'+esc(label(s))+'" aria-label="'+esc(label(s))+'" aria-pressed="false" class="'+(done[i]?'lit67':next==='scene68-'+i?'open83':'lock83')+'" style="--art:url('+ (i<25?'north':'south')+'.webp);--px:'+25*x+'%;--py:'+25*y+'%"><span>'+esc(label(s))+'</span></button>'
   })
-  return '<div class="facts67">'+metrics.map(([v,k],i)=>'<div>'+P66.awards.art('honors',[23,8,20,10][i])+'<b '+(!i?'data-total90':'')+' dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div>'+window.panel90()+'<section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی داستان را گذرانده‌ای. روی تصویر بزن و جمله را تمرین کن.','Colour means story passed. Tap to practise.','Цвет — рассказ пройден. Нажмите для практики.')+'</p><progress max="50" value="'+done.filter(Boolean).length+'"></progress><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('روش شمارش','How we count','Как считаем')+'</summary>'+t('هر واژه با پاسخ درست در آزمون واژه یا مرور موفق یک بار شمرده می‌شود. موارد در حال یادگیری کنار گذاشته می‌شوند.','Unique correct words and successful reviews, excluding cards still being learned.','Верные ответы и успешные повторения без дублей и карточек в работе.')+'</details></section>'
+  return '<div class="facts67">'+metrics.map(([v,k],i)=>'<div>'+P66.awards.art('honors',[23,8,20,10][i])+'<b '+(!i?'data-total90':'')+' dir="ltr">'+v+'</b><small>'+k+'</small></div>').join('')+'</div>'+window.panel90()+'<section class="atlas67"><h2>'+t('روسی در زندگی','Russian in life','Русский в жизни')+'　<b dir="ltr">'+done.filter(Boolean).length+' / 50</b></h2><p>'+t('رنگی یعنی داستان را گذرانده‌ای. برای خواندن خلاصه روی تصویر بزن.','Colour means story passed. Tap to read the recap.','Цвет — рассказ пройден. Нажмите, чтобы прочитать рассказ.')+'</p><progress max="50" value="'+done.filter(Boolean).length+'"></progress><div class="tiles67" dir="ltr">'+cells.join('')+'</div><div id="focus67" aria-live="polite"></div><details><summary>'+t('روش شمارش','How we count','Как считаем')+'</summary>'+t('هر واژه با پاسخ درست در آزمون واژه یا مرور موفق یک بار شمرده می‌شود. موارد در حال یادگیری کنار گذاشته می‌شوند.','Unique correct words and successful reviews, excluding cards still being learned.','Верные ответы и успешные повторения без дублей и карточек в работе.')+'</details></section>'
  }
  document.addEventListener('click',e=>{
   const piece=e.target.closest('[data-piece]'),open=e.target.closest('[data-route67]')
@@ -443,7 +443,7 @@ export function crystal(scenes){
   if(!piece)return
   document.querySelectorAll('[data-piece]').forEach(x=>x.setAttribute('aria-pressed',String(x===piece)))
   const s=scenes[+piece.dataset.piece],slot=document.getElementById('focus67')
-  window.route68('scene68-'+piece.dataset.piece)
+  M63.recap91(+piece.dataset.piece)
  })
  window.board67=board
  // Preserve user input, chat and teaching material. Clean decorative labels only.

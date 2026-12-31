@@ -165,7 +165,7 @@ function install(readings,counted,bank,roles){
  }
  const tags={
  NOUN:'اسم|noun|сущ.',ADJF:'صفت|adjective|прил.',ADJS:'صفت کوتاه|short adj.|кр. прил.',ADVB:'قید|adverb|нареч.',VERB:'فعل|verb|глаг.',INFN:'مصدر|infinitive|инф.',PREP:'حرف اضافه|prep.|предлог',PRTF:'صفت فعلی|participle|прич.',PRTS:'صفت فعلی کوتاه|short participle|кр. прич.',GRND:'قید فعلی|gerund|деепр.',CONJ:'پیوند|conjunction|союз',NPRO:'ضمیر|pronoun|мест.',NUMR:'عدد|number|числ.',PRCL:'ادات|particle|част.',INTJ:'ندا|interjection|межд.',PRED:'مسند|predicative|предикатив',COMP:'تفضیلی|comparative|сравн.',
- nomn:'И.п.',gent:'Р.п.',gen2:'Р.п. II',datv:'Д.п.',accs:'В.п.',ablt:'Т.п.',loct:'П.п.',loc2:'П.п. II',pres:'حال|present|наст.',past:'گذشته|past|прош.',futr:'آینده|future|буд.',sing:'مفرد|singular|ед.',plur:'جمع|plural|мн.',masc:'مذکر|masculine|м.р.',femn:'مؤنث|feminine|ж.р.',neut:'خنثی|neuter|ср.р.',perf:'СВ',impf:'НСВ','1per':'اول شخص|1st|1 л.','2per':'دوم شخص|2nd|2 л.','3per':'سوم شخص|3rd|3 л.'}
+ nomn:'И.п.',gent:'Р.п.',gen2:'Р.п. II',datv:'Д.п.',accs:'В.п.',ablt:'Т.п.',loct:'П.п.',loc2:'П.п. II',pres:'حال|present|наст.',past:'گذشته|past|прош.',futr:'آینده|future|буд.',sing:'مفرد|singular|ед.',plur:'جمع|plural|мн.',masc:'مذکر|masculine|м.р.',femn:'مؤنث|feminine|ж.р.',neut:'خنثی|neuter|ср.р.',perf:'کامل · СВ|Perfective · СВ|СВ',impf:'ناقص · НСВ|Imperfective · НСВ|НСВ','1per':'اول شخص|1st|1 л.','2per':'دوم شخص|2nd|2 л.','3per':'سوم شخص|3rd|3 л.'}
  const label=k=>tags[k]?.includes('|')?t(...tags[k].split('|')):tags[k]||''
  function hide(){box?.remove();box=null}
  function locate(x,y){
@@ -193,8 +193,8 @@ function install(readings,counted,bank,roles){
    b.style.top=Math.max(4,rect.top>b.offsetHeight+12?rect.top-b.offsetHeight-9:Math.min(innerHeight-b.offsetHeight-4,rect.bottom+8))+'px'
   }
   b.textContent=word+' …';position();say(word)
-  if(node.parentElement.closest('.fl-q,#lesson63 .hint63'))helped=true
-  const [[dict,gloss]]=await Promise.all([data(),dictionary84.load()])
+  if(node.parentElement.closest('.fl-q,#lesson63 .hint63,[data-step63="right"],[data-step63="wrong"]'))helped=true
+  const [[dict,gloss]]=await Promise.all([data(),dictionary84.load().catch(()=>{})])
   if(box!==b)return
   const raw=word.toLowerCase().replace(/́/g,''),rows=readings(dict[raw]||dict[norm(raw)],before,after)
   const base=rows[0]?.[0]||dictionary84.base(lbBase(raw)),entry=dictionary84.entry90(base)
@@ -210,15 +210,46 @@ function install(readings,counted,bank,roles){
   add.onclick=()=>{if(lbAdd(base,meaning)){tone(2);done()}}
   position()
  }
+ // A finger can land on the badge, whitespace or arrow, even with text selection disabled.
+ const choice='.fl-o,.fl-chp,[data-fl="pick"],[data-step63="right"],[data-step63="wrong"],[role="option"],.rcl-opt,.wd-opt,.pl-opt,.mq-opt'
+ function nearest(el,x,y){
+  if(!el)return
+  const root=el.querySelector('.ru')||el,walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+  let best,dist=Infinity
+  for(let node;node=walk.nextNode();){
+   if(node.parentElement.closest('svg,kbd'))continue
+   for(const m of node.data.matchAll(/[А-Яа-яЁё́]+(?:-[А-Яа-яЁё́]+)*/g)){
+    const r=document.createRange(),end=m.index+m[0].length
+    r.setStart(node,m.index);r.setEnd(node,end)
+    for(const rect of r.getClientRects()){
+     if(!rect.width)continue
+     const d=Math.hypot(Math.max(rect.left-x,0,x-rect.right),Math.max(rect.top-y,0,y-rect.bottom))
+     if(d<dist){dist=d;best={word:m[0],node,rect,before:tokens(node.data.slice(0,m.index)),after:node.data[end+1]}}
+    }
+   }
+  }
+  if(!best&&el.matches(choice)){
+   const value=root.textContent.trim()
+   if(value&&typeof LBDICT!=='undefined'){
+    const found=Object.keys(LBDICT).find(w=>String(LBDICT[w]).split(/[|;,،]/).some(v=>v.trim().toLowerCase()===value.toLowerCase()))
+    if(found)best={word:found,node:root.firstChild||root,rect:root.getBoundingClientRect(),before:[],after:''}
+   }
+  }
+  return best
+ }
  let down
+ document.addEventListener('contextmenu',e=>{if(down?.timer&&down.el?.contains(e.target))e.preventDefault()},true)
  const exclude='input,textarea,select,option,[contenteditable=true],#word90,#probe90,[data-bn],[data-node68],.pins86,.kb69'
  document.addEventListener('pointerdown',e=>{
   if(e.target.closest('#word90'))return
   hide();clearTimeout(down?.timer)
   down=null;if(e.target.closest('input,textarea,select,option,[contenteditable=true],#word90,#probe90,.kb69'))return
   down={x:e.clientX,y:e.clientY}
-  if(e.target.closest('button,a,[role=button],summary,[data-fl]')){
-   const press=down,h=locate(e.clientX,e.clientY)
+  const el=e.target.closest(choice)||e.target.closest('button,a,[role=button],summary,[data-fl]')
+  if(el&&!el.closest(exclude)){
+   down.el=el
+   const press=down,exact=locate(e.clientX,e.clientY)
+   const h=exact&&el.contains(exact.node)?exact:nearest(el,e.clientX,e.clientY)
    if(h)down.timer=setTimeout(()=>{if(press===down){down.open=true;show(h)}},440)
   }
  },true)
@@ -226,7 +257,7 @@ function install(readings,counted,bank,roles){
  for(const name of ['pointerup','pointercancel'])document.addEventListener(name,()=>clearTimeout(down?.timer),true)
  document.addEventListener('click',e=>{
   if(e.target.closest('#word90'))return
-  if(down?.open){down=null;e.stopImmediatePropagation();e.preventDefault();return}
+  if(down?.open&&e.detail!==0){down=null;e.stopImmediatePropagation();e.preventDefault();return}
   if(!e.detail||e.target.closest(exclude+',button,a,[role=button],summary,[data-fl]'))return
   const h=locate(e.clientX,e.clientY)
   if(h){e.stopImmediatePropagation();e.preventDefault();show(h)}

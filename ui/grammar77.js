@@ -76,6 +76,43 @@ function grammar(data,advance,base,m,finals,ling,notes){
   }
   return notes[key(id)]||diagram(id)
  }
+ function reference91(q,lid){
+  const id=String(q?.les||lid||''),k=key(id),kind=family(id),sp=P[id]
+  const lang91=s=>esc(S(s)),tr=(fa,en,ru)=>esc(M63.t(fa,en,ru))
+  const rows=window.G62?.rows||[]
+  let v=rows[q?.index87]||sp?.verbCards?.[0]?.v||(/^verb\d+$/.test(k)?rows[+k.slice(4)]:null)
+  const contrast={
+   m_read:['читал|прочитал','читал|прочитал','читал|прочитал'],
+   m_write:['писала|написала','писал|написал','писал|написал'],
+   m_future:['буду работать|поработал','буду делать|сделаю','буду готовить|приготовил'],
+   m_duration:['решала|решила','решал|решил','решал|решил'],
+   m_phase:['учить|выучить','заканчивал|закончить',null],
+   m_fact:['бывал|побываешь','заканчивал|закончил','читаешь|прочитал'],
+   m_warn:['разбивай|разбей','курите|закурите','роняй|урони'],
+   m_sequence:['получал|получил','готовил|приготовил','готовила|приготовила']
+  }[k]?.[q?.variant77]?.split('|')
+  if(!v&&['aspect','motion'].includes(kind)&&!['m_depart','m_exit','m_lead'].includes(k)){
+   const words=new Set([q?.show,...(q?.opts||[]).map(o=>o.t)].join(' ').toLowerCase().match(/[а-яё]+/g)||[])
+   v=rows.find(r=>r&&(kind==='motion')===!r[2]&&[r[0],r[1],...r[5],...r[6]].some(w=>words.has(w)))
+  }
+  if(contrast&&v&&!contrast.every((w,i)=>[v[i],...v[5+i]].some(x=>w.split(' ').includes(x))))v=null
+  let h=''
+  if(contrast)h='<div class="duo91" dir="ltr">'+contrast.map((w,i)=>'<div><small>'+ (i?tr('کامل · СВ','Perfective · СВ','СВ'):tr('ناقص · НСВ','Imperfective · НСВ','НСВ'))+'</small><b>'+esc(w)+'</b></div>').join('')+'</div>'
+  if(v){
+   const motion=!v[2],labels=motion?[tr('یک جهت','One direction','В одном направлении'),tr('رفت‌وبرگشت یا چند جهت','Repeated or multidirectional','В разных направлениях')]:
+   [lang91('Imperfective|ناقص|Imperfectif|غير تام|Chưa hoàn thành|未完成体|Imperfectivo|Imperfectivo|Bitmemiş'),lang91('Perfective|کامل|Perfectif|تام|Hoàn thành|完成体|Perfectivo|Perfectivo|Bitmiş')]
+   const persons=['я','ты','он / она','мы','вы','они','он','она','они']
+   if(!contrast)h='<div class="duo91" dir="ltr">'+labels.map((l,i)=>'<div><small dir="auto">'+l+'</small><b>'+esc(v[i])+'</b><span>'+ (motion?(i?'НСВ ↔':'НСВ →'):i?'СВ · результат':'НСВ · процесс')+'</span></div>').join('')+'</div>'
+   h+='<div dir="auto">'+(motion?tr('هر دو فعل ناقص‌اند. جهت حرکت را مقایسه کن.','Both verbs are imperfective. Compare direction.','Оба глагола несовершенного вида.'):tr('ناقص برای روند، عادت یا بیان وقوع کار است. کامل عمل را به‌صورت یک رویداد یکپارچه نشان می‌دهد.','Imperfective for process, habit or fact. Perfective for an event viewed as a whole.','НСВ — процесс, привычка или факт. СВ — целостное событие.'))+'</div>'
+   h+='<table dir="ltr"><thead><tr><th></th><th>'+esc(v[0])+'</th><th>'+esc(v[1])+'</th></tr></thead><tbody>'+persons.map((p,i)=>(i===0||i===6?'<tr><th colspan="3">'+(i?'Прошедшее время':motion?'Настоящее время':'Настоящее · Будущее')+'</th></tr>':'')+(v===rows[230]&&[0,1,3,4].includes(i)?'':'<tr><th>'+p+'</th><td>'+esc(v[5][i])+'</td><td>'+esc(v[6][i])+'</td></tr>')).join('')+'</tbody></table>'
+  }
+  if(q?.lab80!=null)h+='<div dir="ltr">'+esc(finals[q.lab80][3])+'</div>'
+  else if(notes[k]||isGrammar(id)||kind!=='contrast'){
+   const [pattern,...lines]=notes[k]||diagram(id)
+   if(!sp?.verbCards)h+='<div dir="ltr" lang="ru"><b>'+esc(pattern)+'</b>'+lines.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'
+  }else if(!v&&!contrast&&q?.hint&&typeof q.hint==='string'&&q.hint!==q.example77&&q.ty!=='mean')h='<div dir="auto">'+lang91(q.hint)+'</div>'
+  return h?'<section class="rule91">'+h+'</section>':''
+ }
  function guide(id){
   if(!isGrammar(id))return ''
   const [formula,a,b]=lessonNote(id)
@@ -332,7 +369,7 @@ function grammar(data,advance,base,m,finals,ling,notes){
   if(typeof ok==='boolean'){pool[key]=ok?Math.min(3,(pool[key]||0)+1):-1;save()}
   return pool[key]||0
  }
- return {ling,familiarity,accepts,lessonNote,results:()=>D.results80||{},store:(id,row)=>{(D.results80??={})[id]=row;save()},lesson,check,record,report,repair,guide,order,diagnose,story,dashboard}
+ return {reference91,ling,familiarity,accepts,lessonNote,results:()=>D.results80||{},store:(id,row)=>{(D.results80??={})[id]=row;save()},lesson,check,record,report,repair,guide,order,diagnose,story,dashboard}
 }
 function reportCard77(m){
  const balance=m.gate80?M63.lab.gate(m.gate80,m.acc):''
@@ -348,6 +385,14 @@ export function attach77(html){
   if(!html.includes(a))throw Error('Missing 7.3 anchor '+a.slice(0,44))
   html=html.replace(a,()=>b)
  }
+ patch('function formsOpen(){try{const I=info(SS.lid),ws=lxFor(I).slice(0,8)',`function formsOpen(){try{const q=viewData()?.item,ref=window.PACK?.mentor80?.reference91(q,SS.lid)||'',I=info(SS.lid),ws=ref?[]:lxFor(I).slice(0,8)`)
+ patch('document.body.appendChild(d);const cb=d.querySelector(\'[data-flfm]\');',`if(ref){
+  const title=S('Grammar guide|راهنمای گرامر|Guide de grammaire|دليل القواعد|Hướng dẫn ngữ pháp|语法指南|Guia gramatical|Guía gramatical|Dil bilgisi')
+  d.setAttribute('aria-label',title);d.querySelector('h2').textContent=title
+  d.querySelectorAll('.fl-fmc>p,.fl-fmt').forEach(x=>x.remove())
+  d.querySelector('.fl-fmc').insertAdjacentHTML('beforeend',ref)
+ }
+ document.body.appendChild(d);const cb=d.querySelector('[data-flfm]');`)
  patch('<div class="v4-bars" dir="ltr">', '${M63.lab.diagnostic(cefr)}<div class="v4-bars" dir="ltr">')
  patch('<div class="pl-stats"><div><b dir="ltr">${plE(plS(\'okOf\',','${M63.lab.diagnostic(LV[S.lvl])}<div class="pl-stats"><div><b dir="ltr">${plE(plS(\'okOf\',')
  patch('const topics76=', 'const grammar77=('+grammar+')('+JSON.stringify(cases77)+','+observe+','+JSON.stringify(lemmas)+',('+mentorRules+')(),'+JSON.stringify(finals)+',('+coach+')(),'+JSON.stringify(notes)+');const topics76=')
