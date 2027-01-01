@@ -47,3 +47,6 @@ body .world94 .mq-nd .mq-lb em{color:#ffe8b7}
 .world94 .mq-nd .mq-lk{display:flex;align-items:center;justify-content:center}
 .world94 .mq-nd .base94 i:nth-child(n+3):before{transform:rotate(calc(var(--d)*32deg));opacity:.48}
 @media(min-width:960px){.world94{--step:150px;--size:86px}}
+
+.land94 canvas,.art94{filter:saturate(1.28) contrast(1.09) brightness(1.09)}
+.air94{width:100%}

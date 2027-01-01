@@ -19,7 +19,7 @@ function install(){
   s2:['برج‌های سنگی','Stone towers','XIV','gold','mist',[20,3,21,18]],
   s3:['مسیر ولگا','Volga route','XVII','day','rain',[4,5,25,6,2]]
  }
- const tones={dawn:['#ffce98',.23,'#88a4a8'],day:['#f9df92',.08,'#86b7c3'],gold:['#ec8a39',.29,'#c9926e'],blue:['#536b9a',.42,'#94b9d1'],night:['#0c2054',.54,'#486296'],cloud:['#456282',.33,'#98b1be']}
+ const tones={dawn:['#ffb566',.15,'#88a4a8'],day:['#ffdf82',.025,'#32b5cb'],gold:['#ff7626',.20,'#c9926e'],blue:['#305497',.32,'#69bae9'],night:['#0c2054',.54,'#416fba'],cloud:['#315995',.23,'#5fadc1']}
  const names={sun:['آفتابی','Sun'],wind:['نسیم','Breeze'],snow:['برف','Snow'],rain:['باران','Rain'],moon:['مهتاب','Moonlight'],mist:['مه','Mist']}
  const times={dawn:['سپیده‌دم','Dawn'],day:['روز','Day'],gold:['غروب','Sunset'],blue:['گرگ‌ومیش','Twilight'],night:['شب','Night'],cloud:['عصر','Afternoon']}
  const local=a=>a[lang==='fa'?0:1]
@@ -111,11 +111,16 @@ function install(){
     const p=c.createPattern(images[3],'repeat'),s=step*4/images[3].width
     p.setTransform(new DOMMatrix().scale(s,s));c.fillStyle=p;c.fillRect(0,y0,W,h)
    }
+   if(!winter){
+    c.globalCompositeOperation='color'
+    c.fillStyle=time==='gold'?'#b7ae2255':'#3fb33e59'
+    c.fillRect(0,y0,W,h);c.globalCompositeOperation='source-over'
+   }
    const lo=Math.max(-2,Math.floor(y0/step)-3),hi=Math.min(N+4,Math.ceil(y1/step)+4)
    const marks=[],trees=[],rivers=[]
    for(let j=lo;j<=hi;j++){
     const r=rand(seed+j*62113),y=j*step
-    for(let k=0;k<8;k++)glow(W*r(),y+r()*step,step*(.5+r()),step*.58,k%2?'#e7d88244':'#294a2559')
+    for(let k=0;k<8;k++)glow(W*r(),y+r()*step,step*(.5+r()),step*.58,k%2?'#f6db493d':'#065c3747')
     if((j+6)%6===3){
      const center=y+.56*step,offset=r()*6
      const ry=x=>center+step*(.085*Math.sin(x/step*2.7+offset)+.034*Math.sin(x/step*5))
@@ -125,7 +130,7 @@ function install(){
      const left=road(y)>mid,w=Math.min(step*1.31,W*.323)
      const x=left?W*(.18+r()*.046):W*(.82-r()*.046)
      const i=(j-1)/2,k=landmarks[(i+Math.floor(i/landmarks.length))%landmarks.length]
-     marks.push({x,y:y+Math.min(w*.26,step*(j%6===3?.15:.31)),w,k,left})
+     marks.push({j,x,y:y+Math.min(w*.26,step*(j%6===3?.15:.31)),w,k,left})
     }
    }
    if(winter){c.fillStyle='#e3eef1d9';c.fillRect(0,y0,W,h)}
@@ -143,7 +148,7 @@ function install(){
     const p=new Path2D()
     p.moveTo(x,y-w*.09);p.bezierCurveTo(x,y+w*.035,road(y),y-w*.18,road(y),y-w*.06)
     stroke(p,'#775f42a6',rw*.5);stroke(p,'#ddc69b',rw*.4);stroke(p,'#c7ab82',rw*.31,[2,4])
-    glow(x,y-w*.11,w*.72,w*.29,'#ffe8b7')
+    glow(x,y-w*.11,w*.72,w*.29,'#ffd07ad9')
    }
    // The road has one continuous centre line. The dash phase is tied to global height.
    const from=Math.max(-8,(lo-1)*step),to=Math.min(H+8,(hi+1)*step)
@@ -190,6 +195,7 @@ function install(){
      else if(k<38&&r()>.32)continue
      if(Math.abs(x-road(y-w*.36))<rw*1.17+w*.68||Math.abs(x-road(y))<w*.55+rw*.94)continue
      if(marks.some(m=>Math.abs(y-m.y)<.13*step&&x>Math.min(m.x,road(m.y))&&x<Math.max(m.x,road(m.y))))continue
+     if(marks.some(m=>camp(m.j)&&Math.abs(m.x-x)<step*.4+w*.5&&Math.abs(y-w*.4-(m.j+.56)*step)<step*.32+w*.5))continue
      if(trees.some(m=>Math.abs(m.y-y)<.24*w&&Math.abs(m.x-x)<w*.5))continue
      if(marks.some(m=>Math.abs(m.x-x)<(m.w+w)*.52&&Math.abs(m.y-m.w*.42-y+w*.43)<(m.w+w)*.48))continue
      if(rivers.some(({ry})=>Math.abs(y-ry(x))<step*.235))continue
@@ -222,29 +228,100 @@ function install(){
     if(dark||time==='gold')glow(x,y-step*.208,step*.22,step*.22,'#ffda7ccb')
    }
   }
+  const age=({s1:2,s2:4,s3:6})[id]??Object.keys(themes).indexOf(id)
+  const camp=j=>j%6===1
+  const town=new Image()
+  town.src='ui/town941.webp'
+  function life(c,top,height,t){
+   if(!town.naturalWidth)return
+   c.save();c.translate(0,-top);c.globalAlpha=1
+   const u=Math.min(step,W*.34),rw=Math.min(step*.207,W*.064)
+   function light(x,y,w,h,color){
+    c.save();c.translate(x,y);c.scale(w,h)
+    const g=c.createRadialGradient(0,0,0,0,0,1)
+    g.addColorStop(0,color);g.addColorStop(1,'transparent')
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+   }
+   function draw(k,x,y,w,angle=0,flip=false){
+    const a=town.width/4,b=town.height/4
+    c.save();c.translate(x,y);c.rotate(angle);if(flip)c.scale(-1,1)
+    c.drawImage(town,k%4*a+2,Math.floor(k/4)*b+2,a-4,b-4,-w/2,-w/2,w,w)
+    c.restore()
+   }
+   const end=top+height+step
+   for(let j=1;j<=N&&j*step<end;j+=6){
+    if((j+1)*step<top)continue
+    const r=rand(seed+j*62113)
+    for(let i=0;i<24;i++)r()
+    const left=road(j*step)>mid,x=W*(left?.18+r()*.046:.82-r()*.046)
+    const y=(j+.55)*step,w=.51*u,k=age<7?8:age<11?9:age===13&&j%12===1?11:10
+    light(x,y+w*.22,w*.73,w*.34,'#25170fdf')
+    draw(k,x,y,w)
+    if(k===11)continue
+    const f=t+j,heat=.92+.09*Math.sin(f*21)+.06*Math.cos(f*13),base=y+w*.145
+    c.save();c.globalCompositeOperation='lighter'
+    light(x,base,w*.59*heat,w*.5*heat,dark?'#fd680577':'#f75a0040')
+    for(let i=0;i<5;i++){
+     const p=(f*1.32+i*.2)%1
+     light(x+w*(.04*Math.sin(7*f+i)+p*.06),base-p*w*.24,w*.05*(1-p),w*.12*(1-p),'#ff9b13d9')
+     c.fillStyle='#ffd483';c.fillRect(x+w*(.07*Math.sin(i*34+p*3)+p*.09),base-p*w*.48,1,1)
+    }
+    c.restore()
+    for(let i=0;i<4;i++){
+     const p=(f*.42+i*.25)%1
+     light(x+w*p*(.15+.08*Math.sin(f+i)),base-w*(.19+p*.56),w*(.05+.16*p),w*(.09+.13*p),'rgba(239,235,221,'+(.23*(1-p))+')')
+    }
+   }
+   // Walk along the left shoulder, with a separate lane for passing traffic.
+   const vehicle=age<2?-1:age<7?12:age<11?13:age<13?14:15
+   const gap=step*(age<11?7:4.7),offset=(t*step*(age<11?.43:age===13?1.18:.84)+step*2.2)%gap
+   for(let y=offset+gap*Math.floor((top-offset-step)/gap);vehicle>0&&y<end;y+=gap){
+    const x=road(y),a=-Math.atan(slope(y)),w=rw*(vehicle<14?1.36:1.12)
+    light(x+2,y+3,w*.56,w*.61,'#392613bb')
+    if(vehicle>=14&&dark){
+     c.save();c.translate(x,y);c.rotate(a)
+     for(const s of [-1,1]){light(s*w*.22,w*.69,w*.27,w*.56,'#fff4b9ba');light(s*w*.22,-w*.41,4,3,'#ff4312')}
+     c.restore()
+    }
+    draw(vehicle,x,y+(vehicle<14?.48*Math.sin(t*11):0),w,a)
+   }
+   for(let i=0;i<2;i++){
+    const period=step*4.3,speed=step*(i?.225:.265),dir=i?1:-1
+    const start=period*(i?.63:.15)+dir*t*speed
+    for(let y=start+period*Math.ceil((top-start)/period);y<end;y+=period){
+     const v=slope(y),x=road(y)-rw*(i?.52:.85)*Math.hypot(1,v)
+     const phase=Math.floor(t*speed/(u*.044)+i*2)%4,w=u*(i?.206:.225)
+     light(x,y,w*.48,w*.13,'#301e15ab')
+     draw((age>=11?4:0)+phase,x,y-w*.46,w,0,v*dir<0)
+    }
+   }
+   c.restore()
+  }
+
   let previous=0
   const gust=.78+Math.random()*.4,breeze=rand(seed+17+Math.floor(Math.random()*65535)),bits=Array.from({length:95},()=>[breeze(),breeze(),breeze(),breeze()])
   function weatherFrame(now){
    if(dead)return
    if(!root.isConnected){dispose();active=null;return}
    frame=requestAnimationFrame(weatherFrame)
-   if(now-previous<40||document.hidden||reduced.matches)return
+   if(now-previous<40||document.hidden)return
    previous=now
    const rect=root.getBoundingClientRect()
    if(rect.bottom<=0||rect.top>=innerHeight)return
    const y=Math.floor(Math.max(0,-rect.top)),h=Math.min(H-y,innerHeight)
    if(h<=0)return
-   if(fx.width!==W||fx.height!==h){fx.width=W;fx.height=h}
+   const d=Math.min(2,scale),pw=Math.round(W*d),ph=Math.round(h*d)
+   if(fx.width!==pw||fx.height!==ph){fx.width=pw;fx.height=ph;fx.style.height=h+'px'}
    fx.style.transform='translateY('+y+'px)'
    const c=fx.getContext('2d'),t=now*.001*gust
-   c.clearRect(0,0,W,h);c.globalAlpha=.84+.14*Math.sin(t*.64)
+   c.setTransform(pw/W,0,0,ph/h,0,0);c.clearRect(0,0,W,h);life(c,y,h,reduced.matches?12:now*.001);if(reduced.matches)return;c.globalAlpha=.84+.14*Math.sin(t*.64)
    if(weather==='mist'||weather==='sun'||weather==='moon'){
     c.save();c.scale(1,.4)
     for(let i=0;i<4;i++){
      let x=W*(.5+.54*Math.cos(t*.095+i*2)),b=(i*371+122-y*.4)%(h+300)
      if(b<0)b+=h+300
      const g=c.createRadialGradient(x,(b-150)*2.5,0,x,(b-150)*2.5,W*.77)
-     g.addColorStop(0,weather==='mist'?'#f7ffff50':weather==='sun'?'#fff09527':'#bbcaff27');g.addColorStop(1,'transparent')
+     g.addColorStop(0,weather==='mist'?'#f7ffff32':weather==='sun'?'#ffdb6418':'#bbcaff27');g.addColorStop(1,'transparent')
      c.fillStyle=g;c.fillRect(0,0,W,h*2.5)
     }
     c.restore()
