@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمایش ربات میرا</title>
+<!-- این سبک‌ها صفحهٔ مستقل آزمایش را می‌سازند و ظاهر برنامهٔ اصلی را تغییر نمی‌دهند. -->
+<style>
+body { margin: 0; background: #111827; color: #eef5ff; font-family: sans-serif; text-align: center; }
+h1 { font-size: 1.3rem; margin: 1rem; }
+p { margin: .5rem; }
+#stage { width: min(90vw, 760px); height: min(65vh, 520px); margin: auto; background: #27364b; border-radius: 16px; overflow: hidden; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+button { margin: .5rem; padding: .6rem 1.2rem; cursor: pointer; }
+</style>
+<!-- کتابخانه و افزونه‌ها از کپی محلی پروژه بارگذاری می‌شوند. -->
+<script type="importmap">
+{"imports":{"three":"../grand-mall-explorer/vendor/three/build/three.module.js"}}
+</script>
+</head>
+<body>
+<h1>پیش‌نمایش آزمایشی ربات میرا</h1>
+<p>برای چرخاندن نما بکشید؛ با چرخ ماوس نزدیک یا دور شوید.</p>
+<div id="stage"></div>
+<p id="status" role="status">در حال بارگذاری مدل…</p>
+<button id="toggle" disabled>توقف حرکت</button>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "../grand-mall-explorer/vendor/three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "../grand-mall-explorer/vendor/three/examples/jsm/environments/RoomEnvironment.js";
+// صحنه و نور محیطی، پیش‌نمایشی مستقل برای بررسی متریال می‌سازند.
+const stage = document.getElementById("stage");
+const status = document.getElementById("status");
+const toggle = document.getElementById("toggle");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+stage.appendChild(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const room = new RoomEnvironment();
+scene.environment = pmrem.fromScene(room, 0.04).texture;
+// نور محیطی و نور جهت‌دار، متریال مدل را در نمای آزمایشی روشن می‌کنند.
+scene.add(new THREE.HemisphereLight(0xffffff, 0x405060, 2));
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(3, 5, 4);
+scene.add(light);
+const pivot = new THREE.Group();
+scene.add(pivot);
+// دوربین به مرکز مدل نگاه می‌کند و با تغییر اندازه صفحه، تصویر کشیده نمی‌شود.
+let distance = 4.2;
+function updateCamera() {
+  camera.position.set(0, 1.5, distance);
+  camera.lookAt(0, 1, 0);
+}
+updateCamera();
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+resize();
+// فایل GLB را می‌خوانیم؛ قد مدل دو واحد و مرکز افقی و کف آن روی مبدأ قرار می‌گیرد.
+let mixer = null;
+let playing = true;
+new GLTFLoader().load('./Mira_Walk_Test.glb', (gltf) => {
+  const model = gltf.scene;
+  const box = new THREE.Box3().setFromObject(model);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+  const scale = 2 / size.y;
+  const holder = new THREE.Group();
+  holder.scale.setScalar(scale);
+  holder.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+  holder.add(model);
+  pivot.add(holder);
+  // کلیپ اول فایل روی مدل پخش می‌شود؛ اگر کلیپی نباشد دکمه غیرفعال می‌ماند.
+  if (gltf.animations.length) {
+    mixer = new THREE.AnimationMixer(model);
+    mixer.clipAction(gltf.animations[0]).play();
+    toggle.disabled = false;
+    status.textContent = 'حرکت آزمایشی در حال پخش است';
+  } else {
+    status.textContent = 'مدل بارگذاری شد، اما انیمیشنی یافت نشد';
+  }
+}, undefined, (error) => {
+  status.textContent = 'بارگذاری ناموفق بود؛ فایل و سرور محلی را بررسی کنید';
+  console.error(error);
+});
+// کشیدن افقی مدل را می‌چرخاند؛ چرخ ماوس فاصله دوربین را تغییر می‌دهد.
+stage.style.touchAction = 'none';
+stage.style.cursor = 'grab';
+let dragging = false, lastX = 0;
+stage.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  dragging = true;
+  lastX = e.clientX;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  pivot.rotation.y += (e.clientX - lastX) * 0.01;
+  lastX = e.clientX;
+});
+stage.addEventListener('pointerup', () => { dragging = false; });
+stage.addEventListener('pointercancel', () => { dragging = false; });
+stage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  distance = THREE.MathUtils.clamp(distance + e.deltaY * 0.001, 3, 8);
+  updateCamera();
+}, { passive: false });
+// دکمه، پیشروی زمان انیمیشن را متوقف یا ادامه می‌دهد.
+toggle.addEventListener('click', () => {
+  playing = !playing;
+  toggle.textContent = playing ? 'توقف حرکت' : 'پخش حرکت';
+  status.textContent = playing ? 'در حال پخش' : 'متوقف';
+});
+// در هر فریم زمان تا ۰٫۱ ثانیه محدود می‌شود تا حرکت پس از مکث ناگهان نپرد؛ سپس صحنه رسم می‌شود.
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.1);
+  if (mixer && playing) mixer.update(delta);
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
