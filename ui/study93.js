@@ -1,3 +1,192 @@
+function memory95(x,w,el){
+ const t=lbT, e=plE, norm=v=>String(v||'').normalize().toLowerCase().replace(/\u0301/g,'').replace(/[.!?،,؛…]+$/g,'').trim().replace(/\s+/g,' ')
+ const labels=[t('معنی','Meaning'),t('یادآوری','Recall'),t('در جمله','Context'),t('دیکتهٔ شنیداری','Dictation')]
+ const ru=w.ru,m=dictionary84.meaning(w)||w.m||'',k=norm(ru)
+ const lex=`дом|Вот наш _.
+квартира|У нас новая _.
+университет|Это Московский государственный _.
+врач|Моя сестра — _.
+парк|Мы идём в _.
+улица|Где эта _?
+горы|Вдали видны _.
+озеро|Рядом большое _.
+самолёт|Наш _ уже взлетел.
+поезд|Когда отправляется _?
+такси|Вызовите _, пожалуйста.
+автобус|Вот наш _!
+книга|На столе лежит _.
+телефон|У меня звонит _.
+деньги|Где мои _?
+часы|На стене висят _.
+хлеб|Купи свежий _.
+молоко|Я пью тёплое _.
+вода|В стакане холодная _.
+чай|Я люблю _ с лимоном.
+яблоко|Я ем красное _.
+груша|Эта _ сладкая.
+борщ|На обед у нас _.
+рыба|Сегодня на ужин _.
+семья|Это моя _.
+подруга|Анна — моя лучшая _.
+идти|Мне пора _ домой.
+спать|Пора ложиться _.
+писать|Я учусь _ по-русски.
+работать|Я начинаю _ в девять.
+слушать|Я люблю _ музыку.
+говорить|Вы умеете _ по-русски?
+метро|Я еду на _.
+замо́к|На двери висит _.
+за́мок|На холме стоит старый _.
+рынок|По субботам мы ходим на _.
+кофе|Один _, пожалуйста.
+с собой|Кофе _, пожалуйста.|36
+билет|Где можно купить _?|32
+билета|Два _, пожалуйста.|32
+из|Я выхожу _ метро.|32
+хожу|Я каждый день _ в школу пешком.|26
+сколько стоит|_ этот хлеб?|16
+доброе утро|_! Как вы спали?|1
+спасибо|Большое _ за помощь!|25
+пожалуйста|Один кофе, _.|36
+магазин|Я иду в _ за фруктами.|35
+аэропорт|Мы едем в _.|8
+вокзал|Нам нужен Киевский _.|9
+машина|Это моя _.|10
+москва|_ — столица России.|5
+город|Это мой родной _.|5
+студент|Я _ первого курса.|2
+учиться|Я хочу _ в Москве.|2
+читать|Я люблю _ книги.|12
+время|У меня есть свободное _.|15
+купить|Я хочу _ яблоки.|35
+есть|Я хочу _ суп.|22
+пить|Я хочу _ воду.|18
+идти пешком|До парка лучше _.|26
+как дела|Привет! _?|25
+спокойной ночи|_! До завтра!|27
+домой|Пора идти _.|0
+привет|_! Как дела?|25
+до свидания|_! До завтра!|25
+помощь|Спасибо за _!|3
+больница|Где ближайшая _?|3
+урок|Скоро начнётся _.|2
+школа|Это наша _.|2
+учитель|Он _ математики.|2
+друг|Это мой лучший _.|40
+мама|Моя _ дома.|24
+папа|Мой _ работает.|24
+сын|Это их _.|24
+дочь|Это их _.|24
+погода|Какая сегодня _?|4
+лес|За домом густой _.|7
+гора|Какая высокая _!|6
+небо|Посмотри на _!|6
+ехать|Нам пора _ на вокзал.|10
+гулять|Мы любим _ в парке.|4
+бежать|Я могу быстро _.|55
+сидеть|Можно здесь _?|4
+готовить|Я люблю _ борщ.|22
+еда|Здесь вкусная _.|22
+суп|Я ем горячий _.|22
+завтрак|Что у нас на _?|16
+обед|Пора на _.|22
+ужин|Что на _?|23
+музыка|Мне нравится эта _.|50
+гитара|У меня есть _.|50
+компьютер|Мой _ работает.|47
+работа|Мне нравится моя _.|29
+звонить|Можно вам _ вечером?|31
+повторить|Вы можете _ вопрос?|2
+понимать|Я начинаю _ по-русски.|2
+любить|Важно _ свою работу.|52
+жить|Я хочу _ в Москве.|5
+строить|Они начали _ дом.|44
+цена|Какая _ у этого товара?|35
+рубль|У меня остался один _.|14
+купить билет|Где можно _?|32
+на метро|Я еду в центр _.|32
+в парк|Мы идём гулять _.|4
+на работу|Утром я еду _.|29
+врачом|Я хочу стать _.|3`.split('\n').map(l=>l.split('|'))
+ let idx=lex.findIndex(a=>norm(a[0])===k)
+ if(k==='замок')idx=/قلعه|castle/i.test(m)||ru.includes('а́')?34:/قفل|lock/i.test(m)||ru.includes('о́')?33:-1
+ if(k==='есть'&&!/خورد|eat/i.test(m))idx=-1
+ let row=lex[idx],scene=Number(row?.[2]??idx)
+ const parts=ru.trim().split(/\s+/)
+ const blank=parts.reduce((best,p,i)=>p.length>parts[best].length?i:best,0)
+ const fill=idx<0&&parts.length>=2
+ const phrase=fill?parts.map((v,i)=>i===blank?'_':v).join(' '):row?.[1]?.includes('_')?row[1]:''
+ const full=fill?ru:phrase.replace("_",()=>ru)
+
+ const hash=Array.from(k).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)
+ if(scene<0){
+ const cats={food:35,travel:9,transport:11,nature:7,home:1,city:5,health:3,work:29,education:2,family:24,time:15,money:14}
+ const more={people:40,math:41,phys:42,eng:43,build:44,elec:45,auto:46,cs:47,hist:48,geo:49,leisure:50,body:51,feelings:52,func:53,gen:53,adj:54,verbs:55,med:3,school:2}
+ const cat=window.lbCatOf(w)
+ scene=more[cat]??cats[cat]??53
+ }
+ function art(){
+ let n=scene>=40?4:scene<32?4:scene<36?2:1,src=scene>=40?'pro95':scene<16?'scene950':scene<32?'scene951':scene<36?'gridLR':'cafeLR',i=scene>=40?scene-40:scene<32?scene%16:scene%4
+ 
+ if(scene<0)return '<div class="mu95" style="--h:'+hash%360+'"><span dir="ltr">'+e(ru.slice(0,2).toUpperCase())+'</span></div>'
+ return '<div class="art95"><div style="width:'+n*104+'%;aspect-ratio:1;left:-'+(2+(i%n)*104)+'%;top:'+(-35.8-Math.floor(i/n)*171.6)+'%;background-image:url(ui/'+src+'.webp);background-size:'+(scene===36?'cover;background-position:center':'100% 100%')+'"></div>'+(idx<0?'<span class="topic95">'+e(t('فضای موضوعی','Topic'))+' · '+e(ru.slice(0,2).toUpperCase())+'</span>':'')+'</div>'
+ }
+ const retry=x.i>=x.limit, stats=w.skills95||{}, rev=x.reverse[x.i]
+ let mode=rev?(phrase&&stats[1]?.[0]>0&&(!stats[2]||stats[2][0]<=stats[1][0])?2:1):0
+ if(!m)mode=3;else if(!rev&&stats[0]?.[0]>=2&&(!stats[3]||stats[3][0]<stats[0][0]/2))mode=3
+ let help=false, tried=false,played=false,self=false, answer=mode===0?m:ru
+ const btn=(id,label,c='')=>'<button type="button" class="'+c+'" data-do="'+id+'">'+label+'</button>'
+ const bar='<div class="track95"><i style="width:'+100*(x.i+1)/x.q.length+'%"></i></div>'
+ el.innerHTML=plTop()+'<div class="wrap95"><div class="m95" translate="no"></div></div>'
+ const root=el.querySelector('.m95'),q=s=>root.querySelector(s)
+ const head=()=>bar+'<div class="cap95"><span>МИРА　/　'+(retry?t('تکرار','Retry'):labels[mode])+'</span><span dir="ltr">'+(x.i+1)+' / '+x.q.length+'</span></div>'
+ function ask(){
+ answer=mode===0?m:mode===2&&fill?parts[blank]:ru
+ root.innerHTML=head()+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
+ (mode===2?'<p dir="ltr">'+e(phrase.replace('_',' _____ '))+'</p>':'')+
+ '<small>'+ (mode===0?t('معنی‌اش یادت هست؟','What does it mean?'):mode===2?t('فقط جای خالی رو بنویس','Fill the blank only'):mode===3?t('چه شنیدی؟','What did you hear?'):t('به روسی چی می‌شه؟','How do you say it in Russian?'))+'</small></div>'+
+ '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+btn('hint',t('سرنخ','Hint'))+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
+ q('input').onkeydown=ev=>ev.stopPropagation();q('form').onsubmit=event=>{event.preventDefault();check()}
+ q('input').onfocus=()=>setTimeout(()=>q('input')?.scrollIntoView({block:'center'}),280)
+ }
+ function check(){
+ const value=norm(q('input').value)
+ if(!value||mode===3&&!played){q('.tip95').textContent=mode===3&&!played?t('اول گوش کن','Listen first'):t('پاسخ رو بنویس','Enter an answer');return}
+ if(value===norm(answer))return reveal(tried||help?'soso':'know')
+ if(!mode){self=true;return reveal('compare')}
+ if(tried)return reveal('forgot')
+ tried=true
+ const mask=Array.from(norm(answer)).map((c,i)=>c===' '?'　':value[i]===c?e(c):'＿').join(' ')
+ q('.tip95').innerHTML=t('دوباره امتحان کن','Try again')+'<div dir="ltr">'+mask+'</div>'
+ q('input').focus()
+ }
+ function reveal(grade){
+ const compare=grade==='compare',val=q('input')?.value||''
+ root.innerHTML=head()+art()+'<div class="back95">'+
+ '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
+ (phrase?'<p dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
+ (val&&grade!=='know'?'<small dir="auto">'+e(val)+'</small>':'')+'</div>'+
+ '<div class="result95">'+(compare?t('معنی پاسخت رو مقایسه کن','Compare meanings'):grade==='know'?t('درست و مستقل','Independent'):grade==='soso'?t('درست با کمک','With help'):t('مرور پاسخ','Review'))+'</div>'+
+ (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
+ }
+ root.onclick=ev=>{
+ const b=ev.target.closest('button[data-do]');if(!b||!root.contains(b)||x!==LBX)return
+ const action=b.dataset.do
+ if(action==='play'||action==='example'){played=true;plSay(action==='play'?ru:full,.85);return}
+ if(action==='switch'){if(tried)help=true;mode=mode===3?(rev?1:0):3;played=false;ask();return}
+ if(action==='hint'){help=true;q('.tip95').textContent=answer.split(/\s+/).map(v=>v[0]+'·'.repeat(Math.min(12,v.length-1))).join(' ');q('input').focus();return}
+ if(action==='show'){self=true;if(tried)help=true;reveal('forgot');return}
+ if(!retry){
+ const counts=[...(stats[mode]||[0,0,0])];const slot=self&&action==='know'?3:['know','soso','forgot'].indexOf(action);counts[slot]=(counts[slot]||0)+1
+ w.skills95={...stats,[mode]:counts}
+ ;(x.log95??=[]).push([mode,self&&action==='know'?'self':action])
+ lbSave()
+ }
+ x.flipped=true;lbGradeClick(retry?'soso':action)
+ }
+ ask()
+}
+
 import {dict} from './fa93.js'
 const prompts='اسمتان چیست؟|چه کمکی از دستم برمی‌آید؟|کی به شما زنگ بزنم؟|جمعه وقت دارید؟|کِی و کجا همدیگر را ببینیم؟|چند بلیت و به چه مقصدی؟|فقط رفت؟|کجا برویم؟|هشتصد روبل می‌شود. چطور پرداخت می‌کنید؟|معمولاً چطور سر کار می‌روید؟|چرا امروز پیاده می‌روید؟|در شهر ما به چه چیزی علاقه دارید؟|دوست دارید کجا بروید؟|چه مشکلی دارید؟|چه موقع می‌توانید بیایید؟|کجایید؟ منتظرتان هستیم.|پس چه پیشنهادی دارید؟|موافق دورکاری هستید؟|پس تکلیف ارتباط با دیگران چه می‌شود؟|چرا به جلسه نیامدید؟|چطور می‌شود در آینده از این مشکل جلوگیری کرد؟|اگر زمان تغییر کند چه؟|با چه کسی زندگی می‌کنید؟|از چه چیزی خوشتان نمی‌آید؟|چهارشنبه برایتان مناسب است؟|چه ساعتی؟|کاپشن چه مشکلی پیدا کرده؟|می‌خواهید چه کار کنید؟|بهترین راه برای رفتن به مرکز شهر چیست؟|کجا باید خط عوض کنم؟|چرا سر کلاس نبودید؟|چه زمانی برای ملاقات مناسب است؟|برای بازگشایی سالن چه چیزهایی لازم است؟|چطور پیدایشان می‌کنید؟|چرا کار هنوز آماده نیست؟|کی نتیجه را تحویل می‌دهید؟|چه چیزی در این شغل برایتان جذاب است؟|چه ساعت کاری برایتان مناسب است؟|چطور نتیجه‌گیری‌های کمیسیون را بررسی می‌کنید؟|همین کافی است؟|چه پیشنهادی می‌دهید؟'.split('|')
 function install(dict,prompts){
@@ -195,12 +384,27 @@ function install(dict,prompts){
  window.X93={tr,feedback,run,mask,spend,can,hearts,balance}
 }
 export function study93(html){
+ const begin=html.indexOf("function lbRenderPlx(){if(!LBX)return;")
+ const end=html.indexOf("function lbFlip(){",begin)
+ const grad="(LB.retired??={})[id]=Date.now();delete LB.w[id]"
+ if(begin>=0&&end>begin&&html.includes(grad)){
+ const render=memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
+ html=html.slice(0,begin)+render+html.slice(begin).replace("function lbRenderPlx()","function old95()")
+ html=html.replace(grad,"w.gap95=Math.min(90,Math.max(14,(w.gap95||7)*2));w.due=lbDayStart(w.gap95);w.checks=[w.due]")
+ .replace("w.known84=g==='know'","if(g!=='know')w.gap95=0;w.known84=g==='know'")
+ .replace("plE(M6.label('policy'))",'plE(lbT("مرور دوطرفه · کارت‌ها پس از تسلط حفظ می‌شن","Two-way review · mastered cards stay saved"))')
+ .replace('clearTimeout(window.__lbT);LBX=null}', `if(el&&LBX.log95){
+ const logs=LBX.log95,labels=[lbT('معنی','Meaning'),lbT('یادآوری','Recall'),lbT('جمله','Context'),lbT('دیکته','Dictation')]
+ el.querySelector('.pl-act')?.insertAdjacentHTML('beforebegin','<b>'+lbT('مستقل از کل تلاش‌ها','Independent / attempts')+'</b><div class="report95">'+labels.map((l,i)=>{const a=logs.filter(v=>v[0]===i);return a.length?'<span>'+l+' <b dir="ltr">'+a.filter(v=>v[1]==='know').length+' / '+a.length+'</b></span>':''}).join('')+'</div>')
+ }clearTimeout(window.__lbT);LBX=null}`)
+ }
+
  const patch=(a,b)=>{if(!html.includes(a))throw Error('Missing 9.3 hook '+a);html=html.replace(a,()=>b)}
  const tag='<script id="app-changelog">'
  patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+')</script>'+tag)
  patch('STY.kb=STY.coarse','STY.kb=false')
  html=html.replaceAll('inputmode="none"','inputmode="text"').replace("${PL.kb?plKbHTML():''}","")
- patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.4.4</small></span>${X93.hearts()}')
+ patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.0</small></span>${X93.hearts()}')
  patch("if(!item||s.fb)return null;const q=item.q;","if(!item||s.fb||!X93.can())return null;const q=item.q;")
  patch("h+='</div>';if(!fb.ok)h+=lbOffer(q)","h+=X93.feedback(q,fb)+'</div>';if(!fb.ok)h+=lbOffer(q)")
  patch("'<mark>'+form+'</mark>'))+'</div>'","'<mark>'+form+'</mark>'))+X93.tr(ex[side])+'</div>'")

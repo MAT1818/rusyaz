@@ -387,7 +387,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'9.4.4',d:'2027-01-01',tabs:[],items:[['✓',['Fixed opening lessons after sync','رفع مشکل ورود به درس‌ها پس از همگام‌سازی','Ouverture des leçons corrigée','إصلاح فتح الدروس','Sửa lỗi mở bài học','修复课程加载','Abertura das lições corrigida','Se corrigió la apertura de lecciones','Ders açılışı düzeltildi']]]}
+const update={v:'9.5.0',d:'2027-01-01',tabs:[],items:[['✦',['Visual Leitner, recall and dictation','لایتنر تصویری، یادآوری و دیکته','Cartes visuelles et dictée','بطاقات مصوّرة وإملاء','Thẻ hình và chính tả','图卡和听写','Cartões visuais e ditado','Tarjetas visuales y dictado','Görsel kartlar ve dikte']]]}
+const release944={v:'9.4.4',d:'2027-01-01',tabs:[],items:[['✓',['Fixed opening lessons after sync','رفع مشکل ورود به درس‌ها پس از همگام‌سازی','Ouverture des leçons corrigée','إصلاح فتح الدروس','Sửa lỗi mở bài học','修复课程加载','Abertura das lições corrigida','Se corrigió la apertura de lecciones','Ders açılışı düzeltildi']]]}
 const release943={v:'9.4.3',d:'2027-01-01',tabs:[],items:[['✨',['A compact home, a walking Mira and smoother maps','صفحهٔ اصلی جمع‌وجورتر، میرا با حرکت‌های تازه و نقشهٔ روان‌تر','Accueil compact, Mira animée et cartes fluides','واجهة أبسط وحركة ميرا وخرائط أكثر سلاسة','Trang chủ gọn hơn, Mira biết đi và bản đồ mượt hơn','简洁首页、会走路的米拉和更流畅的地图','Início compacto, Mira caminhando e mapas mais fluidos','Inicio compacto, Mira caminando y mapas más fluidos','Sade ana sayfa, yürüyen Mira ve akıcı haritalar']]]}
 const release941={v:'9.4.1',d:'2027-01-01',tabs:[],items:[['🔥',['Richer landscapes, campfires and traffic through the ages','نقشه‌های خوش‌رنگ‌تر، دورهمی کنار آتش و رفت‌وآمد متناسب با هر دوره','Paysages plus vifs, feux de camp et circulation au fil des siècles','ألوان أغنى ونيران المخيم وحركة الشوارع عبر العصور','Màu sắc sống động, lửa trại và giao thông qua các thời kỳ','更鲜明的景色、篝火和不同时代的交通','Cores vivas, fogueiras e trânsito de cada época','Paisajes vivos, fogatas y tráfico de cada época','Canlı renkler, kamp ateşleri ve döneme özgü ulaşım']]]}
 const release940={v:'9.4.0',d:'2027-01-01',tabs:[],items:[['🗺️',['A continuous historical route for each season','نقشهٔ پیوستهٔ هر فصل با بناهای تاریخی روسیه و آب‌وهوای ویژه','Une carte historique par saison','خريطة تاريخية لكل فصل','Bản đồ lịch sử từng chương','每章一张历史地图','Mapa histórico por capítulo','Mapa histórico por capítulo','Her bölüm için tarihî harita']]]}
@@ -458,10 +459,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_6_3_0_r1',location.href)
+  const url=new URL('./__mira_template_95',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-9.4.4-r1')
+    cache=await caches.open('rusyaz-9.5.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -493,10 +494,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.4.4</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.5.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release943)+','+JSON.stringify(release941)+','+JSON.stringify(release940)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.4.4"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release944)+','+JSON.stringify(release943)+','+JSON.stringify(release941)+','+JSON.stringify(release940)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.5.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

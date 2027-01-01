@@ -43,3 +43,35 @@ body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e7
 .typing93 :is(input,textarea){font-size:17px!important}
 .typing93 :is(.fl-qt,.px-s,.say93){scroll-margin-top:8px;font-size:16px;line-height:1.45}
 @media(max-width:480px){body .studio93{padding:10px;gap:9px}.studio93 :is(.other93,.say93){padding:10px}body :is(#lesson63,.memo86) .studio93 button{padding-inline:9px}.nh-brand .life93.lives87{letter-spacing:0;font-size:10px}}
+
+.wrap95{padding:10px 8px 90px;display:grid;justify-items:center}
+.m95{width:min(100%,440px);min-width:0;box-sizing:border-box;padding:21px;border-radius:28px;background:radial-gradient(ellipse at 85% 0%,#186067,transparent 65%),linear-gradient(145deg,#10394b,#071d30);color:#fffaf0;box-shadow:0 12px 32px #052d422b;border:1px solid #82ead548;text-align:center;line-height:1.75;overflow-wrap:anywhere;animation:open95 .25s ease-out}
+@keyframes open95{from{opacity:.55;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.m95{animation:none}}
+.m95 *{box-sizing:border-box}
+.m95 .track95{height:4px;background:#ffffff25;border-radius:8px;overflow:hidden}
+.track95 i{display:block;height:100%;background:#79e3c9}
+.m95 .cap95,.controls95{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.m95 .cap95{font-size:13px;margin:12px 0 16px;color:#b1f1dc}
+.m95 button,.m95 input{font:inherit;border:1px solid #a6e8df35;min-height:44px;background:#ffffff10;color:inherit;padding:8px 12px;border-radius:15px;cursor:pointer}
+.m95 button:active{background:#266f73}
+.m95 button:focus-visible,.m95 input:focus{outline:2px solid #80f5d6}
+.m95 .gold95{background:linear-gradient(110deg,#ffdf9a,#ffc57c);color:#082939;font-weight:800;width:100%;margin:8px auto 4px}
+.m95 .controls95 button{flex:1 0 auto;font-size:14px}
+.m95 input{width:100%;font-size:19px;text-align:center;background:#f6faf8;color:#073849;cursor:text}
+.m95 input::placeholder{color:#54717c}
+.m95 strong{font-size:clamp(22px,6vw,32px);line-height:1.5;color:white}
+.m95 .ask95{min-height:155px;display:grid;align-content:center;gap:14px;background:radial-gradient(circle,#4ca39533,transparent 67%);margin-bottom:12px}
+.m95 small,.result95,.tip95{color:#a7ead9;font-size:15px}
+.m95 p{color:#ffdc99;font-size:18px;margin:8px auto}
+.m95 .controls95,.m95 .result95{margin-top:12px}
+.m95 .sound95{margin-inline:6px;color:#8ef6da;border-radius:50%;width:44px}
+.art95,.mu95{position:relative;overflow:hidden;border-radius:18px;margin:auto auto 14px;max-width:325px;aspect-ratio:1.65;background:#10404a}
+.art95>div{position:absolute;}
+.mu95{display:grid;place-items:center;background:radial-gradient(circle at 78% 96%,#ffdc9960 0 17%,transparent 17.4%),radial-gradient(circle at 12% 18%,#ffffff23 0 24%,transparent 24.3%),linear-gradient(120deg,hsl(var(--h),52%,31%),#102e46)}
+.mu95 span{font:bold 60px Georgia;color:#ffe1a3}
+.report95{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto;font-size:14px}
+.report95 span{border-radius:14px;background:#10766b18;padding:6px 12px}
+@media(max-height:680px){.m95{padding:13px}.m95 .ask95{min-height:92px}.art95,.mu95{max-width:210px}}
+
+.topic95{position:absolute;bottom:8px;inset-inline-start:8px;background:#082634db;color:#fff4db;padding:3px 12px;border-radius:20px;font-size:12px}.m95 .sound95{direction:ltr}.m95 .ask95 .gold95{direction:ltr}.m95 .controls95 button{padding-inline:9px}.m95 .back95{font-size:17px}
