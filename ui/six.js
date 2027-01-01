@@ -88,7 +88,6 @@ function install(near){
  const label=k=>window.miraRU&&ru85[k]?ru85[k]:window.miraRU&&k==='chat'?'Площадь':strings[k]?.split('|')[['en','fa','fr','ar','vi','zh','pt','es','tr'].indexOf(lang)]||strings[k]?.split('|')[0]||''
  const icon=k=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+({map:'M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17M15 5v17',book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',arrow:'M5 19 19 5M6 5h13v13'})[k]+'"/></svg>'
  const shortcut=()=>'<button class="v6-road" data-bn="path">'+icon('map')+label('path')+'<svg class="trail64" viewBox="0 0 56 32" width="56" height="32" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 24C7 8 21 9 23 19S40 31 48 7" stroke-width="2.4" stroke-dasharray="3 4"/><circle cx="5" cy="24" r="3" fill="currentColor"/><circle cx="48" cy="7" r="5" stroke-width="2"/></svg></button>'
- const dest={engineering:3,med:4,arts:10,city:2,general:1}
  function tools(){
   const events=Shelf64.ui('Events & sport|رویدادها و مسابقات|Sorties et sports|فعاليات ورياضة|Sự kiện và thể thao|活动与体育|Eventos e esportes|Eventos y deportes|Etkinlik ve spor|События и спорт')
   const music=Shelf64.ui('Russian songs|آهنگ‌های روسی|Chansons russes|أغانٍ روسية|Bài hát Nga|俄语歌曲|Canções russas|Canciones rusas|Rusça şarkılar|Русские песни')
@@ -97,7 +96,7 @@ function install(near){
  }
  function settings(){
   const p=pref()
-  return '<div class="v6-settings"><label>'+label('goals')+'<select id="focus-six">'+Object.keys(dest).map(k=>'<option value="'+k+'" '+(k===p.field?'selected':'')+'>'+label(k)+'</option>').join('')+'</select></label><label>'+label('immersion')+'<select id="lang-six">'+['auto','ru','native'].map(k=>'<option value="'+k+'" '+(k===p.mode?'selected':'')+'>'+(k==='ru'?'Русский':label(k))+'</option>').join('')+'</select></label>'+(parent.showInsights?'<button data-bn="admin">'+label('admin')+'</button>':'')+'</div>'
+  return '<div class="v6-settings"><label>'+label('goals')+'<select id="focus-six" disabled aria-disabled="true"><option>'+Shelf64.ui('Coming soon|به‌زودی|Bientôt|قريباً|Sắp ra mắt|即将推出|Em breve|Próximamente|Yakında|Скоро')+'</option></select></label><label>'+label('immersion')+'<select id="lang-six">'+['auto','ru','native'].map(k=>'<option value="'+k+'" '+(k===p.mode?'selected':'')+'>'+(k==='ru'?'Русский':label(k))+'</option>').join('')+'</select></label>'+(parent.showInsights?'<button data-bn="admin">'+label('admin')+'</button>':'')+'</div>'
  }
  function map(g,se,list){
   const idx=list.indexOf(se),active=LPC.chapter(g.nx?.lesson?.chapter)?.season,limit=active?list.findIndex(x=>x.id===active):list.length
@@ -151,8 +150,8 @@ function install(near){
   }finally{checking=false}
  }
  document.addEventListener('change',e=>{
-  if(e.target.id==='focus-six'||e.target.id==='lang-six'){
-   store({[e.target.id==='focus-six'?'field':'mode']:e.target.value})
+  if(e.target.id==='lang-six'){
+   store({mode:e.target.value})
    until=0;update()
   }
  })

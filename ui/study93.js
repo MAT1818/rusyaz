@@ -1,3 +1,173 @@
+// Installed lazily in the course frame. Only explicit, sense-checked entries
+// are used as derivations. Spelling prompts are intentionally separate.
+function buildHints952(){
+ const lex=new Map()
+ const key=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\u0301/g,'').replace(/ё/g,'е').trim().replace(/\s+/g,' ').replace(/[!?.…]+$/,'')
+ function put(words,parts,fa,en,kind='build'){
+  for(const word of words.split(','))lex.set(key(word),{parts,fa,en,kind})
+ }
+ // Historical senses: Shansky, Etymological Dictionary of Russian, vol. 9,
+ // entries любопытный / любознательный. The mnemonic isn't an equation with опыт.
+ put('любопытный,любопытная,любопытное,любопытные,любопытно,любопытство','любить + пытати','любить یعنی دوست داشتن و пытати در روسی قدیم یعنی پرسیدن و جست‌وجو کردن. بین این دو پایه، о می‌آید. کنجکاو کسی است که دوست دارد سر دربیاورد.','To love + to inquire (Old Russian), linked by о. Picture someone who loves asking why.','history')
+ put('любознательный,любознательная,любознательность','любить + знать','دوست داشتن و دانستن. کسی که عاشق دانستن است، مشتاق یادگیری است.','Love + know. A person who loves finding things out.','history')
+ put('спасибо','спаси + Бог','در اصل دعایی بود به معنی «خدا حفظت کند» که به یک واژهٔ تشکر تبدیل شد.','Originally a blessing meaning “May God save you”.','history')
+ const rows=`самолёт|сам + летать|خود + پرواز کردن. چیزی که خودش در هوا پرواز می‌کند.|Self + fly. Picture a plane in flight.
+вертолёт|вертеть + летать|چرخاندن + پرواز. پره‌ها می‌چرخند تا بالگرد پرواز کند.|Turn + fly. Think of spinning blades.
+водопад|вода + падать|آب + افتادن. آب از صخره پایین می‌افتد.|Water + fall. See the stream falling.
+землетрясение|земля + трясти|زمین + تکان دادن. زمین زیر پایت می‌لرزد.|Earth + shake. Feel the ground move.
+пароход|пар + ходить|بخار + حرکت کردن. کشتی با بخار پیش می‌رود.|Steam + move. A steamship.
+пешеход|пешком + ходить|پیاده + رفتن. کسی که پیاده راه می‌رود.|On foot + walk. A pedestrian.
+переход|пере- + ход|از یک طرف به طرف دیگر رفتن. خط عابر پیاده را ببین.|Across + movement. Picture a crossing.
+пылесос|пыль + сосать|گرد و خاک + مکیدن. جاروبرقی خاک را می‌مکد.|Dust + suck. Picture a vacuum cleaner.
+снегопад|снег + падать|برف + افتادن. باریدن برف را ببین.|Snow + fall.
+листопад|лист + падать|برگ + افتادن. برگ‌ریزان پاییز.|Leaf + fall.
+ледокол|лёд + колоть|یخ + شکستن. کشتی مسیرش را با شکستن یخ باز می‌کند.|Ice + split. An icebreaker.
+носорог|нос + рог|بینی + شاخ. کدام حیوان روی بینی‌اش شاخ دارد؟|Nose + horn. Think of a rhino.
+мышеловка|мышь + ловить|موش + گرفتن. تلهٔ موش.|Mouse + catch. A mousetrap.
+мясорубка|мясо + рубить|گوشت + خرد کردن. چرخ گوشت.|Meat + chop. A meat grinder.
+водопровод|вода + проводить|آب + رساندن. لوله‌هایی که آب را می‌رسانند.|Water + conduct. Water pipes.
+водоснабжение|вода + снабжение|آب + تأمین. تأمین آب یک محله.|Water + supply.
+теплопроводность|тепло + проводимость|گرما + رسانایی. دستهٔ فلزی زود داغ می‌شود.|Heat + conductivity. Think of a hot metal handle.
+теплоёмкость|тепло + ёмкость|گرما + ظرفیت. برای گرم کردن جسم چقدر گرما لازم است؟|Heat + capacity.
+светодиод|свет + диод|نور + دیود. دیودی که نور می‌دهد.|Light + diode. An LED.
+полупроводник|полу- + проводник|نیمه + رسانا. رسانایی‌اش بین رسانا و عایق است.|Semi + conductor.
+электродвигатель|электро- + двигатель|برق + موتور. موتور برقی.|Electric + motor.
+электромагнетизм|электро- + магнетизм|الکتریسیته + مغناطیس.|Electricity + magnetism.
+электромонтаж|электро- + монтаж|برق + نصب. نصب تجهیزات برقی.|Electrical + installation.
+автосервис|авто + сервис|خودرو + خدمات. برای تعمیر ماشین کجا می‌روی؟|Car + service.
+микросхема|микро- + схема|ریز + مدار. یک مدار روی تراشه.|Micro + circuit.
+микропроцессор|микро- + процессор|ریز + پردازنده.|Micro + processor.
+микроконтроллер|микро- + контроллер|ریز + کنترل‌کننده.|Micro + controller.
+гидроизоляция|гидро- + изоляция|آب + عایق‌کاری. راه نفوذ آب را می‌بندی.|Water + insulation. Waterproofing.
+подмножество|под- + множество|زیر + مجموعه. یک مجموعه در دل مجموعهٔ دیگر.|Sub + set.
+подземный|под + земля|زیر + زمین. مسیر مترو را تصور کن.|Under + earth. Think of the metro.
+подоконник|под + окно|زیر + پنجره. جایی که گلدان را می‌گذاری.|Under + window. A windowsill.
+подснежник|под + снег|زیر + برف. گلی که از زیر برف سر می‌زند.|Under + snow. A snowdrop.
+однокурсник|один + курс|یک + دورهٔ تحصیلی. هم‌دورهٔ تو در دانشگاه.|Same + course. A fellow student.
+трудолюбивый|труд + любить|کار و تلاش + دوست داشتن. آدم سخت‌کوش.|Labour + love. Hard-working.
+дружелюбный|дружба + любить|دوستی + دوست داشتن. مثل کسی که با روی باز سلام می‌کند.|Friendship + love. Friendly.
+книжный|книга + -н-|کتاب. در این خانواده г به ж تبدیل می‌شود. مثل книжный магазин یعنی کتاب‌فروشی.|Book. Notice г changing to ж in книжный магазин.
+домашний|дом + -ашн-|خانه. домашнее задание تکلیفی است که به خانه می‌بری.|Home. Think of homework.
+безопасность|без + опасность|بدون + خطر. اگر خطری نیست، در امانی.|Without + danger. Safety.
+бесплатный|бес- + плата|بدون + هزینه. برایش پول نمی‌دهی.|Without + payment. Free of charge.
+бесконечность|бес- + конец|بدون + پایان. خطی را تصور کن که تمام نمی‌شود.|Without + end. Infinity.
+бездомный|без + дом|بدون + خانه.|Without + home.
+выходной|выход + -н-|روز تعطیل را با بیرون رفتن از محل کار به خاطر بسپار.|Connect the day off to leaving work.
+вход,входить,войти|в- + ходить|حرکت به داخل. از در وارد می‌شوی.|Move in. Enter.
+выход,выходить,выйти|вы- + ходить|حرکت به بیرون. از در خارج می‌شوی.|Move out. Exit.
+приходить,прийти|при- + ходить|رسیدن به مقصد. دوستت به خانه می‌رسد.|Arrive on foot.
+уходить,уйти|у- + ходить|دور شدن از مبدأ. مهمان از خانه می‌رود.|Leave on foot.
+переходить,перейти|пере- + ходить|عبور کردن. از این سوی خیابان به آن سو می‌روی.|Go across the street.
+подходить,подойти|под- + ходить|در معنای حرکتی، به چیزی نزدیک می‌شوی.|In the movement sense, walk up to something.
+приносить|при- + носить|چیزی را تا مقصد می‌آوری.|Carry something here.
+уносить|у- + носить|چیزی را با خودت دور می‌بری.|Carry something away.
+переводить|пере- + водить|چیزی را از یک طرف به طرف دیگر می‌بری. در ترجمه، معنی از زبانی به زبان دیگر می‌رود.|Lead across. A translation carries meaning between languages.
+переписать|пере- + писать|دوباره + نوشتن. متن را از نو بنویس.|Write again.
+прочитать|про- + читать|خواندن را تا پایان پیش می‌بری.|Read through to the end.
+перечитать|пере- + читать|دوباره + خواندن.|Read again.
+подписать|под- + писать|زیر نوشته نامت را می‌نویسی و امضا می‌کنی.|Write underneath. Sign.
+учиться|учить + -ся|учить می‌تواند آموزش دادن باشد. учиться یعنی خودت در حال یادگیری هستی.|Compare teaching someone and learning yourself.
+знакомиться|знакомить + -ся|معرفی کردن به آشنا شدن با هم تبدیل می‌شود.|Introduce someone → get acquainted.
+выключатель|выключать + -тель|خاموش کردن + وسیله. کلید برق را بزن.|Switch off + device. A switch.
+переключатель|переключать + -тель|عوض کردن حالت + وسیله. کلید تغییر حالت.|Switch between modes + device.
+двигатель|двигать + -тель|حرکت دادن + وسیله. موتور باعث حرکت می‌شود.|Move + device. An engine.
+строительство|строитель + -ство|ساختن. به فرایند ساخت‌وساز فکر کن.|Build. Think of construction.`
+ for(const line of rows.split('\n'))put(...line.split('|'))
+ const each=(raw,fn)=>raw.split(' ').forEach(row=>fn(...row.split('/')))
+ each('приятный удобный возможный знакомый большой полный подходящий правильный интересный счастливый дорогой высокий хороший далеко давно просто плохо верно обычно удобно приятно возможно много',base=>put('не'+base,'не- + '+base,'не- معنی '+base+' را منفی می‌کند. اول معنی بخش دوم را به یاد بیاور.','не- negates the second part. Recall it first.'))
+ each('учитель/учить/آموزش‌دادن/teach писатель/писать/نوشتن/write водитель/водить/رانندگی/drive читатель/читать/خواندن/read строитель/строить/ساختن/build преподаватель/преподавать/تدریس/teach покупатель/покупать/خریدن/buy слушатель/слушать/گوش‌دادن/listen переводчик/переводить/ترجمه/translate продавец/продавать/فروختن/sell художник/художество/هنر/art работник/работа/کار/work путешественник/путешествовать/سفرکردن/travel', (word,base,fa,en)=>{
+ const suffix=word.endsWith('тель')?'-тель':word.endsWith('ник')?'-ник':word.endsWith('чик')?'-чик':'-ец'
+ put(word,base+' + '+suffix,base+' یعنی «'+fa+'». اینجا پسوند به کسی اشاره می‌کند که این کار را انجام می‌دهد.',base+' → '+en+'. Here the suffix marks the person who does it.')
+ })
+ each('скорость/скорый/سریع/fast точность/точный/دقیق/precise возможность/возможный/ممکن/possible трудность/трудный/سخت/difficult старость/старый/پیر/old юность/юный/جوان/young зрелость/зрелый/بالغ/mature мощность/мощный/قدرتمند/powerful плотность/плотный/متراکم/dense прочность/прочный/محکم/strong упругость/упругий/کشسان/elastic жёсткость/жёсткий/سفت/stiff вязкость/вязкий/چسبناک/viscous жидкость/жидкий/مایع/liquid устойчивость/устойчивый/پایدار/stable независимость/независимый/مستقل/independent проводимость/проводимый/قابل‌هدایت/conductible уверенность/уверенный/مطمئن/confident реальность/реальный/واقعی/real опасность/опасный/خطرناک/dangerous полезность/полезный/مفید/useful радость/рад/خوشحال/glad новость/новый/جدید/new слабость/слабый/ضعیف/weak вежливость/вежливый/مؤدب/polite пластичность/пластичный/شکل‌پذیر/plastic шероховатость/шероховатый/زبر/rough конфиденциальность/конфиденциальный/محرمانه/confidential радиоактивность/радиоактивный/پرتوزا/radioactive',(word,base,fa,en)=>put(word,base+' + -ость','از صفت «'+fa+'» شروع کن. ‎-ость این ویژگی را به اسم تبدیل می‌کند.','Start with “'+en+'”. The suffix -ость turns a quality into a noun.'))
+ const families=`дом,домик,домашний|خانه، خانهٔ کوچک، خانگی|house, little house, domestic
+работа,работать,работник|کار، کار کردن، کارمند|work, to work, worker
+школа,школьник,школьный|مدرسه، دانش‌آموز، مربوط به مدرسه|school, schoolchild, school-related
+учить,учиться,ученик,учитель|یاد دادن، یاد گرفتن، شاگرد، معلم|teach, learn, student, teacher
+друг,дружба,дружить|دوست، دوستی، دوست بودن. به تغییر г و ж دقت کن.|friend, friendship, be friends. Notice г and ж.
+вода,водный,водопад|آب، آبی، آبشار|water, aquatic, waterfall
+читать,чтение,читатель|خواندن، مطالعه، خواننده|read, reading, reader
+писать,письмо,писатель|نوشتن، نامه، نویسنده|write, letter, writer
+книга,книжка,книжный|کتاب، کتاب کوچک، مربوط به کتاب|book, little book, book-related
+говорить,разговор,разговаривать|حرف زدن، مکالمه، گفت‌وگو کردن|speak, conversation, converse
+знать,знание,узнавать|دانستن، دانش، پی بردن|know, knowledge, find out
+любить,любовь,любимый|دوست داشتن، عشق، محبوب|love, affection, beloved
+слушать,слушатель,послушать|گوش دادن، شنونده، کمی گوش دادن|listen, listener, listen for a while
+строить,строитель,строительство|ساختن، سازنده، ساخت‌وساز|build, builder, construction
+дорога,дорожный,дорожка|راه، جاده‌ای، مسیر کوچک|road, road-related, path
+снег,снежный,снежинка|برف، برفی، دانهٔ برف|snow, snowy, snowflake
+рука,ручка,ручной|دست، دسته یا خودکار، دستی|hand, handle or pen, manual
+лес,лесной,лесник|جنگل، جنگلی، جنگلبان|forest, forest-related, forester
+солнце,солнечный|خورشید، آفتابی|sun, sunny
+город,городской,пригород|شهر، شهری، حومهٔ شهر|city, urban, suburb
+море,морской,моряк|دریا، دریایی، ملوان|sea, marine, sailor
+цвет,цветной,бесцветный|رنگ، رنگی، بی‌رنگ|colour, colourful, colourless
+свет,светлый,светить|نور، روشن، تابیدن|light, bright, shine
+чай,чайник,чайная|چای، کتری، چایخانه|tea, kettle, tea room
+кофе,кофейный,кофейня|قهوه، مربوط به قهوه، کافه|coffee, coffee-related, coffee shop
+молоко,молочный|شیر، لبنی|milk, dairy
+хлеб,хлебный|نان، مربوط به نان|bread, bread-related
+билет,билетный|بلیت، مربوط به بلیت. билетная касса یعنی باجهٔ بلیت.|ticket, ticket-related. билетная касса is a ticket office.
+врач,врачебный|پزشک، مربوط به کار پزشک|doctor, medical
+боль,болеть,больной,больница|درد، درد داشتن، بیمار، بیمارستان|pain, hurt, sick, hospital
+лечить,лечение,лечебный|درمان کردن، درمان، درمانی|treat, treatment, therapeutic
+язык,языковой|زبان، مربوط به زبان|language, linguistic
+студент,студентка,студенческий|دانشجو، دانشجوی زن، دانشجویی|student, female student, student-related
+спорт,спортсмен,спортивный|ورزش، ورزشکار، ورزشی|sport, athlete, athletic
+спать,сон,сонный|خوابیدن، خواب، خواب‌آلود|sleep, dream, sleepy
+ехать,приехать,уехать|با وسیله رفتن، رسیدن، از جایی رفتن|go by transport, arrive, leave
+идти,войти,выйти|رفتن، وارد شدن، خارج شدن|go, enter, exit
+бежать,бег,бегать|دویدن در یک جهت، دو، دویدن به‌طور کلی|run in one direction, a run, run habitually
+летать,лететь,полёт|پرواز کردن، در حال پرواز به یک سو بودن، پرواز|fly, fly in one direction, flight
+день,дневной,ежедневно|روز، روزانه، هر روز|day, daytime, daily
+ночь,ночной,ночевать|شب، شبانه، شب را جایی گذراندن|night, nightly, stay overnight
+утро,утренний,утром|صبح، صبحگاهی، در صبح|morning, morning-related, in the morning
+вечер,вечерний,вечером|عصر، عصرگاهی، هنگام عصر|evening, evening-related, in the evening
+зима,зимний,зимой|زمستان، زمستانی، در زمستان|winter, wintry, in winter
+лето,летний,летом|تابستان، تابستانی، در تابستان|summer, summer-related, in summer
+весна,весенний,весной|بهار، بهاری، در بهار|spring, spring-related, in spring
+осень,осенний,осенью|پاییز، پاییزی، در پاییز|autumn, autumnal, in autumn
+музыка,музыкант,музыкальный|موسیقی، موسیقی‌دان، مربوط به موسیقی|music, musician, musical
+фильм,фильмы|فیلم، فیلم‌ها|film, films
+семья,семейный|خانواده، خانوادگی|family, family-related
+мама,мамочка|مامان، مامان‌جان|mum, dear mum
+папа,папочка|بابا، باباجان|dad, dear dad
+счастье,счастливый,счастливо|خوشبختی، خوشحال، با خوشی|happiness, happy, happily
+красота,красивый,красиво|زیبایی، زیبا، به زیبایی|beauty, beautiful, beautifully
+помочь,помощь,помощник|کمک کردن، کمک، دستیار|help, assistance, assistant
+вопрос,спросить,спрашивать|سؤال، یک بار پرسیدن، در حال پرسیدن|question, ask once, be asking
+ответ,ответить,отвечать|پاسخ، یک بار پاسخ دادن، پاسخ دادن مکرر|answer, answer once, answer repeatedly
+цена,ценный,оценка|قیمت، ارزشمند، ارزیابی|price, valuable, assessment
+учёба,учебник,учебный|تحصیل، کتاب درسی، آموزشی|study, textbook, educational
+сахар,сахарный|شکر، شکری|sugar, sugary
+яблоко,яблоня|سیب، درخت سیب|apple, apple tree
+рыба,рыбак,рыбный|ماهی، ماهیگیر، مربوط به ماهی|fish, fisherman, fish-related
+поезд,поездка,ездить|قطار، سفر، با وسیله رفت‌وآمد کردن|train, trip, travel by vehicle
+москва,москвич,московский|مسکو، اهل مسکو، مربوط به مسکو|Moscow, Muscovite, Moscow-related
+россия,россиянин,российский|روسیه، شهروند روسیه، مربوط به کشور روسیه|Russia, Russian citizen, relating to Russia`
+ for(const line of families.split('\n')){
+  const [list,fa,en]=line.split('|')
+  for(const word of list.split(','))if(!lex.has(key(word)))put(word,list.replaceAll(',',' · '),fa,en,'family')
+ }
+ for(const line of `доброе утро|доброе + утро|خوب + صبح. утро خنثی است و صفتش به -ое ختم می‌شود.|Good + morning. The adjective matches neuter утро.
+добрый день|добрый + день|خوب + روز. چون день مذکر است، می‌گویی добрый.|Good + day. День is masculine.
+спокойной ночи|спокойной + ночи|آرزوی شبی آرام. جملهٔ کامل‌تر Желаю спокойной ночи است.|Wish someone a peaceful night. Think of Желаю спокойной ночи.
+до свидания|до + свидания|تا + دیدار. تا دیدار بعدی!|Until + meeting. Until we meet again.
+с собой|с + собой|با + خود. قهوه را با خودت می‌بری.|With + oneself. Take the coffee with you.
+домашнее задание|домашнее + задание|خانگی + تکلیف. تکلیفی که در خانه انجام می‌دهی.|Home + assignment.
+рабочий день|рабочий + день|کاری + روز. روز کاری.|Working + day.
+скорая помощь|скорая + помощь|فوری + کمک. برای کمک فوری آمبولانس می‌آید.|Rapid + help. An ambulance comes to help.
+точка зрения|точка + зрения|نقطه + دید. از کجا به موضوع نگاه می‌کنی؟|Point + of view.
+новый год|новый + год|جدید + سال. صفت قبل از اسم می‌آید.|New + year.
+ремень безопасности|ремень + безопасности|کمربند + ایمنی. واژهٔ دوم شکل اضافی безопасность است.|Belt + of safety.
+стиральная машина|стиральная + машина|مربوط به شستن لباس + دستگاه. ماشین لباس‌شویی.|Laundry + machine.
+может быть|может + быть|می‌تواند + باشد. یعنی شاید.|Can + be. Maybe.
+очень хорошо|очень + хорошо|خیلی + خوب.|Very + well.`.split('\n')){
+ const [w,p,a,b]=line.split('|');put(w,p,a,b,'phrase')
+ }
+ return {key,lex}
+}
+
 function memory95(x,w,el){
  const t=lbT, e=plE, norm=v=>String(v||'').normalize().toLowerCase().replace(/\u0301/g,'').replace(/[.!?،,؛…]+$/g,'').trim().replace(/\s+/g,' ')
  const labels=[t('معنی','Meaning'),t('یادآوری','Recall'),t('در جمله','Context'),t('دیکتهٔ شنیداری','Dictation')]
@@ -167,20 +337,62 @@ function memory95(x,w,el){
  root.innerHTML=head()+notice+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
  (mode===2?'<p dir="ltr">'+e(phrase.replace('_',' _____ '))+'</p>':'')+
  '<small>'+ (mode===0?t('معنی‌اش یادت هست؟','What does it mean?'):mode===2?t('فقط جای خالی رو بنویس','Fill the blank only'):mode===3?t('چه شنیدی؟','What did you hear?'):t('به روسی چی می‌شه؟','How do you say it in Russian?'))+'</small></div>'+
- '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+btn('hint',t('سرنخ','Hint'))+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
+ '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><div class="learn952" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+btn('hint',t('سرنخ','Hint'))+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
  if(mode===0)pronounce();q('input').onkeydown=ev=>ev.stopPropagation();q('form').onsubmit=event=>{event.preventDefault();check()}
  q('input').onfocus=()=>setTimeout(()=>q('input')?.scrollIntoView({block:'center'}),280)
  }
+ function support952(revealed=false){
+  const {lex,key}=memory95.hints??=buildHints952()
+  const base=v=>{try{return key(dictionary84.base(v))||key(v)}catch{return key(v)}}
+  const goal=key(answer)
+  let h=lex.get(k)||lex.get(base(k))
+  const title={history:t('ریشهٔ تاریخی','Word origin'),family:t('هم‌خانواده‌ها','Word family'),phrase:t('اجزای عبارت','Phrase parts'),build:t('ردّ واژه','Word connections'),spell:t('سرنخ املایی','Spelling clue'),form:t('صورت پایه','Base form')}
+  if(!h&&parts.length>1){
+   const notes=[]
+   for(const part of parts.slice(0,7)){
+    const v=base(part)
+    if(!/^[а-яё-]+$/i.test(v))continue
+    let gloss=''
+    try{gloss=dictionary84.meaning({ru:v,m:''})}catch{}
+    if(gloss&&gloss!=='—'&&key(gloss)!==v)notes.push((!revealed&&mode&&v===goal?'…':v)+' · '+gloss)
+   }
+   if(notes.length){
+    const text=notes.join('  •  ')
+    h={parts:parts.join(' + '),fa:text,en:text,kind:'phrase'}
+   }
+  }
+  if(!h&&base(k)!==key(k)){
+   h={parts:base(k),fa:'این شکل از واژهٔ بالا می‌آید. به تغییر پایان واژه دقت کن.',en:'Compare the ending with this base form.',kind:'form'}
+  }
+  if(!h){
+   const v=norm(mode?answer:ru)
+   const letters=Array.from(v)
+   const mark=[...letters].findIndex((ch,i)=>ch!==norm(q('input')?.value)[i])
+   if(mode&&mark<0&&!revealed)return ''
+   const i=mode&&mark>=0?mark:0
+   const visible=letters.map((ch,j)=>!mode||revealed||j===i||ch===' '?ch:'·').join('')
+   h={parts:visible,fa:mode&&!revealed?'حرف جایگاه '+(i+1).toLocaleString('fa')+' را ببین. به صدای واژه گوش کن و دوباره بنویس.':'معنی و واژه را یک بار با هم بگو، سپس بدون نگاه کردن تکرار کن.',en:mode&&!revealed?'Look at letter '+(i+1)+'. Listen and try again.':'Say the word and meaning together, then recall them without looking.',kind:'spell'}
+  }
+  const line=h.parts.split(/ (\+|·) /).map(v=>{
+   if(v==='+'||v==='·')return '<i>'+v+'</i>'
+   const hide=!revealed&&mode&&key(v)===goal&&h.kind!=='spell'
+   return '<bdi lang="ru">'+(hide?'…':e(v))+'</bdi>'
+  }).join('')
+  return '<aside class="root952"><strong class="caption952">'+title[h.kind]+'</strong><div class="bits952" dir="ltr">'+line+'</div><div class="note952" dir="'+t('rtl','ltr')+'">'+e(t(h.fa,h.en))+'</div></aside>'
+ }
+
  function check(){
  const value=norm(q('input').value)
  if(!value||mode===3&&!played){q('.tip95').textContent=mode===3&&!played?t('اول گوش کن','Listen first'):t('پاسخ رو بنویس','Enter an answer');return}
  if(value===norm(answer))return reveal(tried||help?'soso':'know')
  if(!mode){self=true;return reveal('compare')}
  if(tried)return reveal('forgot')
- tried=true;feedback('again')
- const mask=Array.from(norm(answer)).map((c,i)=>c===' '?'　':value[i]===c?e(c):'＿').join(' ')
- q('.tip95').innerHTML=t('✕ غلطه، حروف جاافتاده رو اصلاح کن','✕ Incorrect · fix the marked letters')+'<div dir="ltr">'+mask+'</div>'
+ tried=true;feedback('again');q('.learn952').innerHTML=support952()
+ const typed=Array.from(value),target=Array.from(norm(answer))
+ const mask=target.map((c,i)=>c===' '?'　':typed[i]===c?e(c):'＿').join(' ')
+ q('.tip95').innerHTML=(typed.length>target.length?t('حرف‌های اضافه رو بردار','Remove the extra letters'):t('حروف مشخص‌شده رو اصلاح کن','Fix the marked letters'))+'<div dir="ltr">'+mask+'</div>'
  q('input').focus()
+ q('.learn952').scrollIntoView?.({block:'nearest'})
  }
  function reveal(grade,shown=false){
  const compare=grade==='compare',val=q('input')?.value||''
@@ -188,6 +400,7 @@ function memory95(x,w,el){
  '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
  (phrase?'<p dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
  (val&&grade!=='know'?'<small dir="auto">'+t('پاسخ تو ‌','Your answer · ')+'<bdi>'+e(val)+'</bdi>'+'</small>':'')+'</div>'+
+ (shown||compare||grade==='forgot'||tried?support952(true):'')+
  (grade==='forgot'&&!shown&&!retry?'<div class="result95">'+t('این کارت دوباره مرور می‌شه','This card will return')+'</div>':'')+
  (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'||grade==='forgot'&&!shown?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
   feedback(shown?'review':grade);pronounce(shown||compare?0:365)
@@ -411,7 +624,7 @@ export function study93(html){
  const end=html.indexOf("function lbFlip(){",begin)
  const grad="(LB.retired??={})[id]=Date.now();delete LB.w[id]"
  if(begin>=0&&end>begin&&html.includes(grad)){
- const render=memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
+ const render=buildHints952.toString()+'\n'+memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
  html=html.slice(0,begin)+render+html.slice(begin).replace("function lbRenderPlx()","function old95()")
  html=html.replace('M63.win(new Set(LBX.q).size,','if(!LBX.log95)M63.win(new Set(LBX.q).size,').replace('window.SFX&&SFX.play(g)','!document.querySelector(".m95")&&window.SFX&&SFX.play(g)').replace(grad,"w.gap95=Math.min(90,Math.max(14,(w.gap95||7)*2));w.due=lbDayStart(w.gap95);w.checks=[w.due]")
  .replace("w.known84=g==='know'","if(g!=='know')w.gap95=0;w.known84=g==='know'")
@@ -427,7 +640,7 @@ export function study93(html){
  patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+')</script>'+tag)
  patch('STY.kb=STY.coarse','STY.kb=false')
  html=html.replaceAll('inputmode="none"','inputmode="text"').replace("${PL.kb?plKbHTML():''}","")
- patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.1</small></span>${X93.hearts()}')
+ patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.2</small></span>${X93.hearts()}')
  patch("if(!item||s.fb)return null;const q=item.q;","if(!item||s.fb||!X93.can())return null;const q=item.q;")
  patch("h+='</div>';if(!fb.ok)h+=lbOffer(q)","h+=X93.feedback(q,fb)+'</div>';if(!fb.ok)h+=lbOffer(q)")
  patch("'<mark>'+form+'</mark>'))+'</div>'","'<mark>'+form+'</mark>'))+X93.tr(ex[side])+'</div>'")

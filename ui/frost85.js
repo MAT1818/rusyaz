@@ -114,7 +114,7 @@ function frost85(){
   chips();drawGraph()
  }
  document.addEventListener('click',e=>{
-  const btn=e.target.closest('[data-tool85]');if(!btn)return
+  const btn=e.target.closest('[data-tool85]');if(!btn||btn.disabled)return
   const id=btn.dataset.tool85
   if(id==='home'){tpStop();return homeView('tools')}
   if(id==='18'||id==='25'){navGo(+id);window.scrollTo(0,0);return}

@@ -11,7 +11,7 @@ cost|هزینهٔ بازدید|Admission|الدخول|Tarif|Entrada|Ücret|Entra
 free|ورود رایگان|Free entry|دخول مجاني|Entrée libre|Gratis|Ücretsiz|Grátis|Miễn phí|免费入场
 ticket|با بلیت|Ticketed|بتذكرة|Avec billet|Con entrada|Biletli|Com ingresso|Có vé|需购票
 check|استعلام قیمت|Check price|تحقق من السعر|Tarif à vérifier|Consultar precio|Fiyatı kontrol et|Ver preço|Kiểm tra giá|查询价格
-order|پیشنهاد میرا|Mira picks|اختيارات ميرا|Choix de Mira|Selección Mira|Mira önerileri|Destaques Mira|Mira gợi ý|米拉精选
+order|مرتب‌سازی|Sort by|ترتيب حسب|Trier par|Ordenar por|Sıralama|Ordenar por|Sắp xếp|排序
 rating|بالاترین امتیاز|Top rated|الأعلى تقييماً|Mieux notés|Mejor valorados|En yüksek puan|Mais bem avaliados|Điểm cao nhất|评分最高
 popular|بیشترین رأی|Most reviewed|الأكثر مراجعة|Plus d’avis|Más reseñas|En çok yorum|Mais avaliações|Nhiều đánh giá|点评最多
 reset|پاک کردن فیلترها|Reset filters|مسح الفلاتر|Réinitialiser|Quitar filtros|Filtreleri temizle|Limpar filtros|Xóa bộ lọc|重置筛选
@@ -42,7 +42,6 @@ method|امتیاز مسافران از ۵ × ۲، میانگین کل بازخ�
 more|موارد بیشتر|Show more|المزيد|Voir plus|Ver más|Daha fazla|Ver mais|Xem thêm|显示更多
 sport|مسابقات ورزشی|Sports fixtures|المباريات|Matchs|Partidos|Maçlar|Partidas|Lịch thi đấu|体育赛事
 out|برنامه‌های مسکو|Moscow agenda|فعاليات موسكو|Agenda de Moscou|Agenda de Moscú|Moskova etkinlikleri|Agenda de Moscou|Sự kiện Moskva|莫斯科活动
-parks|پیشنهادهای امین|Amin’s picks|اختيارات أمين|Choix d’Amin|Favoritos de Amin|Amin’in önerileri|Dicas do Amin|Gợi ý của Amin|阿明推荐
 season|دورهمی کنار آتش فصلیه. ساعت و برگزاری رو همون روز از پارک بپرس.|Fireside gatherings are seasonal. Confirm dates and hours with the park that day.|التجمعات حول النار موسمية. تأكد من الموعد مع الحديقة يوم الزيارة.|Les feux sont saisonniers. Confirmez les horaires auprès du parc le jour même.|Las fogatas son estacionales. Confirma los horarios con el parque ese día.|Ateş başı etkinlikleri mevsimliktir. O gün parkla saatleri doğrula.|As fogueiras são sazonais. Confirme o horário com o parque no dia.|Hoạt động bên lửa diễn ra theo mùa. Hãy hỏi công viên trong ngày.|篝火聚会有季节性，请当天向公园确认时间。
 today|امروز رایگان|Free today|مجاناً اليوم|Gratuit aujourd’hui|Gratis hoy|Bugün ücretsiz|Grátis hoje|Miễn phí hôm nay|今日免费
 exhibit|نمایشگاه‌ها|Exhibitions|معارض|Expositions|Exposiciones|Sergiler|Exposições|Triển lãm|展览
@@ -54,7 +53,6 @@ volley|والیبال|Volleyball|الكرة الطائرة|Volley-ball|Voleibol|
 calendar|تاریخ، قیمت و ظرفیت در سایت برگزارکننده به‌روز می‌شن.|Check live dates, prices and availability on the linked sites.|تحقق من المواعيد والأسعار والتوافر عبر الروابط.|Dates, prix et disponibilités sur les sites indiqués.|Fechas, precios y plazas en los sitios enlazados.|Güncel tarih, fiyat ve yer durumu bağlantılarda.|Datas, preços e vagas nos sites indicados.|Xem ngày giờ, giá và chỗ trống trên các trang liên kết.|点击链接查看最新时间、价格及余票。
 phrase|اینجا به روسی بگو|Ask in Russian|قل بالروسية|En russe|En ruso|Rusça sor|Em russo|Hỏi bằng tiếng Nga|用俄语问
 listen|شنیدن|Listen|استماع|Écouter|Escuchar|Dinle|Ouvir|Nghe|朗读
-random|یه جا پیشنهاد بده|Surprise me|اقترح مكاناً|Au hasard|Sorpréndeme|Bana öner|Surpreenda-me|Gợi ý ngẫu nhiên|随机推荐
 emptyFav|با قلب روی کارت، جاها رو اینجا ذخیره کن.|Tap a heart to save a place here.|اضغط القلب لحفظ مكان هنا.|Touchez le cœur pour enregistrer un lieu.|Toca el corazón para guardar un lugar.|Kaydetmek için kalbe dokun.|Toque no coração para salvar um local.|Chạm vào tim để lưu địa điểm.|点击爱心收藏景点。
 walk|مسیر پیاده تا|Walk to|المشي إلى|À pied vers|Ir andando a|Yürüyerek git|Caminhar até|Đi bộ đến|步行前往
 nearMe|فاصلهٔ مستقیم|Straight-line distance|المسافة المباشرة|À vol d’oiseau|En línea recta|Kuş uçuşu|Em linha reta|Đường chim bay|直线距离

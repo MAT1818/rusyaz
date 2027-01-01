@@ -20,7 +20,6 @@ export async function welcome({read,save,flush,fa,locale}){
  const last=JSON.parse(read('welcomeV1').value||'{}')
  if(last.stage>=13)return false
  let stage=last.stage===1?2:last.stage||0,lang=Object.hasOwn(copy,last.lang)?last.lang:locale||(fa?'fa':'en'),audio,muted=false
- let field=JSON.parse(read('miraFocus6').value||'{}').field||'general'
  const focus={en:'Your focus|General Russian|Engineering|Medicine and dentistry|Arts and humanities|Daily life and work|Skip',fa:'هدف و رشته|روسی عمومی|مهندسی|پزشکی و دندان‌پزشکی|هنر و علوم انسانی|زندگی و کار|رد کردن',fr:'Objectif|Russe général|Ingénierie|Médecine|Arts|Vie quotidienne|Passer',ar:'الهدف|الروسية العامة|الهندسة|الطب|الفنون|الحياة والعمل|تخطي',es:'Objetivo|Ruso general|Ingeniería|Medicina|Humanidades|Vida diaria|Omitir',pt:'Objetivo|Russo geral|Engenharia|Medicina|Humanidades|Vida diária|Pular',vi:'Mục tiêu|Tiếng Nga|Kỹ thuật|Y học|Nghệ thuật|Đời sống|Bỏ qua',zh:'目标|通用俄语|工程|医学|人文艺术|生活和工作|跳过',tr:'Hedef|Genel Rusça|Mühendislik|Tıp|Sanat|Günlük yaşam|Atla'}
  const box=document.createElement('dialog')
  box.id='tour'
@@ -57,7 +56,6 @@ export async function welcome({read,save,flush,fa,locale}){
    if(!stage){
     save('madiSetV1',JSON.stringify({...JSON.parse(read('madiSetV1').value||'{}'),lang}))
     save('madiAppSeenV','6.0.0')
-    save('miraFocus6',JSON.stringify({...JSON.parse(read('miraFocus6').value||'{}'),field}))
    }
    stage=stage?stage+1:2
    save('welcomeV1',JSON.stringify({stage,lang}))
@@ -73,17 +71,17 @@ export async function welcome({read,save,flush,fa,locale}){
    const done=stage===12
    const [ru,title,desc]=done?['Старт!',...end]:pages[stage-2]||['Привет!']
    const languages={fa:'فارسی',en:'English',ar:'العربية',fr:'Français',es:'Español',tr:'Türkçe',pt:'Português',vi:'Tiếng Việt',zh:'中文'}
+   const soon={fa:'به‌زودی',en:'Coming soon',ar:'قريباً',fr:'Bientôt',es:'Próximamente',vi:'Sắp ra mắt',zh:'即将推出',tr:'Yakında',pt:'Em breve'}
    const fields=focus[lang].split('|')
    box.innerHTML=`<div class="tourbar"><b>М И Р А</b>${stage&&stage<12?'<button id="skip">'+fields[6]+'</button>':''}<button id="sound" aria-pressed="${!muted}">${muted?off:on}</button></div>
    <div class="toursky"><span lang="ru">${ru}</span><img src="welcome/robot.svg" alt="Mira"></div>
    <section aria-live="polite">
-   ${!stage?`<h2>${hello}</h2><label>${native}<select>${Object.entries(languages).map(([v,n])=>'<option value="'+v+'" '+(lang===v?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>${fields[0]}<select id="focus">${['general','engineering','med','arts','city'].map((k,i)=>'<option value="'+k+'" '+(field===k?'selected':'')+'>'+fields[i+1]+'</option>').join('')}</select></label>`:
+   ${!stage?`<h2>${hello}</h2><label>${native}<select>${Object.entries(languages).map(([v,n])=>'<option value="'+v+'" '+(lang===v?'selected':'')+'>'+n+'</option>').join('')}</select></label><label>${fields[0]}<select id="focus" disabled aria-disabled="true"><option>${soon[lang]||soon.en}</option></select></label>`:
    `${done?'<small dir="ltr">8–15 min</small>':'<small dir="ltr">'+String(stage-1).padStart(2,'0')+' / 10</small><progress max="10" value="'+(stage-1)+'"></progress>'}
    ${stage===2?'<p>'+trust+'</p>':''}
    <h2>${title}</h2><p>${desc}</p>`}
    <div class="tourfoot">${stage?'<button id="prev">'+back+'</button>':''}<button id="next">${!stage?start:done?test:next}</button></div></section>`
-   const choice=box.querySelector('#focus'),skip=box.querySelector('#skip')
-   if(choice)choice.onchange=()=>{field=choice.value}
+   const skip=box.querySelector('#skip')
    if(skip)skip.onclick=()=>{stage=11;advance()}
    const picker=box.querySelector('select')
    if(picker)picker.onchange=()=>{lang=picker.value;draw();box.querySelector('select').focus()}

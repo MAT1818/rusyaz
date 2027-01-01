@@ -5,7 +5,7 @@ export function nextUI(){
  }
  function tools(events,music,soon){
   let i=0
-  const card=(icon,name,desc,id=['guide','near','dates','money','student','talk'][i++])=>'<button data-tool85="'+id+'" title="'+desc+'"><i></i><b>'+name+'</b></button>'
+  const card=(icon,name,desc,id=['guide','near','dates','money','student','talk'][i++])=>'<button disabled aria-disabled="true" data-tool85="'+id+'" title="'+desc+'"><i></i><b>'+name+'</b><small class="later952">'+soon+'</small></button>'
   return '<section class="v6-tools hub65"><h1>'+M6.label('tools')+'</h1><button class="song68" data-song68><small>МИРА　/　01</small><b>'+t('استودیوی میرا','Mira Studio','Студия Мира')+'</b><span>'+t('فیلم و موسیقی','Film & music','Кино и музыка')+'　▷</span></button><article><button data-journey="travel">'+M6.label('travel')+'</button><button data-journey="events">'+events+'</button></article><h3>'+t('زندگی روزمره','Everyday life','Каждый день')+'</h3><article>'+
   card('✧',t('روسیه‌یار','Russia guide','Гид по России'),t('سیم‌کارت، بانک، خوابگاه و مدارک','SIM, bank, housing and documents','Связь, банк, жильё и документы'))+
   card('⌖',t('اطراف من','Nearby','Рядом'),t('دیدنی‌ها و خدمات نزدیک','Local sights and services','Места и услуги поблизости'))+
