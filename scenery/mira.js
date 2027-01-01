@@ -21,56 +21,29 @@ export function guide(){
   const root=document.createElement('button')
   root.className='mira-guide'
   root.type='button'
-  root.innerHTML=`<span class="orb-body"><svg viewBox="0 0 128 126" aria-hidden="true">
-   <defs>
-    <linearGradient id="mi-shell" x1=".2" y1="0" x2=".7" y2="1">
-     <stop stop-color="#adc9f4"/><stop offset=".14" stop-color="#546a9a"/><stop offset=".35" stop-color="#2a3c67"/><stop offset=".77" stop-color="#111c3b"/><stop offset="1" stop-color="#465b85"/>
-    </linearGradient>
-    <linearGradient id="mi-chrome" x1="0" y1="0" x2=".4" y2="1">
-     <stop stop-color="#fffadf"/><stop offset=".23" stop-color="#fbda95"/><stop offset=".51" stop-color="#a56d37"/><stop offset=".85" stop-color="#ffd487"/><stop offset="1" stop-color="#fff2c5"/>
-    </linearGradient>
-    <radialGradient id="mi-glass" cx=".35" cy=".09" r=".91">
-      <stop stop-color="#364869"/><stop offset=".5" stop-color="#101c33"/><stop offset="1" stop-color="#03091b"/>
-    </radialGradient>
-    <linearGradient id="mi-led" x2="0" y2="1"><stop stop-color="#efffff"/><stop offset=".32" stop-color="#8cfff9"/><stop offset="1" stop-color="#12d7ec"/></linearGradient>
-    <filter id="mi-light" x="-.7" y="-.7" width="2.4" height="2.4"><feGaussianBlur stdDeviation="3"/></filter>
-   </defs>
-   <ellipse class="orb-shadow" cx="64" cy="118" rx="34" ry="5" fill="#050e29" opacity=".27"/>
-   <g class="orb-hull">
-    <rect x="41" y="76" width="46" height="36" rx="17" fill="url(#mi-shell)" stroke="#97b1d5"/>
-    <path d="M56 97l8 5 8-5" fill="none" stroke="#90fbff" stroke-width="3" stroke-linecap="round"/>
-    <g class="orb-legs" fill="url(#mi-shell)" stroke="#91acd5" stroke-width="1.3">
-     <rect x="34" y="102" width="24" height="16" rx="8" transform="rotate(-12 46 110)"/><rect x="70" y="102" width="24" height="16" rx="8" transform="rotate(12 82 110)"/>
-     <path d="M40 113l12-2m24 0 12 2" stroke="#ffd486" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g class="orb-arm"><rect x="26" y="82" width="14" height="23" rx="7" fill="url(#mi-shell)" stroke="#b1cae9"/></g>
-    <rect x="88" y="82" width="14" height="23" rx="7" fill="url(#mi-shell)" stroke="#b1cae9"/>
-   </g>
-   <g class="orb-head">
-    <path d="M9 62C6 -11 122 -11 119 62" fill="none" stroke="url(#mi-shell)" stroke-width="8"/>
-    <path d="M27 19Q64 -8 101 19" fill="none" stroke="#a9dcff" stroke-width="2"/>
-    <path d="M24 21l8-6m64 0 8 6" stroke="#69ffff" stroke-width="5"/>
-    <rect x="10" y="15" width="108" height="79" rx="33" fill="url(#mi-shell)" stroke="#99b7de" stroke-width="1.5"/>
-    <g fill="url(#mi-shell)" stroke="#95b6e4" stroke-width="1.3"><rect x="3" y="39" width="17" height="38" rx="9"/><rect x="108" y="39" width="17" height="38" rx="9"/></g>
-    <path stroke="#4cfbed" stroke-width="4" stroke-linecap="round" d="M9 50v15m110 0V50"/>
-    <g class="orb-mask">
-     <rect x="19" y="23" width="90" height="64" rx="24" fill="url(#mi-glass)" stroke="url(#mi-chrome)" stroke-width="3.3"/>
-     <path d="M25 51Q24 28 46 28H81Q39 35 25 51" fill="#e1fcff" opacity=".18"/>
-     <g class="orb-look">
-      <g class="orb-lids">
-       <g fill="#00ede8" filter="url(#mi-light)" opacity=".74"><rect x="37" y="41" width="20" height="24" rx="7"/><rect x="71" y="41" width="20" height="24" rx="7"/></g>
-       <g fill="url(#mi-led)"><rect x="37" y="41" width="20" height="24" rx="7"/><rect class="orb-right" x="71" y="41" width="20" height="24" rx="7"/></g>
-      </g>
-      <path class="orb-smile" d="M36 56q10-19 21 0m14 0q11-19 21 0" fill="none" stroke="#69fff6" stroke-linecap="round" stroke-width="6"/>
-      <path class="orb-brow" d="M37 39l17-5m20 0 17 5" stroke="#ffdb92" stroke-linecap="round" stroke-width="4"/>
-      <path class="orb-cheek" d="M33 67h9m44 0h9" stroke="#ff919a" stroke-width="4" stroke-linecap="round"/>
-      <path class="orb-mouth" d="M58 70q6 6 12 0" stroke="#87fdfb" stroke-width="3" stroke-linecap="round" fill="none"/>
-      <g class="orb-eq" stroke="#89ffff" stroke-linecap="round" stroke-width="3"><path d="M54 70v4"/><path d="M59 68v8"/><path d="M64 67v10"/><path d="M69 68v8"/><path d="M74 70v4"/></g>
-     </g>
-    </g>
-   </g>
-   <g class="orb-pop" fill="#ffda79"><path d="M104 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM22 15l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
-  </svg></span>`
+  root.innerHTML=`<span class="orb-body"><svg class="rig942" viewBox="0 0 120 132" aria-hidden="true">
+ <defs>
+ <radialGradient id="shell942" cx=".35" cy=".2" r=".83"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e7f2ff"/><stop offset=".78" stop-color="#97afcf"/><stop offset="1" stop-color="#405377"/></radialGradient>
+ <linearGradient id="glass942" x2=".28" y2="1"><stop stop-color="#43698e"/><stop offset=".36" stop-color="#102946"/><stop offset="1" stop-color="#040c22"/></linearGradient>
+ <radialGradient id="led942"><stop stop-color="#fff"/><stop offset=".65" stop-color="#7dfbff"/><stop offset="1" stop-color="#00b8ed"/></radialGradient></defs>
+ <ellipse cx="60" cy="125" rx="33" ry="5" fill="#06183355"/>
+ <g fill="url(#shell942)" stroke="#435878" stroke-width="1.3">
+ <g class="footL"><rect x="41" y="98" width="13" height="22" rx="6" fill="#324867"/><rect x="32" y="111" width="24" height="14" rx="7"/></g>
+ <g class="footR"><rect x="66" y="98" width="13" height="22" rx="6" fill="#324867"/><rect x="64" y="111" width="24" height="14" rx="7"/></g>
+ <g class="body942">
+ <g class="armL"><circle cx="34" cy="83" r="8" fill="#193659"/><rect x="19" y="78" width="16" height="28" rx="8" transform="rotate(22 27 92)"/></g>
+ <g class="armR"><circle cx="86" cy="83" r="8" fill="#193659"/><rect x="85" y="78" width="16" height="28" rx="8" transform="rotate(-22 93 92)"/></g>
+ <rect x="33" y="66" width="54" height="45" rx="21"/><path d="M47 89Q60 97 73 89" fill="none" stroke="#90a8be"/>
+ <path d="M60 101L53 94Q53 87 60 91Q67 87 67 94Z" fill="#ff688a" stroke="#fff"/>
+ <g class="head942"><path d="M60 23V10" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="url(#led942)"/>
+ <rect x="6" y="34" width="108" height="30" rx="13" fill="#efb657"/>
+ <rect x="12" y="16" width="96" height="64" rx="29"/>
+ <rect x="18" y="23" width="84" height="52" rx="23" fill="url(#glass942)" stroke="#6b88a6" stroke-width="2"/>
+ <path d="M28 37Q37 23 73 28" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <g class="gaze942" stroke="none" fill="url(#led942)"><ellipse cx="42" cy="48" rx="7" ry="11"/><ellipse cx="78" cy="48" rx="7" ry="11"/></g>
+ <path class="joy942" d="M34 50Q42 35 50 50M70 50Q78 35 86 50" fill="none" stroke="#a1ffff" stroke-width="5" stroke-linecap="round"/>
+ <path d="M54 61Q60 67 66 61" stroke="#8ff" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+ </g></g></g></svg></span>`
   const tip=document.createElement('div')
   tip.className='mira-tip'
   tip.setAttribute('role','status')
@@ -366,7 +339,10 @@ export function guide(){
   setInterval(()=>{
     if(place!=='home'||document.hidden||off||!root.isConnected||!tip.hidden||canvas||reduced.matches||document.querySelector('#mall-ov,.tgx,#plx'))return
     const action=playCount++%5
-    if(action===0)fly()
+    if(action===0){
+      root.classList.add('walking942')
+      setTimeout(()=>root.classList.remove('walking942'),2300)
+    }
     else mood(['','peek','wink','wave','sleep'][action],action===4?3400:1550)
   },19000)
   window.MIRA_EYES={state:()=>({off,place,mood:root.dataset.mood}),speak,mountAll,hint:f=>hint=f,mood,react,chat,inline,
@@ -375,3 +351,4 @@ export function guide(){
   window.homeInit=function(){const r=init?.apply(this,arguments);mountAll();return r}
   addEventListener('load',mountAll)
 }
+

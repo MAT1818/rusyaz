@@ -56,7 +56,7 @@ const message=(a,b)=>text('msg',a,b)
 let verified='',resetEmail='',attempt=0
 let member,registered=false
 let signup=true,auth,A,F,db,user,store,collection,frame,timer,unsub
-let loading=false,online=false,busy=false,ready=false,failed=false
+let launchFailed=false,loading=false,online=false,busy=false,ready=false,failed=false
 const keys=new Set(('miraLife93 leftLeague67 miraSteps66 miraDiscovery64 miraProgress62 miraFocus6 welcomeV1 madiChatRst madiChatV1 madiComfort madiCurrV1 madiEndSRS madiExamV1 madiEyesV1 madiFinV1 madiFlowV1 madiLbCat madiLeitnerV1 madiMathTheoryV1 madiPackV1 madiPadezV1 madiPathV1 madiPlaceSnd madiPlaceV2 madiPronV1 madiPxThink madiPxV1 madiPz2 madiRecallV1 madiSetV1 madiSfxV1 madiTS madiTS2 madiTheme madiTypeV1 madiWordExamV1 madi_stories_v1 gxqbest phx-done thvDone chx-done miraOff geoNoTr miraExploreV1 profile').split(' '))
 const prefix=()=> 'mira.member.'+user.uid+'.'
 const read=k=>JSON.parse(store.getItem(prefix()+k)||'{"value":null,"base":null}')
@@ -252,6 +252,7 @@ $('recovery').onsubmit=async e=>{
   }finally{if(run===attempt)$('verify').disabled=false}
 }
 function status(){
+  if(launchFailed)return
   if(!user)return
   if(loading){message("در حال باز کردن درس‌ها…","Loading lessons…");return}
   if(!ready){message('برای ورود اولیه، اتصال به سرور لازمه.','Connect to the server for first sign-in.');return}
@@ -386,7 +387,7 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'9.4.2',d:'2027-01-01',tabs:[],items:[['✨',['A compact home, a walking Mira and smoother maps','صفحهٔ اصلی جمع‌وجورتر، میرا با حرکت‌های تازه و نقشهٔ روان‌تر','Accueil compact, Mira animée et cartes fluides','واجهة أبسط وحركة ميرا وخرائط أكثر سلاسة','Trang chủ gọn hơn, Mira biết đi và bản đồ mượt hơn','简洁首页、会走路的米拉和更流畅的地图','Início compacto, Mira caminhando e mapas mais fluidos','Inicio compacto, Mira caminando y mapas más fluidos','Sade ana sayfa, yürüyen Mira ve akıcı haritalar']]]}
+const update={v:'9.4.3',d:'2027-01-01',tabs:[],items:[['✨',['A compact home, a walking Mira and smoother maps','صفحهٔ اصلی جمع‌وجورتر، میرا با حرکت‌های تازه و نقشهٔ روان‌تر','Accueil compact, Mira animée et cartes fluides','واجهة أبسط وحركة ميرا وخرائط أكثر سلاسة','Trang chủ gọn hơn, Mira biết đi và bản đồ mượt hơn','简洁首页、会走路的米拉和更流畅的地图','Início compacto, Mira caminhando e mapas mais fluidos','Inicio compacto, Mira caminando y mapas más fluidos','Sade ana sayfa, yürüyen Mira ve akıcı haritalar']]]}
 const release941={v:'9.4.1',d:'2027-01-01',tabs:[],items:[['🔥',['Richer landscapes, campfires and traffic through the ages','نقشه‌های خوش‌رنگ‌تر، دورهمی کنار آتش و رفت‌وآمد متناسب با هر دوره','Paysages plus vifs, feux de camp et circulation au fil des siècles','ألوان أغنى ونيران المخيم وحركة الشوارع عبر العصور','Màu sắc sống động, lửa trại và giao thông qua các thời kỳ','更鲜明的景色、篝火和不同时代的交通','Cores vivas, fogueiras e trânsito de cada época','Paisajes vivos, fogatas y tráfico de cada época','Canlı renkler, kamp ateşleri ve döneme özgü ulaşım']]]}
 const release940={v:'9.4.0',d:'2027-01-01',tabs:[],items:[['🗺️',['A continuous historical route for each season','نقشهٔ پیوستهٔ هر فصل با بناهای تاریخی روسیه و آب‌وهوای ویژه','Une carte historique par saison','خريطة تاريخية لكل فصل','Bản đồ lịch sử từng chương','每章一张历史地图','Mapa histórico por capítulo','Mapa histórico por capítulo','Her bölüm için tarihî harita']]]}
 const release930={v:'9.3.0',d:'2027-01-01',tabs:[],items:[['🎙️',['Guided speaking, spelling repair, 12 hearts and smarter reviews','مکالمهٔ چهارمرحله‌ای، اصلاح املا، ۱۲ جان و مرور زمان‌بندی‌شده','Oral guidé, orthographe, 12 vies et révisions','محادثة موجهة وإملاء و١٢ قلبًا ومراجعات','Luyện nói, chính tả, 12 tim và ôn tập','口语、拼写、12颗心和复习','Conversação, ortografia, 12 vidas e revisões','Conversación, ortografía, 12 vidas y repasos','Konuşma, yazım, 12 can ve tekrar']]]}
@@ -459,7 +460,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-9.4.2-r1')
+    cache=await caches.open('rusyaz-9.4.3-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -473,7 +474,7 @@ async function template(){
 }
 async function launch(){
   if(frame||loading||!user)return
-  loading=true
+  launchFailed=false;loading=true;$('retry').hidden=true
   $('save').disabled=true
   $('logout').disabled=true
   status()
@@ -484,10 +485,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.4.2</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.4.3</button>'
     html=html
       .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release941)+','+JSON.stringify(release940)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.4.2"')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.4.3"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
@@ -513,7 +514,10 @@ async function launch(){
     showPage()
     loading=false
     status()
-  }catch{main.hidden=false;showPage();loading=false;message('درس‌ها بارگذاری نشدن. دوباره وصل شو.','Lessons unavailable. Reconnect and retry.');$('retry').hidden=false}
+   }catch(err){
+    console.error('Mira course launch failed',err)
+    frame?.remove();frame=undefined
+    launchFailed=true;main.hidden=false;showPage();loading=false;message('درس‌ها باز نشدن. روی «تلاش دوباره» بزن.','Could not open lessons. Tap Retry.');$('retry').hidden=false}
   finally{$('save').disabled=false;$('logout').disabled=false}
 }
 async function boot(){
