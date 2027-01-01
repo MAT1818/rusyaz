@@ -220,3 +220,7 @@ html:has(#read91[open]),body:has(#read91[open]){overflow:hidden!important}
 #read91 .modes92 button{min-height:42px}
 #read91 .cover92>button:focus:not(:focus-visible){outline:0}
 #read91 .cover92 .meta92 h2{font-size:clamp(1.05rem,3.8vw,1.58rem)}
+
+html body #splash .mz-cred{animation-delay:.45s!important;opacity:1!important;padding-inline:10px}
+html body #splash .mz-cred small{font-size:clamp(13px,3.4vw,17px);font-weight:600;opacity:1;text-wrap:balance}
+html body #splash .mz-cr b{letter-spacing:.04em;font-size:clamp(14px,3.7vw,18px);text-shadow:0 1px 6px #001327}

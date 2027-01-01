@@ -140,13 +140,35 @@ function memory95(x,w,el){
  el.innerHTML=plTop()+'<div class="wrap95"><div class="m95" translate="no"></div></div>'
  const root=el.querySelector('.m95'),q=s=>root.querySelector(s)
  const head=()=>bar+'<div class="cap95"><span>МИРА　/　'+(retry?t('تکرار','Retry'):labels[mode])+'</span><span dir="ltr">'+(x.i+1)+' / '+x.q.length+'</span></div>'
+ let speechTimer
+ function pronounce(delay=0){
+  clearTimeout(speechTimer)
+  speechTimer=setTimeout(()=>{
+   if(x===LBX&&root.isConnected&&root.querySelector('.back95,.ask95 strong')&&!document.hidden)plSay(ru,.85)
+  },delay)
+ }
+ function feedback(state){
+  root.dataset.verdict=state
+  const lines={
+   know:t('✓ درست بود، قبول شد','✓ Correct · accepted'),
+   soso:t('✓ قبول شد، با کمک','✓ Correct with help'),
+   again:t('✕ اشتباهه، دوباره امتحان کن','✕ Incorrect · try again'),
+   forgot:t('✕ اشتباه بود، قبول نشد','✕ Incorrect · not accepted'),
+   compare:t('؟ تأیید خودکار نشد، معنی رو مقایسه کن','? Not verified · compare meanings'),
+   review:t('◉ فقط نمایش پاسخ، خودت ارزیابی کن','◉ Answer revealed · rate yourself')
+  }
+  q('.verdict951').textContent=lines[state]
+  if(state!=='review'&&state!=='compare')try{window.SFX?.play(state==='again'?'forgot':state)}catch{}
+ }
+ const notice='<div class="verdict951" role="status" aria-live="polite"></div>'
  function ask(){
+ clearTimeout(speechTimer);delete root.dataset.verdict
  answer=mode===0?m:mode===2&&fill?parts[blank]:ru
- root.innerHTML=head()+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
+ root.innerHTML=head()+notice+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
  (mode===2?'<p dir="ltr">'+e(phrase.replace('_',' _____ '))+'</p>':'')+
  '<small>'+ (mode===0?t('معنی‌اش یادت هست؟','What does it mean?'):mode===2?t('فقط جای خالی رو بنویس','Fill the blank only'):mode===3?t('چه شنیدی؟','What did you hear?'):t('به روسی چی می‌شه؟','How do you say it in Russian?'))+'</small></div>'+
  '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+btn('hint',t('سرنخ','Hint'))+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
- q('input').onkeydown=ev=>ev.stopPropagation();q('form').onsubmit=event=>{event.preventDefault();check()}
+ if(mode===0)pronounce();q('input').onkeydown=ev=>ev.stopPropagation();q('form').onsubmit=event=>{event.preventDefault();check()}
  q('input').onfocus=()=>setTimeout(()=>q('input')?.scrollIntoView({block:'center'}),280)
  }
  function check(){
@@ -155,27 +177,28 @@ function memory95(x,w,el){
  if(value===norm(answer))return reveal(tried||help?'soso':'know')
  if(!mode){self=true;return reveal('compare')}
  if(tried)return reveal('forgot')
- tried=true
+ tried=true;feedback('again')
  const mask=Array.from(norm(answer)).map((c,i)=>c===' '?'　':value[i]===c?e(c):'＿').join(' ')
- q('.tip95').innerHTML=t('دوباره امتحان کن','Try again')+'<div dir="ltr">'+mask+'</div>'
+ q('.tip95').innerHTML=t('✕ غلطه، حروف جاافتاده رو اصلاح کن','✕ Incorrect · fix the marked letters')+'<div dir="ltr">'+mask+'</div>'
  q('input').focus()
  }
- function reveal(grade){
+ function reveal(grade,shown=false){
  const compare=grade==='compare',val=q('input')?.value||''
- root.innerHTML=head()+art()+'<div class="back95">'+
+ root.innerHTML=head()+notice+art()+'<div class="back95">'+
  '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
  (phrase?'<p dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
- (val&&grade!=='know'?'<small dir="auto">'+e(val)+'</small>':'')+'</div>'+
- '<div class="result95">'+(compare?t('معنی پاسخت رو مقایسه کن','Compare meanings'):grade==='know'?t('درست و مستقل','Independent'):grade==='soso'?t('درست با کمک','With help'):t('مرور پاسخ','Review'))+'</div>'+
- (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
+ (val&&grade!=='know'?'<small dir="auto">'+t('پاسخ تو ‌','Your answer · ')+'<bdi>'+e(val)+'</bdi>'+'</small>':'')+'</div>'+
+ (grade==='forgot'&&!shown&&!retry?'<div class="result95">'+t('این کارت دوباره مرور می‌شه','This card will return')+'</div>':'')+
+ (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'||grade==='forgot'&&!shown?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
+  feedback(shown?'review':grade);pronounce(shown||compare?0:365)
  }
  root.onclick=ev=>{
  const b=ev.target.closest('button[data-do]');if(!b||!root.contains(b)||x!==LBX)return
  const action=b.dataset.do
- if(action==='play'||action==='example'){played=true;plSay(action==='play'?ru:full,.85);return}
+ if(action==='play'||action==='example'){clearTimeout(speechTimer);played=true;plSay(action==='play'?ru:full,.85);return}
  if(action==='switch'){if(tried)help=true;mode=mode===3?(rev?1:0):3;played=false;ask();return}
  if(action==='hint'){help=true;q('.tip95').textContent=answer.split(/\s+/).map(v=>v[0]+'·'.repeat(Math.min(12,v.length-1))).join(' ');q('input').focus();return}
- if(action==='show'){self=true;if(tried)help=true;reveal('forgot');return}
+ if(action==='show'){self=true;if(tried)help=true;reveal('forgot',true);return}
  if(!retry){
  const counts=[...(stats[mode]||[0,0,0])];const slot=self&&action==='know'?3:['know','soso','forgot'].indexOf(action);counts[slot]=(counts[slot]||0)+1
  w.skills95={...stats,[mode]:counts}
@@ -390,7 +413,7 @@ export function study93(html){
  if(begin>=0&&end>begin&&html.includes(grad)){
  const render=memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
  html=html.slice(0,begin)+render+html.slice(begin).replace("function lbRenderPlx()","function old95()")
- html=html.replace(grad,"w.gap95=Math.min(90,Math.max(14,(w.gap95||7)*2));w.due=lbDayStart(w.gap95);w.checks=[w.due]")
+ html=html.replace('M63.win(new Set(LBX.q).size,','if(!LBX.log95)M63.win(new Set(LBX.q).size,').replace('window.SFX&&SFX.play(g)','!document.querySelector(".m95")&&window.SFX&&SFX.play(g)').replace(grad,"w.gap95=Math.min(90,Math.max(14,(w.gap95||7)*2));w.due=lbDayStart(w.gap95);w.checks=[w.due]")
  .replace("w.known84=g==='know'","if(g!=='know')w.gap95=0;w.known84=g==='know'")
  .replace("plE(M6.label('policy'))",'plE(lbT("مرور دوطرفه · کارت‌ها پس از تسلط حفظ می‌شن","Two-way review · mastered cards stay saved"))')
  .replace('clearTimeout(window.__lbT);LBX=null}', `if(el&&LBX.log95){
@@ -404,7 +427,7 @@ export function study93(html){
  patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+')</script>'+tag)
  patch('STY.kb=STY.coarse','STY.kb=false')
  html=html.replaceAll('inputmode="none"','inputmode="text"').replace("${PL.kb?plKbHTML():''}","")
- patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.0</small></span>${X93.hearts()}')
+ patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.1</small></span>${X93.hearts()}')
  patch("if(!item||s.fb)return null;const q=item.q;","if(!item||s.fb||!X93.can())return null;const q=item.q;")
  patch("h+='</div>';if(!fb.ok)h+=lbOffer(q)","h+=X93.feedback(q,fb)+'</div>';if(!fb.ok)h+=lbOffer(q)")
  patch("'<mark>'+form+'</mark>'))+'</div>'","'<mark>'+form+'</mark>'))+X93.tr(ex[side])+'</div>'")

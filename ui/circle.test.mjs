@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {alias,russian} from './circle.js'
 test('circle requires a nickname and a Cyrillic message',()=>{
- for(const word of ['Аня','Amin 2','نگار'])assert.ok(alias(word))
+ for(const word of ['Аня','Amin 2','امین'])assert.ok(alias(word))
  for(const word of ['foo@example.com','<i>','я'])assert.ok(!alias(word))
  for(const text of ['Привет!','Куда пойдём в 12:00?','Я — врач.'])assert.ok(russian(text))
  for(const text of ['123','Hi, Катя','سلام','Я'.repeat(321)])assert.ok(!russian(text))

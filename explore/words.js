@@ -42,7 +42,7 @@ method|امتیاز مسافران از ۵ × ۲، میانگین کل بازخ�
 more|موارد بیشتر|Show more|المزيد|Voir plus|Ver más|Daha fazla|Ver mais|Xem thêm|显示更多
 sport|مسابقات ورزشی|Sports fixtures|المباريات|Matchs|Partidos|Maçlar|Partidas|Lịch thi đấu|体育赛事
 out|برنامه‌های مسکو|Moscow agenda|فعاليات موسكو|Agenda de Moscou|Agenda de Moscú|Moskova etkinlikleri|Agenda de Moscou|Sự kiện Moskva|莫斯科活动
-parks|پیشنهادهای نگار|Negar’s picks|اختيارات نغار|Choix de Negar|Favoritos de Negar|Negar’ın önerileri|Dicas da Negar|Gợi ý của Negar|内加尔推荐
+parks|پیشنهادهای امین|Amin’s picks|اختيارات أمين|Choix d’Amin|Favoritos de Amin|Amin’in önerileri|Dicas do Amin|Gợi ý của Amin|阿明推荐
 season|دورهمی کنار آتش فصلیه. ساعت و برگزاری رو همون روز از پارک بپرس.|Fireside gatherings are seasonal. Confirm dates and hours with the park that day.|التجمعات حول النار موسمية. تأكد من الموعد مع الحديقة يوم الزيارة.|Les feux sont saisonniers. Confirmez les horaires auprès du parc le jour même.|Las fogatas son estacionales. Confirma los horarios con el parque ese día.|Ateş başı etkinlikleri mevsimliktir. O gün parkla saatleri doğrula.|As fogueiras são sazonais. Confirme o horário com o parque no dia.|Hoạt động bên lửa diễn ra theo mùa. Hãy hỏi công viên trong ngày.|篝火聚会有季节性，请当天向公园确认时间。
 today|امروز رایگان|Free today|مجاناً اليوم|Gratuit aujourd’hui|Gratis hoy|Bugün ücretsiz|Grátis hoje|Miễn phí hôm nay|今日免费
 exhibit|نمایشگاه‌ها|Exhibitions|معارض|Expositions|Exposiciones|Sergiler|Exposições|Triển lãm|展览

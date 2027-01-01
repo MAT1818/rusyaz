@@ -2,7 +2,10 @@ export function phase86(h){
  return h<5?'night':h<8?'dawn':h<12?'morning':h<16?'noon':h<20?'evening':'night'
 }
 export function sky86(html){
- return html.replace('Негар Рамезани</b>','Негар Рамезани</b><strong id="ver86" translate="no"></strong><script>document.getElementById("ver86").textContent="МИРА · "+(parent.document.querySelector("meta[name=app-version]")||document.querySelector("meta[name=app-version]")).content</script>')
+ return html
+ .replace('setTimeout(finish,rm?1600:4800)','setTimeout(finish,rm?3600:6800)')
+ .replace(/(<div class=['"]mz-cred['"][^>]*>)[\s\S]*?<\/div>/,'$1<small>С благодарностью университету МАДИ</small></div>')
+ .replace(/(<div class=['"]mz-cr['"]>)[\s\S]*?<\/b>/,'$1<b>Амин Тавакколи</b><strong id="ver86" translate="no"></strong><script>document.getElementById("ver86").textContent="МИРА · "+(parent.document.querySelector("meta[name=app-version]")||document.querySelector("meta[name=app-version]")).content</script>')
  .replace('<script id="app-changelog">',()=>'<link rel="stylesheet" href="ui/sky86.css"><script>('+install86+')('+phase86+')</script><script id="app-changelog">')
  .replace("sheet=`<div class=\"fl-fin\">","sheet=(m.done?window.summary86(SS):'')+`<div class=\"fl-fin\">")
 }
