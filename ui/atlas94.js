@@ -51,36 +51,48 @@ function install(){
   const buttons=[...root.querySelectorAll('[data-node68]')],N=buttons.length
   const layer=root.querySelector('.land94'),fx=root.querySelector('.air94'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const [wash,alpha,water]=tones[time],dark=time==='night'||time==='blue',winter=weather==='snow'
-  let W,H,step,A,mid,side,first,scale,observer,frame,images=[],blocks=[],dead=false
+  let routeTable,W,H,step,A,mid,side,first,scale,observer,frame,images=[],blocks=[],dead=false
   const road=y=>mid+A*Math.cos((y-first)*Math.PI/(2*step))
   const nodeX=y=>road(y)+side
   const slope=y=>(road(y+1)-road(y-1))/2
   function layout(){
-   if(dead||!root.clientWidth)return
+   if(dead||!root.clientWidth||!root.clientHeight||W===root.clientWidth&&H===root.clientHeight)return
    W=root.clientWidth;H=root.clientHeight;step=H/(N+1);first=step
    A=Math.min(W*(.135+(Math.abs(seed)%23)*.001),step*.63)*(seed%2?-1:1);side=Math.min(W*.165,step*.545);mid=W*.5-side*.47
-   scale=Math.min(3,Math.max(1.5,devicePixelRatio))
+   scale=Math.min(2.5,Math.max(1.5,devicePixelRatio),Math.sqrt(15000000/(W*H)))
    buttons.forEach((b,i)=>{
     const y=first+step*i,x=nodeX(y)
     b.style.setProperty('--px',x+'px');b.style.setProperty('--lx',x+'px')
     b.style.setProperty('--ly',y+'px');b.style.setProperty('--py',y+'px')
     b.classList.toggle('west94',x>W/2)
    })
+   routeTable=null
    observer?.disconnect();layer.replaceChildren();blocks=[]
    const size=Math.max(360,Math.round(960/scale))
+   const pending=blocks
+   function render(c){
+    if(c.width||!images.length)return
+    paint(c)
+   }
    observer=new IntersectionObserver(entries=>{
-    for(const e of entries){
-     const c=e.target
-     if(e.isIntersecting){if(!c.width)paint(c)}
-     else if(c.width)c.width=c.height=0
-    }
-   },{rootMargin:'650px 0px'})
+    if(dead||pending!==blocks)return
+    for(const e of entries)if(e.isIntersecting)render(e.target)
+   },{rootMargin:'1200px 0px'})
    for(let y=0;y<H;y+=size){
     const c=document.createElement('canvas'),h=Math.min(size,H-y)
     c.width=c.height=0;c.dataset.y=y;c.dataset.h=h;c.style.cssText='position:absolute;width:100%;left:0;top:'+y+'px;height:'+h+'px'
     layer.append(c);blocks.push(c);observer.observe(c)
    }
+   // Retain every painted strip until unmount. Fill distant strips between frames.
+   function warm(){
+    if(dead||pending!==blocks||!images.length)return
+    const y=-root.getBoundingClientRect().top+innerHeight/2
+    const next=blocks.filter(b=>!b.width).sort((a,b)=>Math.abs(+a.dataset.y-y)-Math.abs(+b.dataset.y-y))[0]
+    if(next){render(next);requestAnimationFrame(warm)}
+   }
+   warm()
   }
+
   function paint(canvas){
    const y0=+canvas.dataset.y,h=+canvas.dataset.h,y1=y0+h
    canvas.width=Math.round(W*scale);canvas.height=Math.round(h*scale)
@@ -229,11 +241,13 @@ function install(){
    }
   }
   const age=({s1:2,s2:4,s3:6})[id]??Object.keys(themes).indexOf(id)
-  const camp=j=>j%6===1
-  const town=new Image()
+  const camp=j=>j%6!==3
+  root.dataset.period=age<3?'timber':age<7?'stone':age<10?'imperial':age<13?'steel':'glass'
+  const drive=new Image(),walk=new Image(),town=new Image()
+  drive.src='ui/drive942.webp';walk.src='ui/walk942.webp'
   town.src='ui/town941.webp'
   function life(c,top,height,t){
-   if(!town.naturalWidth)return
+   if(!town.naturalWidth||!step)return
    c.save();c.translate(0,-top);c.globalAlpha=1
    const u=Math.min(step,W*.34),rw=Math.min(step*.207,W*.064)
    function light(x,y,w,h,color){
@@ -242,20 +256,22 @@ function install(){
     g.addColorStop(0,color);g.addColorStop(1,'transparent')
     c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
    }
-   function draw(k,x,y,w,angle=0,flip=false){
-    const a=town.width/4,b=town.height/4
+   function draw(k,x,y,w,angle=0,flip=false,source=town){
+    const a=source.width/4,b=source.height/4
     c.save();c.translate(x,y);c.rotate(angle);if(flip)c.scale(-1,1)
-    c.drawImage(town,k%4*a+2,Math.floor(k/4)*b+2,a-4,b-4,-w/2,-w/2,w,w)
+    c.drawImage(source,k%4*a+2,Math.floor(k/4)*b+2,a-4,b-4,-w/2,-w/2,w,w)
     c.restore()
    }
    const end=top+height+step
-   for(let j=1;j<=N&&j*step<end;j+=6){
+   for(let j=1;j<=N&&j*step<end;j+=2){
+    if(!camp(j))continue
     if((j+1)*step<top)continue
     const r=rand(seed+j*62113)
     for(let i=0;i<24;i++)r()
     const left=road(j*step)>mid,x=W*(left?.18+r()*.046:.82-r()*.046)
     const y=(j+.55)*step,w=.51*u,k=age<7?8:age<11?9:age===13&&j%12===1?11:10
     light(x,y+w*.22,w*.73,w*.34,'#25170fdf')
+    if(j%6===5&&drive.naturalWidth){draw(age>=11?14:j%12===5?13:12,x,y,w,0,false,drive);continue}
     draw(k,x,y,w)
     if(k===11)continue
     const f=t+j,heat=.92+.09*Math.sin(f*21)+.06*Math.cos(f*13),base=y+w*.145
@@ -272,33 +288,44 @@ function install(){
      light(x+w*p*(.15+.08*Math.sin(f+i)),base-w*(.19+p*.56),w*(.05+.16*p),w*(.09+.13*p),'rgba(239,235,221,'+(.23*(1-p))+')')
     }
    }
-   // Walk along the left shoulder, with a separate lane for passing traffic.
-   const vehicle=age<2?-1:age<7?12:age<11?13:age<13?14:15
-   const gap=step*(age<11?7:4.7),offset=(t*step*(age<11?.43:age===13?1.18:.84)+step*2.2)%gap
-   for(let y=offset+gap*Math.floor((top-offset-step)/gap);vehicle>0&&y<end;y+=gap){
-    const x=road(y),a=-Math.atan(slope(y)),w=rw*(vehicle<14?1.36:1.12)
-    light(x+2,y+3,w*.56,w*.61,'#392613bb')
-    if(vehicle>=14&&dark){
+   // Parameterize the road by distance so speed stays steady through bends.
+   if(!routeTable){
+    let d=0
+    routeTable=[0]
+    for(let i=1;i<=Math.ceil(H);i++)routeTable.push(d+=Math.hypot(1,road(i)-road(i-1)))
+   }
+   function at(d){
+    let a=0,b=routeTable.length-1
+    while(b-a>1){let m=(a+b)>>1;if(routeTable[m]<d)a=m;else b=m}
+    return a+(d-routeTable[a])/(routeTable[b]-routeTable[a])
+   }
+   const lo=routeTable[Math.max(0,Math.floor(top-step))],hi=routeTable[Math.min(Math.ceil(H),Math.ceil(end))]
+   function stream(gap,shift,fn){
+    for(let i=Math.ceil((lo-shift)/gap);i*gap+shift<hi;i++)fn(at(i*gap+shift),Math.abs(i))
+   }
+   const speed=u*(age<7?.33:age<11?.41:age<13?.62:.8)
+   if(age>=2&&drive.naturalWidth)stream(step*(age<11?6.6:4.6),t*speed+step*1.9,(y,i)=>{
+    const phase=Math.floor(t*speed/(u*.065))%4
+    const k=age<7?phase:age<11?4+phase:age===11?8:age===12?9:10+i%2
+    const w=rw*(k<8?1.39:1.04),a=-Math.atan((road(y+w*.4)-road(y-w*.4))/(w*.8))
+    const x=road(y)+rw*.12
+    light(x+1,y+2,w*.49,w*.58,'#291712aa')
+    if(k>=8&&dark){
      c.save();c.translate(x,y);c.rotate(a)
-     for(const s of [-1,1]){light(s*w*.22,w*.69,w*.27,w*.56,'#fff4b9ba');light(s*w*.22,-w*.41,4,3,'#ff4312')}
+     for(const s of [-1,1]){light(s*w*.17,w*.72,w*.26,w*.58,'#fff4b9ba');light(s*w*.18,-w*.41,3,3,'#ff4312')}
      c.restore()
     }
-    draw(vehicle,x,y+(vehicle<14?.48*Math.sin(t*11):0),w,a)
-   }
-   for(let i=0;i<2;i++){
-    const period=step*4.3,speed=step*(i?.225:.265),dir=i?1:-1
-    const start=period*(i?.63:.15)+dir*t*speed
-    for(let y=start+period*Math.ceil((top-start)/period);y<end;y+=period){
-     // Taper both walking lanes onto the deck before the river bank.
-     const distance=Math.abs(((y/step+5.44)%6+6)%6-3)
-     const bank=Math.min(1,Math.max(0,(distance-.44)*4))
-     const v=slope(y),lane=(i?.34:.48)+bank*(i?.18:.37)
-     const x=road(y)-rw*lane*Math.hypot(1,v)
-     const phase=Math.floor(t*speed/(u*.044)+i*2)%4,w=u*(i?.206:.225)
-     light(x,y,w*.48,w*.13,'#301e15ab')
-     draw((age>=11?4:0)+phase,x,y-w*.46,w,0,v*dir<0)
-    }
-   }
+    draw(k,x,y,w,a,false,drive)
+   })
+   if(walk.naturalWidth)stream(step*2.35,t*u*.172+step*.74,(y,i)=>{
+    const cycle=age>=11&&i%4===2&&drive.naturalWidth
+    const v=slope(y),bank=Math.min(1,Math.max(0,(Math.abs(((y/step+5.44)%6)-3)-.44)*4))
+    const x=road(y)-rw*(.39+bank*.29)*Math.hypot(1,v)
+    const w=u*(cycle?.164:.129),k=(age>=11?8:0)+(i%2)*4+Math.floor(t*7.2+i)%4
+    light(x+1,y+2,w*.43,w*.46,'#20171188')
+    draw(cycle?15:k,x,y,w,-Math.atan(v),false,cycle?drive:walk)
+   })
+
    c.restore()
   }
 
@@ -341,14 +368,105 @@ function install(){
    }
   }
   const ro=new ResizeObserver(layout);ro.observe(root);layout()
-  art().then(a=>{if(!dead){images=a;blocks.forEach(b=>{if(b.width)paint(b)})}})
+  art().then(a=>{if(!dead){images=a;W=0;layout()}})
   frame=requestAnimationFrame(weatherFrame)
   dispose=()=>{dead=true;cancelAnimationFrame(frame);observer?.disconnect();ro.disconnect();blocks.forEach(b=>b.width=b.height=0)}
  }
  window.Atlas94={mount,title,statue,cover}
 }
+function companion(){
+ const M=window.MIRA_EYES,el=M?._root()
+ if(!el)return
+ M.collapse(false);M.dock('free')
+ const f=el.querySelector('.mxf'),rm=matchMedia('(prefers-reduced-motion: reduce)')
+ el.classList.add('live','buddy942')
+ f.insertAdjacentHTML('beforeend',`<svg class="rig942" viewBox="0 0 120 132" aria-hidden="true">
+ <defs>
+ <radialGradient id="shell942" cx=".35" cy=".2" r=".83"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e7f2ff"/><stop offset=".78" stop-color="#97afcf"/><stop offset="1" stop-color="#405377"/></radialGradient>
+ <linearGradient id="glass942" x2=".28" y2="1"><stop stop-color="#43698e"/><stop offset=".36" stop-color="#102946"/><stop offset="1" stop-color="#040c22"/></linearGradient>
+ <radialGradient id="led942"><stop stop-color="#fff"/><stop offset=".65" stop-color="#7dfbff"/><stop offset="1" stop-color="#00b8ed"/></radialGradient></defs>
+ <ellipse cx="60" cy="125" rx="33" ry="5" fill="#06183355"/>
+ <g fill="url(#shell942)" stroke="#435878" stroke-width="1.3">
+ <g class="footL"><rect x="41" y="98" width="13" height="22" rx="6" fill="#324867"/><rect x="32" y="111" width="24" height="14" rx="7"/></g>
+ <g class="footR"><rect x="66" y="98" width="13" height="22" rx="6" fill="#324867"/><rect x="64" y="111" width="24" height="14" rx="7"/></g>
+ <g class="body942">
+ <g class="armL"><circle cx="34" cy="83" r="8" fill="#193659"/><rect x="19" y="78" width="16" height="28" rx="8" transform="rotate(22 27 92)"/></g>
+ <g class="armR"><circle cx="86" cy="83" r="8" fill="#193659"/><rect x="85" y="78" width="16" height="28" rx="8" transform="rotate(-22 93 92)"/></g>
+ <rect x="33" y="66" width="54" height="45" rx="21"/><path d="M47 89Q60 97 73 89" fill="none" stroke="#90a8be"/>
+ <path d="M60 101L53 94Q53 87 60 91Q67 87 67 94Z" fill="#ff688a" stroke="#fff"/>
+ <g class="head942"><path d="M60 23V10" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="url(#led942)"/>
+ <rect x="6" y="34" width="108" height="30" rx="13" fill="#efb657"/>
+ <rect x="12" y="16" width="96" height="64" rx="29"/>
+ <rect x="18" y="23" width="84" height="52" rx="23" fill="url(#glass942)" stroke="#6b88a6" stroke-width="2"/>
+ <path d="M28 37Q37 23 73 28" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <g class="gaze942" stroke="none" fill="url(#led942)"><ellipse cx="42" cy="48" rx="7" ry="11"/><ellipse cx="78" cy="48" rx="7" ry="11"/></g>
+ <path class="joy942" d="M34 50Q42 35 50 50M70 50Q78 35 86 50" fill="none" stroke="#a1ffff" stroke-width="5" stroke-linecap="round"/>
+ <path d="M54 61Q60 67 66 61" stroke="#8ff" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+ </g></g></g></svg>`)
+ const fa=()=>document.documentElement.lang==='fa'
+ let timer,walking=false
+ function wave(){
+  el.classList.remove('hello942');void f.offsetWidth;el.classList.add('hello942')
+  clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('hello942'),1550)
+ }
+ function go(x,y){
+  if(el.matches('.drg,.drag942'))return
+  const w=el.offsetWidth||60
+  el.style.left=Math.max(4,Math.min(document.documentElement.clientWidth-w-5,x))+'px'
+  el.style.top=Math.max(12,Math.min(innerHeight-w-10,y))+'px'
+ }
+ window.MIRA_LIFE={go,reset:()=>el.classList.remove('hello942')}
+ go(innerWidth,innerHeight*.54)
+ let start
+ el.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY];el.classList.add('drag942')},true)
+ for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,()=>el.classList.remove('drag942'),true)
+ el.addEventListener('click',e=>{
+  if(!e.target.closest('.mxf'))return
+  el.classList.toggle('left942',el.getBoundingClientRect().left<innerWidth/2)
+  if(e.detail&&start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>7){e.stopImmediatePropagation();return}
+  wave()
+  if(document.body.classList.contains('fl-on'))return
+  const map=document.querySelector('.world94'),home=document.querySelector('.nh-hero')
+  if(!map&&!home)return
+  e.stopImmediatePropagation()
+  const target=map?.querySelector('.mq-nd.cu')
+  if(target)target.scrollIntoView({block:'center',behavior:rm.matches?'instant':'smooth'})
+  const msg=map&&!target?(fa()?'شمارهٔ هر سکو رو لمس کن تا جزئیاتش رو ببینی.':'Tap a stage to see its details.'):map?(fa()?'سکوی روشن رو پیدا کن. اونجا با هم ادامه می‌دیم!':'Look for the glowing stage to continue!'):(fa()?'بزن روی نقشهٔ یادگیری. امروز یه قدم با هم بریم؟':'Tap the learning map. Ready for one step together?')
+  M.say(msg,{ms:3900,mood:'happy'})
+ },true)
+ const react=M.react
+ M.react=function(k){
+  react.apply(this,arguments)
+  if(el.classList.contains('off'))return
+  if(['correct','finish','streak','recall-ok'].includes(k)){
+   wave();if(fa())M.say(k==='finish'?'درس تموم شد! Молодец یعنی آفرین!':'Отлично! عالی پیش رفتی ⭐',{ms:2100})
+  }else if(['wrong','recall-fail'].includes(k)&&fa())M.say('با هم دوباره امتحان کنیم؟ به آخر کلمه دقت کن.',{ms:2700})
+ }
+ function stroll(){
+  if(rm.matches||document.hidden||el.matches('.sit,.off,.drg,.drag942')||document.activeElement?.matches('input,textarea')||!document.querySelector('.nh-hero'))return
+  const r=el.getBoundingClientRect(),w=r.width
+  walking=!walking
+  const right=r.left>innerWidth/2
+  const target=right?document.documentElement.clientWidth-w-6:6
+  el.classList.add('walking942')
+  go(target+(walking?(right?-1:1)*Math.min(96,innerWidth*.2):0),r.top)
+  setTimeout(()=>el.classList.remove('walking942'),2200)
+ }
+ setInterval(stroll,9500)
+ addEventListener('resize',()=>go(innerWidth,innerHeight*.54))
+ setTimeout(wave,800)
+}
+
 export function atlas94(html){
  const patch=(a,b)=>{if(!html.includes(a))throw Error('Missing atlas hook '+a);html=html.replace(a,()=>b)}
+ patch("function place(){if(!root)return;", "function place(){if(!root)return;if(root.classList.contains('buddy942')&&st.dock==='free'){if(root.parentNode!==document.body)document.body.appendChild(root);return}")
+ const life=html.indexOf('<style id="mira-life">'),mode=html.indexOf('<style id="mira-mode">',life)
+ if(life<0||mode<life)throw Error('Missing companion')
+ html=html.slice(0,life)+'<script>('+companion+')()</script>'+html.slice(mode)
+ const legs=html.indexOf("el.querySelector('.sp3').insertAdjacentHTML",life),prefs=html.indexOf('let off=false',legs)
+ const flee=html.indexOf('// run away from the mouse',prefs),finish=html.indexOf('mode();\n})();',flee)
+ if(legs<0||prefs<0||flee<0||finish<0)throw Error('Missing mode hooks')
+ html=html.slice(0,legs)+html.slice(prefs,flee)+html.slice(finish)
  const tag='<script id="app-changelog">'
  patch(tag,'<link rel="stylesheet" href="ui/atlas94.css"><script>('+install+')()</script>'+tag)
  const a=html.indexOf(" const K=matchMedia('(min-width:960px)').matches?4:5,scenes="),b=html.indexOf(' const all=lessons.map',a)

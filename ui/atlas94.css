@@ -50,3 +50,72 @@ body .world94 .mq-nd .mq-lb em{color:#ffe8b7}
 
 .land94 canvas,.art94{filter:saturate(1.28) contrast(1.09) brightness(1.09)}
 .air94{width:100%}
+
+/* Home */
+html body.nh-on #m .nh-hero header.nh-bar{display:flex!important;position:relative!important;inset:auto!important;flex:none;justify-content:center;align-items:center;gap:8px;padding:0!important;height:44px;background:none;border:0;box-shadow:none}
+html body #m .nh-hero .nh-brand{background:#0d243ec9;border:1px solid #ecf8ff4d;border-radius:22px;padding:4px 8px;gap:6px;color:white}
+html body #m .nh-brand .hm-lg{width:22px}
+html body #m .nh-brand .nh-nm{font-size:12px;line-height:1.05;letter-spacing:1px}
+html body #m .nh-brand .version93{font-size:9px;display:block}
+html body #m .nh-brand .life93{font-size:11px;line-height:18px;padding:2px 6px;margin:0}
+html body #m .nh-hero .nh-gear{width:35px;height:35px}
+html body #m .nh-hero .nh-mx:empty{display:none}
+html body #m .nh-hero :is(.portrait83,.rail83[aria-expanded=false]){position:absolute!important;transform:none!important;box-sizing:border-box;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:16px;padding:4px;--size83:34px;align-content:center;justify-content:center}
+html body #m .nh-hero .portrait83{left:auto;right:3%}
+html body #m .nh-hero .portrait83 :is(b,small,.meter83){display:none}
+html body #m .nh-hero .rail83[aria-expanded=false]{left:3%}
+html body #m .nh .nh-hero .nh-stats{margin:8px auto 0;gap:7px;max-width:380px}
+html body #m .nh .nh-hero .nh-stats .nh-s{width:30%;min-width:0;padding:5px 3px;gap:2px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex-direction:row}
+html body #m .nh .nh-hero .nh-stats .nh-rw{width:39px;height:39px;flex:none}
+html body #m .nh .nh-hero .nh-stats .nh-l{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+html body #m .nh .nh-hero .nh-stats .nh-c{font-size:13px}
+html body #m .nh .nh-hero .nh-stats .nh-c svg{max-width:21px;max-height:21px}
+@media(min-width:840px){
+ html body #m .nh-hero :is(.portrait83,.rail83[aria-expanded=false]){width:68px;height:68px;--size83:54px;border-radius:22px;top:24px}
+ html:root body #m .nh .nh-hero #temp67{position:relative!important;top:auto!important;left:auto!important;transform:none!important;margin:4px auto 0!important;padding:2px 10px}
+}
+@media(max-width:375px){html body #m .nh-brand :is(.hm-lg,.nh-nm){display:none}html body #m .nh .nh-hero .nh-stats .nh-s{flex-direction:column}}
+/* Articulated Mira */
+html body .mx.live.buddy942{position:fixed!important;width:clamp(54px,7vw,78px)!important;aspect-ratio:120/132;animation:none!important;transition:left 2.2s ease-in-out,top .5s ease;z-index:9999}
+html body .mx.live.buddy942:is(.drag942,.drg,.sit){transition:none}
+.mx.buddy942 .mxf{animation:none!important;transform:none!important;width:100%;height:100%;filter:drop-shadow(0 5px 5px #06173359)}
+.mx.buddy942 :is(.mxs,.mxc,.legs){display:none!important}
+.mx.buddy942 .rig942{display:block;width:100%;height:100%;overflow:visible}
+.mx.buddy942 .mxb.on{position:absolute;top:auto;bottom:104%;left:auto;right:0;width:max-content;max-width:min(185px,56vw);white-space:normal;font-size:12px;line-height:1.65}
+.head942{transform-origin:60px 75px;animation:nod942 5s ease-in-out infinite}
+.armR{transform-origin:86px 83px}.armL{transform-origin:34px 83px}
+.hello942 .armR{animation:hi942 .48s ease-in-out 3}
+.gaze942{transform-origin:60px 48px;animation:blink942 4.7s infinite}
+.joy942,.buddy942:is(.hello942,[data-m=happy],[data-m=love],[data-m=delighted]) .gaze942{display:none}
+.buddy942:is(.hello942,[data-m=happy],[data-m=love],[data-m=delighted]) .joy942{display:block}
+.walking942 .footL,.walking942 .footR{animation:step942 .56s ease-in-out 4}
+.walking942 .footR{animation-delay:-.28s}
+.walking942 .body942{animation:bob942 .28s ease-in-out 8}
+.walking942 .armL{animation:arm942 .56s ease-in-out 4}
+.walking942 .armR{animation:arm942 .56s ease-in-out reverse 4}
+@keyframes arm942{25%{transform:rotate(18deg)}75%{transform:rotate(-15deg)}}
+@keyframes bob942{50%{transform:translateY(-2px)}}
+@keyframes step942{25%{transform:translate(4px,-7px)}75%{transform:translate(-4px,0)}}
+@keyframes hi942{25%{transform:rotate(-118deg)}70%{transform:rotate(-83deg)}}
+@keyframes nod942{30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}
+@keyframes blink942{0%,44%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){.buddy942 *{animation:none!important}html body .mx.live.buddy942{transition:none}}
+/* Period materials */
+.land94{background:#728846 url(grassArt94.webp) 0 0/520px}
+.world94[data-period=timber] .base94{border-color:#e4ab58;border-radius:43%;background:repeating-linear-gradient(86deg,#70412a 0 2px,#bc8047 2px 7px,#a76532 8px 10px);box-shadow:0 3px #55311d,0 6px #b47a3f,0 8px #553221,2px 13px 10px #24180395}
+.world94[data-period=stone] .base94{border:3px double #f4d492;background:radial-gradient(ellipse,#ad936e 48%,transparent 50%),repeating-conic-gradient(#dcc29a 0 16deg,#896949 17deg 18deg);box-shadow:0 4px #917152,0 6px #e8c897,0 9px #60422c,0 13px 9px #301b1570}
+.world94[data-period=steel] .base94{background:linear-gradient(130deg,#36455c,#acbdc8,#374159);border:2px solid #e3edff;border-radius:33%;box-shadow:0 3px #223143,0 5px #e1ae53,0 9px #1e2939,0 14px 9px #04122675}
+.world94[data-period=glass] .base94{background:radial-gradient(ellipse,#498dbb,#163457 57%,#8bfaff 61%,#256b91 68%);border-color:#abfcff;box-shadow:0 4px #164373,0 6px #61e6ff,0 9px #173a55,0 9px 14px #4cdfff88}
+.world94[data-period=glass] .base94 i:before{background:linear-gradient(#89ebff00,#abfaffbe)}
+.world94 .mq-nd.cu .base94{outline:2px solid #fff3a7;outline-offset:3px}
+
+
+html body.nh-on #m .nh-hero header.nh-bar{background:transparent!important;box-shadow:none!important;border:none!important}
+.mx.buddy942.left942 .mxb.on{left:0;right:auto}
+html body #m .nh-brand .life93{font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
+@media(max-width:440px){html body #m .nh-brand:has(.life93) .hm-lg{display:none}}
+@media(max-width:350px){html body #m .nh-hero .nh-brand{padding:3px}html body #m .nh-hero header.nh-bar{gap:4px}}
+@media(min-width:840px){
+ html body #m .nh-hero .portrait83:is(:hover,:focus-visible){width:136px;height:auto;padding:12px;background:#132a46ed}
+ html body #m .nh-hero .portrait83:is(:hover,:focus-visible) :is(b,small,.meter83){display:block}
+}
