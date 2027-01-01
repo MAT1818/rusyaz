@@ -289,7 +289,11 @@ function install(){
     const period=step*4.3,speed=step*(i?.225:.265),dir=i?1:-1
     const start=period*(i?.63:.15)+dir*t*speed
     for(let y=start+period*Math.ceil((top-start)/period);y<end;y+=period){
-     const v=slope(y),x=road(y)-rw*(i?.52:.85)*Math.hypot(1,v)
+     // Taper both walking lanes onto the deck before the river bank.
+     const distance=Math.abs(((y/step+5.44)%6+6)%6-3)
+     const bank=Math.min(1,Math.max(0,(distance-.44)*4))
+     const v=slope(y),lane=(i?.34:.48)+bank*(i?.18:.37)
+     const x=road(y)-rw*lane*Math.hypot(1,v)
      const phase=Math.floor(t*speed/(u*.044)+i*2)%4,w=u*(i?.206:.225)
      light(x,y,w*.48,w*.13,'#301e15ab')
      draw((age>=11?4:0)+phase,x,y-w*.46,w,0,v*dir<0)

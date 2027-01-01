@@ -458,7 +458,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-9.4.1-r1')
+    cache=await caches.open('rusyaz-9.4.1-r2')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
