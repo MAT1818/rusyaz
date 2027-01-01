@@ -386,7 +386,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'9.3.0',d:'2027-01-01',tabs:[],items:[['🎙️',['Guided speaking, spelling repair, 12 hearts and smarter reviews','مکالمهٔ چهارمرحله‌ای، اصلاح املا، ۱۲ جان و مرور زمان‌بندی‌شده','Oral guidé, orthographe, 12 vies et révisions','محادثة موجهة وإملاء و١٢ قلبًا ومراجعات','Luyện nói, chính tả, 12 tim và ôn tập','口语、拼写、12颗心和复习','Conversação, ortografia, 12 vidas e revisões','Conversación, ortografía, 12 vidas y repasos','Konuşma, yazım, 12 can ve tekrar']]]}
+const update={v:'9.4.0',d:'2027-01-01',tabs:[],items:[['🗺️',['A continuous historical route for each season','نقشهٔ پیوستهٔ هر فصل با بناهای تاریخی روسیه و آب‌وهوای ویژه','Une carte historique par saison','خريطة تاريخية لكل فصل','Bản đồ lịch sử từng chương','每章一张历史地图','Mapa histórico por capítulo','Mapa histórico por capítulo','Her bölüm için tarihî harita']]]}
+const release930={v:'9.3.0',d:'2027-01-01',tabs:[],items:[['🎙️',['Guided speaking, spelling repair, 12 hearts and smarter reviews','مکالمهٔ چهارمرحله‌ای، اصلاح املا، ۱۲ جان و مرور زمان‌بندی‌شده','Oral guidé, orthographe, 12 vies et révisions','محادثة موجهة وإملاء و١٢ قلبًا ومراجعات','Luyện nói, chính tả, 12 tim và ôn tập','口语、拼写、12颗心和复习','Conversação, ortografia, 12 vidas e revisões','Conversación, ortografía, 12 vidas y repasos','Konuşma, yazım, 12 can ve tekrar']]]}
 const release920={v:'9.2.0',d:'2026-12-31',tabs:[],items:[
  ['♫',['Story player with original audio and shadowing','پخش صدای اصلی داستان‌ها و تمرین هم‌خوانی','Audio et répétition des histoires','استماع وترديد القصص','Nghe và nhắc lại','故事原声与跟读','Áudio e repetição','Audio y repetición','Öykü sesleri ve tekrar']],
  ['А',['Russian word stress and everyday examples','تکیهٔ واژه‌ها و مثال‌های روزمرهٔ روسی','Accent tonique et exemples','النبر والأمثلة اليومية','Trọng âm và ví dụ','俄语重音与例句','Tônica e exemplos','Acentuación y ejemplos','Vurgu ve örnekler']]
@@ -456,7 +457,7 @@ async function template(){
   const url=new URL('./__mira_template_6_3_0_r1',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-9.3.0-r1')
+    cache=await caches.open('rusyaz-9.4.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -481,10 +482,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.3.0</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.4.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.3.0"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.4.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')
