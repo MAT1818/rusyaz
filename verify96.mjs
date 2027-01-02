@@ -1,0 +1,40 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const read=p=>fs.readFileSync(p,'utf8')
+const {memory95}=new Function(read('ui/study93.js').split('import {dict}')[0]+';return {memory95}')()
+let count=0, drills=0, lines=0, graded=0, last=''
+for(let i=0;i<32;i++)for(const [key,[tag,forms,links,tip,examples]] of Object.entries(JSON.parse(read('ui/learn96-'+i+'.json')))){
+ assert.equal(Array.from(key).reduce((s,c)=>s+c.charCodeAt(0),0)%32,i)
+ assert.equal(examples.length,2)
+ for(const n of [0,1])assert.notEqual(examples[0][n],examples[1][n],key)
+ for(const [ru,fa,type,target] of examples){
+  assert(ru&&fa&&target&&!ru.includes('~')&&!fa.includes('~'),key)
+  if(type===3)lines++
+ }
+ if(examples.some(v=>v[2]===3))drills++
+ count++
+}
+console.log({count,drills,lines})
+let en={},root={dataset:{},isConnected:true,contains:()=>true,insertAdjacentHTML(){},querySelector:k=>k==='.root952'?null:en[k]??={value:'',focus(){},scrollIntoView(){}}},el={querySelector:()=>root}
+Object.assign(globalThis,{window:globalThis,document:{hidden:true,baseURI:'https://example.test/'},fetch:async p=>({ok:true,json:()=>JSON.parse(read(p))}),lbT:a=>a,plTop:()=>'',plE:v=>v.replaceAll('<','&lt;'),lbCatOf:()=>'gen',plS:v=>v,dictionary84:{meaning:w=>w.m,base:k=>k},lbSave:()=>{},lbGradeClick:()=>graded++,plSay:v=>{last=v}})
+function start(ru){en={};window.LBX={i:0,limit:2,q:[1,1],reverse:[true]};memory95(LBX,{ru,m:'معنی'},el)}
+function submit(v){en.input.value=v;en.form.onsubmit({preventDefault(){}})}
+function click(action){root.onclick({target:{closest:()=>({dataset:{do:action}})}})}
+const wait=()=>new Promise(r=>setImmediate(r))
+for(const word of ['любопы́тный','читать','школа','быстро','каникулы','хороший','красивый','до свидания','ёлка']){
+ start(word);submit('ххх');await wait()
+ assert(en['.context96']?.innerHTML?.includes('memo96'),word)
+ submit(word);const html=en['.book96'].innerHTML
+ assert.equal(html.match(/<article>/g)?.length,2,word)
+ assert(!html.includes('undefined'))
+ assert(html.includes('recall96'),word)
+ if(word==='хороший')assert(html.includes('хорошая'))
+ if(word==='красивый')assert(html.includes('красиво'))
+ click('listen960');let first=last;click('listen961');assert(first&&last!==first);assert.equal(graded,0)
+}
+start('читать');submit('читать');await wait();assert(en['.book96'].innerHTML.includes('читатель'))
+click('know');assert.equal(graded,1)
+start('читать');submit('читать');start('школа');await wait();assert(!en['.book96'])
+globalThis.fetch=async()=>{throw Error('Offline')};memory95.bank96.clear()
+start('дом');submit('дом');await wait();assert.equal(root.dataset.verdict,'know')
+console.log('Leitner examples, audio, first miss, scoring, stale response and offline grading passed')

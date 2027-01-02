@@ -387,7 +387,8 @@ const prior={v:'3.1.0',d:'2026-12-20',tabs:[],items:[
  ['💬',['Tap Mira for a hint','راهنمای میرا با یک لمس','Touchez Mira pour un indice','المس ميرا للتلميح','Chạm Mira để xem gợi ý','点击米拉查看提示','Toque na Mira para uma dica','Toca a Mira para una pista','İpucu için Mira’ya dokun']],
  ['🗺️',['A continuous lesson route','جادهٔ پیوسته در نقشهٔ یادگیری','Parcours continu','مسار دروس متصل','Lộ trình liền mạch','连贯的学习路线','Rota contínua','Recorrido continuo','Kesintisiz ders yolu']]
 ]}
-const update={v:'9.5.2',d:'2027-01-02',tabs:[],items:[['✦',['Word origins and hints after the first mistake','ریشه و هم‌خانوادهٔ واژه‌ها با اولین اشتباه در لایتنر','Indices sur les mots dès la première erreur','شرح الكلمات عند أول خطأ','Gợi ý từ sau lỗi đầu tiên','首次答错时显示词汇提示','Dicas após o primeiro erro','Pistas tras el primer error','İlk hatada kelime ipuçları']]]}
+const update={v:'9.6.0',d:'2027-01-02',tabs:[],items:[['✦',['Leitner · bilingual examples, word forms and recall practice','لایتنر · مثال‌های روسی با ترجمه، شکل‌های واژه و تمرین یادآوری']]]}
+const release952={v:'9.5.2',d:'2027-01-02',tabs:[],items:[['✦',['Word origins and hints after the first mistake','ریشه و هم‌خانوادهٔ واژه‌ها با اولین اشتباه در لایتنر','Indices sur les mots dès la première erreur','شرح الكلمات عند أول خطأ','Gợi ý từ sau lỗi đầu tiên','首次答错时显示词汇提示','Dicas após o primeiro erro','Pistas tras el primer error','İlk hatada kelime ipuçları']]]}
 const release951={v:'9.5.1',d:'2027-01-02',tabs:[],items:[['♫',['Automatic Russian pronunciation and clearer flashcard feedback','تلفظ خودکار روسی و بازخورد رنگی و صوتی لایتنر','Prononciation russe automatique et retour visuel','نطق روسي تلقائي وتقييم أوضح','Tự động phát âm và phản hồi rõ hơn','俄语自动发音和清晰的答题反馈','Pronúncia automática e feedback visual','Pronunciación automática y respuestas más claras','Otomatik telaffuz ve görsel geri bildirim']]]}
 const release950={v:'9.5.0',d:'2027-01-01',tabs:[],items:[['✦',['Visual Leitner, recall and dictation','لایتنر تصویری، یادآوری و دیکته','Cartes visuelles et dictée','بطاقات مصوّرة وإملاء','Thẻ hình và chính tả','图卡和听写','Cartões visuais e ditado','Tarjetas visuales y dictado','Görsel kartlar ve dikte']]]}
 const release944={v:'9.4.4',d:'2027-01-01',tabs:[],items:[['✓',['Fixed opening lessons after sync','رفع مشکل ورود به درس‌ها پس از همگام‌سازی','Ouverture des leçons corrigée','إصلاح فتح الدروس','Sửa lỗi mở bài học','修复课程加载','Abertura das lições corrigida','Se corrigió la apertura de lecciones','Ders açılışı düzeltildi']]]}
@@ -461,10 +462,10 @@ const release320={v:'3.2.0',d:'2026-12-20',tabs:[],items:[
 ]}
 // Only the common lesson shell is cached. User data is bound after restoration.
 async function template(){
-  const url=new URL('./__mira_template_952',location.href)
+  const url=new URL('./__mira_template_960',location.href)
   let cache
   try{
-    cache=await caches.open('rusyaz-9.5.2-r1')
+    cache=await caches.open('rusyaz-9.6.0-r1')
     const hit=await cache.match(url)
     if(hit)return hit.text()
   }catch{}
@@ -496,10 +497,10 @@ async function launch(){
     document.body.classList.add('starting')
     let html=await template()
     const label=fa?'حساب کاربری':'Account'
-    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.5.2</button>'
+    const button='<button type="button" class="bs-row" onclick="parent.openAccount()">'+label+' · 9.6.0</button>'
     html=html
-      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release951)+','+JSON.stringify(release950)+','+JSON.stringify(release944)+','+JSON.stringify(release943)+','+JSON.stringify(release941)+','+JSON.stringify(release940)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
-      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.5.2"')
+      .replace('const APP_CHANGELOG=[','const APP_CHANGELOG=['+JSON.stringify(update)+','+JSON.stringify(release952)+','+JSON.stringify(release951)+','+JSON.stringify(release950)+','+JSON.stringify(release944)+','+JSON.stringify(release943)+','+JSON.stringify(release941)+','+JSON.stringify(release940)+','+JSON.stringify(release930)+','+JSON.stringify(release920)+','+JSON.stringify(release910)+','+JSON.stringify(release900)+','+JSON.stringify(release650)+','+JSON.stringify(release640)+','+JSON.stringify(release630)+','+JSON.stringify(release620)+','+JSON.stringify(release610)+','+JSON.stringify(release600)+','+JSON.stringify(release360)+','+JSON.stringify(release350)+','+JSON.stringify(release340)+','+JSON.stringify(release330)+','+JSON.stringify(release321)+','+JSON.stringify(release320)+','+JSON.stringify(prior)+','+JSON.stringify(previous)+',')
+      .replace('name="app-version" content="2.76.0"','name="app-version" content="9.6.0"')
       .replace('<section class="bs-hero">',button+'<section class="bs-hero">')
       .replace('<section class="bs-card"><h3>🌐',button+'<section class="bs-card"><h3>🌐')
     frame=document.createElement('iframe')

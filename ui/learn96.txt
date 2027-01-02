@@ -1,0 +1,27 @@
+Mira • Leitner study data 9.6.0
+learn96-0.json through learn96-31.json are distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Derived from lex84 and morph90 (credits below), with selected inflections, related words, translations, examples from Mira, original material and pattern-based examples. These are learning aids. Some glosses and examples are approximate.
+History notes (study93.js) consulted https://gramota.ru/journal/rekomenduem/sem-bratev-466 and Gramota on school vocabulary (Natalia Chernikova).
+
+Mira • Russian headwords and search index • 2026-12-30
+The files lex84-1.json … lex84-10.json are a separate CC BY-SA 4.0 dataset.
+https://creativecommons.org/licenses/by-sa/4.0/
+Russian and English Wiktionary contributors, via the Kaikki.org Wiktextract extracts.
+https://kaikki.org/dictionary/Russian/
+https://kaikki.org/dictionary/English/
+https://kaikki.org/ruwiktionary/
+Article authors and revision history for any headword or translation are available
+at https://en.wiktionary.org/wiki/WORD and https://ru.wiktionary.org/wiki/WORD
+under History. Substitute the corresponding Russian or English headword for WORD.
+Changes include selecting lemmas by usage frequency, matching translation senses
+directly and through English, simplification of Chinese characters, corrections,
+and merging Mira's existing glosses. Some translations are approximate.
+Morphology: pymorphy3 and OpenCorpora contributors (https://opencorpora.org/).
+Frequency selection: wordfreq by Robyn Speer (https://github.com/rspeer/wordfreq).
+
+morph90-0.dat and morph90-1.dat (joined base64 gzip JSON) contain a subset of
+OpenCorpora Russian morphological readings (revision 417150) via pymorphy3
+and selected Wiktionary English glosses from the extracts above. The readings
+are filtered and simplified to grammatical features for the course. CC BY-SA 4.0.
+https://opencorpora.org/dict.php

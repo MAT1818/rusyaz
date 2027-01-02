@@ -100,3 +100,21 @@ body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e7
 .m95 .note952{font-size:15px;line-height:1.85;color:#f5fafa;text-align:start;unicode-bidi:isolate}
 .m95:has(.learn952 .root952) .ask95{min-height:unset;gap:4px}
 @media(max-height:660px){.m95 .root952{padding:7px 10px}.m95 .note952{line-height:1.55;font-size:14px}.m95 .bits952{margin:4px 0}}
+.m95 .book96,.m95 .context96{direction:rtl;text-align:start;font-size:15px;line-height:1.85}
+.m95 .book96:not(:empty){margin-top:17px;padding-top:13px;border-top:1px solid #a7d5df36}
+.m95 .memo96{padding:10px 12px;background:linear-gradient(115deg,#75e4cb16,#449ec524);border-inline-start:3px solid #78e0c6;border-radius:12px;margin-block:10px}
+.m95 .memo96 b,.m95 .chips96 small{color:#95efd9}
+.m95 .book96 article{box-sizing:border-box;margin:12px 0;background:#061c2f80;border:1px solid #80bad442;padding:12px 14px;border-radius:19px}
+.m95 .book96 header{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0;color:#a4cede;font-size:13px;box-shadow:none}
+.m95 .book96 button{font-size:13px;padding:3px 12px;border-radius:25px;color:#a6f6de;min-height:40px}
+.m95 :is(.book96,.context96) [lang=ru]{text-align:left;line-height:1.65;font-weight:550;font-size:17px;margin:7px 0;color:#fff}
+.m95 mark{background:#f8cb6c24;color:#ffe2a0;border-radius:6px;padding:1px 3px}
+.m95 .book96 summary{color:#98d9cf;cursor:pointer;font-size:13px;padding-block:5px}
+.m95 .book96 h4{font-size:15px;color:#ffe1ad;margin:16px 0 6px}
+.m95 .chips96{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:7px}
+.m95 .chips96 span{border-radius:14px;padding:7px;background:#98dae810;text-align:center;font-size:14px}
+.m95 .chips96 :is(bdi,small){display:block;text-align:center!important;margin:0!important}
+.m95 .recall96{padding:10px 13px;background:#0e404c;border-radius:15px;margin-top:14px}
+.m95 .recall96>summary{font-size:15px;color:#fff}
+.m95 .book96:has(.recall96[open]) :is(article,.chips96,h4,.memo96,.root952){display:none}
+.m95:has(.recall96[open]) :is(.back95,.root952,.art95,.book96>div){display:none}

@@ -165,6 +165,35 @@ function buildHints952(){
 очень хорошо|очень + хорошо|خیلی + خوب.|Very + well.`.split('\n')){
  const [w,p,a,b]=line.split('|');put(w,p,a,b,'phrase')
  }
+ for(const row of `портфель|porter + feuille|دو بخش فرانسوی به معنی حمل کردن و برگ کاغذ. کیفی را ببین که هر صبح برگه‌ها را تا کلاس می‌برد.|Picture a case carrying sheets of paper.
+ранец|Ranzen|از آلمانی آمده. کیف سرباز را تصور کن که بعدتر روی شانهٔ دانش‌آموز نشسته است.|From German. Picture a soldier’s pack on a schoolchild.
+рюкзак|Rucksack|این وام‌واژهٔ آلمانی یادآور کیسهٔ وسایل سفر است که روی پشت می‌نشیند.|German loan. Picture a pack on your back.
+каникулы|Сириус · Canicula|رد نام تعطیلات به ستارهٔ شباهنگ در صورت فلکی سگ بزرگ می‌رسد. آسمان پرستارهٔ تعطیلات تابستان را تصور کن.|The history of this word leads back to Sirius, the Dog Star.
+неделя|не + делать|این واژه زمانی نام روز استراحت، یکشنبه، بود و بعد به کل هفته گفته شد. روی تقویم یک روز را برای هیچ کاری نکردن خالی بگذار.|Once Sunday, a day off. Now a whole week.
+понедельник|по + неделя|وقتی неделя به معنی یکشنبه بود، روز پس از آن دوشنبه بود. یک برگ تقویم را ورق بزن.|The day following the old неделя, Sunday.
+вторник|второй|از دوشنبه شروع به شمارش کن. سه‌شنبه دومین روز است.|Count from Monday. Tuesday comes second.
+среда|середина|وسط ردیف پنج روز کاری را علامت بزن. چهارشنبه وسط است. همین واژه در محیط‌زیست هم معنی محیط می‌دهد.|Wednesday sits in the middle. The word can also mean environment.
+четверг|четыре|از دوشنبه چهار خانهٔ تقویم را بشمار تا به پنجشنبه برسی.|Count four days starting on Monday.
+пятница|пять|جمعه پنجمین روز از دوشنبه است. پنج انگشتت را باز کن و برای آخر هفته دست تکان بده.|Friday is day five. Wave five fingers at the weekend.`.split('\n'))put(...row.split('|'),'history')
+ for(const row of `быстро,быстрый|быстрый поезд · едет быстро|اولی خود قطار را توصیف می‌کند، دومی نحوهٔ حرکتش را. از خودت بپرس چه جور قطاری؟ چطور می‌رود؟|What kind of train? How does it go?
+красивый,красиво|красивый голос · красиво поёт|اول صدای زیبا را تصور کن، بعد کسی را که زیبا می‌خواند. صفت کنار اسم است و قید کنار فعل.|A beautiful voice. Singing beautifully.
+читать,прочитать|читал · прочитал|یک نشانک وسط کتاب و یک نشانک روی آخرین صفحه بگذار. اولی مشغول خواندن بود، دومی خواندن را تمام کرد.|Bookmark halfway through versus finishing the book.
+писать,написать|писала · написала|اول قلم را در حال حرکت ببین، بعد نامهٔ آمادهٔ ارسال را. دومی نتیجه دارد.|A moving pen versus a finished letter.
+учить,учиться|учить слова · учиться в школе|کلمه‌ها را روی میز می‌گذاری و یاد می‌گیری. خودت به مدرسه می‌روی و درس می‌خوانی. جای ся را به یاد بسپار.|Learn words versus study at school.
+слышать,слушать|слышу · слушаю|صدای خیابان به گوشت می‌رسد، اما به موسیقی با توجه گوش می‌دهی.|Hearing traffic versus listening to music.
+видеть,смотреть|вижу · смотрю|از پنجره کوه را می‌بینی. دوربین را برمی‌داری و به کوه نگاه می‌کنی.|Seeing a mountain versus looking at it.
+идти,ехать|иду · еду|دو کفش کنار چرخ ماشین بکش. اولی پیاده است، دومی با وسیله.|Shoes versus wheels.
+домой,дома|куда? · где?|فلش به سوی خانه یعنی домой، نقطهٔ ثابت داخل خانه یعنی дома.|An arrow home versus a dot at home.
+надеть,одеть|надеть пальто · одеть ребёнка|پالتو را می‌پوشی، به بچه لباس می‌پوشانی. بعد از فعل به چیز یا شخص دقت کن.|Put on a coat. Dress a child.
+знать,уметь|знаю правило · умею плавать|یکی دانستن قانون است، دیگری بلد بودن شنا. برای مهارت دنبال فعل دوم بگرد.|Knowing a rule versus knowing how to swim.
+класть,положить|кладу · положил|حرکت دست به سمت میز را با اولی، کتاب روی میز را با دومی به یاد بیاور.|Putting it down versus having put it down.
+спросить,попросить|спросить адрес · попросить воды|علامت سؤال کنار نشانی و لیوان خالی کنار آب. اطلاعات می‌خواهی یا چیزی درخواست می‌کنی؟|Ask a question versus request water.
+помнить,вспомнить|помню · вспомнил|اولی عکس روی دیوار ذهن است، دومی لحظه‌ای که عکس گمشده را دوباره پیدا می‌کنی.|Remembering versus suddenly recalling.
+утром,вечером|утро · утром |صبح اسم است. برای گفتن اینکه چه وقت بیدار شدی، پایان ом را اضافه کن. همین الگو را با вечер امتحان کن.|Compare morning and in the morning.
+сейчас,теперь|сейчас · теперь|اولی را کنار ساعت همین لحظه بگذار. دومی را کنار دو عکس قبل و بعد از تغییر.|This moment versus now that things have changed.`.split('\n')){
+  const [words,...fields]=row.split('|')
+  for(const w of words.split(','))if(!lex.has(key(w)))put(w,...fields,'memory')
+ }
  return {key,lex}
 }
 
@@ -310,6 +339,75 @@ function memory95(x,w,el){
  el.innerHTML=plTop()+'<div class="wrap95"><div class="m95" translate="no"></div></div>'
  const root=el.querySelector('.m95'),q=s=>root.querySelector(s)
  const head=()=>bar+'<div class="cap95"><span>МИРА　/　'+(retry?t('تکرار','Retry'):labels[mode])+'</span><span dir="ltr">'+(x.i+1)+' / '+x.q.length+'</span></div>'
+
+ const wordKey=s=>norm(s).replace(/ё/g,'е').replace(/^[«» .,?!…]+|[«» .,?!…]+$/g,'')
+ const bank=memory95.bank96??=new Map()
+ let info,phase='ask'
+ const labels96={nm:'اسم مذکر',nf:'اسم مؤنث',nn:'اسم خنثی',np:'اسم جمع',n:'اسم',vi:'فعل ناقص',vp:'فعل کامل',a:'صفت',r:'قید',pr:'ضمیر',con:'حرف ربط',part:'ادات',num:'عدد',prep:'حرف اضافه',int:'شبه‌جمله',x:'عبارت',o:'واژه'}
+ const cases96={j:'я',u:'ты',h:'он / она',m:'گذشته · او (مذکر)',f:'گذشته · او (مؤنث)',F:'مؤنث',N:'خنثی',p:'جمع',c:'تفضیلی',g:'اضافی · Р.',d:'داتیو · Д.',a:'مفعولی · В.',i:'ابزاری · Т.',l:'حرف اضافه‌ای · П.',O:'ناقص',P:'کامل'}
+ function focus96([s,,,target],hide=false){
+  const flat=v=>v.toLowerCase().replace(/ё/g,'е').replace(/\u0301/g,'')
+  const a=flat(s),b=flat(target),letter=c=>c&&/[а-яё]/i.test(c)
+  let i=a.indexOf(b)
+  while(i>=0&&(letter(a[i-1])||letter(a[i+b.length])))i=a.indexOf(b,i+1)
+  if(i<0||!b)return hide?'':e(s)
+  const raw=v=>s.match(/.\u0301?/gu)?.slice(0,v).join('').length||0
+  const l=raw(i),r=raw(i+b.length)
+  return e(s.slice(0,l))+'<mark>'+(hide?'•••••':e(s.slice(l,r)))+'</mark>'+e(s.slice(r))
+ }
+ function clue96(){
+  const [tag,f,links,tip]=info
+  const rule={neg:'بخش не را جدا کن. معنی واژهٔ باقی‌مانده چه تغییری می‌کند؟',ref:'فعل را یک بار بدون ся بخوان و در جمله دنبال کسی بگرد که عمل روی او انجام می‌شود.',quality:'این اسم نام یک ویژگی است. اگر آن ویژگی را به یک نفر نسبت بدهی، چه صفتی می‌سازی؟',adv:'دنبال فعل بگرد. این قید چه اطلاعاتی به انجام کار اضافه می‌کند؟',adj:'صفت را کنار یک اسم بگذار. اگر به‌جایش نحوهٔ انجام کار را بگویی، به قید نیاز داری.'}
+  const demo={nm:'этот',nf:'эта',nn:'это',np:'эти'}[tag]
+  if(rule[tip])return rule[tip]
+  if(demo)return 'این اسم را با «'+demo+'» به خاطر بسپار.'+(f.g?' حالا تصور کن دیگر آن را نداری. بعد از «нет» بگو «'+f.g+'».':'')
+  if(tag==='vi')return 'صحنه را مثل یک فیلم ببین. برای جریان کار یا عادت، از این وجه استفاده کن.'+(f.j?' مثلاً با «я» می‌شود «'+f.j+'».':'')
+  if(tag==='vp')return 'لحظه‌ای را تصور کن که کار به نتیجه می‌رسد.'+(f.j?' «'+f.j+'» با «я» آینده را نشان می‌دهد.':'')
+  if(tag==='a'&&f.F)return 'صفت با اسم هماهنگ می‌شود. برای اسم مؤنث شکل «'+f.F+'» را کنار شکل پایه بگذار و پایانشان را مقایسه کن.'
+  if(tag==='r')return 'قید با تغییر جنس و شمار اسم تغییر نمی‌کند. ببین اینجا به زمان، مکان، شدت یا شیوهٔ انجام کار اشاره دارد.'
+  if(tag==='x')return 'عبارت را با یک تصویر به خاطر بسپار. اول بخش «'+parts[0]+'» را بگو و ادامه را از حافظه کامل کن.'
+  return 'جمله را با صدای بلند بخوان. بعد بدون نگاه کردن، همان موقعیت را از زبان خودت تعریف کن.'
+ }
+ function paint96(){
+  if(!info||x!==LBX||!root.isConnected||phase==='ask')return
+  const [tag,f,links,tip,lines,gloss]=info
+  const note='<div class="memo96" dir="rtl"><b>'+e(labels96[tag]||'واژه')+'</b>　'+e(clue96())+'</div>'
+  if(phase==='retry'){
+   const spot=q('.context96')
+   if(spot)spot.innerHTML=note+(mode===2?'':'<div lang="ru" dir="ltr">'+focus96(lines[0],true)+'</div>')
+   return
+  }
+  const box=q('.book96')
+  if(!box)return
+  q('.legacy96')?.remove?.()
+  const chips=Object.keys(cases96).filter(c=>f[c]).map(c=>'<span><small>'+cases96[c]+'</small><bdi lang="ru">'+e(f[c])+'</bdi></span>').join('')
+  const family=links.filter(([v])=>v!==f.P&&v!==f.O).map(([v,p,g])=>'<span><small>'+e(labels96[p]||'واژه')+'</small><bdi lang="ru">'+e(v)+'</bdi>'+e(g)+'</span>').join('')
+  const curated=(memory95.hints??=buildHints952()).lex.has(wordKey(k))
+  box.innerHTML=(gloss&&gloss!==m?'<div dir="rtl">'+e(gloss)+'</div>':'')+note+
+   (curated&&!q('.root952')?support952(true):'')+
+   lines.map((line,i)=>'<article><header>'+['۱','۲'][i]+'　'+(line[2]===3?'تمرین واژه':line[2]===2?'مثال الگویی':'در جمله')+btn('listen96'+i,'▶　'+t('بشنو','Listen'))+'</header><div lang="ru" dir="ltr">'+focus96(line)+'</div><details open><summary>ترجمهٔ فارسی</summary>'+e(line[1])+'</details></article>').join('')+
+   (chips?'<h4>شکل‌های واژه</h4><div class="chips96">'+chips+'</div>':'')+
+   (family?'<h4>واژه‌های مرتبط</h4><div class="chips96">'+family+'</div>':'')+
+   (lines.every(l=>focus96(l,true))?'<details class="recall96"><summary>بدون نگاه کردن کاملش کن</summary>'+lines.map(line=>'<details><summary lang="ru" dir="ltr">'+focus96(line,true)+'</summary><div lang="ru" dir="ltr">'+focus96(line)+'</div>'+e(line[1])+'</details>').join('')+'</details>':'')
+ }
+ async function load96(){
+  const id=wordKey(k)
+  if(!id||typeof fetch!=='function'||!document.baseURI)return
+  const find=async key=>{
+   const n=Array.from(key).reduce((v,c)=>v+c.charCodeAt(0),0)%32
+   if(!bank.has(n))bank.set(n,fetch('ui/learn96-'+n+'.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{bank.delete(n);return null}))
+   const data=await bank.get(n)
+   return Array.isArray(data?.[key])?data[key]:null
+  }
+  info=await find(id)
+  if(!info){
+   let base=''
+   try{base=wordKey(dictionary84.base(id))}catch{}
+   if(base&&base!==id){info=await find(base);if(info)info=[...info.slice(0,5),base+" · "+(info[5]||ru)]}
+  }
+  paint96()
+ }
+ load96().catch(()=>{})
  let speechTimer
  function pronounce(delay=0){
   clearTimeout(speechTimer)
@@ -331,7 +429,7 @@ function memory95(x,w,el){
   if(state!=='review'&&state!=='compare')try{window.SFX?.play(state==='again'?'forgot':state)}catch{}
  }
  const notice='<div class="verdict951" role="status" aria-live="polite"></div>'
- function ask(){
+ function ask(){phase='ask';
  clearTimeout(speechTimer);delete root.dataset.verdict
  answer=mode===0?m:mode===2&&fill?parts[blank]:ru
  root.innerHTML=head()+notice+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
@@ -346,7 +444,7 @@ function memory95(x,w,el){
   const base=v=>{try{return key(dictionary84.base(v))||key(v)}catch{return key(v)}}
   const goal=key(answer)
   let h=lex.get(k)||lex.get(base(k))
-  const title={history:t('ریشهٔ تاریخی','Word origin'),family:t('هم‌خانواده‌ها','Word family'),phrase:t('اجزای عبارت','Phrase parts'),build:t('ردّ واژه','Word connections'),spell:t('سرنخ املایی','Spelling clue'),form:t('صورت پایه','Base form')}
+  const title={memory:t('ترفند حفظی','Memory cue'),history:t('ریشهٔ تاریخی','Word origin'),family:t('هم‌خانواده‌ها','Word family'),phrase:t('اجزای عبارت','Phrase parts'),build:t('ردّ واژه','Word connections'),spell:t('سرنخ املایی','Spelling clue'),form:t('صورت پایه','Base form')}
   if(!h&&parts.length>1){
    const notes=[]
    for(const part of parts.slice(0,7)){
@@ -387,7 +485,7 @@ function memory95(x,w,el){
  if(value===norm(answer))return reveal(tried||help?'soso':'know')
  if(!mode){self=true;return reveal('compare')}
  if(tried)return reveal('forgot')
- tried=true;feedback('again');q('.learn952').innerHTML=support952()
+ tried=true;feedback('again');phase='retry';q('.learn952').innerHTML=support952()+'<div class="context96"></div>';paint96()
  const typed=Array.from(value),target=Array.from(norm(answer))
  const mask=target.map((c,i)=>c===' '?'　':typed[i]===c?e(c):'＿').join(' ')
  q('.tip95').innerHTML=(typed.length>target.length?t('حرف‌های اضافه رو بردار','Remove the extra letters'):t('حروف مشخص‌شده رو اصلاح کن','Fix the marked letters'))+'<div dir="ltr">'+mask+'</div>'
@@ -398,16 +496,24 @@ function memory95(x,w,el){
  const compare=grade==='compare',val=q('input')?.value||''
  root.innerHTML=head()+notice+art()+'<div class="back95">'+
  '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
- (phrase?'<p dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
+ (phrase&&!info?'<p class="legacy96" dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
  (val&&grade!=='know'?'<small dir="auto">'+t('پاسخ تو ‌','Your answer · ')+'<bdi>'+e(val)+'</bdi>'+'</small>':'')+'</div>'+
  (shown||compare||grade==='forgot'||tried?support952(true):'')+
  (grade==='forgot'&&!shown&&!retry?'<div class="result95">'+t('این کارت دوباره مرور می‌شه','This card will return')+'</div>':'')+
  (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'||grade==='forgot'&&!shown?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
+  phase='answer'
+  root.insertAdjacentHTML?.('beforeend','<section class="book96" aria-live="polite"></section>')
+  paint96()
   feedback(shown?'review':grade);pronounce(shown||compare?0:365)
  }
  root.onclick=ev=>{
  const b=ev.target.closest('button[data-do]');if(!b||!root.contains(b)||x!==LBX)return
  const action=b.dataset.do
+ if(action==='listen960'||action==='listen961'){
+  clearTimeout(speechTimer)
+  if(info)plSay(info[4][Number(action.slice(-1))][0],.85)
+  return
+ }
  if(action==='play'||action==='example'){clearTimeout(speechTimer);played=true;plSay(action==='play'?ru:full,.85);return}
  if(action==='switch'){if(tried)help=true;mode=mode===3?(rev?1:0):3;played=false;ask();return}
  if(action==='hint'){help=true;q('.tip95').textContent=answer.split(/\s+/).map(v=>v[0]+'·'.repeat(Math.min(12,v.length-1))).join(' ');q('input').focus();return}
@@ -640,7 +746,7 @@ export function study93(html){
  patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+')</script>'+tag)
  patch('STY.kb=STY.coarse','STY.kb=false')
  html=html.replaceAll('inputmode="none"','inputmode="text"').replace("${PL.kb?plKbHTML():''}","")
- patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.5.2</small></span>${X93.hearts()}')
+ patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.6.0</small></span>${X93.hearts()}')
  patch("if(!item||s.fb)return null;const q=item.q;","if(!item||s.fb||!X93.can())return null;const q=item.q;")
  patch("h+='</div>';if(!fb.ok)h+=lbOffer(q)","h+=X93.feedback(q,fb)+'</div>';if(!fb.ok)h+=lbOffer(q)")
  patch("'<mark>'+form+'</mark>'))+'</div>'","'<mark>'+form+'</mark>'))+X93.tr(ex[side])+'</div>'")
