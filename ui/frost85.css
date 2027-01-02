@@ -11,7 +11,7 @@
  --pane85:linear-gradient(140deg,#25344eed,#161f39ef);
  --edge85:1px solid #f8d49c45;--lift85:inset 0 1px 2px #fff2,0 8px 18px #01061342;--halo85:#7753265e
 }
-html body #m[data-ver85]::after{content:"M.Amin.Tavakkoli.A  ·  Negar\A" attr(data-ver85)!important;white-space:pre-line;line-height:1.85;direction:ltr;opacity:.78}
+html body #m[data-ver85]::after{content:"M.Amin.Tavakkoli.A\A" attr(data-ver85)!important;white-space:pre-line;line-height:1.85;direction:ltr;opacity:.78}
 .lb-grades.hide85,.retry85[hidden]{display:none!important}
 html body #fl-root .fl-wd button.fl-say{display:grid!important;place-items:center;flex:none!important;width:54px!important;height:54px!important;padding:0!important;border-radius:50%!important;background:var(--gold85)!important;color:#4a3109!important;box-shadow:0 6px 18px #eac76540}
 .fl-wd .fl-say :is(span,svg){display:block;width:23px;height:23px}

@@ -197,6 +197,35 @@ function buildHints952(){
  return {key,lex}
 }
 
+function align963(expected,typed){
+ const a=Array.from(expected),b=Array.from(typed)
+ let left=0,right=0
+ while(left<a.length&&a[left]===b[left])left++
+ while((a.length-left)*(b.length-left)>512000&&right<a.length-left&&right<b.length-left&&a[a.length-1-right]===b[b.length-1-right])right++
+ const pairs=a.slice(0,left).map(c=>[c,c])
+ const n=a.length-left-right,m=b.length-left-right
+ if(!m||!n||n*m>512000){
+  for(let i=0;i<Math.max(n,m);i++)pairs.push([i<n?a[left+i]:'',i<m?b[left+i]:''])
+ }else{
+  const d=Array.from({length:n+1},()=>new Uint32Array(m+1))
+  const swap=(i,j)=>i+1<n&&j+1<m&&a[left+i]===b[left+j+1]&&a[left+i+1]===b[left+j]
+  for(let i=n;i>=0;i--)for(let j=m;j>=0;j--){
+   d[i][j]=i===n?2*(m-j):j===m?2*(n-i):a[left+i]===b[left+j]?d[i+1][j+1]:
+    Math.min(3+d[i+1][j+1],2+d[i][j+1],2+d[i+1][j],swap(i,j)?3+d[i+2][j+2]:Infinity)
+  }
+  let i=0,j=0
+  while(i<n||j<m){
+   if(i<n&&j<m&&a[left+i]===b[left+j])pairs.push([a[left+i++],b[left+j++]])
+   else if(swap(i,j)&&d[i][j]===3+d[i+2][j+2]){
+    pairs.push([a[left+i++],b[left+j++]],[a[left+i++],b[left+j++]])
+   }else if(j<m&&d[i][j]===2+d[i][j+1])pairs.push(['',b[left+j++]])
+   else if(i<n&&d[i][j]===2+d[i+1][j])pairs.push([a[left+i++],''])
+   else pairs.push([a[left+i++],b[left+j++]])
+  }
+ }
+ for(let i=a.length-right;i<a.length;i++)pairs.push([a[i],a[i]])
+ return pairs
+}
 function memory95(x,w,el){
  const t=lbT, e=plE, norm=v=>String(v||'').normalize().toLowerCase().replace(/\u0301/g,'').replace(/[.!?،,؛…]+$/g,'').trim().replace(/\s+/g,' ')
  const labels=[t('معنی','Meaning'),t('یادآوری','Recall'),t('در جمله','Context'),t('دیکتهٔ شنیداری','Dictation')]
@@ -684,10 +713,12 @@ function memory95(x,w,el){
   })[result]
  }
  tried=true;feedback(near?'near':'again');phase='retry';q('.learn952').innerHTML=support952()
- if(!mode||near&&result!=='typo'){q('.tip95').textContent='';q('input').focus();q('input').select?.();return}
- const typed=Array.from(value),target=Array.from(norm(answer))
- const mask=target.map((c,i)=>c===' '?'　':typed[i]===c?e(c):'＿').join(' ')
- q('.tip95').innerHTML=(typed.length>target.length?t('حرف‌های اضافه رو بردار','Remove the extra letters'):t('حروف مشخص‌شده رو اصلاح کن','Fix the marked letters'))+'<div dir="ltr">'+mask+'</div>'
+ if(!mode){q('.tip95').textContent='';q('input').focus();q('input').select?.();return}
+ const aligned=align963(norm(answer),value)
+ const extras=aligned.some(([c])=>!c),gaps=aligned.some(([c,v])=>c&&c!==v)
+ const mask=aligned.map(([c,v])=>!c?'<i class="extra963"><bdi>'+e(v===' '?'␣':v)+'</bdi><sup>×</sup></i>':c!==v?'<i class="gap963">'+(c===' '?'␣':'')+'</i>':c===' '?'<i class="space963"></i>':'<i>'+e(c)+'</i>').join('')
+ const tip=extras?(gaps?t('حرف‌های ×دار رو حذف کن و جاهای خالی رو کامل کن.','Remove × letters and fill the gaps.'):t('فقط حرف‌های ×دار اضافه‌ان. حذفشون کن.','Remove only the letters marked ×.')):t('فقط جاهای خالی رو اصلاح کن.','Correct the gaps.')
+ q('.tip95').innerHTML='<div class="letters963" lang="ru" dir="ltr">'+mask+'</div><small>'+tip+'</small>'
  q('input').focus()
  if(q('.learn952').innerHTML)q('.learn952').scrollIntoView?.({block:'nearest'})
  }
@@ -733,7 +764,20 @@ function memory95(x,w,el){
 
 import {dict} from './fa93.js'
 const prompts='اسمتان چیست؟|چه کمکی از دستم برمی‌آید؟|کی به شما زنگ بزنم؟|جمعه وقت دارید؟|کِی و کجا همدیگر را ببینیم؟|چند بلیت و به چه مقصدی؟|فقط رفت؟|کجا برویم؟|هشتصد روبل می‌شود. چطور پرداخت می‌کنید؟|معمولاً چطور سر کار می‌روید؟|چرا امروز پیاده می‌روید؟|در شهر ما به چه چیزی علاقه دارید؟|دوست دارید کجا بروید؟|چه مشکلی دارید؟|چه موقع می‌توانید بیایید؟|کجایید؟ منتظرتان هستیم.|پس چه پیشنهادی دارید؟|موافق دورکاری هستید؟|پس تکلیف ارتباط با دیگران چه می‌شود؟|چرا به جلسه نیامدید؟|چطور می‌شود در آینده از این مشکل جلوگیری کرد؟|اگر زمان تغییر کند چه؟|با چه کسی زندگی می‌کنید؟|از چه چیزی خوشتان نمی‌آید؟|چهارشنبه برایتان مناسب است؟|چه ساعتی؟|کاپشن چه مشکلی پیدا کرده؟|می‌خواهید چه کار کنید؟|بهترین راه برای رفتن به مرکز شهر چیست؟|کجا باید خط عوض کنم؟|چرا سر کلاس نبودید؟|چه زمانی برای ملاقات مناسب است؟|برای بازگشایی سالن چه چیزهایی لازم است؟|چطور پیدایشان می‌کنید؟|چرا کار هنوز آماده نیست؟|کی نتیجه را تحویل می‌دهید؟|چه چیزی در این شغل برایتان جذاب است؟|چه ساعت کاری برایتان مناسب است؟|چطور نتیجه‌گیری‌های کمیسیون را بررسی می‌کنید؟|همین کافی است؟|چه پیشنهادی می‌دهید؟'.split('|')
-function install(dict,prompts){
+function install(dict,prompts,align963){
+ document.addEventListener('click',ev=>{
+  const button=ev.target.closest?.('[data-view963]'),vault=button?.closest('.vault963')
+  if(!vault)return
+  const filter=button.getAttribute('aria-pressed')==='true'?'all':button.dataset.view963
+  vault.querySelectorAll('[data-view963]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view963===filter)))
+  let visible=0
+  vault.querySelectorAll('.row963').forEach(row=>{
+   row.hidden=filter==='today'?row.dataset.today!=='1':filter==='later'?row.dataset.ready==='1':filter==='ready'?row.dataset.ready!=='1':false
+   if(!row.hidden)visible++
+  })
+  const msg=vault.querySelector('.none963')
+  if(msg)msg.hidden=visible!==0
+ })
  const t=(fa,en,ru)=>window.M63?.t?.(fa,en,ru)||en
  const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const clean=x=>String(x||'').replace(/<[^>]*>|\u0301/g,'').replace(/\s+/g,' ').trim()
@@ -811,21 +855,8 @@ function install(dict,prompts){
   return true
  }
  setInterval(refresh,1000)
- function align(a,b){
-  a=Array.from(a);b=Array.from(b).slice(0,a.length+80)
-  const d=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i+j))
-  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
-   d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]))
-  let i=a.length,j=b.length,out=[]
-  while(i||j){
-   if(i&&j&&d[i][j]===d[i-1][j-1]+Number(a[i-1]!==b[j-1]))out.push([a[--i],b[--j]])
-   else if(i&&d[i][j]===d[i-1][j]+1)out.push([a[--i],''])
-   else out.push(['',b[--j]])
-  }
-  return out.reverse()
- }
  function diff(a,b,blank=false){
-  return align(norm(a),norm(b)).map(([x,y])=>x===y?'<b>'+esc(x)+'</b>':'<em>'+(blank?(x?'_':'×'):esc(!x?'+'+y:!y?x+'·':x))+'</em>').join('')
+  return align963(norm(a),norm(b)).map(([x,y])=>x===y?'<b>'+esc(x)+'</b>' :blank&&!x?'<em class="extra963">'+esc(y===' '?'␣':y)+'<sup>×</sup></em>':'<em>'+(blank?(x?'_':'×'):esc(!x?'+'+y:!y?x+'·':x))+'</em>').join('')
  }
  function mask(a,b){
   return '<span class="fix93">'+t('از اول بنویس. جای خالی را درست کن و × را حذف کن.','Retype from the start. Fill gaps and remove ×.','Напишите заново. Заполните пропуски и уберите ×.')+'<span dir="ltr">'+diff(a,b,true)+'</span></span>'
@@ -885,7 +916,7 @@ function install(dict,prompts){
     if(passed||!paid&&!can())return
     const got=words(value)
     if(!got.length)return fail()
-    const result=align(expected,got)
+    const result=align963(expected,got)
     passed=result.every(([a,b])=>a===b)
     if(!passed){if(!balance().remaining){can();return}spend()}
     tone(passed?5:6)
@@ -927,12 +958,60 @@ function install(dict,prompts){
  }
  window.X93={tr,feedback,run,mask,spend,can,hearts,balance}
 }
+function _plSecLB(list,due,n){
+ const e=plE,t=lbT,now=Date.now(),mid=lbDayStart(0),tomorrow=lbDayStart(1)
+ const fa=t(true,false),num=v=>v.toLocaleString(fa?'fa-IR':'en-US')
+ const today=w=>w.last>=mid&&w.last<tomorrow
+ const done=list.filter(today).length,waiting=n-due.length,count=Math.min(LB_SESSION,due.length)
+ const picture=`<svg class="case963" viewBox="0 0 220 192" aria-hidden="true">
+ <defs>
+ <linearGradient id="top963" x2="0.9" y2="1"><stop stop-color="#b9fff4"/><stop offset="1" stop-color="#009e99"/></linearGradient>
+ <linearGradient id="side963" x2=".95" y2=".6"><stop stop-color="#24b6a8"/><stop offset="1" stop-color="#085367"/></linearGradient>
+ <linearGradient id="face963" x2=".2" y2="1"><stop stop-color="#39e2c5"/><stop offset=".55" stop-color="#159e98"/><stop offset="1" stop-color="#0a697c"/></linearGradient>
+ <linearGradient id="foil963" x2=".7" y2="1"><stop stop-color="#fff5c3"/><stop offset=".48" stop-color="#ffd275"/><stop offset="1" stop-color="#dd872f"/></linearGradient>
+ </defs>
+ <ellipse cx="113" cy="169" rx="76" ry="12" fill="#04192c" opacity=".44"/>
+ <g stroke="#79e4db" fill="none" opacity=".3"><ellipse transform="rotate(-23 110 93)" cx="110" cy="93" rx="113" ry="45"/><circle cx="109" cy="94" r="85" stroke-dasharray="2 6"/></g>
+ <path d="M37 78L141 58 188 85 81 110Z" fill="#08354b" stroke="#88ffe4" stroke-width="4"/>
+ <g class="float963">
+ <rect x="57" y="29" width="93" height="96" rx="10" transform="rotate(-20 103 77)" fill="#65c6ff" stroke="#bce6ff" stroke-width="2"/>
+ <rect x="77" y="17" width="90" height="107" rx="10" transform="rotate(10 122 70)" fill="url(#foil963)" stroke="#ffedac" stroke-width="2"/>
+ <g transform="rotate(-7 113 84)"><rect x="63" y="37" width="100" height="99" rx="12" fill="#e1ae6e"/><rect x="63" y="33" width="100" height="99" rx="12" fill="#fff6de" stroke="white" stroke-width="2"/>
+ <text x="113" y="77" text-anchor="middle" fill="#173349" font-size="35" font-family="Georgia,serif" font-weight="bold">Я</text>
+ <path d="M87 87H139M96 95H130" stroke="#ddba78" stroke-width="4" stroke-linecap="round"/></g></g>
+ <path d="M36 78L82 107 83 178 44 153Q38 149 38 143Z" fill="url(#side963)" stroke="#25b6ac" stroke-width="2"/>
+ <path d="M81 107L189 84 187 146Q187 154 179 156L90 178Q81 180 81 171Z" fill="url(#face963)" stroke="#4fe3c7" stroke-width="1.5"/>
+ <path d="M37 79L81 107 188 85" stroke="url(#top963)" stroke-width="6" stroke-linecap="round" fill="none"/>
+ <path d="M88 115L181 95 179 145Q179 150 173 151L89 170Z" stroke="#a8f4dc" stroke-opacity=".42" fill="none"/>
+ <path d="M137 111L143 122 156 122 147 133 149 146 136 141 123 150 126 135 116 127 130 123Z" fill="#075860"/>
+ <path d="M137 108L143 119 156 119 147 130 149 143 136 138 123 147 126 132 116 124 130 120Z" fill="url(#foil963)" stroke="#ffe292"/>
+ <path fill="#ffe59e" d="M30 31l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM191 40l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM52 11l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+ </svg>`
+ const stats=[['all',n,t('کل واژه‌ها','All words')],['today',done,t('مرور امروز','Reviewed today')],['later',waiting,t('در انتظار','Waiting')]]
+ const upcoming=list.find(w=>w.due>now)
+ const next=upcoming&&upcoming.due<8640000000000000?new Date(upcoming.due).toLocaleDateString(fa?'fa-IR':'en-GB',{month:'short',day:'numeric'}):''
+ const bank=e(plS('lb_bankOpenBtn'))
+ const start=count?'<button type="button" class="start963" data-plh="lbgo"><span class="play963">▶</span>'+e(plS('lb_startBtn'))+'<small>'+num(count)+' '+t('واژه','words')+'</small></button>':'<button type="button" class="start963" data-plh="lbbank">＋ '+bank+'</button>'
+ const heading='<div class="top963"><h2>'+e(plS('lb_nav'))+lbSubTag()+'</h2>'+(count?'<button type="button" data-plh="lbbank">＋ '+bank+'</button>':'')+'</div>'
+ const hero='<div class="hero963">'+heading+'<div class="scene963">'+picture+'<div>'+(count?'<strong>'+num(due.length)+'</strong><p>'+t('واژه آمادهٔ مرور','words ready to review')+'</p>':'<b>'+(n?t('مرورت کامله!','All caught up!'):t('اولین واژه‌ات رو اضافه کن','Add your first word'))+'</b><p>'+(next?t('مرور بعدی · ','Next review · ')+e(next):t('از بانک واژه‌ها شروع کن','Start with the word bank'))+'</p>')+'</div></div>'+start+
+ '<div class="stats963">'+stats.map(([id,v,label])=>'<button type="button" data-view963="'+id+'" aria-pressed="'+(id==='all')+'"><b>'+num(v)+'</b><span>'+label+'</span></button>').join('')+'</div></div>'
+ const rows=list.map(w=>{
+  const ready=w.due<=now
+  const days=Math.max(1,Math.round((new Date(w.due).setHours(0,0,0,0)-mid)/86400000))
+  const status=ready?t('آماده','Ready'):days===1?t('فردا','Tomorrow'):num(days)+t(' روز دیگر',' days')
+  return '<div class="row963" data-today="'+(+today(w))+'" data-ready="'+(+ready)+'"><div><b dir="ltr" lang="ru" translate="no">'+e(w.ru)+'</b><span dir="auto" translate="no">'+e(dictionary84.meaning(w)||w.m||'—')+'</span></div><small>'+status+'</small><button type="button" data-plh="lbdel" data-id="'+e(String(w.id))+'" aria-label="'+t('حذف ','Remove ')+e(w.ru)+'"><svg width="17" height="19" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h16M7 5V2h6v3M4 5l1 14h10l1-14M8 9v6m4-6v6"/></svg></button></div>'
+ }).join('')
+ return '<section class="vault963" dir="'+t('rtl','ltr')+'">'+hero+(n?'<div class="list963"><div class="label963"><b>'+e(plS('lb_listT'))+'</b><button type="button" data-view963="ready" aria-pressed="false">'+t('آمادهٔ مرور','Ready')+' · '+num(due.length)+'</button></div><p class="none963" role="status" hidden>'+t('در این بخش واژه‌ای نیست.','No words here yet.')+'</p>'+rows+'</div>':'')+'</section>'
+}
 export function study93(html){
+ const dashboard=html.indexOf('function _plSecLB(list,due,n){')
+ const stop=html.indexOf("let LBQ=",dashboard)
+ if(dashboard>=0&&stop>dashboard)html=html.slice(0,dashboard)+_plSecLB.toString()+'\n'+html.slice(stop)
  const begin=html.indexOf("function lbRenderPlx(){if(!LBX)return;")
  const end=html.indexOf("function lbFlip(){",begin)
  const grad="(LB.retired??={})[id]=Date.now();delete LB.w[id]"
  if(begin>=0&&end>begin&&html.includes(grad)){
- const render=buildHints952.toString()+'\n'+memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
+ const render=align963.toString()+'\n'+buildHints952.toString()+'\n'+memory95.toString()+'\nfunction lbRenderPlx(){if(!LBX)return;if(LBX.i>=LBX.q.length)return lbRenderSummary();const w=lbCard();if(!w){LBX.i++;return lbRenderPlx()}const el=$("plin");if(!el)return;try{return memory95(LBX,w,el)}catch(error){console.warn(error);return old95()}}\n'
  html=html.slice(0,begin)+render+html.slice(begin).replace("function lbRenderPlx()","function old95()")
  html=html.replace('M63.win(new Set(LBX.q).size,','if(!LBX.log95)M63.win(new Set(LBX.q).size,').replace('window.SFX&&SFX.play(g)','!document.querySelector(".m95")&&window.SFX&&SFX.play(g)').replace(grad,"w.gap95=Math.min(90,Math.max(14,(w.gap95||7)*2));w.due=lbDayStart(w.gap95);w.checks=[w.due]")
  .replace("w.known84=g==='know'","if(g!=='know')w.gap95=0;w.known84=g==='know'")
@@ -945,10 +1024,10 @@ export function study93(html){
 
  const patch=(a,b)=>{if(!html.includes(a))throw Error('Missing 9.3 hook '+a);html=html.replace(a,()=>b)}
  const tag='<script id="app-changelog">'
- patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+')</script>'+tag)
+ patch(tag,'<link rel="stylesheet" href="ui/study93.css"><script>('+install+')('+JSON.stringify(dict)+','+JSON.stringify(prompts)+','+align963.toString()+')</script>'+tag)
  patch('STY.kb=STY.coarse','STY.kb=false')
  html=html.replaceAll('inputmode="none"','inputmode="text"').replace("${PL.kb?plKbHTML():''}","")
- patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.6.0</small></span>${X93.hearts()}')
+ patch('<span class="nh-nm">МИРА</span>','<span class="nh-nm">МИРА<small class="version93">9.6.3</small></span>${X93.hearts()}')
  patch("if(!item||s.fb)return null;const q=item.q;","if(!item||s.fb||!X93.can())return null;const q=item.q;")
  patch("h+='</div>';if(!fb.ok)h+=lbOffer(q)","h+=X93.feedback(q,fb)+'</div>';if(!fb.ok)h+=lbOffer(q)")
  patch("'<mark>'+form+'</mark>'))+'</div>'","'<mark>'+form+'</mark>'))+X93.tr(ex[side])+'</div>'")

@@ -69,3 +69,35 @@ start('хлеб');answer('хлеп','near');answer('хлеб','soso')
 start('книга');answer('дом','again');answer('книга','soso')
 start('читать');click('switch');click('play');answer('читат','near');answer('читать','soso')
 console.log('Meaning, colloquial Persian, alternatives, Russian spelling, dictation and progress passed')
+
+const align=new Function(src963()+';return align963')()
+function src963(){return read('ui/study93.js').split('import {dict}')[0]}
+for(const word of ['книга','хлеб','работать','касса','доброе утро','здравствуйте']){
+ const correct=pair=>pair[0]===pair[1]
+ for(let i=0;i<=word.length;i++){
+  const extra=align(word,word.slice(0,i)+'щ'+word.slice(i))
+  assert.equal(extra.filter(correct).length,word.length)
+  assert.deepEqual(extra[i],['','щ'])
+  if(i===word.length)break
+  const gap=align(word,word.slice(0,i)+word.slice(i+1))
+  assert.equal(gap.filter(correct).length,word.length-1)
+  assert.equal(gap.filter(p=>!p[1]).length,1)
+  const wrong=align(word,word.slice(0,i)+'щ'+word.slice(i+1))
+  assert.equal(wrong.filter(correct).length,word.length-1)
+ }
+}
+assert.deepEqual(align('хлеб','хлбе').slice(-2),[['е','б'],['б','е']])
+start('машина');submit('ашина');assert.equal(en['.tip95'].innerHTML.match(/gap963/g).length,1)
+assert.equal(en['.tip95'].innerHTML.match(/<i>/g).length,5)
+start('машина');submit('машинаа');assert(en['.tip95'].innerHTML.includes('<bdi>а</bdi><sup>×</sup>'));assert(!en['.tip95'].innerHTML.includes('gap963'))
+const fn=read('ui/study93.js').split('function _plSecLB(')[1].split('export function study93')[0]
+Object.assign(globalThis,{lbSubTag:()=>'',LB_SESSION:10,lbDayStart:n=>new Date().setHours(n*24,0,0,0)})
+const panel=new Function('return function _plSecLB('+fn)()
+let demo=Array.from({length:15},(_,id)=>({id,ru:'привет',m:'سلام',last:Date.now(),due:Date.now()-1}))
+assert(panel(demo,demo,15).includes('۱۰ واژه'))
+assert(!panel([],[],0).includes('data-plh="lbgo"'))
+assert(panel([],[],0).includes('data-plh="lbbank"'))
+assert(!panel([{...demo[0],due:lbDayStart(1)}],[],1).includes('data-plh="lbgo"'))
+console.log('Alignment, insertion indicators, dashboard, session limit and waiting state passed')
+
+assert.deepEqual(align('машина','ашинаа').at(-1),['','а'])
