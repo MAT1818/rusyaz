@@ -1,0 +1,31 @@
+name: Normalize legacy lesson credits
+on:
+  push:
+    branches: [mira-credits-963]
+permissions:
+  contents: write
+jobs:
+  credits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /lessons.txt
+          sparse-checkout-cone-mode: false
+      - run: |
+          set -eu
+          test "$(git hash-object lessons.txt)" = "e56ae1e574d45c85be6292fea48157ffa25db043"
+          node <<'JS'
+          const fs=require('fs'),p='lessons.txt'
+          let s=fs.readFileSync(p,'utf8')
+          const parts=s.match(/<div class='mz-(?:cr|cred)'[^>]*>.*?<\/div>/g)
+          if(parts.length!==2)throw Error('Unexpected credits')
+          for(let part of parts)s=s.replace(part,part.replace(/<b>.*?<\/b>/,part.includes('mz-cred')?'<b>Автор: Амин Тавакколи</b>':'<b>Амин Тавакколи</b>'))
+          fs.writeFileSync(p,s)
+          JS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lessons.txt
+          git commit -m "Update the two original Mira credit blocks"
+          git push origin HEAD:mira-credits-963
