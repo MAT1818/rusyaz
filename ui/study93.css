@@ -44,7 +44,7 @@ body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e7
 .typing93 :is(.fl-qt,.px-s,.say93){scroll-margin-top:8px;font-size:16px;line-height:1.45}
 @media(max-width:480px){body .studio93{padding:10px;gap:9px}.studio93 :is(.other93,.say93){padding:10px}body :is(#lesson63,.memo86) .studio93 button{padding-inline:9px}.nh-brand .life93.lives87{letter-spacing:0;font-size:10px}}
 
-.wrap95{padding:10px 8px 90px;display:grid;justify-items:center}
+.wrap95{padding:10px 8px 90px;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr)}
 .m95{width:min(100%,440px);min-width:0;box-sizing:border-box;padding:21px;border-radius:28px;background:radial-gradient(ellipse at 85% 0%,#186067,transparent 65%),linear-gradient(145deg,#10394b,#071d30);color:#fffaf0;box-shadow:0 12px 32px #052d422b;border:1px solid #82ead548;text-align:center;line-height:1.75;overflow-wrap:anywhere;animation:open95 .25s ease-out}
 @keyframes open95{from{opacity:.55;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.m95{animation:none}}
@@ -100,21 +100,29 @@ body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e7
 .m95 .note952{font-size:15px;line-height:1.85;color:#f5fafa;text-align:start;unicode-bidi:isolate}
 .m95:has(.learn952 .root952) .ask95{min-height:unset;gap:4px}
 @media(max-height:660px){.m95 .root952{padding:7px 10px}.m95 .note952{line-height:1.55;font-size:14px}.m95 .bits952{margin:4px 0}}
-.m95 .book96,.m95 .context96{direction:rtl;text-align:start;font-size:15px;line-height:1.85}
-.m95 .book96:not(:empty){margin-top:17px;padding-top:13px;border-top:1px solid #a7d5df36}
-.m95 .memo96{padding:10px 12px;background:linear-gradient(115deg,#75e4cb16,#449ec524);border-inline-start:3px solid #78e0c6;border-radius:12px;margin-block:10px}
-.m95 .memo96 b,.m95 .chips96 small{color:#95efd9}
-.m95 .book96 article{box-sizing:border-box;margin:12px 0;background:#061c2f80;border:1px solid #80bad442;padding:12px 14px;border-radius:19px}
-.m95 .book96 header{position:static;display:flex;align-items:center;justify-content:space-between;background:none;padding:0;color:#a4cede;font-size:13px;box-shadow:none}
-.m95 .book96 button{font-size:13px;padding:3px 12px;border-radius:25px;color:#a6f6de;min-height:40px}
-.m95 :is(.book96,.context96) [lang=ru]{text-align:left;line-height:1.65;font-weight:550;font-size:17px;margin:7px 0;color:#fff}
 .m95 mark{background:#f8cb6c24;color:#ffe2a0;border-radius:6px;padding:1px 3px}
-.m95 .book96 summary{color:#98d9cf;cursor:pointer;font-size:13px;padding-block:5px}
-.m95 .book96 h4{font-size:15px;color:#ffe1ad;margin:16px 0 6px}
 .m95 .chips96{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:7px}
 .m95 .chips96 span{border-radius:14px;padding:7px;background:#98dae810;text-align:center;font-size:14px}
 .m95 .chips96 :is(bdi,small){display:block;text-align:center!important;margin:0!important}
-.m95 .recall96{padding:10px 13px;background:#0e404c;border-radius:15px;margin-top:14px}
-.m95 .recall96>summary{font-size:15px;color:#fff}
-.m95 .book96:has(.recall96[open]) :is(article,.chips96,h4,.memo96,.root952){display:none}
 .m95:has(.recall96[open]) :is(.back95,.root952,.art95,.book96>div){display:none}
+
+.m95 .art95{max-width:235px;max-height:138px;margin-bottom:8px}
+.m95 .art95.tile961{width:min(38vw,144px);aspect-ratio:1;max-height:none;background-size:400% 400%;border-radius:20px;box-shadow:0 5px 16px #01132144;outline:1px solid #ffffff25;outline-offset:-1px}
+.m95 .book96{direction:rtl;text-align:start;font-size:14px;line-height:1.55}
+.m95 .samples961{margin:12px 0 6px;padding:0 12px;border:1px solid #a4dedd35;border-radius:16px;background:linear-gradient(125deg,#06182a88,#18606844)}
+.m95 .samples961 article{display:grid;grid-template-columns:1fr 38px;gap:3px 8px;padding:10px 0;align-items:center;direction:ltr}
+.m95 .samples961 article+article{border-top:1px solid #b1e6e426}
+.m95 .samples961 button{grid-row:1/3;grid-column:2;padding:0 0 0 2px;background:#95e9d51a;border-radius:50%;min-height:38px;width:38px;color:#a6f6de;font-size:14px}
+.m95 .book96 [lang=ru]{text-align:left;color:#f6fafc;font-size:16px;font-weight:550;line-height:1.42}
+.m95 .fa961{text-align:right;font-size:13px;color:#c5dee5;line-height:1.65}
+.m95 .book96 summary{font-size:13px;color:#abeadf;cursor:pointer;padding:7px 4px}
+.m95 .book96>details{display:inline-block;vertical-align:top;margin-inline-end:6px}
+.m95 .book96>details[open]{display:block;margin:4px 0;padding:4px 8px 8px;border-radius:13px;background:#ffffff09}
+.m95 .verb961>summary{color:#ffdc95}
+.m95 .forms961 table{width:100%;margin:6px 0;border-collapse:collapse;table-layout:fixed}
+.m95 .forms961 caption{font-size:13px;color:#9ce3d6;text-align:right}
+.m95 .forms961 :is(th,td){padding:4px 8px;border-bottom:1px solid #fff2;background:none;color:white;text-align:left}
+.m95 .forms961 th{width:33%;font-weight:400;color:#bed3e0}
+.m95 .recall96 [lang=ru]{margin-block:5px}
+.m95:has(.recall96[open]) :is(.back95,.root952,.art95,.samples961,.book96>details:not(.recall96)){display:none}
+@media(max-height:700px){.m95 .art95.tile961{width:100px}.m95 .samples961 article{padding-block:7px}}

@@ -25,3 +25,5 @@ OpenCorpora Russian morphological readings (revision 417150) via pymorphy3
 and selected Wiktionary English glosses from the extracts above. The readings
 are filtered and simplified to grammatical features for the course. CC BY-SA 4.0.
 https://opencorpora.org/dict.php
+
+verbs961.json • Selected Russian verb forms from morph90 (OpenCorpora via pymorphy3, attribution above), supplemented and rearranged for the conjugation panel. CC BY-SA 4.0.

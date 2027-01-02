@@ -23,15 +23,23 @@ function click(action){root.onclick({target:{closest:()=>({dataset:{do:action}})
 const wait=()=>new Promise(r=>setImmediate(r))
 for(const word of ['любопы́тный','читать','школа','быстро','каникулы','хороший','красивый','до свидания','ёлка']){
  start(word);submit('ххх');await wait()
- assert(en['.context96']?.innerHTML?.includes('memo96'),word)
+ assert(!en['.learn952'].innerHTML.includes('املایی'))
+ if(word==='любопы́тный')assert(en['.learn952'].innerHTML.includes('пытати'))
+ if(word==='школа')assert.equal(en['.learn952'].innerHTML,'')
  submit(word);const html=en['.book96'].innerHTML
  assert.equal(html.match(/<article>/g)?.length,2,word)
  assert(!html.includes('undefined'))
  assert(html.includes('recall96'),word)
- if(word==='хороший')assert(html.includes('хорошая'))
+ assert(!html.includes('شکل‌های واژه'))
+ if(word==='читать'){
+  assert(html.includes('<details class="verb961">'))
+  en['.verb961'].open=true;await en['.verb961'].ontoggle()
+  assert(en['.forms961'].innerHTML.includes('читаете'))
+ }else assert(!html.includes('verb961'))
  if(word==='красивый')assert(html.includes('красиво'))
  click('listen960');let first=last;click('listen961');assert(first&&last!==first);assert.equal(graded,0)
 }
+for(const w of "кошка собака лошадь корова медведь лиса волк заяц белка еж утка птица бабочка пчела мышь слон сыр яйцо масло мед банан апельсин лимон виноград клубника арбуз морковь картофель помидор огурец лук гриб окно дверь стол стул кровать диван лампа зеркало холодильник плита чайник чашка ложка вилка нож тарелка солнце луна звезда облако дождь снег радуга молния река море озеро водопад дерево цветок лист огонь рубашка платье брюки юбка куртка пальто свитер футболка шапка шарф перчатки носки ботинки очки зонт рюкзак самолет корабль велосипед мотоцикл трамвай грузовик лодка мост светофор дорога чемодан паспорт карта ключ письмо фотоаппарат рисовать плавать танцевать петь играть смеяться плакать думать мыть резать открывать прыгать нести шить лететь фотографировать".split(" ")){start(w);submit(w);assert(root.innerHTML.includes('tile961'),w)}
 start('читать');submit('читать');await wait();assert(en['.book96'].innerHTML.includes('читатель'))
 click('know');assert.equal(graded,1)
 start('читать');submit('читать');start('школа');await wait();assert(!en['.book96'])

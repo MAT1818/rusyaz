@@ -325,6 +325,11 @@ function memory95(x,w,el){
  scene=more[cat]??cats[cat]??53
  }
  function art(){
+ const images='кошка собака лошадь корова медведь лиса волк заяц белка еж утка птица бабочка пчела мышь слон сыр яйцо масло мед банан апельсин лимон виноград клубника арбуз морковь картофель помидор огурец лук гриб окно дверь стол стул кровать диван лампа зеркало холодильник плита чайник чашка ложка вилка нож тарелка солнце луна звезда облако дождь снег радуга молния река море озеро водопад дерево цветок лист огонь рубашка платье брюки юбка куртка пальто свитер футболка шапка шарф перчатки носки ботинки очки зонт рюкзак самолет корабль велосипед мотоцикл трамвай грузовик лодка мост светофор дорога чемодан паспорт карта ключ письмо фотоаппарат рисовать плавать танцевать петь играть смеяться плакать думать мыть резать открывать прыгать нести шить лететь фотографировать'.split(' ')
+ const picture=v=>{const key=wordKey(v);return images.indexOf(({кот:'кошка',пес:'собака',картошка:'картофель',томат:'помидор',воробей:'птица',полететь:'лететь',нарисовать:'рисовать',засмеяться:'смеяться',помыть:'мыть',открыть:'открывать',прыгнуть:'прыгать',сфотографировать:'фотографировать',ложечка:'ложка',снежный:'снег',солнечный:'солнце',дождливый:'дождь'})[key]||key)}
+ let tile=picture(k)
+ if(tile<0&&idx<0)try{tile=picture(dictionary84.base(k))}catch{}
+ if(tile>=0)return '<div class="art95 tile961" role="img" aria-label="'+e(ru)+'" style="background-image:url(ui/tiles961-'+Math.floor(tile/16)+'.jpg);background-position:'+(tile%4*100/3)+'% '+(Math.floor(tile%16/4)*100/3)+'%"></div>'
  let n=scene>=40?4:scene<32?4:scene<36?2:1,src=scene>=40?'pro95':scene<16?'scene950':scene<32?'scene951':scene<36?'gridLR':'cafeLR',i=scene>=40?scene-40:scene<32?scene%16:scene%4
  
  if(scene<0)return '<div class="mu95" style="--h:'+hash%360+'"><span dir="ltr">'+e(ru.slice(0,2).toUpperCase())+'</span></div>'
@@ -344,7 +349,25 @@ function memory95(x,w,el){
  const bank=memory95.bank96??=new Map()
  let info,phase='ask'
  const labels96={nm:'اسم مذکر',nf:'اسم مؤنث',nn:'اسم خنثی',np:'اسم جمع',n:'اسم',vi:'فعل ناقص',vp:'فعل کامل',a:'صفت',r:'قید',pr:'ضمیر',con:'حرف ربط',part:'ادات',num:'عدد',prep:'حرف اضافه',int:'شبه‌جمله',x:'عبارت',o:'واژه'}
- const cases96={j:'я',u:'ты',h:'он / она',m:'گذشته · او (مذکر)',f:'گذشته · او (مؤنث)',F:'مؤنث',N:'خنثی',p:'جمع',c:'تفضیلی',g:'اضافی · Р.',d:'داتیو · Д.',a:'مفعولی · В.',i:'ابزاری · Т.',l:'حرف اضافه‌ای · П.',O:'ناقص',P:'کامل'}
+ let lemma961=wordKey(k)
+ function table961(tag,f,extra={}){
+  const values={0:f.j,1:f.u,2:f.h,6:f.m,7:f.f,...extra}
+  const person=['я','ты','он / она','мы','вы','они','он','она','оно','они']
+  const rows=(head,first,last,map)=>{
+   let cells=''
+   for(let i=first;i<last;i++){
+    const v=map[i]
+    if(v)cells+='<tr><th>'+person[i]+'</th><td>'+e(v)+'</td></tr>'
+   }
+   return cells?'<table dir="ltr" lang="ru"><caption dir="auto">'+head+'</caption><tbody>'+cells+'</tbody></table>':''
+  }
+  const imp=tag==='vi',be=lemma961==='быть'
+  return '<small>'+t(imp?'فعل ناقص':'فعل کامل',imp?'Imperfective':'Perfective')+' · <bdi>'+e(lemma961)+'</bdi></small>'+
+   rows(imp&&!be?t('حال','Present'):t('آینده','Future'),0,6,values)+
+   rows(t('گذشته','Past'),6,10,values)+
+   (imp&&!be?rows(t('آینده','Future'),0,6,'буду будешь будет будем будете будут'.split(' ').map(v=>v+' '+lemma961)):'')+
+   (f.P||f.O?'<small>'+t(f.P?'کامل':'ناقص',f.P?'Perfective':'Imperfective')+' · '+e(f.P||f.O)+'</small>':'')
+ }
  function focus96([s,,,target],hide=false){
   const flat=v=>v.toLowerCase().replace(/ё/g,'е').replace(/\u0301/g,'')
   const a=flat(s),b=flat(target),letter=c=>c&&/[а-яё]/i.test(c)
@@ -355,40 +378,25 @@ function memory95(x,w,el){
   const l=raw(i),r=raw(i+b.length)
   return e(s.slice(0,l))+'<mark>'+(hide?'•••••':e(s.slice(l,r)))+'</mark>'+e(s.slice(r))
  }
- function clue96(){
-  const [tag,f,links,tip]=info
-  const rule={neg:'بخش не را جدا کن. معنی واژهٔ باقی‌مانده چه تغییری می‌کند؟',ref:'فعل را یک بار بدون ся بخوان و در جمله دنبال کسی بگرد که عمل روی او انجام می‌شود.',quality:'این اسم نام یک ویژگی است. اگر آن ویژگی را به یک نفر نسبت بدهی، چه صفتی می‌سازی؟',adv:'دنبال فعل بگرد. این قید چه اطلاعاتی به انجام کار اضافه می‌کند؟',adj:'صفت را کنار یک اسم بگذار. اگر به‌جایش نحوهٔ انجام کار را بگویی، به قید نیاز داری.'}
-  const demo={nm:'этот',nf:'эта',nn:'это',np:'эти'}[tag]
-  if(rule[tip])return rule[tip]
-  if(demo)return 'این اسم را با «'+demo+'» به خاطر بسپار.'+(f.g?' حالا تصور کن دیگر آن را نداری. بعد از «нет» بگو «'+f.g+'».':'')
-  if(tag==='vi')return 'صحنه را مثل یک فیلم ببین. برای جریان کار یا عادت، از این وجه استفاده کن.'+(f.j?' مثلاً با «я» می‌شود «'+f.j+'».':'')
-  if(tag==='vp')return 'لحظه‌ای را تصور کن که کار به نتیجه می‌رسد.'+(f.j?' «'+f.j+'» با «я» آینده را نشان می‌دهد.':'')
-  if(tag==='a'&&f.F)return 'صفت با اسم هماهنگ می‌شود. برای اسم مؤنث شکل «'+f.F+'» را کنار شکل پایه بگذار و پایانشان را مقایسه کن.'
-  if(tag==='r')return 'قید با تغییر جنس و شمار اسم تغییر نمی‌کند. ببین اینجا به زمان، مکان، شدت یا شیوهٔ انجام کار اشاره دارد.'
-  if(tag==='x')return 'عبارت را با یک تصویر به خاطر بسپار. اول بخش «'+parts[0]+'» را بگو و ادامه را از حافظه کامل کن.'
-  return 'جمله را با صدای بلند بخوان. بعد بدون نگاه کردن، همان موقعیت را از زبان خودت تعریف کن.'
- }
  function paint96(){
-  if(!info||x!==LBX||!root.isConnected||phase==='ask')return
-  const [tag,f,links,tip,lines,gloss]=info
-  const note='<div class="memo96" dir="rtl"><b>'+e(labels96[tag]||'واژه')+'</b>　'+e(clue96())+'</div>'
-  if(phase==='retry'){
-   const spot=q('.context96')
-   if(spot)spot.innerHTML=note+(mode===2?'':'<div lang="ru" dir="ltr">'+focus96(lines[0],true)+'</div>')
-   return
-  }
-  const box=q('.book96')
+  if(!info||x!==LBX||!root.isConnected||phase!=='answer')return
+  const [tag,f,links,,lines]=info,box=q('.book96')
   if(!box)return
   q('.legacy96')?.remove?.()
-  const chips=Object.keys(cases96).filter(c=>f[c]).map(c=>'<span><small>'+cases96[c]+'</small><bdi lang="ru">'+e(f[c])+'</bdi></span>').join('')
+  const verb=tag==='vi'||tag==='vp'
   const family=links.filter(([v])=>v!==f.P&&v!==f.O).map(([v,p,g])=>'<span><small>'+e(labels96[p]||'واژه')+'</small><bdi lang="ru">'+e(v)+'</bdi>'+e(g)+'</span>').join('')
-  const curated=(memory95.hints??=buildHints952()).lex.has(wordKey(k))
-  box.innerHTML=(gloss&&gloss!==m?'<div dir="rtl">'+e(gloss)+'</div>':'')+note+
-   (curated&&!q('.root952')?support952(true):'')+
-   lines.map((line,i)=>'<article><header>'+['۱','۲'][i]+'　'+(line[2]===3?'تمرین واژه':line[2]===2?'مثال الگویی':'در جمله')+btn('listen96'+i,'▶　'+t('بشنو','Listen'))+'</header><div lang="ru" dir="ltr">'+focus96(line)+'</div><details open><summary>ترجمهٔ فارسی</summary>'+e(line[1])+'</details></article>').join('')+
-   (chips?'<h4>شکل‌های واژه</h4><div class="chips96">'+chips+'</div>':'')+
-   (family?'<h4>واژه‌های مرتبط</h4><div class="chips96">'+family+'</div>':'')+
-   (lines.every(l=>focus96(l,true))?'<details class="recall96"><summary>بدون نگاه کردن کاملش کن</summary>'+lines.map(line=>'<details><summary lang="ru" dir="ltr">'+focus96(line,true)+'</summary><div lang="ru" dir="ltr">'+focus96(line)+'</div>'+e(line[1])+'</details>').join('')+'</details>':'')
+  box.innerHTML='<div class="samples961">'+lines.map((l,i)=>'<article><button type="button" data-do="listen96'+i+'" aria-label="'+t('شنیدن مثال ','Play example ')+(i+1)+'">▶</button><div lang="ru" dir="ltr">'+focus96(l)+'</div><div class="fa961" dir="rtl">'+(l[2]===3?'<small>تمرین واژه · </small>':'')+e(l[1])+'</div></article>').join('')+'</div>'+
+   (verb?'<details class="verb961"><summary>'+t('صرف فعل','Conjugation')+'</summary><div class="forms961">'+table961(tag,f)+'</div></details>':'')+
+   (family?'<details><summary>'+t('واژه‌های مرتبط','Related words')+'</summary><div class="chips96">'+family+'</div></details>':'')+
+   (lines.every(l=>focus96(l,true))?'<details class="recall96"><summary>'+t('تمرین جای خالی','Recall')+'</summary>'+lines.map(l=>'<details><summary lang="ru" dir="ltr">'+focus96(l,true)+'</summary><div lang="ru" dir="ltr">'+focus96(l)+'</div>'+e(l[1])+'</details>').join('')+'</details>':'')
+  const toggle=verb&&q('.verb961')
+  if(toggle)toggle.ontoggle=async()=>{
+   if(!toggle.open)return
+   try{
+    const all=await(memory95.verbs961??=fetch('ui/verbs961.json').then(r=>{if(!r.ok)throw Error();return r.json()}))
+    if(x===LBX&&root.isConnected&&all[lemma961])q('.forms961').innerHTML=table961(tag,f,all[lemma961])
+   }catch{memory95.verbs961=null}
+  }
  }
  async function load96(){
   const id=wordKey(k)
@@ -403,7 +411,7 @@ function memory95(x,w,el){
   if(!info){
    let base=''
    try{base=wordKey(dictionary84.base(id))}catch{}
-   if(base&&base!==id){info=await find(base);if(info)info=[...info.slice(0,5),base+" · "+(info[5]||ru)]}
+   if(base&&base!==id){info=await find(base);if(info)lemma961=base}
   }
   paint96()
  }
@@ -435,7 +443,7 @@ function memory95(x,w,el){
  root.innerHTML=head()+notice+'<div class="ask95">'+(mode===3?btn('play','▶　'+t('گوش کن','Listen'),'gold95'):'<strong dir="auto">'+e(mode?m:ru)+'</strong>')+
  (mode===2?'<p dir="ltr">'+e(phrase.replace('_',' _____ '))+'</p>':'')+
  '<small>'+ (mode===0?t('معنی‌اش یادت هست؟','What does it mean?'):mode===2?t('فقط جای خالی رو بنویس','Fill the blank only'):mode===3?t('چه شنیدی؟','What did you hear?'):t('به روسی چی می‌شه؟','How do you say it in Russian?'))+'</small></div>'+
- '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><div class="learn952" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+btn('hint',t('سرنخ','Hint'))+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
+ '<form><input autocomplete="off" spellcheck="false" dir="auto" aria-label="'+labels[mode]+'" placeholder="'+(mode?'По-русски…':labels[0])+'"><div class="tip95" aria-live="polite"></div><div class="learn952" aria-live="polite"></div><button class="gold95">'+t('بررسی پاسخ','Check')+'</button></form><div class="controls95">'+(support952()?btn('hint',t('ریشهٔ واژه','Word origin')):'')+btn('show',t('دیدن پاسخ','Reveal'))+(m?btn('switch',mode===3?t('متنی','Text'):'♫ '+t('دیکته','Dictation')):'')+'</div>'
  if(mode===0)pronounce();q('input').onkeydown=ev=>ev.stopPropagation();q('form').onsubmit=event=>{event.preventDefault();check()}
  q('input').onfocus=()=>setTimeout(()=>q('input')?.scrollIntoView({block:'center'}),280)
  }
@@ -443,37 +451,12 @@ function memory95(x,w,el){
   const {lex,key}=memory95.hints??=buildHints952()
   const base=v=>{try{return key(dictionary84.base(v))||key(v)}catch{return key(v)}}
   const goal=key(answer)
-  let h=lex.get(k)||lex.get(base(k))
-  const title={memory:t('ترفند حفظی','Memory cue'),history:t('ریشهٔ تاریخی','Word origin'),family:t('هم‌خانواده‌ها','Word family'),phrase:t('اجزای عبارت','Phrase parts'),build:t('ردّ واژه','Word connections'),spell:t('سرنخ املایی','Spelling clue'),form:t('صورت پایه','Base form')}
-  if(!h&&parts.length>1){
-   const notes=[]
-   for(const part of parts.slice(0,7)){
-    const v=base(part)
-    if(!/^[а-яё-]+$/i.test(v))continue
-    let gloss=''
-    try{gloss=dictionary84.meaning({ru:v,m:''})}catch{}
-    if(gloss&&gloss!=='—'&&key(gloss)!==v)notes.push((!revealed&&mode&&v===goal?'…':v)+' · '+gloss)
-   }
-   if(notes.length){
-    const text=notes.join('  •  ')
-    h={parts:parts.join(' + '),fa:text,en:text,kind:'phrase'}
-   }
-  }
-  if(!h&&base(k)!==key(k)){
-   h={parts:base(k),fa:'این شکل از واژهٔ بالا می‌آید. به تغییر پایان واژه دقت کن.',en:'Compare the ending with this base form.',kind:'form'}
-  }
-  if(!h){
-   const v=norm(mode?answer:ru)
-   const letters=Array.from(v)
-   const mark=[...letters].findIndex((ch,i)=>ch!==norm(q('input')?.value)[i])
-   if(mode&&mark<0&&!revealed)return ''
-   const i=mode&&mark>=0?mark:0
-   const visible=letters.map((ch,j)=>!mode||revealed||j===i||ch===' '?ch:'·').join('')
-   h={parts:visible,fa:mode&&!revealed?'حرف جایگاه '+(i+1).toLocaleString('fa')+' را ببین. به صدای واژه گوش کن و دوباره بنویس.':'معنی و واژه را یک بار با هم بگو، سپس بدون نگاه کردن تکرار کن.',en:mode&&!revealed?'Look at letter '+(i+1)+'. Listen and try again.':'Say the word and meaning together, then recall them without looking.',kind:'spell'}
-  }
+  const h=lex.get(key(k))||lex.get(base(k))
+  if(!h||!['history','build','family'].includes(h.kind)||key(k).length<7)return ''
+  const title={history:t('ریشهٔ تاریخی','Origin'),family:t('هم‌خانواده‌ها','Word family'),build:t('ساخت واژه','Word formation')}
   const line=h.parts.split(/ (\+|·) /).map(v=>{
    if(v==='+'||v==='·')return '<i>'+v+'</i>'
-   const hide=!revealed&&mode&&key(v)===goal&&h.kind!=='spell'
+   const hide=!revealed&&mode&&key(v)===goal
    return '<bdi lang="ru">'+(hide?'…':e(v))+'</bdi>'
   }).join('')
   return '<aside class="root952"><strong class="caption952">'+title[h.kind]+'</strong><div class="bits952" dir="ltr">'+line+'</div><div class="note952" dir="'+t('rtl','ltr')+'">'+e(t(h.fa,h.en))+'</div></aside>'
@@ -485,12 +468,12 @@ function memory95(x,w,el){
  if(value===norm(answer))return reveal(tried||help?'soso':'know')
  if(!mode){self=true;return reveal('compare')}
  if(tried)return reveal('forgot')
- tried=true;feedback('again');phase='retry';q('.learn952').innerHTML=support952()+'<div class="context96"></div>';paint96()
+ tried=true;feedback('again');phase='retry';q('.learn952').innerHTML=support952()
  const typed=Array.from(value),target=Array.from(norm(answer))
  const mask=target.map((c,i)=>c===' '?'　':typed[i]===c?e(c):'＿').join(' ')
  q('.tip95').innerHTML=(typed.length>target.length?t('حرف‌های اضافه رو بردار','Remove the extra letters'):t('حروف مشخص‌شده رو اصلاح کن','Fix the marked letters'))+'<div dir="ltr">'+mask+'</div>'
  q('input').focus()
- q('.learn952').scrollIntoView?.({block:'nearest'})
+ if(q('.learn952').innerHTML)q('.learn952').scrollIntoView?.({block:'nearest'})
  }
  function reveal(grade,shown=false){
  const compare=grade==='compare',val=q('input')?.value||''
@@ -498,7 +481,7 @@ function memory95(x,w,el){
  '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
  (phrase&&!info?'<p class="legacy96" dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
  (val&&grade!=='know'?'<small dir="auto">'+t('پاسخ تو ‌','Your answer · ')+'<bdi>'+e(val)+'</bdi>'+'</small>':'')+'</div>'+
- (shown||compare||grade==='forgot'||tried?support952(true):'')+
+ (compare||grade==='forgot'&&!shown||tried?support952(true):'')+
  (grade==='forgot'&&!shown&&!retry?'<div class="result95">'+t('این کارت دوباره مرور می‌شه','This card will return')+'</div>':'')+
  (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'||grade==='forgot'&&!shown?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
   phase='answer'
@@ -516,7 +499,7 @@ function memory95(x,w,el){
  }
  if(action==='play'||action==='example'){clearTimeout(speechTimer);played=true;plSay(action==='play'?ru:full,.85);return}
  if(action==='switch'){if(tried)help=true;mode=mode===3?(rev?1:0):3;played=false;ask();return}
- if(action==='hint'){help=true;q('.tip95').textContent=answer.split(/\s+/).map(v=>v[0]+'·'.repeat(Math.min(12,v.length-1))).join(' ');q('input').focus();return}
+ if(action==='hint'){help=true;q('.learn952').innerHTML=support952();q('input').focus();return}
  if(action==='show'){self=true;if(tried)help=true;reveal('forgot',true);return}
  if(!retry){
  const counts=[...(stats[mode]||[0,0,0])];const slot=self&&action==='know'?3:['know','soso','forgot'].indexOf(action);counts[slot]=(counts[slot]||0)+1

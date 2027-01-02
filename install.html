@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091e35"><title>نصب میرا · آموزش زبان روسی</title>
+<meta name="description" content="میرا را روی گوشی یا کامپیوتر نصب کن و با لایتنر تصویری روسی یاد بگیر.">
+<meta property="og:image" content="https://mat1818.github.io/rusyaz/icon-512.png">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><link rel="icon" href="./favicon.png">
+<script>
+let requestInstall
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault()
+ requestInstall=event
+ document.querySelector('#install')?.removeAttribute('hidden')
+})
+</script>
+<style>
+@font-face{font-family:M;src:url(ui/Morabba-Regular.woff2)}@font-face{font-family:M;src:url(ui/Morabba-Bold.woff2);font-weight:bold}
+@font-face{font-family:K;src:url(ui/kurale84.woff2)}
+*{box-sizing:border-box}body{display:grid;place-items:center;min-height:100svh;margin:0;padding:24px 14px;background:linear-gradient(180deg,#07142960,#051729eb),url(scenery/portrait-night.webp) center/cover,#091e35;color:white;font:16px/1.85 M,Tahoma,sans-serif}
+main{width:min(100%,410px);padding:26px 23px;text-align:center;background:linear-gradient(130deg,#143853f5,#061b30f5);border:1px solid #e5fcff38;border-radius:30px;box-shadow:0 20px 70px #0006}
+img{border-radius:24px;box-shadow:0 6px 26px #01142677}h1{font:36px K,serif;color:#ffdd9e;letter-spacing:5px;margin:6px 0}p{margin:0 0 16px}button,a{color:inherit;text-decoration:none;font:inherit;cursor:pointer}button{border:none;background:none;min-height:44px}
+.primary{display:block;width:100%;border-radius:15px;background:#ffda95;color:#112840;font-weight:bold;padding:10px;margin-bottom:8px}
+[hidden]{display:none!important}details{text-align:start;color:#cfdfec;font-size:14px;padding:8px 0;border-bottom:1px solid #abc8e426}summary{cursor:pointer;color:#ecf7fb;padding-block:4px}footer{margin-top:17px;display:flex;align-items:center;justify-content:space-evenly;color:#8ce5da;gap:6px;font-size:14px;flex-wrap:wrap}footer a{padding:7px}output{color:#ffdf99;overflow-wrap:anywhere;font-size:14px}#open{display:block;padding:7px}
+</style></head>
+<body><main>
+<img alt="" src="./icon-192.png" width="82" height="82">
+<h1 dir="ltr">МИРА</h1><p>میرا · آموزش زبان روسی</p>
+<button class="primary" id="install" hidden>نصب میرا</button>
+<a id="open" href="./">ورود به میرا</a>
+<section id="instructions">
+<details id="android"><summary>نصب روی اندروید</summary>این لینک را در Chrome باز کن. در منوی سه‌نقطه، «افزودن به صفحهٔ اصلی» یا «نصب برنامه» را بزن و تأیید کن.</details>
+<details id="ios"><summary>نصب روی آیفون و آیپد</summary>لینک را در Safari باز کن. از منوی اشتراک‌گذاری، <bdi>Add to Home Screen</bdi> را انتخاب کن. اگر گزینهٔ <bdi>Open as Web App</bdi> را دیدی، روشنش کن و <bdi>Add</bdi> را بزن.</details>
+<details id="desktop"><summary>نصب روی کامپیوتر</summary>در Chrome یا Edge روی نماد نصب کنار نوار آدرس بزن. اگر این گزینه در دسترس نبود، با «ورود به میرا» در مرورگر ادامه بده.</details>
+</section>
+<footer><button id="share">ارسال لینک</button><button id="copy">کپی لینک</button><a href="./Mira.html" download="Mira.html">دانلود دعوت‌نامه</a></footer>
+<output aria-live="polite"></output>
+</main><script>
+const el=id=>document.getElementById(id),link=new URL('./install.html',location.href).href,report=msg=>document.querySelector('output').textContent=msg
+const platform=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Android/i.test(navigator.userAgent)?'android':'desktop'
+el(platform).open=true
+function installed(){el('install').hidden=true;el('instructions').hidden=true;report('میرا نصب شده است.')}
+if(matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone)installed()
+else if(requestInstall)el('install').hidden=false
+window.addEventListener('appinstalled',installed)
+el('install').onclick=async()=>{
+ if(!requestInstall)return
+ const p=requestInstall;requestInstall=null;el('install').hidden=true
+ try{await p.prompt();await p.userChoice}catch{el(platform).open=true}
+}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);report('لینک نصب کپی شد.')}catch{report(link)}}
+el('share').onclick=async()=>{try{await navigator.share({title:'میرا',text:'آموزش زبان روسی با میرا',url:link})}catch(err){if(err.name!=='AbortError')el('copy').click()}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></body></html>
