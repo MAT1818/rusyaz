@@ -340,10 +340,19 @@ function memory95(x,w,el){
  if(!m)mode=3;else if(!rev&&stats[0]?.[0]>=2&&(!stats[3]||stats[3][0]<stats[0][0]/2))mode=3
  let help=false, tried=false,played=false,self=false, answer=mode===0?m:ru
  const btn=(id,label,c='')=>'<button type="button" class="'+c+'" data-do="'+id+'">'+label+'</button>'
- const bar='<div class="track95"><i style="width:'+100*(x.i+1)/x.q.length+'%"></i></div>'
+ let pending962='',nearReason='',nearTried=false,locked962=false
+ function growth962(){
+  const logs=x.log95||[],now=!retry&&pending962
+  const grades=logs.map(l=>l[1]);if(now)grades.push(now)
+  const total=Math.max(1,Math.min(x.limit||x.q.length,x.q.length)),done=Math.min(total,grades.length)
+  const solved=grades.filter(g=>g==='know'||g==='soso').length
+  const streak=grades.slice().reverse().findIndex(g=>g!=='know'),run=streak<0?grades.length:streak
+  const level=Math.min(1,solved/total)
+  return '<div class="grow962" aria-live="polite"><span><i style="transform:scale('+(0.72+level*.5)+')">🌱</i> '+t('مرور','Done')+' <bdi>'+done+' / '+total+'</bdi></span><span>✓ '+t('درست','Solved')+' '+solved+'</span><span>✦ '+t('پیاپی','Streak')+' '+run+'</span></div><div class="track95"><i style="width:'+100*done/total+'%"></i></div>'
+ }
  el.innerHTML=plTop()+'<div class="wrap95"><div class="m95" translate="no"></div></div>'
  const root=el.querySelector('.m95'),q=s=>root.querySelector(s)
- const head=()=>bar+'<div class="cap95"><span>МИРА　/　'+(retry?t('تکرار','Retry'):labels[mode])+'</span><span dir="ltr">'+(x.i+1)+' / '+x.q.length+'</span></div>'
+ const head=()=>growth962()+'<div class="cap95"><span>МИРА　/　'+(retry?t('تکرار','Retry'):labels[mode])+'</span><span>'+t('کارت','Card')+' '+(x.i+1)+'</span></div>'
 
  const wordKey=s=>norm(s).replace(/ё/g,'е').replace(/^[«» .,?!…]+|[«» .,?!…]+$/g,'')
  const bank=memory95.bank96??=new Map()
@@ -427,14 +436,15 @@ function memory95(x,w,el){
   root.dataset.verdict=state
   const lines={
    know:t('✓ درست بود، قبول شد','✓ Correct · accepted'),
-   soso:t('✓ قبول شد، با کمک','✓ Correct with help'),
+   soso:t('✓ درست شد، با کمک یا تلاش دوباره','✓ Correct with help or a retry'),
    again:t('✕ اشتباهه، دوباره امتحان کن','✕ Incorrect · try again'),
    forgot:t('✕ اشتباه بود، قبول نشد','✕ Incorrect · not accepted'),
-   compare:t('؟ تأیید خودکار نشد، معنی رو مقایسه کن','? Not verified · compare meanings'),
+   near:nearReason,
+   nearEnd:t('نزدیک بود، ولی تأیید نشد. پاسخ دقیق رو ببین.','Close, but not accepted. Check the target.'),
    review:t('◉ فقط نمایش پاسخ، خودت ارزیابی کن','◉ Answer revealed · rate yourself')
   }
   q('.verdict951').textContent=lines[state]
-  if(state!=='review'&&state!=='compare')try{window.SFX?.play(state==='again'?'forgot':state)}catch{}
+  if(state!=='review'&&state!=='near'&&state!=='nearEnd')try{window.SFX?.play(state==='again'?'forgot':state)}catch{}
  }
  const notice='<div class="verdict951" role="status" aria-live="polite"></div>'
  function ask(){phase='ask';
@@ -462,32 +472,239 @@ function memory95(x,w,el){
   return '<aside class="root952"><strong class="caption952">'+title[h.kind]+'</strong><div class="bits952" dir="ltr">'+line+'</div><div class="note952" dir="'+t('rtl','ltr')+'">'+e(t(h.fa,h.en))+'</div></aside>'
  }
 
+ function judge962(raw){
+  const clean=v=>norm(v).normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u0652\u0670\u0640\u200e\u200f\u2066-\u2069]/g,'').replace(/[\u200c\u200d\u00a0]/g,' ').replace(/[؟!.,،؛…?]+$/g,'').trim().replace(/\s+/g,' ')
+  const a=clean(raw),goal=clean(answer)
+  if(!a)return 'empty'
+  const targets=mode?[goal]:[goal,...goal.split(/\s*[،,؛;\/]\s*/).filter(Boolean)]
+  if(targets.includes(a))return 'exact'
+  const has=(row,v)=>row.split('|').some(w=>clean(w)===v)
+  const either=rows=>rows.split('\n').some(row=>has(row,a)&&targets.some(g=>has(row,g)))
+  if(!mode&&/[آ-ی]/.test(goal)){
+   if(targets.some(g=>has('دیر کردن|دیر رسیدن|تاخیر کردن|تأخیر کردن',g))&&has('تعلل|تعلل کردن|درنگ کردن|وقت تلف کردن|معطل کردن|کوتاهی کردن|این دست آن دست کردن',a))return 'delay'
+   if(either(`نان|نون
+خانه|خونه
+مادر|مامان|مامانی
+پدر|بابا|بابایی
+برادر|داداش
+خواهر|آبجی
+دندان|دندون
+باران|بارون
+آسمان|آسمون
+خیابان|خیابون
+مهمان|مهمون
+زمستان|زمستون
+تابستان|تابستون
+تهران|تهرون
+آنجا|اونجا|آن جا|اون جا
+آنها|اونا|آن ها
+آن|اون
+اینها|اینا|این ها
+هندوانه|هندونه
+کودک|بچه
+چگونه|چطوری|چجوری
+می خواهم|می خوام|میخوام
+می روم|میرم|می رم
+نمی دانم|نمی دونم|نمیدونم
+می دانم|می دونم|میدونم
+خواندن|خوندن
+ماندن|موندن
+آمدن|اومدن
+توانستن|تونستن
+بیمارستان|بیمارستون
+کدام|کدوم
+برای|واسه
+چه چیزی|چی
+بله|آره
+متشکرم|مرسی|ممنونم
+را|رو`))return 'casual'
+   if(either(`پس از|بعد از
+قبل از|پیش از
+هرگز|هیچ وقت|هیچوقت
+لازم|ضروری|واجب
+ممکن است|شاید|امکان دارد
+نخست|اول|ابتدا|در ابتدا
+پایان|آخر|انتها
+عدد|شماره
+فکر کردن|اندیشیدن|تفکر کردن
+صدا|آوا
+معمولی|عادی
+قوی|نیرومند|قدرتمند
+ضعیف|ناتوان
+کامل|تمام|کلی
+زود|سریع
+دیر|دیرهنگام
+تأخیر|تاخیر|دیرکرد|تعلل
+راه|مسیر|جاده
+خیابان|خیابون
+دریا|بحر
+غروب|شامگاه
+صبح|بامداد
+نزدیک|کنار
+بلیت|بلیط
+چشم|دیده
+گام|قدم
+خوابیدن|خفتن
+درست|صحیح
+اشتباه|نادرست|غلط
+انجام دادن|کردن
+تمام شدن|به پایان رسیدن
+باز کردن|گشودن
+منتظر ماندن|منتظر شدن
+بلند شدن|برخاستن
+نزدیک شدن|نزدیک آمدن
+بیمار|مریض
+بیماری|مریضی
+به یاد آوردن|یاد آوردن|به خاطر آوردن
+از یاد بردن|فراموش کردن
+پرواز کردن|پریدن
+فرار کردن|گریختن
+تلاش کردن|سعی کردن|کوشش کردن
+کارمند|کارکن
+دانشگاه|دانشکده
+تلفن|گوشی|موبایل
+کفش|پاپوش
+لباس|پوشاک
+هواپیما|طیاره
+پاییز|خزان
+مهربان|خوش قلب
+شجاع|دلیر
+آرامش|آسایش
+کودک|طفل
+سرما|سردی
+آفتاب|خورشید
+قطعاً|حتما|حتماً|قطعا
+اتاق|اطاق
+بدون|بی
+دیر کردن|دیر رسیدن|تأخیر داشتن|تأخیر کردن|تاخیر داشتن|تاخیر کردن|با تاخیر رسیدن
+صحبت کردن|گفتگو کردن|گفت و گو کردن|حرف زدن|سخن گفتن|گفتن
+نگاه کردن|دیدن|تماشا کردن|نگریستن
+شنیدن|گوش دادن|گوش کردن
+رفتن|پیاده رفتن|راه رفتن|قدم زدن
+تحصیل کردن|درس خواندن|یاد گرفتن|آموختن|یادگیری
+درس دادن|آموزش دادن|یاد دادن|تدریس کردن
+خواندن|مطالعه کردن
+فهمیدن|درک کردن|متوجه شدن
+دانستن|بلد بودن
+دوست داشتن|علاقه داشتن|عاشق بودن|محبت کردن
+خریدن|خرید کردن|تهیه کردن
+فروختن|به فروش رساندن
+آمدن|رسیدن|وارد شدن
+برگشتن|بازگشتن|بازگشت
+پرسیدن|سوال کردن|سؤال کردن|پرس و جو کردن
+پاسخ دادن|جواب دادن
+کار کردن|فعالیت کردن|مشغول بودن
+آغاز کردن|شروع کردن
+تمام کردن|پایان دادن|به پایان رساندن
+زندگی کردن|زیستن|ساکن بودن
+صبر کردن|منتظر ماندن|انتظار کشیدن
+پیدا کردن|یافتن
+فرستادن|ارسال کردن
+گرفتن|دریافت کردن
+کمک کردن|یاری کردن|کمک رساندن
+نشان دادن|نمایش دادن
+رانندگی کردن|راندن
+نوشیدن|آشامیدن
+خوردن|میل کردن
+خانه|منزل|مسکن
+خودرو|ماشین|اتومبیل
+پزشک|دکتر|طبیب
+دوست|رفیق|یار
+زمان|وقت|هنگام
+غذا|خوراک|خوراکی
+کار|شغل|حرفه
+مسافرت|سفر
+آدم|انسان|شخص|فرد
+ملاقات|دیدار|قرار
+معلم|آموزگار|مدرس
+دانش آموز|شاگرد
+پول|وجه|پول نقد
+قیمت|بها|هزینه
+نام|اسم
+کتابخانه|کتاب خانه
+آدرس|نشانی
+سوال|پرسش|سؤال
+جواب|پاسخ
+درود|سلام
+ممنون|سپاسگزارم|متشکرم|ممنونم|سپاس|تشکر
+زیبا|قشنگ|خوشگل|خوش رو
+خوب|عالی|خوش|نیک
+خوشحال|شاد|خوشبخت|خرسند
+ناراحت|غمگین|اندوهگین
+بزرگ|عظیم|بزرگ جثه
+کوچک|کوچولو|ریز
+سریع|تند|با سرعت|به سرعت
+آرام|آهسته|کند|به آرامی
+مشکل|سخت|دشوار
+راحت|آسان|ساده
+جالب|جذاب|دیدنی
+کنجکاو|جستجوگر|پرسشگر
+الان|حالا|اکنون|هم اکنون
+چگونه|چطور
+همیشه|دائما|دائماً|همواره
+گاهی|بعضی وقت ها|گاهی اوقات
+بسیار|خیلی|زیاد
+جدید|نو|تازه
+قدیمی|کهن|کهنه
+خسته|کوفته|بی حال
+بار دیگر|دوباره|مجدد|باز هم`))return 'related'
+   if(targets.some(v=>v.replaceAll(' ','')===a.replaceAll(' ','')))return 'space'
+   if(targets.some(v=>v!==a&&v.replace(/ (کردن|شدن|زدن|داشتن|دادن|گرفتن|رفتن|بودن|کشیدن|خوردن)$/,'')===a))return 'partial'
+  }
+  if(mode&&either('автомобиль|машина\nдом|жилище\nврач|доктор\nдруг|приятель\nпривет|здравствуйте\nкрасивый|прекрасный\nговорить|сказать|разговаривать\nвидеть|смотреть\nслушать|слышать\nопоздать|опаздывать|медлить|задержаться\nбыстро|скоро\nспасибо|благодарю\nсейчас|теперь\nесть|кушать\nидти|ходить\nучить|учиться'))return 'related'
+  if(mode&&a.replaceAll('ё','е')===goal.replaceAll('ё','е'))return 'typo'
+  if(!mode&&/^(?:نه |نا|بی |نمی |نکردن|نبودن|نداشتن)/.test(a)!==/^(?:نه |نا|بی |نمی |نکردن|نبودن|نداشتن)/.test(goal))return 'wrong'
+  if(!mode&&targets.some(v=>a===('ن'+v)||v===('ن'+a)||a===v.replace(/ کردن$/,' نکردن')||a===v.replace(/ داشتن$/,' نداشتن')))return 'wrong'
+  function close(v){
+   if(a.length<3||v.length<4||Math.abs(a.length-v.length)>1||a.length>120)return false
+   let i=0
+   while(i<a.length&&a[i]===v[i])i++
+   if(a.length===v.length)return a.slice(i+1)===v.slice(i+1)||(a[i]===v[i+1]&&a[i+1]===v[i]&&a.slice(i+2)===v.slice(i+2))
+   return a.length>v.length?a.slice(i+1)===v.slice(i):v.slice(i+1)===a.slice(i)
+  }
+  return targets.some(close)?'typo':'wrong'
+ }
  function check(){
- const value=norm(q('input').value)
- if(!value||mode===3&&!played){q('.tip95').textContent=mode===3&&!played?t('اول گوش کن','Listen first'):t('پاسخ رو بنویس','Enter an answer');return}
- if(value===norm(answer))return reveal(tried||help?'soso':'know')
- if(!mode){self=true;return reveal('compare')}
- if(tried)return reveal('forgot')
- tried=true;feedback('again');phase='retry';q('.learn952').innerHTML=support952()
+ if(phase==='answer')return
+ const value=norm(q('input').value),result=judge962(value)
+ if(result==='empty'||mode===3&&!played){q('.tip95').textContent=mode===3&&!played?t('اول گوش کن','Listen first'):t('پاسخ رو بنویس','Enter an answer');return}
+ if(result==='exact')return reveal(tried||help?'soso':'know')
+ const near=result!=='wrong'
+ if(near&&nearTried)return reveal('forgot',false,true)
+ if(!near&&tried)return reveal('forgot')
+ if(near){
+  nearTried=true
+  nearReason=({
+   casual:t('نزدیکه، ولی محاوره‌ایه. شکل رسمی رو بنویس.','Close. Try the formal wording.'),
+   delay:t('نزدیکه. منظور اینجا به‌موقع نرسیدنه. دقیق‌تر بنویس.','Close. Think of arriving after the expected time.'),
+   related:t('معنی نزدیکه، هنوز تأیید نشده. دقیق‌تر بنویس.','Related, but not accepted yet. Try a more precise word.'),
+   partial:t('بخشی درسته. عبارت رو کامل کن.','Partly right. Complete the phrase.'),
+   space:t('نزدیکه. فاصلهٔ بین کلمه‌ها رو بررسی کن.','Close. Check the spacing.'),
+   typo:t('تقریباً درسته. املای کلمه رو اصلاح کن.','Almost. Check the spelling.')
+  })[result]
+ }
+ tried=true;feedback(near?'near':'again');phase='retry';q('.learn952').innerHTML=support952()
+ if(!mode||near&&result!=='typo'){q('.tip95').textContent='';q('input').focus();q('input').select?.();return}
  const typed=Array.from(value),target=Array.from(norm(answer))
  const mask=target.map((c,i)=>c===' '?'　':typed[i]===c?e(c):'＿').join(' ')
  q('.tip95').innerHTML=(typed.length>target.length?t('حرف‌های اضافه رو بردار','Remove the extra letters'):t('حروف مشخص‌شده رو اصلاح کن','Fix the marked letters'))+'<div dir="ltr">'+mask+'</div>'
  q('input').focus()
  if(q('.learn952').innerHTML)q('.learn952').scrollIntoView?.({block:'nearest'})
  }
- function reveal(grade,shown=false){
- const compare=grade==='compare',val=q('input')?.value||''
+ function reveal(grade,shown=false,nearEnd=false){
+ pending962=shown?'':grade
+ const val=q('input')?.value||''
  root.innerHTML=head()+notice+art()+'<div class="back95">'+
  '<strong dir="ltr">'+e(ru)+'</strong>'+btn('play','▶','sound95')+'<div dir="auto">'+e(m)+'</div>'+
  (phrase&&!info?'<p class="legacy96" dir="ltr">'+e(full)+' '+btn('example','♫','sound95')+'</p>':'')+
  (val&&grade!=='know'?'<small dir="auto">'+t('پاسخ تو ‌','Your answer · ')+'<bdi>'+e(val)+'</bdi>'+'</small>':'')+'</div>'+
- (compare||grade==='forgot'&&!shown||tried?support952(true):'')+
+ (grade==='forgot'&&!shown||tried?support952(true):'')+
  (grade==='forgot'&&!shown&&!retry?'<div class="result95">'+t('این کارت دوباره مرور می‌شه','This card will return')+'</div>':'')+
  (retry?btn('retry',t('ادامه','Next'),'gold95'):grade==='soso'||grade==='know'||grade==='forgot'&&!shown?btn(grade,t('ادامه','Next'),'gold95'):'<div class="controls95">'+['forgot','soso',...(help?[]:['know'])].map(g=>btn(g,e(plS('lb_'+g)))).join('')+'</div>')
   phase='answer'
   root.insertAdjacentHTML?.('beforeend','<section class="book96" aria-live="polite"></section>')
   paint96()
-  feedback(shown?'review':grade);pronounce(shown||compare?0:365)
+  feedback(shown?'review':nearEnd?'nearEnd':grade);pronounce(shown?0:365)
  }
  root.onclick=ev=>{
  const b=ev.target.closest('button[data-do]');if(!b||!root.contains(b)||x!==LBX)return
@@ -501,6 +718,8 @@ function memory95(x,w,el){
  if(action==='switch'){if(tried)help=true;mode=mode===3?(rev?1:0):3;played=false;ask();return}
  if(action==='hint'){help=true;q('.learn952').innerHTML=support952();q('input').focus();return}
  if(action==='show'){self=true;if(tried)help=true;reveal('forgot',true);return}
+ if(locked962||phase!=='answer'||!['know','soso','forgot','retry'].includes(action))return
+ locked962=true
  if(!retry){
  const counts=[...(stats[mode]||[0,0,0])];const slot=self&&action==='know'?3:['know','soso','forgot'].indexOf(action);counts[slot]=(counts[slot]||0)+1
  w.skills95={...stats,[mode]:counts}

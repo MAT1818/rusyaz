@@ -46,3 +46,26 @@ start('читать');submit('читать');start('школа');await wait();as
 globalThis.fetch=async()=>{throw Error('Offline')};memory95.bank96.clear()
 start('дом');submit('дом');await wait();assert.equal(root.dataset.verdict,'know')
 console.log('Leitner examples, audio, first miss, scoring, stale response and offline grading passed')
+
+function meaning(ru,m,logs=[]){
+ en={};window.LBX={i:logs.length,limit:4,q:[1,2,3,4],reverse:[false,false,false,false],log95:logs}
+ memory95(LBX,{ru,m},el)
+}
+function answer(v,result){submit(v);assert.equal(root.dataset.verdict,result,v)}
+meaning('хлеб','نان');answer('نون','near');assert.equal(LBX.log95.length,0);answer('نان','soso')
+assert(root.innerHTML.includes('1 / 4'));click('soso');click('soso');assert.equal(LBX.log95.length,1)
+meaning('опаздывать','دیر کردن',LBX.log95);answer('تعلل کردن','near');answer('دیر کردن','soso');click('soso')
+assert.equal(LBX.log95.length,2)
+meaning('опаздывать','دیر کردن');answer('سیب','again');answer('خیابان','forgot')
+meaning('хлеб','نان');answer('نون','near');answer('نون','nearEnd');click('forgot');assert.equal(LBX.log95[0][1],'forgot')
+meaning('машина','ماشین');answer('خودرو','near');answer('ماشين','soso')
+meaning('дом','خانه');answer('خونه','near');answer('خانه','soso')
+meaning('дом','خانه');answer('کتاب','again')
+meaning('друг','دوست');answer('دشمن','again')
+meaning('думать','فکر کردن');answer('فکر','near');answer('فكر‌كردن','soso')
+meaning('учить','درس دادن، یاد گرفتن');answer('یاد گرفتن','know')
+meaning('хлеб','نان',[[0,'know'],[0,'know']]);answer('نان','know');assert(root.innerHTML.includes('پیاپی 3'))
+start('хлеб');answer('хлеп','near');answer('хлеб','soso')
+start('книга');answer('дом','again');answer('книга','soso')
+start('читать');click('switch');click('play');answer('читат','near');answer('читать','soso')
+console.log('Meaning, colloquial Persian, alternatives, Russian spelling, dictation and progress passed')

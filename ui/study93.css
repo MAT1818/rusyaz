@@ -126,3 +126,12 @@ body .studio93.live button[data-mic]{background:#bd2354;box-shadow:0 0 0 5px #e7
 .m95 .recall96 [lang=ru]{margin-block:5px}
 .m95:has(.recall96[open]) :is(.back95,.root952,.art95,.samples961,.book96>details:not(.recall96)){display:none}
 @media(max-height:700px){.m95 .art95.tile961{width:100px}.m95 .samples961 article{padding-block:7px}}
+
+.m95:is([data-verdict=near],[data-verdict=nearEnd]){--signal:#ffcd62}
+.m95 .grow962{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:#c0e8e8;line-height:1.55;margin-bottom:8px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.m95 .grow962 span:nth-child(2){color:#8df2c5}
+.m95 .grow962 span:last-child{color:#ffdc95}
+.m95 .grow962 i{display:inline-block;font-style:normal;transform-origin:bottom}
+.m95 .grow962+.track95 i{background:linear-gradient(90deg,#50c8ff,#70f4bb)}
+.m95[data-verdict=near] .verdict951{font-size:15px}
+@media(prefers-reduced-motion:no-preference){.m95 .grow962 span{animation:rise962 .32s ease-out}@keyframes rise962{from{transform:translateY(3px);opacity:.5}}}
