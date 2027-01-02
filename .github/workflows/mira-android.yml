@@ -1,37 +1,23 @@
-name: Build Mira Android package
+name: Check Mira Android signature
 on:
   push:
     branches: [mira-android-962]
 permissions:
   contents: read
 jobs:
-  package:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             android962
-            icon-192.png
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - run: |
           set -eu
           export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
-          API="$ANDROID_HOME/platforms/android-35/android.jar"
           cd android962
-          mkdir -p res/drawable-xxxhdpi classes
-          cp ../icon-192.png res/drawable-xxxhdpi/icon.png
-          aapt2 compile --dir res -o resources.zip
-          aapt2 link -I "$API" --manifest AndroidManifest.xml -o base.apk resources.zip
-          javac -source 8 -target 8 -classpath "$API" -d classes MainActivity.java
-          d8 --min-api 26 --lib "$API" --output . classes/app/mira/rusyaz/*.class
-          zip -0 base.apk classes.dex
-          zipalign -f 4 base.apk Mira-unsigned.apk
-          aapt2 dump badging Mira-unsigned.apk
-          base64 -w 700 Mira-unsigned.apk | sed 's/^/MIRA_BYTES_/'
-          sha256sum Mira-unsigned.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Mira-unsigned
-          path: android962/Mira-unsigned.apk
+          sha256sum Mira-9.6.2.apk
+          apksigner verify --verbose --print-certs Mira-9.6.2.apk
+          zipalign -c 4 Mira-9.6.2.apk
